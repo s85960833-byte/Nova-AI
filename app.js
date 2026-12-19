@@ -3,8 +3,8 @@
   const KEY = "nova_ai_rfq_desk_beta_v1";
   const $ = (s, root=document) => root.querySelector(s);
   const $$ = (s, root=document) => Array.from(root.querySelectorAll(s));
-  const today = () => new Date().toISOString().slice(0,10);
-  const shiftDate = (days) => { const d=new Date(); d.setDate(d.getDate()+days); return d.toISOString().slice(0,10); };
+  const today = () => { const d=new Date(); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+  const shiftDate = (days) => { const d=new Date(today()+"T00:00:00"); d.setDate(d.getDate()+days); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
   const uid = (prefix) => prefix + "-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2,5).toUpperCase();
   const money = (n) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n||0));
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -119,14 +119,14 @@
   function openQuote(rfqId){
     const r=db.rfqs.find(x=>x.id===rfqId)||db.rfqs.find(x=>!["Won","Lost"].includes(x.status));
     if(!r){toast("Add an enquiry first.");return;}
-    const p=db.products.find(x=>x.name.toLowerCase()===String(r.product).toLowerCase())||db.products[0];
+    const p=db.products.find(x=>x.name.trim().toLowerCase()===String(r.product).trim().toLowerCase());
     const productOptions=db.products.map(x=>'<option value="'+esc(x.id)+'" '+(p&&x.id===p.id?'selected':'')+'>'+esc(x.name)+' · '+money(x.price)+'</option>').join("");
     const body='<form id="quote-form"><input type="hidden" name="rfqId" value="'+esc(r.id)+'"><div class="form-grid">'+
       field("buyer","Customer",r.company,"text",{required:true})+field("qproduct","Product / item",p?p.name:r.product,"text",{required:true})+
       field("product-ref","Use product rate",p?p.id:"","select",{options:[''].concat(db.products.map(x=>x.id)),help:"Choose a saved product to fill its approved rate."})+
       field("qspec","Specification",r.spec,"text",{required:true})+field("qqty","Quantity",r.qty,"number",{required:true,min:"0.01",step:"any"})+
       field("qunit","Unit",r.unit,"text",{required:true})+field("qrate","Unit price (₹)",p?p.price:"","number",{required:true,min:"0",step:"any"})+
-      field("qgst","GST reference (%)",p?p.gst:18,"number",{required:true,min:"0",max:"100",step:"any"})+field("validity","Validity (days)",15,"number",{required:true,min:"1",step:"1"})+
+      field("qgst","GST reference (%)",p?p.gst:"","number",{required:true,min:"0",max:"100",step:"any",help:"Enter the confirmed rate; do not assume a default."})+field("validity","Validity (days)",15,"number",{required:true,min:"1",step:"1"})+
       field("qdelivery","Delivery location",r.delivery)+field("qnotes","Commercial notes","Freight / transport terms to be confirmed.","textarea",{full:true})+
       '</div><p class="muted" style="font-size:9px;margin:12px 0 0">This creates an approval draft only. Review price, tax, freight, delivery terms and customer details before approving.</p></form>';
     showModal("Create quotation draft","For "+esc(r.company)+" · linked to "+esc(r.id),body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-quote">Create draft for approval</button>',true);
@@ -167,7 +167,7 @@
     d.qty=Number(d.qty||0);d.created=db.rfqs.find(x=>x.id===id)?.created||today();
     const old=db.rfqs.find(x=>x.id===id);d.status=old?old.status:"New";
     if(missing(d).length)d.status="Needs Information";
-    const at=db.rfqs.findIndex(x=>x.id===id);if(at>=0)db.rfqs[at]={...db.rfqs[at],...d};else db.rfqs.unshift({id,...d});
+    const at=db.rfqs.findIndex(x=>x.id===id);if(at>=0){if(!missing(d).length&&db.rfqs[at].status==="Needs Information")d.status="New";db.rfqs[at]={...db.rfqs[at],...d};}else db.rfqs.unshift({id,...d});
     save();closeModal();render();toast("Enquiry saved.");
   }
   function saveProduct(){
