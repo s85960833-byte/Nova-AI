@@ -1,4 +1,4 @@
-const CACHE = "nova-rfq-desk-shell-v1";
+const CACHE = "nova-rfq-desk-shell-v2";
 const APP_FILES = [
   "./",
   "./index.html",
