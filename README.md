@@ -13,6 +13,10 @@ A lightweight RFQ-to-quotation workflow beta for Indian manufacturers and indust
 - Track follow-up dates, see overdue items, and export enquiry CSV / browser-data backups.
 - Responsive interface for desktop and mobile.
 
+## Installable mobile app
+
+The app includes a web-app manifest and a small service worker for the app shell. On a supported browser, open the app over HTTPS and use the browser's install option (or the in-app Install app prompt when available). Static app files can then load offline after the first successful visit. Browser-local RFQ data is not synchronised across devices.
+
 ## Run locally
 
 Open `index.html` in a modern browser, or serve the folder with any static web server.
@@ -24,7 +28,7 @@ No build step or package installation is required.
 **This is a front-end demonstration, not production software.**
 
 - Data is stored in the current browser's local storage. It does not sync between devices and can be lost if browser data is cleared.
-- There is no authentication, user/role management, server database, audit log, multi-user collaboration, automated email, WhatsApp integration, or automatic customer messaging.
+- There is no authentication, user/role management, server database, audit log, multi-user collaboration, automated email, WhatsApp integration, or automatic customer messaging. The service worker caches only the static app shell; it does not create a server backup of browser-local records.
 - Do not use real confidential customer, supplier, pricing, or personal data in this public demo.
 - Sample records are illustrative and labelled as demo data in the interface.
 - A quotation is only a draft until a person reviews and approves it. The app does not send quotes.
