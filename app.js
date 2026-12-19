@@ -7,6 +7,7 @@
   const shiftDate = (days) => { const d=new Date(today()+"T00:00:00"); d.setDate(d.getDate()+days); return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
   const uid = (prefix) => prefix + "-" + Date.now().toString(36).toUpperCase() + "-" + Math.random().toString(36).slice(2,5).toUpperCase();
   const money = (n) => new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:2}).format(Number(n||0));
+  const csvCell = (v) => { const raw=String(v??""); const safe=/^[=+@-]/.test(raw.trimStart())?"'"+raw:raw; return '"'+safe.replace(/"/g,'""')+'"'; };
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const dateText = (v) => v ? new Date(v+"T00:00:00").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}) : "Not set";
   const titleCase = (s) => String(s||"").replace(/-/g," ").replace(/\b\w/g, c=>c.toUpperCase());
@@ -80,7 +81,7 @@
   function quotes(){
     if(!db.quotes.length)return '<section class="panel"><div class="empty"><strong>No quotations created</strong>Create a draft from an enquiry and use your approved product rates.</div></section>';
     const rows=[...db.quotes].sort((a,b)=>(b.created||"").localeCompare(a.created||""));
-    return '<div class="toolbar"><div class="toolbar-right"><button class="btn btn-secondary" data-action="export-quotes">Export quotations CSV</button></div></div><div class="section-note">All quotations start as drafts awaiting review. The app does not email or send quotations to customers. Mark a quote as Sent only after you have sent it yourself.</div><section class="panel"><div class="table-wrap"><table><thead><tr><th>QUOTE</th><th>CUSTOMER</th><th>VALUE</th><th>CREATED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(q=>'<tr><td><div class="primary-cell">'+esc(q.id)+'</div><div class="secondary-cell">'+esc(q.product)+'</div></td><td><div class="primary-cell">'+esc(q.company)+'</div><div class="secondary-cell">'+esc(q.rfqId)+'</div></td><td><span class="primary-cell">'+money(total(q))+'</span></td><td>'+dateText(q.created)+'</td><td>'+statusPill(q.status)+'</td><td><div class="row-actions"><button class="btn btn-xs btn-quiet" data-action="edit-quote" data-id="'+esc(q.id)+'">Edit</button><button class="btn btn-xs btn-quiet" data-action="view-quote" data-id="'+esc(q.id)+'">View</button>'+(q.status==="Awaiting Approval"?'<button class="btn btn-xs btn-success" data-action="approve-quote" data-id="'+esc(q.id)+'">Approve</button>':q.status==="Approved"?'<button class="btn btn-xs btn-secondary" data-action="mark-sent" data-id="'+esc(q.id)+'">Mark sent</button>':'')+'</div></td></tr>').join("")+'</tbody></table></div></section>';
+    return '<div class="toolbar"><div class="toolbar-right"><button class="btn btn-secondary" data-action="export-quotes">Export quotations CSV</button></div></div><div class="section-note">All quotations start as drafts awaiting review. The app does not email or send quotations to customers. Mark a quote as Sent only after you have sent it yourself.</div><section class="panel"><div class="table-wrap"><table><thead><tr><th>QUOTE</th><th>CUSTOMER</th><th>VALUE</th><th>CREATED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(q=>'<tr><td><div class="primary-cell">'+esc(q.id)+'</div><div class="secondary-cell">'+esc(q.product)+'</div></td><td><div class="primary-cell">'+esc(q.company)+'</div><div class="secondary-cell">'+esc(q.rfqId)+'</div></td><td><span class="primary-cell">'+money(total(q))+'</span></td><td>'+dateText(q.created)+'</td><td>'+statusPill(q.status)+'</td><td><div class="row-actions">'+(q.status==="Awaiting Approval"?'<button class="btn btn-xs btn-quiet" data-action="edit-quote" data-id="'+esc(q.id)+'">Edit</button>':'')+'<button class="btn btn-xs btn-quiet" data-action="view-quote" data-id="'+esc(q.id)+'">View</button>'+(q.status==="Awaiting Approval"?'<button class="btn btn-xs btn-success" data-action="approve-quote" data-id="'+esc(q.id)+'">Approve</button>':q.status==="Approved"?'<button class="btn btn-xs btn-secondary" data-action="mark-sent" data-id="'+esc(q.id)+'">Mark sent</button>':'')+'</div></td></tr>').join("")+'</tbody></table></div></section>';
   }
   function total(q){const sub=Number(q.qty||0)*Number(q.rate||0);return sub+(sub*Number(q.gst||0)/100);}
   function products(){
@@ -171,7 +172,7 @@
     const d=Object.fromEntries(new FormData(form).entries());const id=d.id||uid("RFQ");delete d.id;
     d.qty=Number(d.qty||0);d.created=db.rfqs.find(x=>x.id===id)?.created||today();
     const old=db.rfqs.find(x=>x.id===id);d.status=d.status||old?.status||"New";
-    if(missing(d).length)d.status="Needs Information";else if(d.status==="Needs Information")d.status="New";
+    if(missing(d).length&&!["Won","Lost"].includes(d.status))d.status="Needs Information";
     const at=db.rfqs.findIndex(x=>x.id===id);if(at>=0)db.rfqs[at]={...db.rfqs[at],...d};else db.rfqs.unshift({id,...d});
     if(!save())return;closeModal();render();toast("Enquiry saved.");
   }
@@ -206,13 +207,13 @@
   function exportCsv(){
     const header=["RFQ ID","Company","Contact","Email","Product","Specification","Quantity","Unit","Required by","Delivery","Follow-up","Status"];
     const rows=db.rfqs.map(r=>[r.id,r.company,r.contact,r.email,r.product,r.spec,r.qty,r.unit,r.needBy,r.delivery,r.followUpDate,r.status]);
-    const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const csv=[header,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
     download("nova-rfq-enquiries.csv",csv,"text/csv");toast("Enquiry CSV exported.");
   }
   function exportQuoteCsv(){
     const header=["Quote ID","RFQ ID","Customer","Product","Specification","Quantity","Unit","Unit Rate INR","Subtotal INR","GST Reference %","GST INR","Total INR","Validity Days","Delivery","Status","Created"];
     const rows=db.quotes.map(q=>{const sub=Number(q.qty)*Number(q.rate),tax=sub*Number(q.gst)/100;return [q.id,q.rfqId,q.company,q.product,q.spec,q.qty,q.unit,q.rate,sub,q.gst,tax,sub+tax,q.validity,q.delivery,q.status,q.created];});
-    const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    const csv=[header,...rows].map(row=>row.map(csvCell).join(",")).join("\r\n");
     download("nova-rfq-quotations.csv",csv,"text/csv");toast("Quotation CSV exported.");
   }
   function exportBackup(){
@@ -259,7 +260,7 @@
     reader.onerror=()=>{toast("The selected backup file could not be read.");$("#import-backup-file").value="";};
     reader.readAsText(file);
   }
-  function download(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
+  function download(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   document.addEventListener("click",e=>{
     const viewBtn=e.target.closest("[data-view]");if(viewBtn){setView(viewBtn.dataset.view);return;}
     const btn=e.target.closest("[data-action]");if(btn){e.preventDefault();handleAction(btn.dataset.action,btn.dataset.id);return;}
