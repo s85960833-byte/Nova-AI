@@ -113,69 +113,7 @@
       field("notes","Additional notes",r.notes,"textarea",{full:true})+'</div><p class="muted" style="font-size:9px;margin:12px 0 0">Fields marked * are required. Missing specification, quantity or delivery information will be flagged for review.</p></form>';
     showModal(isEdit?"Edit enquiry":"Add customer enquiry",isEdit?"Update the captured RFQ details.":"Capture the requirement from an incoming customer RFQ.",body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-rfq">'+(isEdit?"Save changes":"Save enquiry")+'</button>');
   }
-  function parseAgentDate(text){
-    if(!text)return "";
-    const iso=text.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
-    if(iso)return iso[1]+"-"+String(iso[2]).padStart(2,"0")+"-"+String(iso[3]).padStart(2,"0");
-    const numeric=text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})\b/);
-    if(numeric){
-      const day=Number(numeric[1]),month=Number(numeric[2]),year=Number(numeric[3]);
-      if(day>=1&&day<=31&&month>=1&&month<=12)return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
-    }
-    const named=text.match(/\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/i);
-    if(named){
-      const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
-      const month=months.indexOf(named[2].slice(0,3).toLowerCase())+1;
-      return named[3]+"-"+String(month).padStart(2,"0")+"-"+String(Number(named[1])).padStart(2,"0");
-    }
-    return "";
-  }
-  function extractRfq(text){
-    const raw=String(text||"").slice(0,12000);
-    const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    const label=(names)=>{
-      const rx=new RegExp("^(?:"+names+")\\s*[:=-]\\s*(.+)$","i");
-      const line=lines.find(x=>rx.test(x));
-      return line?line.replace(rx,"$1").trim():"";
-    };
-    const email=(raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||"";
-    const contact=label("contact|contact person|attn|attention");
-    const company=label("buyer|company|customer|organisation|organization|supplier name");
-    let product=label("product|item|material|part|description");
-    let spec=label("spec|specification|grade|standard");
-    let qtyText=label("qty|quantity|order quantity");
-    let unit=label("unit|uom");
-    let qty=0;
-    const qMatch=(qtyText||raw).match(/\b(\d[\d,]*(?:\.\d+)?)\s*(nos?|pcs?|pieces?|units?|kg|kgs?|kilograms?|mt|tonnes?|meters?|metres?|m|litres?|liters?|sets?|boxes?|lots?)\b/i);
-    if(qMatch){
-      qty=Number(qMatch[1].replace(/,/g,""));
-      const u=qMatch[2].toLowerCase();
-      unit=/^(kg|kgs?|kilograms?)$/.test(u)?"Kg":/^(mt|tonnes?)$/.test(u)?"MT":/^(m|meters?|metres?)$/.test(u)?"Meter":/^(litres?|liters?)$/.test(u)?"Litre":/^sets?$/.test(u)?"Set":/^boxes?$/.test(u)?"Box":/^lots?$/.test(u)?"Lot":"Nos";
-    }else{
-      const numeric=(qtyText||"").match(/\b\d[\d,]*(?:\.\d+)?\b/);
-      if(numeric)qty=Number(numeric[0].replace(/,/g,""));
-    }
-    const dateLine=label("required by|need by|delivery date|due date|deadline");
-    const needBy=parseAgentDate(dateLine||raw);
-    const delivery=label("deliver to|delivery location|ship to|destination|delivery address");
-    if(!product){
-      const candidate=lines.find(x=>/^(?:re|subject|rfq)\s*[:#-]/i.test(x)===false && db.products.some(p=>x.toLowerCase().includes(p.name.toLowerCase())||(p.sku&&x.toLowerCase().includes(p.sku.toLowerCase()))));
-      if(candidate)product=candidate;
-    }
-    const catalogMatches=db.products.filter(p=>{
-      const hay=(raw+" "+product).toLowerCase();
-      return hay.includes(p.name.toLowerCase())||(p.sku&&hay.includes(p.sku.toLowerCase()));
-    });
-    const match=catalogMatches.length===1?catalogMatches[0]:null;
-    if(match){
-      product=match.name;
-      if(!spec)spec=match.spec||"";
-      if(!unit)unit=match.unit||"";
-    }
-    const parsed={company,contact,email,product,spec,qty:qty||"",unit:unit||"Nos",needBy,delivery,followUpDate:"",notes:"Captured by RFQ Intake Agent. Verify all fields against the original customer request.",status:"New"};
-    const missingFields=missing(parsed);
-    return {parsed,missing:missingFields,match:match?{name:match.name,sku:match.sku,unit:match.unit,price:match.price,gst:match.gst}:null,ambiguous:catalogMatches.length>1,sourceLength:raw.length};
-  }
+  function extractRfq(text){return window.RFQAgent.extractRfq(text,db.products);}
   function openRfqAgent(){
     lastAgentResult=null;
     const body='<div class="agent-intro"><strong>Turn a pasted customer RFQ into a structured enquiry.</strong><p>Paste the customer email or request below. The agent extracts labelled details, checks your saved product catalogue and highlights what still needs confirmation.</p></div><label class="agent-label" for="agent-rfq-text">Customer RFQ text</label><textarea id="agent-rfq-text" class="agent-input" rows="10" placeholder="Buyer: Example Engineering\\nContact: Purchase Team\\nEmail: purchase@example.com\\nProduct: Mild Steel Hex Bolt\\nSpecification: M8 x 40 mm\\nQuantity: 2500 Nos\\nRequired by: 15 Jan 2027\\nDelivery location: Pune, Maharashtra"></textarea><div id="agent-results" class="agent-results"><div class="empty">Analysis results will appear here. The original pasted text is not saved automatically.</div></div>';
