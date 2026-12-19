@@ -1,1 +1,46 @@
-# Nova-AI
+# Nova-AI — RFQ Desk Beta
+
+A lightweight RFQ-to-quotation workflow beta for Indian manufacturers and industrial suppliers.
+
+## Included in this beta
+
+- Capture customer enquiries / RFQs and track their status.
+- Flag missing enquiry details so requirements can be completed.
+- Maintain a product list with customer-approved unit prices.
+- Prepare quotation drafts using saved prices, quantity and an editable GST reference.
+- Require a deliberate human approval step before a quote can be marked approved.
+- Record a quotation as sent only after a user confirms it was sent outside the app.
+- Track follow-up dates, see overdue items, and export enquiry CSV / browser-data backups.
+- Responsive interface for desktop and mobile.
+
+## Run locally
+
+Open `index.html` in a modern browser, or serve the folder with any static web server.
+
+No build step or package installation is required.
+
+## Important beta limitations
+
+**This is a front-end demonstration, not production software.**
+
+- Data is stored in the current browser's local storage. It does not sync between devices and can be lost if browser data is cleared.
+- There is no authentication, user/role management, server database, audit log, multi-user collaboration, automated email, WhatsApp integration, or automatic customer messaging.
+- Do not use real confidential customer, supplier, pricing, or personal data in this public demo.
+- Sample records are illustrative and labelled as demo data in the interface.
+- A quotation is only a draft until a person reviews and approves it. The app does not send quotes.
+- Product prices must be entered and approved by the operator; the app does not invent prices.
+- GST shown is a configurable reference only. Confirm HSN/SAC, applicable tax, freight, terms and invoice requirements with a qualified accountant before issuing a real quotation.
+
+## Project structure
+
+- `index.html` — application shell
+- `styles.css` — responsive visual system
+- `app.js` — RFQ, product, quotation, follow-up and local-storage workflows
+
+## Roadmap before any live customer deployment
+
+Add a secure backend and database, authentication and role permissions, tenant isolation, encrypted transport and storage, server-side validation, audit history, backups, retention/deletion controls, monitoring, automated tests and a reviewed deployment process. Complete privacy and security testing before storing customer data.
+
+## License
+
+No license is granted by this repository unless a separate license file is added.
