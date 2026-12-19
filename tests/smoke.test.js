@@ -36,6 +36,11 @@ assert.ok(js.includes("raw.trimStart()"), "CSV formula-like values are neutralis
 assert.ok(js.includes('q.status==="Awaiting Approval"?'), "only unapproved drafts show the edit action");
 assert.match(js, /Replace the RFQ Desk data in this browser/, "restore requires explicit confirmation");
 assert.match(js, /data-action="export-quotes"/, "quotation CSV export is available");
+assert.match(js, /function extractRfq\(text\)/, "RFQ intake agent parser is present");
+assert.match(js, /function analyzeRfq\(\)/, "RFQ agent analysis action is present");
+assert.match(js, /No exact catalogue item match\. No price has been added\./, "agent does not invent prices");
+assert.match(html, /data-action="open-rfq-agent"/, "RFQ Agent entry point is visible");
+assert.match(js, /The original pasted text is not saved automatically/, "agent minimises stored RFQ text");
 assert.match(html, /id="import-backup-file"/, "backup restore input is present");
 assert.match(html, /id="import-backup"/, "backup restore control is present");
 assert.match(js, /const p=db\.products\.find\(x=>x\.name\.trim\(\)\.toLowerCase\(\)===String\(value\("product",r\.product\)\)\.trim\(\)\.toLowerCase\(\)\);/, "unknown products do not inherit another product rate");
