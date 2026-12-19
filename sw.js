@@ -1,9 +1,10 @@
-const CACHE = "nova-rfq-desk-shell-v3";
+const CACHE = "nova-rfq-desk-shell-v4";
 const APP_FILES = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./rfq-agent.js",
   "./manifest.webmanifest",
   "./icon.svg"
 ];
