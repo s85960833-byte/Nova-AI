@@ -15,7 +15,7 @@ A lightweight RFQ-to-quotation workflow beta for Indian manufacturers and indust
 
 ## Installable mobile app
 
-The app includes a web-app manifest and a small service worker for the app shell. On a supported browser, open the app over HTTPS and use the browser's install option (or the in-app Install app prompt when available). Static app files can then load offline after the first successful visit. Browser-local RFQ data is not synchronised across devices.
+The app includes a web-app manifest, SVG app icon, install prompt and a small service worker for the app shell. On a supported browser, open the app over HTTPS and use the browser's install option (or the in-app Install app prompt when available). Static app files can then load offline after the first successful visit. Browser-local RFQ data is not synchronised across devices.
 
 ## Run locally
 
