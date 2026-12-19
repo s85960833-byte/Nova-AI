@@ -10,7 +10,10 @@ A lightweight RFQ-to-quotation workflow beta for Indian manufacturers and indust
 - Prepare quotation drafts using saved prices, quantity and an editable GST reference.
 - Require a deliberate human approval step before a quote can be marked approved.
 - Record a quotation as sent only after a user confirms it was sent outside the app.
-- Track follow-up dates, see overdue items, and export enquiry CSV / browser-data backups.
+- Track follow-up dates, see overdue items, and export enquiry and quotation CSV files / browser-data backups.
+- Edit quotations while they are awaiting approval; approved quotations are locked against edits.
+- Manually progress enquiries through the pipeline, including Won and Lost.
+- Import a validated JSON backup with a confirmation step.
 - Responsive interface for desktop and mobile.
 
 ## Installable mobile app
@@ -31,9 +34,14 @@ No build step or package installation is required.
 - There is no authentication, user/role management, server database, audit log, multi-user collaboration, automated email, WhatsApp integration, or automatic customer messaging. The service worker caches only the static app shell; it does not create a server backup of browser-local records.
 - Do not use real confidential customer, supplier, pricing, or personal data in this public demo.
 - Sample records are illustrative and labelled as demo data in the interface.
-- A quotation is only a draft until a person reviews and approves it. The app does not send quotes.
+- A quotation is only a draft until a person reviews and approves it. Only unapproved drafts can be edited. The app does not send quotes.
+- Backup restore replaces the browser workspace after explicit confirmation. Keep an external backup before restoring.
 - Product prices must be entered and approved by the operator; the app does not invent prices.
 - GST shown is a configurable reference only. Confirm HSN/SAC, applicable tax, freight, terms and invoice requirements with a qualified accountant before issuing a real quotation.
+
+## Current release check
+
+GitHub Actions runs JavaScript syntax and smoke checks on pushes and pull requests. The beta should still be treated as a demo until the backend, authentication, database, privacy controls, and security review in the roadmap are completed.
 
 ## Project structure
 
