@@ -22,5 +22,7 @@ jobs:
           node-version: 22
       - name: Check JavaScript syntax
         run: node --check app.js
+      - name: Run RFQ agent unit tests
+        run: node tests/agent.test.js
       - name: Run beta smoke tests
         run: node tests/smoke.test.js
