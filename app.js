@@ -214,4 +214,36 @@
   });
   $("#export-backup").addEventListener("click",exportBackup);
   updateNavCount();render();
+
+  // Progressive Web App install and offline shell support.
+  let installPrompt = null;
+  const installButton = $("#install-app");
+  window.addEventListener("beforeinstallprompt", event => {
+    event.preventDefault();
+    installPrompt = event;
+    if (installButton) installButton.hidden = false;
+  });
+  if (installButton) {
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) {
+        toast("Use your browser menu to install this app.");
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+  }
+  window.addEventListener("appinstalled", () => {
+    if (installButton) installButton.hidden = true;
+    toast("RFQ Desk installed on this device.");
+  });
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("./sw.js").catch(error => {
+        console.warn("Offline app shell could not be registered:", error);
+      });
+    });
+  }
 })();
