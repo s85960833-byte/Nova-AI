@@ -29,6 +29,8 @@ for (const feature of [
 assert.match(js, /Awaiting Approval/, "approval state exists");
 assert.match(js, /It has not been sent/, "approval does not auto-send");
 assert.match(js, /beforeinstallprompt/, "install prompt is handled");
+assert.match(js, /const p=db\.products\.find\(x=>x\.name\.trim\(\)\.toLowerCase\(\)===String\(r\.product\)\.trim\(\)\.toLowerCase\(\)\);/, "unknown products do not inherit another product rate");
+assert.match(js, /const today = \(\) => \{ const d=new Date\(\);/, "date uses local timezone");
 assert.match(js, /serviceWorker\.register/, "service worker is registered");
 assert.ok(manifest.name && manifest.short_name, "manifest has app identity");
 assert.ok(Array.isArray(manifest.icons) && manifest.icons.length, "manifest declares icons");
