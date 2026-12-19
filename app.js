@@ -31,7 +31,7 @@
     catch(e){ console.warn("Local data could not be read",e); }
     return JSON.parse(JSON.stringify(demo));
   }
-  let db=load(), view="overview", searchTerm="", statusFilter="all";
+  let db=load(), view="overview", searchTerm="", statusFilter="all", lastAgentResult=null;
   function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));updateNavCount();return true;}catch(e){console.error("Could not persist RFQ Desk data",e);toast("Could not save. Export a backup and free browser storage before continuing.");return false;} }
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
   function missing(r){return ["company","product","spec","qty","unit","needBy","delivery"].filter(k=>!String(r[k]??"").trim());}
@@ -101,8 +101,9 @@
   }
   function closeModal(){const m=$("#modal");m.classList.remove("open");m.setAttribute("aria-hidden","true");m.innerHTML="";}
   const field=(name,label,value="",type="text",opts={})=>'<div class="field '+(opts.full?'full':'')+'"><label for="'+name+'">'+label+(opts.required?' <span>*</span>':'')+'</label>'+(type==="textarea"?'<textarea id="'+name+'" name="'+name+'" '+(opts.required?'required':'')+'>'+esc(value)+'</textarea>':type==="select"?'<select id="'+name+'" name="'+name+'" '+(opts.required?'required':'')+'>'+opts.options.map(o=>'<option value="'+esc(o)+'" '+(String(value)===String(o)?'selected':'')+'>'+esc(o)+'</option>').join("")+'</select>':'<input id="'+name+'" name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+(opts.required?'required':'')+' '+(opts.min!==undefined?'min="'+opts.min+'"':'')+' '+(opts.step?'step="'+opts.step+'"':'')+' '+(opts.placeholder?'placeholder="'+esc(opts.placeholder)+'"':'')+'>' )+(opts.help?'<small>'+opts.help+'</small>':'')+'</div>';
-  function openRfq(id){
-    const r=db.rfqs.find(x=>x.id===id)||{company:"",contact:"",email:"",product:"",spec:"",qty:"",unit:"Nos",needBy:"",delivery:"",notes:"",followUpDate:"",status:"New"};
+  function openRfq(id,prefill){
+    const blank={company:"",contact:"",email:"",product:"",spec:"",qty:"",unit:"Nos",needBy:"",delivery:"",notes:"",followUpDate:"",status:"New"};
+    const r=db.rfqs.find(x=>x.id===id)||Object.assign(blank,prefill||{});
     const isEdit=!!id;
     const body='<form id="rfq-form"><input type="hidden" name="id" value="'+esc(isEdit?id:"")+'"><div class="form-grid">'+
       field("company","Buyer / company",r.company,"text",{required:true})+field("contact","Contact person",r.contact)+field("email","Contact email",r.email,"email")+
@@ -111,6 +112,85 @@
       field("needBy","Required by",r.needBy,"date")+field("delivery","Delivery location",r.delivery)+field("followUpDate","Next follow-up",r.followUpDate,"date")+(isEdit?field("status","Enquiry status",r.status||"New","select",{options:["New","Needs Information","Drafting","Awaiting Approval","Approved","Sent","Won","Lost"]}):"")+
       field("notes","Additional notes",r.notes,"textarea",{full:true})+'</div><p class="muted" style="font-size:9px;margin:12px 0 0">Fields marked * are required. Missing specification, quantity or delivery information will be flagged for review.</p></form>';
     showModal(isEdit?"Edit enquiry":"Add customer enquiry",isEdit?"Update the captured RFQ details.":"Capture the requirement from an incoming customer RFQ.",body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-rfq">'+(isEdit?"Save changes":"Save enquiry")+'</button>');
+  }
+  function parseAgentDate(text){
+    if(!text)return "";
+    const iso=text.match(/\b(20\d{2})-(\d{1,2})-(\d{1,2})\b/);
+    if(iso)return iso[1]+"-"+String(iso[2]).padStart(2,"0")+"-"+String(iso[3]).padStart(2,"0");
+    const numeric=text.match(/\b(\d{1,2})[\/.-](\d{1,2})[\/.-](20\d{2})\b/);
+    if(numeric){
+      const day=Number(numeric[1]),month=Number(numeric[2]),year=Number(numeric[3]);
+      if(day>=1&&day<=31&&month>=1&&month<=12)return year+"-"+String(month).padStart(2,"0")+"-"+String(day).padStart(2,"0");
+    }
+    const named=text.match(/\b(\d{1,2})\s+(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+(20\d{2})\b/i);
+    if(named){
+      const months=["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+      const month=months.indexOf(named[2].slice(0,3).toLowerCase())+1;
+      return named[3]+"-"+String(month).padStart(2,"0")+"-"+String(Number(named[1])).padStart(2,"0");
+    }
+    return "";
+  }
+  function extractRfq(text){
+    const raw=String(text||"").slice(0,12000);
+    const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+    const label=(names)=>{
+      const rx=new RegExp("^(?:"+names+")\\s*[:=-]\\s*(.+)$","i");
+      const line=lines.find(x=>rx.test(x));
+      return line?line.replace(rx,"$1").trim():"";
+    };
+    const email=(raw.match(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i)||[])[0]||"";
+    const contact=label("contact|contact person|attn|attention");
+    const company=label("buyer|company|customer|organisation|organization|supplier name");
+    let product=label("product|item|material|part|description");
+    let spec=label("spec|specification|grade|standard");
+    let qtyText=label("qty|quantity|order quantity");
+    let unit=label("unit|uom");
+    let qty=0;
+    const qMatch=(qtyText||raw).match(/\b(\d[\d,]*(?:\.\d+)?)\s*(nos?|pcs?|pieces?|units?|kg|kgs?|kilograms?|mt|tonnes?|meters?|metres?|m|litres?|liters?|sets?|boxes?|lots?)\b/i);
+    if(qMatch){
+      qty=Number(qMatch[1].replace(/,/g,""));
+      const u=qMatch[2].toLowerCase();
+      unit=/^(kg|kgs?|kilograms?)$/.test(u)?"Kg":/^(mt|tonnes?)$/.test(u)?"MT":/^(m|meters?|metres?)$/.test(u)?"Meter":/^(litres?|liters?)$/.test(u)?"Litre":/^sets?$/.test(u)?"Set":/^boxes?$/.test(u)?"Box":/^lots?$/.test(u)?"Lot":"Nos";
+    }else{
+      const numeric=(qtyText||"").match(/\b\d[\d,]*(?:\.\d+)?\b/);
+      if(numeric)qty=Number(numeric[0].replace(/,/g,""));
+    }
+    const dateLine=label("required by|need by|delivery date|due date|deadline");
+    const needBy=parseAgentDate(dateLine||raw);
+    const delivery=label("deliver to|delivery location|ship to|destination|delivery address");
+    if(!product){
+      const candidate=lines.find(x=>/^(?:re|subject|rfq)\s*[:#-]/i.test(x)===false && db.products.some(p=>x.toLowerCase().includes(p.name.toLowerCase())||(p.sku&&x.toLowerCase().includes(p.sku.toLowerCase()))));
+      if(candidate)product=candidate;
+    }
+    const catalogMatches=db.products.filter(p=>{
+      const hay=(raw+" "+product).toLowerCase();
+      return hay.includes(p.name.toLowerCase())||(p.sku&&hay.includes(p.sku.toLowerCase()));
+    });
+    const match=catalogMatches.length===1?catalogMatches[0]:null;
+    if(match){
+      product=match.name;
+      if(!spec)spec=match.spec||"";
+      if(!unit)unit=match.unit||"";
+    }
+    const parsed={company,contact,email,product,spec,qty:qty||"",unit:unit||"Nos",needBy,delivery,followUpDate:"",notes:"Captured by RFQ Intake Agent. Verify all fields against the original customer request.",status:"New"};
+    const missingFields=missing(parsed);
+    return {parsed,missing:missingFields,match:match?{name:match.name,sku:match.sku,unit:match.unit,price:match.price,gst:match.gst}:null,ambiguous:catalogMatches.length>1,sourceLength:raw.length};
+  }
+  function openRfqAgent(){
+    lastAgentResult=null;
+    const body='<div class="agent-intro"><strong>Turn a pasted customer RFQ into a structured enquiry.</strong><p>Paste the customer email or request below. The agent extracts labelled details, checks your saved product catalogue and highlights what still needs confirmation.</p></div><label class="agent-label" for="agent-rfq-text">Customer RFQ text</label><textarea id="agent-rfq-text" class="agent-input" rows="10" placeholder="Buyer: Example Engineering\\nContact: Purchase Team\\nEmail: purchase@example.com\\nProduct: Mild Steel Hex Bolt\\nSpecification: M8 x 40 mm\\nQuantity: 2500 Nos\\nRequired by: 15 Jan 2027\\nDelivery location: Pune, Maharashtra"></textarea><div id="agent-results" class="agent-results"><div class="empty">Analysis results will appear here. The original pasted text is not saved automatically.</div></div>';
+    showModal("RFQ Intake Agent","Local structured extraction · human review required",body,'<button class="btn btn-secondary" data-action="close-modal">Close</button><button class="btn btn-primary" data-action="analyze-rfq">Analyze RFQ</button>',true);
+  }
+  function analyzeRfq(){
+    const text=$("#agent-rfq-text")?.value||"";
+    if(text.trim().length<12){toast("Paste the customer RFQ text first.");return;}
+    const result=extractRfq(text);
+    lastAgentResult=result;
+    const fields=[["Buyer",result.parsed.company],["Contact",result.parsed.contact],["Email",result.parsed.email],["Product",result.parsed.product],["Specification",result.parsed.spec],["Quantity",result.parsed.qty?result.parsed.qty+" "+result.parsed.unit:""],["Required by",result.parsed.needBy?dateText(result.parsed.needBy):""],["Delivery",result.parsed.delivery]];
+    const rows=fields.map(([label,value])=>'<div class="agent-field"><small>'+label+'</small><strong>'+esc(value||"Not detected")+'</strong></div>').join("");
+    const match=result.match?'<div class="agent-match"><strong>Catalogue match: '+esc(result.match.name)+'</strong><span>Saved approved rate: '+money(result.match.price)+' / '+esc(result.match.unit)+' · GST reference '+Number(result.match.gst)+'%</span><small>The rate is displayed for review only. A quotation still requires manual creation and approval.</small></div>': '<div class="agent-warning">'+(result.ambiguous?"More than one catalogue item matched. Select the correct item manually.":"No exact catalogue item match. No price has been added.")+'</div>';
+    const missingText=result.missing.length?'<div class="agent-warning"><strong>Needs confirmation:</strong> '+result.missing.map(esc).join(", ")+'. Ask the customer for these details before quoting.</div>':'<div class="agent-match"><strong>Required enquiry fields detected.</strong> Review each value against the original RFQ.</div>';
+    $("#agent-results").innerHTML='<div class="agent-grid">'+rows+'</div>'+match+missingText+'<div class="agent-actions"><button class="btn btn-primary" data-action="agent-create-enquiry">Review and create enquiry</button></div><p class="agent-footnote">The agent does not send messages, approve quotes, infer unknown prices or store the raw pasted RFQ.</p>';
   }
   function openProduct(id){
     const p=db.products.find(x=>x.id===id)||{name:"",sku:"",spec:"",unit:"Nos",price:"",gst:18};
@@ -150,6 +230,9 @@
   }
   function handleAction(action,id){
     if(action==="new-rfq")openRfq();
+    if(action==="open-rfq-agent")openRfqAgent();
+    if(action==="analyze-rfq")analyzeRfq();
+    if(action==="agent-create-enquiry"&&lastAgentResult)openRfq(undefined,lastAgentResult.parsed);
     if(action==="edit-rfq")openRfq(id);
     if(action==="new-product")openProduct();
     if(action==="edit-product")openProduct(id);
