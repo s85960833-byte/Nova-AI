@@ -35,7 +35,7 @@ assert.match(js, /Replace the RFQ Desk data in this browser/, "restore requires 
 assert.match(js, /data-action="export-quotes"/, "quotation CSV export is available");
 assert.match(html, /id="import-backup-file"/, "backup restore input is present");
 assert.match(html, /id="import-backup"/, "backup restore control is present");
-assert.match(js, /const p=db\.products\.find\(x=>x\.name\.trim\(\)\.toLowerCase\(\)===String\(r\.product\)\.trim\(\)\.toLowerCase\(\)\);/, "unknown products do not inherit another product rate");
+assert.match(js, /const p=db\.products\.find\(x=>x\.name\.trim\(\)\.toLowerCase\(\)===String\(value\("product",r\.product\)\)\.trim\(\)\.toLowerCase\(\)\);/, "unknown products do not inherit another product rate");
 assert.match(js, /const today = \(\) => \{ const d=new Date\(\);/, "date uses local timezone");
 assert.match(js, /serviceWorker\.register/, "service worker is registered");
 assert.ok(manifest.name && manifest.short_name, "manifest has app identity");
