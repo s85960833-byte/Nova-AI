@@ -31,7 +31,7 @@
     return JSON.parse(JSON.stringify(demo));
   }
   let db=load(), view="overview", searchTerm="", statusFilter="all";
-  function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("Browser storage is full. Export your data and remove older records.");} updateNavCount(); }
+  function save(){ try{localStorage.setItem(KEY,JSON.stringify(db));updateNavCount();return true;}catch(e){console.error("Could not persist RFQ Desk data",e);toast("Could not save. Export a backup and free browser storage before continuing.");return false;} }
   function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove("show"),2600);}
   function missing(r){return ["company","product","spec","qty","unit","needBy","delivery"].filter(k=>!String(r[k]??"").trim());}
   function statusClass(s){return "status status-"+String(s).toLowerCase().replace(/[^a-z]+/g,"-").replace(/^-|-$/g,"");}
@@ -80,7 +80,7 @@
   function quotes(){
     if(!db.quotes.length)return '<section class="panel"><div class="empty"><strong>No quotations created</strong>Create a draft from an enquiry and use your approved product rates.</div></section>';
     const rows=[...db.quotes].sort((a,b)=>(b.created||"").localeCompare(a.created||""));
-    return '<div class="section-note">All quotations start as drafts awaiting review. The app does not email or send quotations to customers. Mark a quote as Sent only after you have sent it yourself.</div><section class="panel"><div class="table-wrap"><table><thead><tr><th>QUOTE</th><th>CUSTOMER</th><th>VALUE</th><th>CREATED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(q=>'<tr><td><div class="primary-cell">'+esc(q.id)+'</div><div class="secondary-cell">'+esc(q.product)+'</div></td><td><div class="primary-cell">'+esc(q.company)+'</div><div class="secondary-cell">'+esc(q.rfqId)+'</div></td><td><span class="primary-cell">'+money(total(q))+'</span></td><td>'+dateText(q.created)+'</td><td>'+statusPill(q.status)+'</td><td><div class="row-actions"><button class="btn btn-xs btn-quiet" data-action="view-quote" data-id="'+esc(q.id)+'">View</button>'+(q.status==="Awaiting Approval"?'<button class="btn btn-xs btn-success" data-action="approve-quote" data-id="'+esc(q.id)+'">Approve</button>':q.status==="Approved"?'<button class="btn btn-xs btn-secondary" data-action="mark-sent" data-id="'+esc(q.id)+'">Mark sent</button>':'')+'</div></td></tr>').join("")+'</tbody></table></div></section>';
+    return '<div class="toolbar"><div class="toolbar-right"><button class="btn btn-secondary" data-action="export-quotes">Export quotations CSV</button></div></div><div class="section-note">All quotations start as drafts awaiting review. The app does not email or send quotations to customers. Mark a quote as Sent only after you have sent it yourself.</div><section class="panel"><div class="table-wrap"><table><thead><tr><th>QUOTE</th><th>CUSTOMER</th><th>VALUE</th><th>CREATED</th><th>STATUS</th><th>ACTIONS</th></tr></thead><tbody>'+rows.map(q=>'<tr><td><div class="primary-cell">'+esc(q.id)+'</div><div class="secondary-cell">'+esc(q.product)+'</div></td><td><div class="primary-cell">'+esc(q.company)+'</div><div class="secondary-cell">'+esc(q.rfqId)+'</div></td><td><span class="primary-cell">'+money(total(q))+'</span></td><td>'+dateText(q.created)+'</td><td>'+statusPill(q.status)+'</td><td><div class="row-actions"><button class="btn btn-xs btn-quiet" data-action="edit-quote" data-id="'+esc(q.id)+'">Edit</button><button class="btn btn-xs btn-quiet" data-action="view-quote" data-id="'+esc(q.id)+'">View</button>'+(q.status==="Awaiting Approval"?'<button class="btn btn-xs btn-success" data-action="approve-quote" data-id="'+esc(q.id)+'">Approve</button>':q.status==="Approved"?'<button class="btn btn-xs btn-secondary" data-action="mark-sent" data-id="'+esc(q.id)+'">Mark sent</button>':'')+'</div></td></tr>').join("")+'</tbody></table></div></section>';
   }
   function total(q){const sub=Number(q.qty||0)*Number(q.rate||0);return sub+(sub*Number(q.gst||0)/100);}
   function products(){
@@ -107,7 +107,7 @@
       field("company","Buyer / company",r.company,"text",{required:true})+field("contact","Contact person",r.contact)+field("email","Contact email",r.email,"email")+
       field("product","Product / item",r.product,"text",{required:true})+field("spec","Specification",r.spec,"text",{required:true})+
       field("qty","Quantity",r.qty,"number",{required:true,min:"0.01",step:"any"})+field("unit","Unit",r.unit||"Nos","select",{required:true,options:["Nos","Kg","MT","Set","Lot","Meter","Litre","Box","Other"]})+
-      field("needBy","Required by",r.needBy,"date")+field("delivery","Delivery location",r.delivery)+field("followUpDate","Next follow-up",r.followUpDate,"date")+
+      field("needBy","Required by",r.needBy,"date")+field("delivery","Delivery location",r.delivery)+field("followUpDate","Next follow-up",r.followUpDate,"date")+(isEdit?field("status","Enquiry status",r.status||"New","select",{options:["New","Needs Information","Drafting","Awaiting Approval","Approved","Sent","Won","Lost"]}):"")+
       field("notes","Additional notes",r.notes,"textarea",{full:true})+'</div><p class="muted" style="font-size:9px;margin:12px 0 0">Fields marked * are required. Missing specification, quantity or delivery information will be flagged for review.</p></form>';
     showModal(isEdit?"Edit enquiry":"Add customer enquiry",isEdit?"Update the captured RFQ details.":"Capture the requirement from an incoming customer RFQ.",body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-rfq">'+(isEdit?"Save changes":"Save enquiry")+'</button>');
   }
@@ -116,21 +116,24 @@
     const body='<form id="product-form"><input type="hidden" name="id" value="'+esc(id||"")+'"><div class="form-grid">'+field("pname","Product name",p.name,"text",{required:true})+field("sku","SKU / item code",p.sku)+field("pspec","Specification",p.spec)+field("punit","Unit",p.unit||"Nos","select",{options:["Nos","Kg","MT","Set","Lot","Meter","Litre","Box","Other"]})+field("price","Approved unit price (₹)",p.price,"number",{required:true,min:"0",step:"any"})+field("gst","GST reference (%)",p.gst,"number",{required:true,min:"0",max:"100",step:"any"})+'</div></form>';
     showModal(id?"Edit product and rate":"Add product and approved rate","Do not enter market estimates; use only a rate approved by your business.",body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-product">Save product</button>');
   }
-  function openQuote(rfqId){
-    const r=db.rfqs.find(x=>x.id===rfqId)||db.rfqs.find(x=>!["Won","Lost"].includes(x.status));
+  function openQuote(rfqId,quoteId){
+    const existing=quoteId?db.quotes.find(x=>x.id===quoteId):null;
+    if(quoteId&&(!existing||existing.status!=="Awaiting Approval")){toast("Only unapproved draft quotations can be edited.");return;}
+    const r=(existing&&db.rfqs.find(x=>x.id===existing.rfqId))||db.rfqs.find(x=>x.id===rfqId)||db.rfqs.find(x=>!["Won","Lost"].includes(x.status));
     if(!r){toast("Add an enquiry first.");return;}
-    const p=db.products.find(x=>x.name.trim().toLowerCase()===String(r.product).trim().toLowerCase());
-    const productOptions=db.products.map(x=>'<option value="'+esc(x.id)+'" '+(p&&x.id===p.id?'selected':'')+'>'+esc(x.name)+' · '+money(x.price)+'</option>').join("");
-    const body='<form id="quote-form"><input type="hidden" name="rfqId" value="'+esc(r.id)+'"><div class="form-grid">'+
-      field("buyer","Customer",r.company,"text",{required:true})+field("qproduct","Product / item",p?p.name:r.product,"text",{required:true})+
-      field("product-ref","Use product rate",p?p.id:"","select",{options:[''].concat(db.products.map(x=>x.id)),help:"Choose a saved product to fill its approved rate."})+
-      field("qspec","Specification",r.spec,"text",{required:true})+field("qqty","Quantity",r.qty,"number",{required:true,min:"0.01",step:"any"})+
-      field("qunit","Unit",r.unit,"text",{required:true})+field("qrate","Unit price (₹)",p?p.price:"","number",{required:true,min:"0",step:"any"})+
-      field("qgst","GST reference (%)",p?p.gst:"","number",{required:true,min:"0",max:"100",step:"any",help:"Enter the confirmed rate; do not assume a default."})+field("validity","Validity (days)",15,"number",{required:true,min:"1",step:"1"})+
-      field("qdelivery","Delivery location",r.delivery)+field("qnotes","Commercial notes","Freight / transport terms to be confirmed.","textarea",{full:true})+
+    const value=(key,fallback="")=>existing&&existing[key]!==undefined?existing[key]:fallback;
+    const p=db.products.find(x=>x.name.trim().toLowerCase()===String(value("product",r.product)).trim().toLowerCase());
+    const productOptions='<option value="">Choose a saved product…</option>'+db.products.map(x=>'<option value="'+esc(x.id)+'" '+(p&&x.id===p.id?'selected':'')+'>'+esc(x.name)+(x.sku?' · '+esc(x.sku):'')+' · '+money(x.price)+' / '+esc(x.unit)+'</option>').join("");
+    const body='<form id="quote-form"><input type="hidden" name="rfqId" value="'+esc(r.id)+'"><input type="hidden" name="quoteId" value="'+esc(quoteId||"")+'"><div class="form-grid">'+
+      field("buyer","Customer",value("company",r.company),"text",{required:true})+field("qproduct","Product / item",value("product",p?p.name:r.product),"text",{required:true})+
+      '<div class="field"><label for="product-ref">Use product rate</label><select id="product-ref">'+productOptions+'</select><small>Selecting a saved product fills its approved price and product details.</small></div>'+
+      field("qspec","Specification",value("spec",r.spec),"text",{required:true})+field("qqty","Quantity",value("qty",r.qty),"number",{required:true,min:"0.01",step:"any"})+
+      field("qunit","Unit",value("unit",r.unit),"text",{required:true})+field("qrate","Unit price (₹)",value("rate",p?p.price:""),"number",{required:true,min:"0",step:"any"})+
+      field("qgst","GST reference (%)",value("gst",p?p.gst:""),"number",{required:true,min:"0",max:"100",step:"any",help:"Enter the confirmed rate; do not assume a default."})+field("validity","Validity (days)",value("validity",15),"number",{required:true,min:"1",step:"1"})+
+      field("qdelivery","Delivery location",value("delivery",r.delivery))+field("qnotes","Commercial notes",value("notes","Freight / transport terms to be confirmed."),"textarea",{full:true})+
       '</div><p class="muted" style="font-size:9px;margin:12px 0 0">This creates an approval draft only. Review price, tax, freight, delivery terms and customer details before approving.</p></form>';
-    showModal("Create quotation draft","For "+esc(r.company)+" · linked to "+esc(r.id),body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-quote">Create draft for approval</button>',true);
-    const ref=$("#product-ref"), rate=$("#qrate"), gst=$("#qgst"), productName=$("#qproduct"), spec=$("#qspec"), unit=$("#qunit");
+    showModal(quoteId?"Edit quotation draft":"Create quotation draft","For "+esc(r.company)+" · linked to "+esc(r.id),body,'<button class="btn btn-secondary" data-action="close-modal">Cancel</button><button class="btn btn-primary" data-action="save-quote">'+(quoteId?"Save draft changes":"Create draft for approval")+'</button>',true);
+    const ref=$("#product-ref"),rate=$("#qrate"),gst=$("#qgst"),productName=$("#qproduct"),spec=$("#qspec"),unit=$("#qunit");
     ref.addEventListener("change",()=>{const item=db.products.find(x=>x.id===ref.value);if(item){rate.value=item.price;gst.value=item.gst;productName.value=item.name;spec.value=item.spec;unit.value=item.unit;}});
   }
   function quotePaper(q){
@@ -140,7 +143,7 @@
   function viewQuote(id){
     const q=db.quotes.find(x=>x.id===id);if(!q)return;
     let actions='<button class="btn btn-secondary" data-action="close-modal">Close</button><button class="btn btn-secondary" data-action="print-quote" data-id="'+esc(id)+'">Print / Save PDF</button>';
-    if(q.status==="Awaiting Approval")actions+='<button class="btn btn-success" data-action="approve-quote" data-id="'+esc(id)+'">Approve quote</button>';
+    if(q.status==="Awaiting Approval")actions+='<button class="btn btn-secondary" data-action="edit-quote" data-id="'+esc(id)+'">Edit draft</button><button class="btn btn-success" data-action="approve-quote" data-id="'+esc(id)+'">Approve quote</button>';
     if(q.status==="Approved")actions+='<button class="btn btn-primary" data-action="mark-sent" data-id="'+esc(id)+'">Mark sent manually</button>';
     showModal("Quotation · "+esc(q.id),"Review every detail before the document is issued.",quotePaper(q),actions,true);
   }
@@ -151,6 +154,7 @@
     if(action==="edit-product")openProduct(id);
     if(action==="new-quote")openQuote();
     if(action==="quote-rfq")openQuote(id);
+    if(action==="edit-quote")openQuote(undefined,id);
     if(action==="view-quote")viewQuote(id);
     if(action==="close-modal")closeModal();
     if(action==="save-rfq")saveRfq();
@@ -159,36 +163,45 @@
     if(action==="approve-quote")approveQuote(id);
     if(action==="mark-sent")markSent(id);
     if(action==="export-rfqs")exportCsv();
+    if(action==="export-quotes")exportQuoteCsv();
     if(action==="print-quote"){window.print();}
   }
   function saveRfq(){
     const form=$("#rfq-form");if(!form.reportValidity())return;
     const d=Object.fromEntries(new FormData(form).entries());const id=d.id||uid("RFQ");delete d.id;
     d.qty=Number(d.qty||0);d.created=db.rfqs.find(x=>x.id===id)?.created||today();
-    const old=db.rfqs.find(x=>x.id===id);d.status=old?old.status:"New";
-    if(missing(d).length)d.status="Needs Information";
-    const at=db.rfqs.findIndex(x=>x.id===id);if(at>=0){if(!missing(d).length&&db.rfqs[at].status==="Needs Information")d.status="New";db.rfqs[at]={...db.rfqs[at],...d};}else db.rfqs.unshift({id,...d});
-    save();closeModal();render();toast("Enquiry saved.");
+    const old=db.rfqs.find(x=>x.id===id);d.status=d.status||old?.status||"New";
+    if(missing(d).length)d.status="Needs Information";else if(d.status==="Needs Information")d.status="New";
+    const at=db.rfqs.findIndex(x=>x.id===id);if(at>=0)db.rfqs[at]={...db.rfqs[at],...d};else db.rfqs.unshift({id,...d});
+    if(!save())return;closeModal();render();toast("Enquiry saved.");
   }
   function saveProduct(){
     const form=$("#product-form");if(!form.reportValidity())return;const d=Object.fromEntries(new FormData(form).entries());const id=d.id||uid("PRD");delete d.id;
-    d.price=Number(d.price);d.gst=Number(d.gst);const item={id,name:d.pname,sku:d.sku,spec:d.pspec,unit:d.punit,price:d.price,gst:d.gst};
+    d.price=Number(d.price);d.gst=Number(d.gst);
+    if(!Number.isFinite(d.price)||d.price<0||!Number.isFinite(d.gst)||d.gst<0||d.gst>100){toast("Enter a valid approved rate and GST reference.");return;}
+    const duplicate=db.products.find(x=>x.id!==id&&(x.name.trim().toLowerCase()===d.pname.trim().toLowerCase()||(d.sku&&x.sku&&x.sku.trim().toLowerCase()===d.sku.trim().toLowerCase())));
+    if(duplicate){toast("A product with this name or SKU already exists.");return;}
+    const item={id,name:d.pname.trim(),sku:d.sku.trim(),spec:d.pspec.trim(),unit:d.punit,price:d.price,gst:d.gst};
     const at=db.products.findIndex(x=>x.id===id);if(at>=0)db.products[at]=item;else db.products.push(item);
-    save();closeModal();render();toast("Product and approved rate saved.");
+    if(!save())return;closeModal();render();toast("Product and approved rate saved.");
   }
   function saveQuote(){
     const form=$("#quote-form");if(!form.reportValidity())return;const d=Object.fromEntries(new FormData(form).entries());
     const r=db.rfqs.find(x=>x.id===d.rfqId);if(!r){toast("The linked enquiry could not be found.");return;}
-    const q={id:uid("QT"),rfqId:r.id,company:d.buyer,product:d.qproduct,spec:d.qspec,qty:Number(d.qqty),unit:d.qunit,rate:Number(d.qrate),gst:Number(d.qgst),validity:Number(d.validity),delivery:d.qdelivery,notes:d.qnotes,status:"Awaiting Approval",created:today()};
-    db.quotes.unshift(q);r.status="Awaiting Approval";save();closeModal();setView("quotations");toast("Draft created. Approval is still required.");
+    const quoteId=d.quoteId;delete d.quoteId;
+    const q={rfqId:r.id,company:d.buyer.trim(),product:d.qproduct.trim(),spec:d.qspec.trim(),qty:Number(d.qqty),unit:d.qunit.trim(),rate:Number(d.qrate),gst:Number(d.qgst),validity:Number(d.validity),delivery:d.qdelivery.trim(),notes:d.qnotes,status:"Awaiting Approval"};
+    if(!Number.isFinite(q.qty)||q.qty<=0||!Number.isFinite(q.rate)||q.rate<0||!Number.isFinite(q.gst)||q.gst<0||q.gst>100||!Number.isInteger(q.validity)||q.validity<1){toast("Check the quantity, rate, GST and quote validity.");return;}
+    if(quoteId){const existing=db.quotes.find(x=>x.id===quoteId);if(!existing||existing.status!=="Awaiting Approval"){toast("This quotation can no longer be edited.");return;}Object.assign(existing,q);}
+    else db.quotes.unshift({...q,id:uid("QT"),created:today()});
+    r.status="Awaiting Approval";if(!save())return;closeModal();setView("quotations");toast(quoteId?"Draft updated. Approval is still required.":"Draft created. Approval is still required.");
   }
   function approveQuote(id){
     const q=db.quotes.find(x=>x.id===id);if(!q)return;if(!confirm("Approve "+id+"? Check the price, tax, freight and terms first."))return;
-    q.status="Approved";const r=db.rfqs.find(x=>x.id===q.rfqId);if(r)r.status="Approved";save();closeModal();render();toast("Quotation approved. It has not been sent.");
+    q.status="Approved";const r=db.rfqs.find(x=>x.id===q.rfqId);if(r)r.status="Approved";if(!save())return;closeModal();render();toast("Quotation approved. It has not been sent.");
   }
   function markSent(id){
     const q=db.quotes.find(x=>x.id===id);if(!q)return;if(!confirm("Confirm you have sent this quotation to the customer outside this app?"))return;
-    q.status="Sent";const r=db.rfqs.find(x=>x.id===q.rfqId);if(r)r.status="Sent";save();closeModal();render();toast("Marked as sent manually.");
+    q.status="Sent";const r=db.rfqs.find(x=>x.id===q.rfqId);if(r)r.status="Sent";if(!save())return;closeModal();render();toast("Marked as sent manually.");
   }
   function exportCsv(){
     const header=["RFQ ID","Company","Contact","Email","Product","Specification","Quantity","Unit","Required by","Delivery","Follow-up","Status"];
@@ -196,9 +209,55 @@
     const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
     download("nova-rfq-enquiries.csv",csv,"text/csv");toast("Enquiry CSV exported.");
   }
+  function exportQuoteCsv(){
+    const header=["Quote ID","RFQ ID","Customer","Product","Specification","Quantity","Unit","Unit Rate INR","Subtotal INR","GST Reference %","GST INR","Total INR","Validity Days","Delivery","Status","Created"];
+    const rows=db.quotes.map(q=>{const sub=Number(q.qty)*Number(q.rate),tax=sub*Number(q.gst)/100;return [q.id,q.rfqId,q.company,q.product,q.spec,q.qty,q.unit,q.rate,sub,q.gst,tax,sub+tax,q.validity,q.delivery,q.status,q.created];});
+    const csv=[header,...rows].map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+    download("nova-rfq-quotations.csv",csv,"text/csv");toast("Quotation CSV exported.");
+  }
   function exportBackup(){
     const payload=JSON.stringify({exportedAt:new Date().toISOString(),format:"nova-ai-rfq-beta-backup-v1",data:db},null,2);
     download("nova-rfq-beta-backup.json",payload,"application/json");toast("Browser data backup exported.");
+  }
+  function validateBackup(data){
+    const allowedRfq=["New","Needs Information","Drafting","Awaiting Approval","Approved","Sent","Won","Lost"];
+    const allowedQuote=["Awaiting Approval","Approved","Sent"];
+    if(!data||!Array.isArray(data.rfqs)||!Array.isArray(data.products)||!Array.isArray(data.quotes))throw new Error("Backup must contain enquiries, products and quotations.");
+    if(data.rfqs.length>10000||data.products.length>10000||data.quotes.length>10000)throw new Error("Backup contains too many records.");
+    const ids=(items,label)=>{const seen=new Set();for(const x of items){if(!x||typeof x.id!=="string"||!x.id.trim()||seen.has(x.id))throw new Error("Invalid or duplicate "+label+" ID.");seen.add(x.id);}return seen;};
+    const rfqIds=ids(data.rfqs,"enquiry"),productIds=ids(data.products,"product"),quoteIds=ids(data.quotes,"quotation");
+    const safeText=(v,max=500)=>v===undefined||v===null||(typeof v==="string"&&v.length<=max);
+    for(const r of data.rfqs){
+      if(!safeText(r.company)||!safeText(r.product)||!safeText(r.spec)||!safeText(r.contact)||!safeText(r.email)||!safeText(r.delivery)||!safeText(r.notes)||!safeText(r.status,40)||!allowedRfq.includes(r.status||"New"))throw new Error("An enquiry has invalid text or status.");
+      if(!Number.isFinite(Number(r.qty||0))||Number(r.qty||0)<0)throw new Error("An enquiry has an invalid quantity.");
+    }
+    for(const p of data.products){
+      if(!safeText(p.name)||!p.name||!safeText(p.sku)||!safeText(p.spec)||!safeText(p.unit,40)||!Number.isFinite(Number(p.price))||Number(p.price)<0||!Number.isFinite(Number(p.gst))||Number(p.gst)<0||Number(p.gst)>100)throw new Error("A product has invalid pricing or details.");
+    }
+    for(const q of data.quotes){
+      if(!safeText(q.company)||!safeText(q.product)||!safeText(q.spec)||!safeText(q.unit,40)||!allowedQuote.includes(q.status)||!rfqIds.has(q.rfqId))throw new Error("A quotation has invalid details, status or enquiry link.");
+      if(!Number.isFinite(Number(q.qty))||Number(q.qty)<=0||!Number.isFinite(Number(q.rate))||Number(q.rate)<0||!Number.isFinite(Number(q.gst))||Number(q.gst)<0||Number(q.gst)>100)throw new Error("A quotation has invalid quantity, price or GST.");
+    }
+    return {rfqs:data.rfqs,products:data.products,quotes:data.quotes};
+  }
+  function importBackup(file){
+    if(!file)return;
+    if(file.size>2*1024*1024){toast("Backup file is larger than 2 MB.");return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      try{
+        const parsed=JSON.parse(String(reader.result||""));
+        if(parsed.format!=="nova-ai-rfq-beta-backup-v1")throw new Error("This file is not an RFQ Desk backup.");
+        const incoming=validateBackup(parsed.data);
+        if(!confirm("Replace the RFQ Desk data in this browser with "+incoming.rfqs.length+" enquiries, "+incoming.products.length+" products and "+incoming.quotes.length+" quotations? Export the current backup first if you need to keep it."))return;
+        const previous=db;db=JSON.parse(JSON.stringify(incoming));
+        if(!save()){db=previous;return;}
+        setView("overview");toast("Backup imported successfully.");
+      }catch(error){toast(error&&error.message?error.message:"Could not import this backup.");}
+      finally{$("#import-backup-file").value="";}
+    };
+    reader.onerror=()=>{toast("The selected backup file could not be read.");$("#import-backup-file").value="";};
+    reader.readAsText(file);
   }
   function download(name,data,type){const blob=new Blob([data],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);}
   document.addEventListener("click",e=>{
@@ -213,6 +272,8 @@
     if(e.target.id==="search"){searchTerm=e.target.value.toLowerCase();const pos=e.target.selectionStart;render();const input=$("#search");input.focus();input.setSelectionRange(pos,pos);}
   });
   $("#export-backup").addEventListener("click",exportBackup);
+  $("#import-backup").addEventListener("click",()=>$("#import-backup-file").click());
+  $("#import-backup-file").addEventListener("change",e=>importBackup(e.target.files&&e.target.files[0]));
   updateNavCount();render();
 
   // Progressive Web App install and offline shell support.
