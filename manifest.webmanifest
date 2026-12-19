@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Nova-AI RFQ Desk",
+  "short_name": "RFQ Desk",
+  "description": "RFQ and quotation workflow beta for Indian manufacturers and industrial suppliers.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f7fa",
+  "theme_color": "#101b33",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
