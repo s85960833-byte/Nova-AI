@@ -14,7 +14,12 @@ A lightweight RFQ-to-quotation workflow beta for Indian manufacturers and indust
 - Edit quotations while they are awaiting approval; approved quotations are locked against edits.
 - Manually progress enquiries through the pipeline, including Won and Lost.
 - Import a validated JSON backup with a confirmation step.
+- Use the local RFQ Intake Agent to extract buyer, product, quantity, dates and delivery details from pasted RFQ text, match saved products and flag missing fields.
 - Responsive interface for desktop and mobile.
+
+## RFQ Intake Agent
+
+The included agent uses deterministic, in-browser extraction rules. It can parse labelled RFQ email text, detect basic quantities and common date formats, match exact names/SKUs in the local product catalogue, and identify missing fields. It displays a saved approved rate only when there is an unambiguous catalogue match. It does not use a hosted language model, send messages, invent prices, create quotations automatically, or persist the raw pasted RFQ. An operator must review the extracted details and save the enquiry.
 
 ## Installable mobile app
 
