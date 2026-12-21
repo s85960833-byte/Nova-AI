@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#10131c"><meta name="description" content="Your personal AI agent for everyday work.">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="stylesheet" href="/styles.css">
+<title>Orbit — Personal AI Agent</title>
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><div class="brand-mark">✳</div><div><strong>orbit</strong><small>PERSONAL AGENT</small></div></div>
+    <button class="new-chat" id="newChat">＋ <span>New task</span></button>
+    <div class="nav-label">WORKSPACE</div>
+    <button class="nav-item active" data-view="chat">◉ <span>Assistant</span></button>
+    <button class="nav-item" data-view="tasks">▤ <span>My tasks</span></button>
+    <button class="nav-item" data-view="briefings">◷ <span>Briefings</span></button>
+    <div class="nav-label connect-label">CONNECTED APPS</div>
+    <div class="connector"><span class="app-icon gmail">M</span><span>Gmail</span><em>Not connected</em></div>
+    <div class="connector"><span class="app-icon insta">◎</span><span>Instagram</span><em>Not connected</em></div>
+    <div class="connector"><span class="app-icon calendar">▦</span><span>Calendar</span><em>Not connected</em></div>
+    <div class="sidebar-bottom"><div class="avatar">Y</div><div><strong>Your workspace</strong><small>Preview account</small></div><button aria-label="Settings" id="settingsBtn">⚙</button></div>
+  </aside>
+  <main class="main">
+    <header class="topbar"><button class="mobile-menu" id="menuBtn" aria-label="Menu">☰</button><div class="top-title">Personal assistant <span class="preview-pill">PREVIEW</span></div><button class="top-action" id="topSettings">⚙ <span>Settings</span></button></header>
+    <section class="chat-view" id="chatView">
+      <div class="welcome" id="welcome">
+        <div class="orb">✳</div><div class="eyebrow">YOUR DAY, IN YOUR CONTROL</div>
+        <h1>What can I take<br class="desktop-break"> off your plate?</h1>
+        <p>Tell Orbit what you need. It can help plan tasks, prepare drafts and guide you through connected workflows.</p>
+        <div class="suggestions">
+          <button class="suggestion" data-prompt="Give me a morning briefing from my email and calendar">☀ <span><b>Morning briefing</b><small>Get your day organised</small></span><i>↗</i></button>
+          <button class="suggestion" data-prompt="Draft an Instagram post about my new product">◎ <span><b>Create social content</b><small>Ideas, captions and drafts</small></span><i>↗</i></button>
+          <button class="suggestion" data-prompt="Help me track a flight price">⌁ <span><b>Track a price</b><small>Plan a price alert</small></span><i>↗</i></button>
+          <button class="suggestion" data-prompt="Research current trends and prepare a report">▤ <span><b>Research a topic</b><small>Build a useful report brief</small></span><i>↗</i></button>
+        </div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite"></div>
+      <form class="composer" id="chatForm"><textarea id="prompt" rows="1" placeholder="Message Orbit..." maxlength="3000" aria-label="Message Orbit"></textarea><div class="composer-foot"><span>Orbit asks before taking external actions.</span><button type="submit" id="sendBtn" aria-label="Send">↑</button></div></form>
+      <div class="disclaimer">Preview mode · External accounts are not connected · No actions are performed without approval</div>
+    </section>
+    <section class="simple-view hidden" id="simpleView"><div class="simple-head"><div class="eyebrow">YOUR WORKSPACE</div><h1 id="simpleTitle">My tasks</h1><p id="simpleDesc">Keep track of the work you ask Orbit to help with.</p></div><div class="empty-state"><div class="empty-icon">✳</div><h2>Nothing here yet</h2><p>Your tasks and briefings will appear here when you start using Orbit.</p><button id="backToChat">Start a task</button></div></section>
+    <section class="simple-view hidden" id="settingsView"><div class="simple-head"><div class="eyebrow">PREFERENCES & PERMISSIONS</div><h1>Settings</h1><p>Choose what Orbit can access. Connections are not active in this preview.</p></div><div class="settings-card"><h3>Connected accounts</h3><div class="setting-row"><div><b>Google / Gmail</b><small>Read mail only after secure sign-in and consent.</small></div><span class="status">Not connected</span></div><div class="setting-row"><div><b>Instagram</b><small>Draft first; publishing always needs approval.</small></div><span class="status">Not connected</span></div><div class="setting-row"><div><b>Calendar</b><small>Calendar access is currently disabled.</small></div><span class="status">Not connected</span></div></div><div class="privacy-note">Your private information should remain isolated to your account. This preview does not request or store third-party account credentials.</div><button class="back-link" id="settingsBack">← Back to assistant</button></section>
+  </main>
+</div>
+<script src="/app.js" defer></script>
+</body></html>
