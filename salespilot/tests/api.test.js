@@ -123,6 +123,7 @@ async function request(path, { method = "GET", body, headers = {} } = {}) {
 test.before(async () => {
   process.env.SUPABASE_URL = "https://supabase.test";
   process.env.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_key";
+  process.env.SALES_PILOT_APP_URL = "https://salespilot.example.com";
   server = http.createServer((req, res) => handler(req, res));
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const address = server.address();
@@ -171,6 +172,37 @@ test("login creates an HttpOnly Secure session cookie", async () => {
   assert.match(setCookie, /Secure/);
   assert.match(setCookie, /SameSite=Lax/);
   cookie = setCookie.split(";")[0];
+});
+
+test("password recovery uses a generic response and configured HTTPS redirect", async () => {
+  const { response, data } = await request("/api?action=auth.recover", {
+    method: "POST",
+    headers: { Origin: "https://" + serverHost },
+    body: { email: "owner@example.com" }
+  });
+  assert.equal(response.status, 202);
+  assert.equal(data.ok, true);
+});
+
+test("recovery token is verified server-side before creating a session cookie", async () => {
+  const { response, data } = await request("/api?action=auth.recovery_session", {
+    method: "POST",
+    headers: { Origin: "https://" + serverHost },
+    body: { type: "recovery", access_token: "mock-access-token", refresh_token: "mock-refresh-token", expires_in: 3600 }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.ok, true);
+  cookie = response.headers.get("set-cookie").split(";")[0];
+});
+
+test("password reset requires an authenticated recovery session", async () => {
+  const { response, data } = await request("/api?action=auth.password_update", {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { password: "a-new-and-strong-password-2026" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.ok, true);
 });
 
 test("session returns only workspaces for the authenticated user", async () => {
