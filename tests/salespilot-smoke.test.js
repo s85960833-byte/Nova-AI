@@ -76,6 +76,8 @@ assert.match(deletionMigration, /salespilot_delete_tenant/);
 assert.match(deletionMigration, /salespilot_health_check/);
 assert.match(deletionMigration, /relrowsecurity/);
 assert.match(deletionMigration, /grant execute on function public\.salespilot_health_check\(\) to anon, authenticated/);
+assert.equal(deletionMigration.split("$").length - 1, 6);
+assert.equal(deletionMigration.includes("as $" + "\\n"), false);
 assert.equal(deletionMigration.split("begin;").length - 1, 1);
 assert.equal(deletionMigration.split("commit;").length - 1, 1);
 assert.match(html, /<script src="\/app\.js" defer><\/script>/);
