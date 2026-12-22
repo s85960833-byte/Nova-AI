@@ -6,6 +6,7 @@ const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
 const migration = fs.readFileSync("salespilot/supabase/migrations/20261222120000_salespilot_core.sql", "utf8");
 const inviteMigration = fs.readFileSync("salespilot/supabase/migrations/20261222130000_salespilot_invitations.sql", "utf8");
+const memberMigration = fs.readFileSync("salespilot/supabase/migrations/20261222140000_salespilot_membership_hardening.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 
 for (const required of [
@@ -19,7 +20,7 @@ for (const required of [
 for (const action of [
   "auth.signup", "auth.login", "auth.logout", "session", "tenant.create",
   "leads.list", "leads.create", "leads.update", "leads.delete",
-  "followups.list", "followups.create", "tenant.invite", "invitation.accept"
+  "followups.list", "followups.create", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
 ]) {
   assert.ok(api.includes(action), `Missing API action: ${action}`);
 }
@@ -35,6 +36,9 @@ assert.match(migration, /salespilot_leads_audit/);
 assert.match(inviteMigration, /salespilot_accept_invitation/);
 assert.match(inviteMigration, /lower\(i\.invited_email\)/);
 assert.match(inviteMigration, /expires_at > now\(\)/);
+assert.match(memberMigration, /revoke update on public\.salespilot_memberships from authenticated/i);
+assert.match(memberMigration, /only an owner can grant owner or admin roles/i);
+assert.match(memberMigration, /a workspace must retain at least one owner/i);
 assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
 assert.match(html, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
