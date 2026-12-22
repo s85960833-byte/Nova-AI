@@ -112,6 +112,10 @@ async function rest(path, token, options = {}) {
     "Content-Type": "application/json"
   };
   if (options.prefer) headers.Prefer = options.prefer;
+  if (options.range) {
+    headers.Range = String(options.range.from) + "-" + String(options.range.to);
+    headers["Range-Unit"] = "items";
+  }
   const response = await fetch(url + "/rest/v1/" + path, {
     method: options.method || "GET",
     headers,
