@@ -32,6 +32,10 @@ for insert to authenticated
 with check (
   invited_by = (select auth.uid())
   and salespilot_private.has_role(tenant_id, array['owner','admin'])
+  and (
+    role <> 'admin'
+    or salespilot_private.has_role(tenant_id, array['owner'])
+  )
 );
 
 -- Only an authenticated, email-verified user whose address matches the invite
