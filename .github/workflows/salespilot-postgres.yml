@@ -118,7 +118,7 @@ jobs:
           RESET ROLE;
           SET ROLE authenticated;
           SELECT set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
-          DO $
+          DO $$
           DECLARE v_tenant uuid := current_setting('salespilot.test.alpha_tenant')::uuid;
           BEGIN
             IF NOT EXISTS (
@@ -139,7 +139,7 @@ jobs:
               NULL;
             END;
           END;
-          $;
+          $$;
           RESET ROLE;
 
 
