@@ -96,4 +96,39 @@ $$;
 revoke all on function public.salespilot_accept_invitation(text) from public, anon;
 grant execute on function public.salespilot_accept_invitation(text) to authenticated;
 
+create or replace function salespilot_private.audit_invitation_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_action text := 'invited';
+begin
+  if tg_op = 'UPDATE' then
+    v_action := case
+      when old.accepted_at is null and new.accepted_at is not null then 'accepted'
+      else 'updated'
+    end;
+  end if;
+
+  insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, entity_id, action, metadata)
+  values (
+    new.tenant_id,
+    (select auth.uid()),
+    'team_invitation',
+    new.id,
+    v_action,
+    jsonb_build_object('email', new.invited_email, 'role', new.role, 'expires_at', new.expires_at)
+  );
+
+  return new;
+end;
+$;
+revoke all on function salespilot_private.audit_invitation_change() from public, anon, authenticated;
+grant execute on function salespilot_private.audit_invitation_change() to authenticated;
+
+create trigger salespilot_invitations_audit after insert or update on public.salespilot_invitations
+for each row execute function salespilot_private.audit_invitation_change();
+
 commit;
