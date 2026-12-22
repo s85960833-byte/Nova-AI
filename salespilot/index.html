@@ -23,7 +23,7 @@
 <footer class="foot">Private workspace · Company data is isolated by database access policies · Customer communication requires recorded consent and human approval.</footer>
 </div>
 <script>
-const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],selectedId:null,search:"",stage:"all",mode:"login"};
+const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],selectedId:null,search:"",stage:"all",mode:"login",inviteToken:new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
 const $=id=>document.getElementById(id);
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function params(obj){const p=new URLSearchParams();for(const [k,v] of Object.entries(obj||{}))if(v!==undefined&&v!==null&&v!=="")p.set(k,v);return p.toString();}
@@ -61,7 +61,7 @@ function renderShell(){
  const active=activeWorkspace();if(!active){renderWorkspaceSetup();return;}
  state.tenantId=active.tenant_id;
  $("topActions").classList.remove("hidden");
- $("topActions").innerHTML=`<span class="muted small">${esc(state.user.email)}</span><select id="workspaceSelect" aria-label="Company workspace">${state.workspaces.map(w=>'<option value="'+esc(w.tenant_id)+'" '+(w.tenant_id===state.tenantId?"selected":"")+'>'+esc(w.tenant?.name||"Company workspace")+'</option>').join("")}</select><button id="signOut">Sign out</button>`;
+ $("topActions").innerHTML=`<span class="muted small">${esc(state.user.email)}</span><select id="workspaceSelect" aria-label="Company workspace">${state.workspaces.map(w=>'<option value="'+esc(w.tenant_id)+'" '+(w.tenant_id===state.tenantId?"selected":"")+'>'+esc(w.tenant?.name||"Company workspace")+'</option>').join("")}</select>${["owner","admin"].includes(active?.role)?'<button id="inviteToggle">Invite member</button>':""}<button id="signOut">Sign out</button>`;
  $("workspaceSelect").onchange=async e=>{state.tenantId=e.target.value;state.selectedId=null;await loadDashboard();};
  $("signOut").onclick=signOut;
  renderDashboard();
@@ -80,10 +80,18 @@ function renderDashboard(){
  </section>
  <aside class="panel" id="detailPanel">${selected?renderLeadDetail(selected):'<h2>Lead workspace</h2><div class="empty">Select a lead to see its details, update its stage and schedule a follow-up.</div>'}</aside>
  </div>
+ ${["owner","admin"].includes(active?.role)?'<section class="panel" id="invitePanel" hidden><h2>Invite a team member</h2><form id="inviteForm"><div class="grid2"><div class="field"><label for="inviteEmail">Work email</label><input id="inviteEmail" type="email" required maxlength="254"></div><div class="field"><label for="inviteRole">Role</label><select id="inviteRole"><option value="manager">Manager</option><option value="agent">Sales agent</option><option value="read_only">Read only</option></select></div></div><button class="primary" type="submit">Generate secure invite link</button><p id="inviteError" class="error small"></p><div id="inviteResult" class="subpanel hidden"></div></form></section>':''}
  <div class="notice">Priority scores are transparent rule-based indicators, not an AI prediction. SalesPilot does not send messages or contact customers automatically. Record channel-specific consent and require human approval before any customer communication.</div>`;
  $("searchLeads").oninput=e=>{state.search=e.target.value;const keep=state.selectedId;renderDashboard();state.selectedId=keep;};
  $("stageFilter").onchange=e=>{state.stage=e.target.value;renderDashboard();};
  $("newLeadBtn").onclick=()=>showLeadForm();
+ const inviteToggle=$("inviteToggle");if(inviteToggle)inviteToggle.onclick=()=>{$("invitePanel").hidden=!$("invitePanel").hidden;};
+ const inviteForm=$("inviteForm");if(inviteForm)inviteForm.onsubmit=async e=>{e.preventDefault();try{
+   const result=await api("tenant.invite","POST",{email:$("inviteEmail").value,role:$("inviteRole").value},{tenant_id:state.tenantId});
+   $("inviteResult").classList.remove("hidden");
+   $("inviteResult").innerHTML='<label for="inviteLink">One-time invitation link · expires '+esc(new Date(result.expires_at).toLocaleString())+'</label><input id="inviteLink" readonly value="'+esc(result.invitation_url)+'"><p class="muted small">Share this link only with the invited email address. The invited person must create or sign into an account using that exact verified email.</p>';
+   showError("inviteError","");
+ }catch(err){showError("inviteError",err.message);}};
  document.querySelectorAll("[data-lead]").forEach(el=>el.onclick=()=>{state.selectedId=el.dataset.lead;renderDashboard();});
  if(selected)wireLeadDetail(selected);
 }
@@ -120,7 +128,9 @@ function showLeadForm(){
 }
 async function loadSession(){
  $("root").innerHTML='<div class="loading">Checking your secure session…</div>';
- try{const data=await api("session");state.user=data.user;state.workspaces=data.workspaces||[];state.tenantId=state.tenantId&&state.workspaces.some(w=>w.tenant_id===state.tenantId)?state.tenantId:state.workspaces[0]?.tenant_id||null;
+ try{let data=await api("session");state.user=data.user;
+   if(state.inviteToken){await api("invitation.accept","POST",{token:state.inviteToken});state.inviteToken=null;history.replaceState(null,"",location.pathname);data=await api("session");}
+   state.workspaces=data.workspaces||[];state.tenantId=state.tenantId&&state.workspaces.some(w=>w.tenant_id===state.tenantId)?state.tenantId:state.workspaces[0]?.tenant_id||null;
    if(!state.workspaces.length){renderWorkspaceSetup();return;}renderShell();await loadDashboard();
  }catch(err){if(err.status===401){state.user=null;state.workspaces=[];renderAuth();}else{$("root").innerHTML='<div class="panel"><p class="error">'+esc(err.message)+'</p><button onclick="location.reload()">Retry</button></div>';}}
 }
