@@ -70,23 +70,55 @@ set search_path = ''
 as $$
   select jsonb_build_object(
     'healthy',
-    count(*) = 7,
+    (
+      select count(*) = 7
+      from pg_catalog.pg_class c
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public'
+        and c.relname = any(array[
+          'salespilot_tenants',
+          'salespilot_memberships',
+          'salespilot_leads',
+          'salespilot_followups',
+          'salespilot_communication_consents',
+          'salespilot_audit_events',
+          'salespilot_invitations'
+        ])
+        and c.relrowsecurity
+    )
+    and (
+      select count(*) = 7
+      from pg_catalog.pg_proc p
+      join pg_catalog.pg_namespace n on n.oid = p.pronamespace
+      where n.nspname = 'public'
+        and p.proname = any(array[
+          'salespilot_create_tenant',
+          'salespilot_log_lead_export',
+          'salespilot_accept_invitation',
+          'salespilot_update_member_role',
+          'salespilot_list_members',
+          'salespilot_purge_lead',
+          'salespilot_delete_tenant'
+        ])
+    )
+    and (
+      select count(*) >= 4
+      from pg_catalog.pg_trigger t
+      join pg_catalog.pg_class c on c.oid = t.tgrelid
+      join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+      where n.nspname = 'public'
+        and t.tgname in (
+          'salespilot_leads_audit',
+          'salespilot_followups_audit',
+          'salespilot_consents_audit',
+          'salespilot_invitations_audit',
+          'salespilot_memberships_audit'
+        )
+        and not t.tgisinternal
+    ),
     'schema_version',
     6
-  )
-  from pg_catalog.pg_class c
-  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
-  where n.nspname = 'public'
-    and c.relname = any(array[
-      'salespilot_tenants',
-      'salespilot_memberships',
-      'salespilot_leads',
-      'salespilot_followups',
-      'salespilot_communication_consents',
-      'salespilot_audit_events',
-      'salespilot_invitations'
-    ])
-    and c.relrowsecurity;
+  );
 $$;
 
 revoke all on function public.salespilot_health_check() from public;
