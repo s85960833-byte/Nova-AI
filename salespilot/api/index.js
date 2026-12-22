@@ -193,6 +193,45 @@ async function handle(req, res) {
     return send(res, 200, { removed: Array.isArray(data) && data.length === 1 });
   }
 
+  if (req.method === "GET" && action === "audit.list") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner", "admin", "manager"]);
+    const events = await rest(queryPath("salespilot_audit_events", {
+      select: "id,actor_id,entity_type,entity_id,action,metadata,created_at",
+      tenant_id: "eq." + tenantId,
+      order: "created_at.desc",
+      limit: "100"
+    }), session.accessToken);
+    return send(res, 200, { events: events || [] });
+  }
+
+  if (req.method === "GET" && action === "leads.export") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner", "admin"]);
+    const rows = await rest(queryPath("salespilot_leads", {
+      select: "full_name,email,phone,project_name,source,budget_min,budget_max,currency,property_type,timeline_days,stage,assigned_to,notes,created_at,updated_at",
+      tenant_id: "eq." + tenantId,
+      deleted_at: "is.null",
+      order: "created_at.desc",
+      limit: "5000"
+    }), session.accessToken);
+
+    const columns = ["full_name","email","phone","project_name","source","budget_min","budget_max","currency","property_type","timeline_days","stage","assigned_to","notes","created_at","updated_at"];
+    const csvCell = value => {
+      let text = value === null || value === undefined ? "" : String(value);
+      if (typeof value === "string" && /^[\\t\\r\\n ]*[=+@-]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    };
+    const csv = [columns.map(csvCell).join(","), ...(rows || []).map(row => columns.map(key => csvCell(row[key])).join(","))].join("\\r\\n");
+    res.statusCode = 200;
+    res.setHeader("Content-Type", "text/csv; charset=utf-8");
+    res.setHeader("Content-Disposition", 'attachment; filename="salespilot-leads.csv"');
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.end("\\uFEFF" + csv);
+    return;
+  }
+
   if (action.startsWith("consents.")) {
     const tenantId = url.searchParams.get("tenant_id");
     const membership = await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
