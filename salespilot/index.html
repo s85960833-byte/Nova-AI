@@ -23,7 +23,7 @@
 <footer class="foot">Private workspace · Company data is isolated by database access policies · Customer communication requires recorded consent and human approval.</footer>
 </div>
 <script>
-const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:"login",recoveryToken:null,inviteToken:new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
+const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:"login",recoveryToken:null,inviteToken:new URLSearchParams(location.search).get("invite")||new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
 const $=id=>document.getElementById(id);
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function params(obj){const p=new URLSearchParams();for(const [k,v] of Object.entries(obj||{}))if(v!==undefined&&v!==null&&v!=="")p.set(k,v);return p.toString();}
@@ -53,7 +53,7 @@ function renderAuth(){
  $("authForm").onsubmit=async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;showError("authError","");
    try{
      const body={email:$("email").value};
-     if(mode==="signup"){body.password=$("password").value;body.full_name=$("fullName").value;await api("auth.signup","POST",body);$("authError").className="success small";showError("authError","Account request received. Confirm the email, then sign in.");}
+     if(mode==="signup"){body.password=$("password").value;body.full_name=$("fullName").value;if(state.inviteToken)body.invite_token=state.inviteToken;await api("auth.signup","POST",body);$("authError").className="success small";showError("authError","Account request received. Confirm the email, then sign in.");}
      else if(mode==="recover"){await api("auth.recover","POST",body);$("authError").className="success small";showError("authError","If the account exists, recovery instructions will be sent.");}
      else{body.password=$("password").value;await api("auth.login","POST",body);await loadSession();}
    }catch(err){showError("authError",err.message);}finally{btn.disabled=false;}
@@ -171,19 +171,32 @@ async function loadDashboard(){
 }
 async function signOut(){try{await api("auth.logout","POST",{});}finally{state.user=null;state.workspaces=[];state.leads=[];state.followups=[];state.tenantId=null;renderAuth();}}
 (async()=>{
- const recovery=new URLSearchParams(location.hash.replace(/^#/,""));
- if(recovery.get("type")==="recovery" && recovery.get("access_token")){
-   state.recoveryToken=recovery.get("access_token");
+ const authFragment=new URLSearchParams(location.hash.replace(/^#/,""));
+ if(authFragment.get("type")==="recovery" && authFragment.get("access_token")){
+   state.recoveryToken=authFragment.get("access_token");
    history.replaceState(null,"",location.pathname+"?recover=1");
    renderPasswordReset();
    return;
  }
- if(location.search.includes("recover=1")){
-   state.mode="login";
-   state.loginNotice="The recovery link was opened without a valid reset token. Request a new recovery email.";
+ try{
+   await api("health");
+   if(authFragment.get("type")==="signup" && authFragment.get("access_token") && authFragment.get("refresh_token")){
+     await api("auth.session.create","POST",{
+       access_token:authFragment.get("access_token"),
+       refresh_token:authFragment.get("refresh_token"),
+       expires_in:authFragment.get("expires_in")
+     });
+     history.replaceState(null,"",location.pathname+location.search);
+   } else if(location.search.includes("recover=1")){
+     state.mode="login";
+     state.loginNotice="The recovery link was opened without a valid reset token. Request a new recovery email.";
+     renderAuth();
+     return;
+   }
+   await loadSession();
+ }catch(err){
+   $("root").innerHTML='<section class="panel"><h2>SalesPilot setup incomplete</h2><p class="error">'+esc(err.message||"The secure backend is not configured yet.")+'</p></section>';
  }
- try{await api("health");await loadSession();}
- catch(err){$("root").innerHTML='<section class="panel"><h2>SalesPilot setup incomplete</h2><p class="error">The secure backend is not configured yet. Please try again later.</p></section>';}
 })();
 </script>
 </body></html>
