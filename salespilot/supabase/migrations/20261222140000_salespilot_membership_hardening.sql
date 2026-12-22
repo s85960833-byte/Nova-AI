@@ -11,6 +11,7 @@ for delete to authenticated
 using (
   user_id <> (select auth.uid())
   and role <> 'owner'
+  and (role <> 'admin' or salespilot_private.has_role(tenant_id, array['owner']))
   and salespilot_private.has_role(tenant_id, array['owner','admin'])
 );
 
@@ -33,7 +34,7 @@ begin
   if v_actor_id is null then
     raise exception 'authentication required' using errcode = '42501';
   end if;
-  if p_role not in ('owner','admin','manager','agent','read_only') then
+  if p_user_id is null or p_role is null or p_role not in ('owner','admin','manager','agent','read_only') then
     raise exception 'invalid member role' using errcode = '22023';
   end if;
 
@@ -65,7 +66,7 @@ begin
 
   if v_actor_role = 'admin' and
      (p_role in ('owner','admin') or v_current_role = 'owner' or p_user_id = v_actor_id) then
-    raise exception 'admins cannot change owner or admin privileges or their own role' using errcode = '42501';
+    raise exception 'admins cannot change owner/admin roles or their own role' using errcode = '42501';
   end if;
 
   if v_current_role = 'owner' and p_role <> 'owner' then
