@@ -78,7 +78,19 @@ global.fetch = async (input, init = {}) => {
       stage: "new",
       priority_score: 55,
       score_reasons: [],
-      notes: ""
+      notes: "=2+2"
+    }]);
+  }
+
+  if (url.pathname === "/rest/v1/salespilot_communication_consents") {
+    if (init.method === "POST") return json([{ ...JSON.parse(init.body), id: "a96d6372-cea1-428c-c267-4321be5f6789", recorded_at: "2026-01-01T00:00:00Z" }], 201);
+    return json([]);
+  }
+
+  if (url.pathname === "/rest/v1/salespilot_audit_events") {
+    return json([{
+      id: 1, actor_id: USER_ID, entity_type: "lead", entity_id: LEAD_ID,
+      action: "insert", metadata: { stage: "new" }, created_at: "2026-01-01T00:00:00Z"
     }]);
   }
 
@@ -102,7 +114,10 @@ async function request(path, { method = "GET", body, headers = {} } = {}) {
     headers: h,
     body: body === undefined ? undefined : (typeof body === "string" ? body : JSON.stringify(body))
   });
-  return { response, data: await response.json().catch(() => null) };
+  const text = await response.text();
+  let data = null;
+  try { data = JSON.parse(text); } catch {}
+  return { response, data, text };
 }
 
 test.before(async () => {
@@ -209,6 +224,47 @@ test("follow-up completion is scoped to the active workspace", async () => {
   assert.equal(data.followup.id, FOLLOWUP_ID);
   assert.equal(data.followup.status, "completed");
   assert.ok(data.followup.completed_at);
+});
+
+test("granted communication consent requires evidence before database write", async () => {
+  const { response, data } = await request("/api?action=consents.record&tenant_id=" + TENANT_ID, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { lead_id: LEAD_ID, channel: "email", consent_status: "granted", purpose: "Property updates", evidence_reference: "" }
+  });
+  assert.equal(response.status, 400);
+  assert.match(data.error, /evidence/i);
+});
+
+test("consent recording stores the authenticated actor and tenant", async () => {
+  const { response, data } = await request("/api?action=consents.record&tenant_id=" + TENANT_ID, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { lead_id: LEAD_ID, channel: "whatsapp", consent_status: "granted", purpose: "Project availability updates", evidence_reference: "form record #123" }
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.consent.tenant_id, TENANT_ID);
+  assert.equal(data.consent.recorded_by, USER_ID);
+  assert.equal(data.consent.evidence_reference, "form record #123");
+});
+
+test("audit events are tenant-scoped and returned to an authorized manager", async () => {
+  const { response, data } = await request("/api?action=audit.list&tenant_id=" + TENANT_ID, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.events.length, 1);
+  assert.equal(data.events[0].entity_id, LEAD_ID);
+});
+
+test("CSV export is role-protected and neutralizes spreadsheet formulas", async () => {
+  const { response, text } = await request("/api?action=leads.export&tenant_id=" + TENANT_ID, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /text\/csv/i);
+  assert.match(response.headers.get("cache-control"), /no-store/i);
+  assert.match(text, /' =2\+2|\'=2\+2/);
 });
 
 test("invalid non-object JSON bodies are rejected", async () => {
