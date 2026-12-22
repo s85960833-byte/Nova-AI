@@ -216,6 +216,23 @@ $$;
 revoke all on function salespilot_private.prevent_followup_reparenting() from public, anon, authenticated;
 grant execute on function salespilot_private.prevent_followup_reparenting() to authenticated;
 
+create or replace function salespilot_private.mark_tenant_purge()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  perform set_config('salespilot.tenant_delete', 'on', true);
+  return old;
+end;
+$;
+revoke all on function salespilot_private.mark_tenant_purge() from public, anon;
+grant execute on function salespilot_private.mark_tenant_purge() to authenticated;
+
+create trigger salespilot_tenants_mark_purge before delete on public.salespilot_tenants
+for each row execute function salespilot_private.mark_tenant_purge();
+
 create trigger salespilot_tenants_touch_updated_at before update on public.salespilot_tenants
 for each row execute function salespilot_private.touch_updated_at();
 create trigger salespilot_leads_touch_updated_at before update on public.salespilot_leads
@@ -237,6 +254,10 @@ declare
   v_lead_id uuid;
   v_action text := lower(tg_op);
 begin
+  if current_setting('salespilot.tenant_delete', true) = 'on' then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
   if tg_op = 'DELETE' then
     v_tenant_id := old.tenant_id;
     v_lead_id := old.id;
@@ -275,6 +296,10 @@ declare
   v_tenant_id uuid;
   v_followup_id uuid;
 begin
+  if current_setting('salespilot.tenant_delete', true) = 'on' then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
   if tg_op = 'DELETE' then
     v_tenant_id := old.tenant_id;
     v_followup_id := old.id;
@@ -310,6 +335,9 @@ security definer
 set search_path = ''
 as $$
 begin
+  if current_setting('salespilot.tenant_delete', true) = 'on' then
+    return new;
+  end if;
   insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, entity_id, action, metadata)
   values (
     new.tenant_id,
