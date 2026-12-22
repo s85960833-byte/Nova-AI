@@ -7,6 +7,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 - Email/password account creation and sign-in through Supabase Auth.
 - HTTP-only, secure, same-site session cookie; refresh token is not exposed to browser JavaScript.
 - Company workspace creation with an atomic owner membership operation.
+- One-time, email-bound team invitations with a seven-day expiry and verified-email acceptance.
 - Tenant-scoped leads, editable pipeline stages, archive (soft delete), follow-up scheduling, and lead audit events.
 - PostgreSQL Row Level Security policies for company isolation and role-based access.
 - Input validation, same-origin checks for mutations, no-store API responses, and security response headers.
@@ -15,7 +16,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 
 ## Database setup
 
-Apply the migration in `supabase/migrations/20261222120000_salespilot_core.sql` only to a dedicated SalesPilot Supabase project. Do not apply it to OpsPilot or any database containing another product's records.
+Apply both ordered migrations in `supabase/migrations/` only to a dedicated SalesPilot Supabase project: `20261222120000_salespilot_core.sql` followed by `20261222130000_salespilot_invitations.sql`. Do not apply it to OpsPilot or any database containing another product's records.
 
 The migration creates private helper functions outside the exposed API schema, an atomic tenant bootstrap RPC, tenant-specific tables, indexes, audit triggers, and RLS policies. Do not turn off RLS to resolve an access error.
 
@@ -25,8 +26,9 @@ Set these in the SalesPilot Vercel project for Preview and Production:
 
 - `SUPABASE_URL` — dedicated SalesPilot project's API URL.
 - `SUPABASE_PUBLISHABLE_KEY` — that project's publishable key (never a secret/service-role key).
+- `SALES_PILOT_APP_URL` — the exact HTTPS production origin used to generate invitation links.
 
-The app does not require or accept a service-role key. Never commit environment values to GitHub or paste secret keys into chat.
+The app does not require or accept a service-role key. Invitation tokens are stored only as SHA-256 hashes and are accepted only by the invited, email-verified account. Never commit environment values to GitHub or paste secret keys into chat.
 
 Supabase Auth email verification must be enabled and its SMTP/delivery configuration verified before inviting customer users. Configure the production Site URL and allowed redirect URLs to the SalesPilot Vercel domain.
 
@@ -50,7 +52,7 @@ This branch is a development build, not an approved production release. Before c
 1. Choose and configure a dedicated SalesPilot Supabase project, apply the migration, and verify database access.
 2. Configure Vercel environment variables and production Auth email delivery.
 3. Run the database/RLS test suite against the target project and confirm cross-tenant isolation with at least two independent test accounts.
-4. Complete secure team invitations, account recovery, role management, rate limiting, data export/deletion, retention policy and privacy notices.
+4. Complete account recovery, role management, rate limiting, data export/deletion, retention policy and privacy notices.
 5. Implement and test the requested Gmail/Outlook and CRM connectors with least-privilege OAuth scopes, encrypted token storage, consent and human approval.
 6. Add end-to-end browser tests, dependency/security checks, monitoring, backup/restore validation and a documented incident process.
 7. Verify all checks against the exact production commit and domain before customer handoff.
