@@ -67,7 +67,7 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $$
   select jsonb_build_object(
     'healthy',
     count(*) = 7,
@@ -87,7 +87,7 @@ as $
       'salespilot_invitations'
     ])
     and c.relrowsecurity;
-$;
+$$;
 
 revoke all on function public.salespilot_health_check() from public;
 grant execute on function public.salespilot_health_check() to anon, authenticated;
