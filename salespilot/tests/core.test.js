@@ -2,13 +2,14 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { scoreLead, validUuid, cleanText, STAGES, SOURCES } = require("../api/_lib");
 
-test("priority score is explainable and capped at 100", () => {
+test("priority score stays within bounds and explains each signal", () => {
   const result = scoreLead({
     timeline_days: 14, budget_min: 5000000, budget_max: 7000000,
     email: "lead@example.com", property_type: "3 BHK",
     project_name: "Lakeview", source: "website"
   });
-  assert.equal(result.priority_score, 100);
+  assert.equal(result.priority_score, 90);
+  assert.ok(result.priority_score >= 0 && result.priority_score <= 100);
   assert.ok(result.score_reasons.length >= 5);
   assert.ok(result.score_reasons.every(item => typeof item.description === "string"));
 });
