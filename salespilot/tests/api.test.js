@@ -63,7 +63,7 @@ global.fetch = async (input, init = {}) => {
   if (url.pathname === "/rest/v1/rpc/salespilot_delete_tenant") return json(true);
 
   if (url.pathname === "/rest/v1/rpc/salespilot_health_check") {
-    return json({ healthy: true, schema_version: 6 });
+    return json({ healthy: true, schema_version: 7 });
   }
 
   if (url.pathname === "/rest/v1/rpc/salespilot_list_members") {
@@ -71,6 +71,9 @@ global.fetch = async (input, init = {}) => {
       user_id: USER_ID, email: "owner@example.com", full_name: "Workspace Owner",
       role: "owner", joined_at: "2026-01-01T00:00:00Z"
     }]);
+  }
+  if (url.pathname === "/rest/v1/rpc/salespilot_list_assignable_members") {
+    return json([{ user_id: USER_ID, full_name: "Workspace Owner", role: "owner" }]);
   }
 
   if (url.pathname === "/rest/v1/salespilot_memberships") {
@@ -86,6 +89,7 @@ global.fetch = async (input, init = {}) => {
       }]);
     }
     if (tenantFilter === "eq." + TENANT_ID) {
+      if (userFilter && userFilter !== "eq." + USER_ID) return json([]);
       return json([{
         tenant_id: TENANT_ID,
         role: "owner",
@@ -192,7 +196,7 @@ test("health route verifies the expected database schema using a publishable key
   try {
     const { response, data } = await request("/api?action=health");
     assert.equal(response.status, 200);
-    assert.deepEqual(data, { ok: true, service: "salespilot-api", schema_version: 6 });
+    assert.deepEqual(data, { ok: true, service: "salespilot-api", schema_version: 7 });
     assert.equal(healthHeaders.Authorization, undefined);
     assert.equal(healthHeaders.apikey, process.env.SUPABASE_PUBLISHABLE_KEY);
     assert.match(response.headers.get("cache-control"), /no-store/);
@@ -330,6 +334,40 @@ test("member directory returns authorized tenant members with display labels", a
   assert.equal(data.members[0].email, "owner@example.com");
   assert.equal(data.members[0].full_name, "Workspace Owner");
   assert.equal(data.members[0].role, "owner");
+});
+
+test("assignable member directory returns only minimal same-workspace labels", async () => {
+  const { response, data } = await request("/api?action=members.assignable&tenant_id=" + TENANT_ID, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(data.members, [{ user_id: USER_ID, full_name: "Workspace Owner", role: "owner" }]);
+});
+
+test("lead assignment accepts a workspace member and rejects a different-tenant or unknown user", async () => {
+  const valid = await request("/api?action=leads.update&tenant_id=" + TENANT_ID, {
+    method: "PATCH",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { id: LEAD_ID, assigned_to: USER_ID }
+  });
+  assert.equal(valid.response.status, 200);
+  assert.equal(valid.data.lead.assigned_to, USER_ID);
+
+  const invalid = await request("/api?action=leads.update&tenant_id=" + TENANT_ID, {
+    method: "PATCH",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { id: LEAD_ID, assigned_to: OTHER_USER_ID }
+  });
+  assert.equal(invalid.response.status, 400);
+  assert.match(invalid.data.error, /not a member/i);
+
+  const cleared = await request("/api?action=leads.update&tenant_id=" + TENANT_ID, {
+    method: "PATCH",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { id: LEAD_ID, assigned_to: null }
+  });
+  assert.equal(cleared.response.status, 200);
+  assert.equal(cleared.data.lead.assigned_to, null);
 });
 
 test("tenant guard blocks access to another company's leads", async () => {
