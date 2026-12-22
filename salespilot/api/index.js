@@ -50,7 +50,7 @@ async function handle(req, res) {
         method: "POST",
         headers: {
           apikey: key,
-          Authorization: "Bearer " + key,
+          ...(!key.startsWith("sb_publishable_") ? { Authorization: "Bearer " + key } : {}),
           "Content-Type": "application/json"
         },
         body: "{}"
