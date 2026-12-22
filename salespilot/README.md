@@ -1,22 +1,58 @@
-# SalesPilot — standalone prototype
+# SalesPilot — secure multi-tenant workspace
 
-This folder is an isolated, non-production prototype for the India-first AI Sales Employee concept discussed for real-estate teams.
+SalesPilot is an India-first real-estate sales workspace. The production build is isolated on the `salespilot-production-build` branch and does not change the repository's `main` branch or the separate OpsPilot deployment.
 
-## Current scope
-- Lead inbox with sample-only records
-- Explainable lead-priority signals (interest, budget, timeline, response)
-- Lead detail and notes
-- Manual follow-up scheduling
-- Human approval boundary for any customer-facing action
+## Implemented in this branch
 
-## Safety and release boundary
-- This is a browser-only prototype; it has no backend, authentication, tenant isolation, database, or messaging integration.
-- All records are illustrative. Do not enter real customer or personal data.
-- No email, WhatsApp, calls, or automated customer contact are sent.
-- Do not describe this prototype as production-ready or onboard paying customers on its basis.
+- Email/password account creation and sign-in through Supabase Auth.
+- HTTP-only, secure, same-site session cookie; refresh token is not exposed to browser JavaScript.
+- Company workspace creation with an atomic owner membership operation.
+- Tenant-scoped leads, editable pipeline stages, archive (soft delete), follow-up scheduling, and lead audit events.
+- PostgreSQL Row Level Security policies for company isolation and role-based access.
+- Input validation, same-origin checks for mutations, no-store API responses, and security response headers.
+- Transparent rule-based priority signals. This is not represented as an AI prediction.
+- No automatic email, WhatsApp, or phone contact. Customer communication remains disabled until consent, approval, and provider integration are implemented and tested.
 
-## Open the prototype
-Open `index.html` in a modern browser. Data is in-memory for the current page session and resets on refresh.
+## Database setup
 
-## Production gates
-A production release needs a secure multi-tenant backend, authenticated roles, consent and communication preferences, validated integrations, durable audit events, retention/deletion controls, monitoring, automated tests, and a security/privacy review.
+Apply the migration in `supabase/migrations/20261222120000_salespilot_core.sql` only to a dedicated SalesPilot Supabase project. Do not apply it to OpsPilot or any database containing another product's records.
+
+The migration creates private helper functions outside the exposed API schema, an atomic tenant bootstrap RPC, tenant-specific tables, indexes, audit triggers, and RLS policies. Do not turn off RLS to resolve an access error.
+
+## Vercel environment variables
+
+Set these in the SalesPilot Vercel project for Preview and Production:
+
+- `SUPABASE_URL` — dedicated SalesPilot project's API URL.
+- `SUPABASE_PUBLISHABLE_KEY` — that project's publishable key (never a secret/service-role key).
+
+The app does not require or accept a service-role key. Never commit environment values to GitHub or paste secret keys into chat.
+
+Supabase Auth email verification must be enabled and its SMTP/delivery configuration verified before inviting customer users. Configure the production Site URL and allowed redirect URLs to the SalesPilot Vercel domain.
+
+## Local checks
+
+Run:
+
+```sh
+cd salespilot
+npm test
+node --check api/index.js
+node --check api/_lib.js
+```
+
+The smoke test at repository root checks that the production UI does not contain sample customer records.
+
+## Not yet release-approved
+
+This branch is a development build, not an approved production release. Before customer data or paid pilots:
+
+1. Choose and configure a dedicated SalesPilot Supabase project, apply the migration, and verify database access.
+2. Configure Vercel environment variables and production Auth email delivery.
+3. Run the database/RLS test suite against the target project and confirm cross-tenant isolation with at least two independent test accounts.
+4. Complete secure team invitations, account recovery, role management, rate limiting, data export/deletion, retention policy and privacy notices.
+5. Implement and test the requested Gmail/Outlook and CRM connectors with least-privilege OAuth scopes, encrypted token storage, consent and human approval.
+6. Add end-to-end browser tests, dependency/security checks, monitoring, backup/restore validation and a documented incident process.
+7. Verify all checks against the exact production commit and domain before customer handoff.
+
+Do not load real customer data, send outbound communications, or represent this branch as production-ready until all gates pass.
