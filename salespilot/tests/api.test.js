@@ -86,7 +86,7 @@ global.fetch = async (input, init = {}) => {
 };
 
 async function request(path, { method = "GET", body, headers = {} } = {}) {
-  const h = { ...headers, Host: serverHost };
+  const h = { ...headers };
   if (body !== undefined && !Object.keys(h).some(k => k.toLowerCase() === "content-type")) {
     h["Content-Type"] = "application/json";
   }
