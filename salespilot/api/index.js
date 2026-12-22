@@ -135,10 +135,22 @@ async function handle(req, res) {
     if (!verify.ok) return send(res, 401, { error: "The sign-in confirmation has expired. Please sign in again." });
     const verifiedUser = await verify.json();
     if (!verifiedUser.email_confirmed_at) return send(res, 403, { error: "Confirm your email address before continuing." });
+    const refreshed = await supabaseAuth("/auth/v1/token?grant_type=refresh_token", {
+      refresh_token: refreshToken
+    });
+    if (!refreshed.access_token || !refreshed.refresh_token) {
+      return send(res, 401, { error: "The sign-in confirmation could not be renewed. Please sign in again." });
+    }
+    const refreshedResponse = await fetch(url + "/auth/v1/user", {
+      headers: { apikey: key, Authorization: "Bearer " + refreshed.access_token }
+    });
+    if (!refreshedResponse.ok) return send(res, 401, { error: "The sign-in confirmation is invalid. Please sign in again." });
+    const refreshedUser = await refreshedResponse.json();
+    if (verifiedUser.id !== refreshedUser.id) return send(res, 401, { error: "The sign-in confirmation tokens do not match." });
     setSessionCookie(res, {
-      access_token: accessToken,
-      refresh_token: refreshToken,
-      expires_at: Date.now() + Math.min(3600, Math.max(60, Number(body.expires_in) || 3600)) * 1000
+      access_token: refreshed.access_token,
+      refresh_token: refreshed.refresh_token,
+      expires_at: Date.now() + (Number(refreshed.expires_in || 3600) * 1000)
     });
     return send(res, 200, { ok: true });
   }
@@ -173,22 +185,6 @@ async function handle(req, res) {
 
   const session = await currentSession(req, res);
   if (!session) return send(res, 401, { error: "Please sign in to continue." });
-
-  if (req.method === "POST" && action === "auth.password_update") {
-    const body = await readBody(req);
-    const password = typeof body.password === "string" ? body.password : "";
-    if (password.length < 12 || password.length > 128) {
-      return send(res, 400, { error: "Use a new password between 12 and 128 characters." });
-    }
-    const { url, key } = config();
-    const response = await fetch(url + "/auth/v1/user", {
-      method: "PUT",
-      headers: { apikey: key, Authorization: "Bearer " + session.accessToken, "Content-Type": "application/json" },
-      body: JSON.stringify({ password })
-    });
-    if (!response.ok) return send(res, 400, { error: "Password could not be updated. Request a fresh recovery link." });
-    return send(res, 200, { ok: true });
-  }
 
   if (req.method === "GET" && action === "session") {
     const rows = await rest(queryPath("salespilot_memberships", {
