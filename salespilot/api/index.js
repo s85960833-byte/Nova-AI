@@ -1,3 +1,4 @@
+const crypto = require("node:crypto");
 const {
   STAGES, SOURCES, config, send, readBody, setSessionCookie, clearSessionCookie,
   supabaseAuth, rest, currentSession, checkSameOrigin, validUuid, cleanText, scoreLead
@@ -97,6 +98,61 @@ async function handle(req, res) {
       method: "POST", body: { p_name: name }, prefer: "return=representation"
     });
     return send(res, 201, { tenant_id: result });
+  }
+
+  if (req.method === "POST" && action === "tenant.invite") {
+    const body = await readBody(req);
+    const tenantId = url.searchParams.get("tenant_id");
+    const membership = await requireTenantRole(session, tenantId, ["owner", "admin"]);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const role = typeof body.role === "string" ? body.role : "";
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+      return send(res, 400, { error: "Enter a valid invitation email address." });
+    }
+    if (!["admin", "manager", "agent", "read_only"].includes(role)) {
+      return send(res, 400, { error: "Choose a valid team role." });
+    }
+    if (membership.role !== "owner" && role === "admin") {
+      return send(res, 403, { error: "Only the company owner can invite an admin." });
+    }
+    const appUrl = process.env.SALES_PILOT_APP_URL;
+    if (!appUrl) return send(res, 503, { error: "Invitation links are not configured for this deployment." });
+    let origin;
+    try {
+      const parsed = new URL(appUrl);
+      if (parsed.protocol !== "https:") throw new Error("HTTPS required");
+      origin = parsed.origin;
+    } catch {
+      return send(res, 503, { error: "Invitation link configuration is invalid." });
+    }
+    const token = crypto.randomBytes(32).toString("hex");
+    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await rest("salespilot_invitations", session.accessToken, {
+      method: "POST",
+      body: {
+        tenant_id: tenantId, invited_email: email, role,
+        token_hash: tokenHash, invited_by: session.user.id, expires_at: expiresAt
+      },
+      prefer: "return=minimal"
+    });
+    return send(res, 201, {
+      invitation_url: origin + "/#invite=" + token,
+      expires_at: expiresAt,
+      email
+    });
+  }
+
+  if (req.method === "POST" && action === "invitation.accept") {
+    const body = await readBody(req);
+    if (typeof body.token !== "string" || !/^[0-9a-f]{64}$/.test(body.token)) {
+      return send(res, 400, { error: "Invitation link is invalid." });
+    }
+    const tokenHash = crypto.createHash("sha256").update(body.token).digest("hex");
+    const tenantId = await rest("rpc/salespilot_accept_invitation", session.accessToken, {
+      method: "POST", body: { p_token_hash: tokenHash }
+    });
+    return send(res, 200, { accepted: true, tenant_id: tenantId });
   }
 
   if (action.startsWith("leads.")) {
