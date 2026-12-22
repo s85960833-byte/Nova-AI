@@ -14,7 +14,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 - Permanent lead deletion and owner-only workspace deletion with exact-name confirmation.
 - Tenant-scoped leads, editable pipeline stages, archive (soft delete), follow-up scheduling/completion/cancellation, and lead/follow-up audit events.
 - PostgreSQL Row Level Security policies for company isolation and role-based access.
-- Input validation, same-origin checks for mutations, no-store API responses, and security response headers.
+- Input validation, same-origin checks for mutations, no-store API responses, security response headers, and a DB/RLS readiness probe.
 - Transparent rule-based priority signals. This is not represented as an AI prediction.
 - No automatic email, WhatsApp, or phone contact. Customer communication remains disabled until consent, approval, and provider integration are implemented and tested.
 
