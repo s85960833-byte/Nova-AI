@@ -133,6 +133,8 @@ async function handle(req, res) {
       headers: { apikey: key, Authorization: "Bearer " + accessToken }
     });
     if (!verify.ok) return send(res, 401, { error: "The sign-in confirmation has expired. Please sign in again." });
+    const verifiedUser = await verify.json();
+    if (!verifiedUser.email_confirmed_at) return send(res, 403, { error: "Confirm your email address before continuing." });
     setSessionCookie(res, {
       access_token: accessToken,
       refresh_token: refreshToken,
@@ -147,6 +149,9 @@ async function handle(req, res) {
     const password = typeof body.password === "string" ? body.password : "";
     if (!email || !password || password.length > 128) return send(res, 400, { error: "Email and password are required." });
     const session = await supabaseAuth("/auth/v1/token?grant_type=password", { email, password });
+    if (!session.user || !session.user.email_confirmed_at) {
+      return send(res, 403, { error: "Confirm your email address before signing in." });
+    }
     setSessionCookie(res, {
       access_token: session.access_token,
       refresh_token: session.refresh_token,
