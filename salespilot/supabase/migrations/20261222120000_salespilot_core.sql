@@ -333,6 +333,41 @@ grant execute on function salespilot_private.audit_consent_change() to authentic
 create trigger salespilot_consents_audit after insert on public.salespilot_communication_consents
 for each row execute function salespilot_private.audit_consent_change();
 
+create or replace function public.salespilot_log_lead_export(
+  p_tenant_id uuid,
+  p_row_count integer
+)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_actor_id uuid := (select auth.uid());
+begin
+  if v_actor_id is null then
+    raise exception 'authentication required' using errcode = '42501';
+  end if;
+  if p_row_count is null or p_row_count < 0 or p_row_count > 10000 then
+    raise exception 'invalid export row count' using errcode = '22023';
+  end if;
+  if not salespilot_private.has_role(p_tenant_id, array['owner','admin']) then
+    raise exception 'owner or admin role required' using errcode = '42501';
+  end if;
+
+  insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, action, metadata)
+  values (
+    p_tenant_id,
+    v_actor_id,
+    'lead_export',
+    'exported',
+    jsonb_build_object('row_count', p_row_count)
+  );
+end;
+$;
+revoke all on function public.salespilot_log_lead_export(uuid, integer) from public, anon;
+grant execute on function public.salespilot_log_lead_export(uuid, integer) to authenticated;
+
 alter table public.salespilot_tenants enable row level security;
 alter table public.salespilot_memberships enable row level security;
 alter table public.salespilot_leads enable row level security;
