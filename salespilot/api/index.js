@@ -208,13 +208,31 @@ async function handle(req, res) {
   if (req.method === "GET" && action === "leads.export") {
     const tenantId = url.searchParams.get("tenant_id");
     await requireTenantRole(session, tenantId, ["owner", "admin"]);
-    const rows = await rest(queryPath("salespilot_leads", {
+    const exportParams = {
       select: "full_name,email,phone,project_name,source,budget_min,budget_max,currency,property_type,timeline_days,stage,assigned_to,notes,created_at,updated_at",
       tenant_id: "eq." + tenantId,
       deleted_at: "is.null",
       order: "created_at.desc",
-      limit: "5000"
-    }), session.accessToken);
+      limit: "1000"
+    };
+    const rows = [];
+    for (let start = 0; start < 10000; start += 1000) {
+      const batch = await rest(queryPath("salespilot_leads", exportParams), session.accessToken, {
+        range: { from: start, to: start + 999 }
+      });
+      if (Array.isArray(batch)) rows.push(...batch);
+      if (!Array.isArray(batch) || batch.length < 1000) break;
+    }
+    if (rows.length === 10000) {
+      const probe = await rest(queryPath("salespilot_leads", { ...exportParams, limit: "1" }), session.accessToken, {
+        range: { from: 10000, to: 10000 }
+      });
+      if (Array.isArray(probe) && probe.length) return send(res, 413, { error: "This workspace exceeds the 10,000-row export limit. Export smaller filtered batches." });
+    }
+    await rest("rpc/salespilot_log_lead_export", session.accessToken, {
+      method: "POST",
+      body: { p_tenant_id: tenantId, p_row_count: rows.length }
+    });
 
     const columns = ["full_name","email","phone","project_name","source","budget_min","budget_max","currency","property_type","timeline_days","stage","assigned_to","notes","created_at","updated_at"];
     const csvCell = value => {
