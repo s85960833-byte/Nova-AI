@@ -17,7 +17,7 @@ const readme = fs.readFileSync("salespilot/README.md", "utf8");
 for (const required of [
   "SalesPilot", "authForm", "Forgot password?", "renderPasswordReset", "Create your company workspace", "Lead pipeline",
   "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link", "Permanently delete", "Delete workspace and all data",
-  "Customer communication requires recorded consent and human approval"
+  "Record channel-specific consent and require human approval"
 ]) {
   assert.ok(ui.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
 }
