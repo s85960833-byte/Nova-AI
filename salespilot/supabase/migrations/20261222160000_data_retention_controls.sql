@@ -59,4 +59,37 @@ $$;
 revoke all on function public.salespilot_delete_tenant(uuid) from public, anon;
 grant execute on function public.salespilot_delete_tenant(uuid) to authenticated;
 
+-- Non-sensitive readiness probe: reports true only after all SalesPilot tables
+-- exist and have row-level security enabled. No business data is returned.
+create or replace function public.salespilot_health_check()
+returns jsonb
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select jsonb_build_object(
+    'healthy',
+    count(*) = 7,
+    'schema_version',
+    6
+  )
+  from pg_catalog.pg_class c
+  join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relname = any(array[
+      'salespilot_tenants',
+      'salespilot_memberships',
+      'salespilot_leads',
+      'salespilot_followups',
+      'salespilot_communication_consents',
+      'salespilot_audit_events',
+      'salespilot_invitations'
+    ])
+    and c.relrowsecurity;
+$;
+
+revoke all on function public.salespilot_health_check() from public;
+grant execute on function public.salespilot_health_check() to anon, authenticated;
+
 commit;
