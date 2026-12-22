@@ -20,6 +20,12 @@ test("score does not treat missing optional details as supplied", () => {
   assert.equal(result.score_reasons.length, 1);
 });
 
+test("a null buying timeline does not create an immediate-intent signal", () => {
+  const result = scoreLead({ project_name: "Demo", source: "manual", timeline_days: null });
+  assert.equal(result.priority_score, 30);
+  assert.equal(result.score_reasons.some(reason => reason.signal === "timeline"), false);
+});
+
 test("UUID validation rejects malformed identifiers", () => {
   assert.equal(validUuid("b41e1e2d-7f5c-4d47-8d12-987c6f0a1234"), true);
   assert.equal(validUuid("not-a-uuid"), false);
