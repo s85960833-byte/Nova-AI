@@ -6,7 +6,9 @@ This checklist must be completed against the exact commit and production domain 
 - [ ] Dedicated SalesPilot Supabase project selected; no OpsPilot database reuse.
 - [ ] Migration applied successfully to the dedicated project.
 - [ ] RLS is enabled on every SalesPilot table; private helper schema is not exposed through the Data API.
-- [ ] Two or more independent test tenants verified to be isolated for reads, inserts, updates, deletes, follow-ups, and consent records.
+- [ ] All three ordered SalesPilot migrations applied successfully.
+- [ ] Two or more independent test tenants verified to be isolated for reads, inserts, updates, deletes, follow-ups, invitations and consent records.
+- [ ] Member role changes cannot escalate an admin to owner or remove the final owner.
 - [ ] Database Auth user flow, email verification, recovery and session refresh tested.
 - [ ] Backups, retention, export and deletion procedures tested.
 - [ ] Supabase security, performance and health checks complete with all critical findings resolved.
