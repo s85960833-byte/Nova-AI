@@ -1,6 +1,6 @@
 const crypto = require("node:crypto");
 const {
-  STAGES, SOURCES, config, send, readBody, setSessionCookie, clearSessionCookie,
+  STAGES, SOURCES, config, appOrigin, send, readBody, setSessionCookie, clearSessionCookie,
   supabaseAuth, rest, currentSession, checkSameOrigin, validUuid, cleanText, scoreLead
 } = require("./_lib");
 
@@ -43,8 +43,27 @@ async function handle(req, res) {
   const url = new URL(req.url, "https://" + (req.headers.host || "localhost"));
   const action = url.searchParams.get("action") || "";
   if (req.method === "GET" && action === "health") {
-    try { config(); return send(res, 200, { ok: true, service: "salespilot-api" }); }
-    catch { return send(res, 503, { ok: false, service: "salespilot-api", configured: false }); }
+    try {
+      const { url, key } = config();
+      appOrigin();
+      const response = await fetch(url + "/rest/v1/rpc/salespilot_health_check", {
+        method: "POST",
+        headers: {
+          apikey: key,
+          Authorization: "Bearer " + key,
+          "Content-Type": "application/json"
+        },
+        body: "{}"
+      });
+      if (!response.ok) throw new Error("SalesPilot database readiness check failed.");
+      const status = await response.json();
+      if (!status || status.healthy !== true || Number(status.schema_version) !== 6) {
+        throw new Error("SalesPilot database migrations are incomplete.");
+      }
+      return send(res, 200, { ok: true, service: "salespilot-api", schema_version: 6 });
+    } catch {
+      return send(res, 503, { ok: false, service: "salespilot-api", ready: false });
+    }
   }
 
   if (req.method === "POST" && action === "auth.signup") {
@@ -59,9 +78,7 @@ async function handle(req, res) {
     }
     let redirectTo;
     try {
-      const parsed = new URL(process.env.SALES_PILOT_APP_URL);
-      if (parsed.protocol !== "https:") throw new Error("HTTPS required");
-      redirectTo = parsed.origin + (inviteToken ? "/?invite=" + encodeURIComponent(inviteToken) : "/");
+      redirectTo = appOrigin() + (inviteToken ? "/?invite=" + encodeURIComponent(inviteToken) : "/");
     } catch {
       return send(res, 503, { error: "Account verification is not configured for this deployment." });
     }
@@ -77,12 +94,9 @@ async function handle(req, res) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return send(res, 400, { error: "Enter a valid work email address." });
     }
-    const appUrl = process.env.SALES_PILOT_APP_URL;
     let recoveryUrl;
     try {
-      const parsed = new URL(appUrl);
-      if (parsed.protocol !== "https:") throw new Error("HTTPS required");
-      recoveryUrl = parsed.origin + "/?recover=1";
+      recoveryUrl = appOrigin() + "/?recover=1";
     } catch {
       return send(res, 503, { error: "Password recovery is not configured for this deployment." });
     }
@@ -241,13 +255,9 @@ async function handle(req, res) {
     if (membership.role !== "owner" && role === "admin") {
       return send(res, 403, { error: "Only the company owner can invite an admin." });
     }
-    const appUrl = process.env.SALES_PILOT_APP_URL;
-    if (!appUrl) return send(res, 503, { error: "Invitation links are not configured for this deployment." });
     let origin;
     try {
-      const parsed = new URL(appUrl);
-      if (parsed.protocol !== "https:") throw new Error("HTTPS required");
-      origin = parsed.origin;
+      origin = appOrigin();
     } catch {
       return send(res, 503, { error: "Invitation link configuration is invalid." });
     }
