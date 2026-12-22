@@ -25,18 +25,22 @@ function readBody(req, maxBytes = 20000) {
   return new Promise((resolve, reject) => {
     let data = "";
     let size = 0;
+    let tooLarge = false;
     req.on("data", chunk => {
       size += Buffer.byteLength(chunk);
       if (size > maxBytes) {
-        const err = new Error("Request body is too large.");
-        err.status = 413;
-        reject(err);
-        req.destroy();
+        tooLarge = true;
+        data = "";
         return;
       }
-      data += chunk;
+      if (!tooLarge) data += chunk;
     });
     req.on("end", () => {
+      if (tooLarge) {
+        const err = new Error("Request body is too large.");
+        err.status = 413;
+        return reject(err);
+      }
       if (!data) return resolve({});
       try { resolve(JSON.parse(data)); }
       catch {
@@ -119,14 +123,19 @@ async function currentSession(req, res) {
 
   let response = await verify(access);
   if (response.status === 401 || response.status === 403) {
-    const refreshed = await supabaseAuth("/auth/v1/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
-    access = refreshed.access_token;
-    setSessionCookie(res, {
-      access_token: refreshed.access_token,
-      refresh_token: refreshed.refresh_token,
-      expires_at: Date.now() + (Number(refreshed.expires_in || 3600) * 1000)
-    });
-    response = await verify(access);
+    try {
+      const refreshed = await supabaseAuth("/auth/v1/token?grant_type=refresh_token", { refresh_token: stored.refresh_token });
+      access = refreshed.access_token;
+      setSessionCookie(res, {
+        access_token: refreshed.access_token,
+        refresh_token: refreshed.refresh_token,
+        expires_at: Date.now() + (Number(refreshed.expires_in || 3600) * 1000)
+      });
+      response = await verify(access);
+    } catch {
+      clearSessionCookie(res);
+      return null;
+    }
   }
   if (!response.ok) {
     clearSessionCookie(res);
