@@ -20,7 +20,7 @@ for (const required of [
 for (const action of [
   "auth.signup", "auth.login", "auth.logout", "session", "tenant.create",
   "leads.list", "leads.create", "leads.update", "leads.delete",
-  "followups.list", "followups.create", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
+  "followups.list", "followups.create", "followups.update", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
 ]) {
   assert.ok(api.includes(action), `Missing API action: ${action}`);
 }
@@ -33,6 +33,7 @@ assert.match(migration, /salespilot_private\.is_member/);
 assert.match(migration, /salespilot_private\.has_role/);
 assert.match(migration, /salespilot_create_tenant/);
 assert.match(migration, /salespilot_leads_audit/);
+assert.match(migration, /salespilot_followups_audit/);
 assert.match(migration, /salespilot_granted_consent_requires_evidence/);
 assert.match(inviteMigration, /salespilot_accept_invitation/);
 assert.match(inviteMigration, /lower\(i\.invited_email\)/);
