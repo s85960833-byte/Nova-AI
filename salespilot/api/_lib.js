@@ -23,6 +23,18 @@ function config() {
   return { url: parsed.origin, key };
 }
 
+function appOrigin() {
+  let parsed;
+  try { parsed = new URL(process.env.SALES_PILOT_APP_URL); } catch { parsed = null; }
+  if (!parsed || parsed.protocol !== "https:" || parsed.username || parsed.password ||
+      parsed.pathname !== "/" || parsed.search || parsed.hash) {
+    const err = new Error("SalesPilot application origin is not configured safely.");
+    err.status = 503;
+    throw err;
+  }
+  return parsed.origin;
+}
+
 function send(res, status, payload) {
   res.statusCode = status;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -225,7 +237,7 @@ function scoreLead(lead) {
 }
 
 module.exports = {
-  SESSION_COOKIE, STAGES, SOURCES, config, send, readBody, setSessionCookie,
+  SESSION_COOKIE, STAGES, SOURCES, config, appOrigin, send, readBody, setSessionCookie,
   clearSessionCookie, supabaseAuth, rest, currentSession, checkSameOrigin,
   validUuid, cleanText, scoreLead
 };
