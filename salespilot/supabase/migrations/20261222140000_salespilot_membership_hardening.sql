@@ -37,11 +37,20 @@ begin
     raise exception 'invalid member role' using errcode = '22023';
   end if;
 
+  -- Serialize role changes within a workspace. This protects the last-owner
+  -- invariant even if two role changes arrive concurrently.
+  perform 1 from public.salespilot_tenants t
+  where t.id = p_tenant_id
+  for update;
+  if not found then
+    raise exception 'workspace not found' using errcode = 'P0002';
+  end if;
+
   select m.role into v_actor_role
   from public.salespilot_memberships m
   where m.tenant_id = p_tenant_id and m.user_id = v_actor_id;
 
-  if v_actor_role not in ('owner','admin') then
+  if v_actor_role is null or v_actor_role not in ('owner','admin') then
     raise exception 'only an owner or admin may manage member roles' using errcode = '42501';
   end if;
 
