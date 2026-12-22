@@ -193,6 +193,47 @@ async function handle(req, res) {
     return send(res, 200, { removed: Array.isArray(data) && data.length === 1 });
   }
 
+  if (action.startsWith("consents.")) {
+    const tenantId = url.searchParams.get("tenant_id");
+    const membership = await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
+    if (req.method === "GET" && action === "consents.list") {
+      const leadId = url.searchParams.get("lead_id");
+      if (leadId && !validUuid(leadId)) return send(res, 400, { error: "Invalid lead ID." });
+      const params = {
+        select: "id,lead_id,channel,consent_status,purpose,evidence_reference,recorded_at,recorded_by",
+        tenant_id: "eq." + tenantId,
+        order: "recorded_at.desc",
+        limit: "200"
+      };
+      if (leadId) params.lead_id = "eq." + leadId;
+      const records = await rest(queryPath("salespilot_communication_consents", params), session.accessToken);
+      return send(res, 200, { consents: records || [] });
+    }
+    if (req.method === "POST" && action === "consents.record") {
+      if (membership.role === "read_only") return send(res, 403, { error: "Read-only members cannot record consent." });
+      const body = await readBody(req);
+      const channel = body.channel;
+      const consentStatus = body.consent_status;
+      const purpose = cleanText(body.purpose, 300, true);
+      const evidence = cleanText(body.evidence_reference || "", 500);
+      if (!validUuid(body.lead_id) || !["email", "phone", "whatsapp"].includes(channel) ||
+          !["granted", "revoked"].includes(consentStatus) || !purpose || evidence === null ||
+          (consentStatus === "granted" && !evidence)) {
+        return send(res, 400, { error: "A lead, valid channel, purpose and evidence reference for granted consent are required." });
+      }
+      const records = await rest("salespilot_communication_consents", session.accessToken, {
+        method: "POST",
+        body: {
+          tenant_id: tenantId, lead_id: body.lead_id, channel,
+          consent_status: consentStatus, purpose, evidence_reference: evidence || null,
+          recorded_by: session.user.id
+        },
+        prefer: "return=representation"
+      });
+      return send(res, 201, { consent: Array.isArray(records) ? records[0] : records });
+    }
+  }
+
   if (action.startsWith("leads.")) {
     const tenantId = url.searchParams.get("tenant_id");
     const tenantRole = await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
