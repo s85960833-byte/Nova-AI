@@ -34,7 +34,8 @@ This checklist must be completed against the exact commit and production domain 
 
 ## Operations and handoff
 - [ ] Monitoring, alert routing, incident response and backup restoration tested.
-- [ ] Privacy notice, terms, data processing details, support route and customer onboarding guide published.
+- [ ] Privacy notice, terms, data processing details and support route published.
+- [ ] Review and approve the bilingual `CUSTOMER_QUICKSTART.md` for the exact pilot deployment.
 - [ ] A customer pilot is scoped, authorized and onboarded.
 - [ ] Production domain smoke test passes after deployment.
 - [ ] Final release review records the commit SHA, deployment ID, evidence and approver.
