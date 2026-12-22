@@ -5,3 +5,7 @@
 @media(max-width:420px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.panel{padding:13px}.grid2{grid-template-columns:1fr}}
 
 .zero-margin{margin:0}.compact-top{margin-top:9px}
+
+.button-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:#203651;font-weight:600;cursor:pointer}
+.primary-link{background:#315fa7;border-color:#5786ca}
+.button-link:hover{filter:brightness(1.12)}
