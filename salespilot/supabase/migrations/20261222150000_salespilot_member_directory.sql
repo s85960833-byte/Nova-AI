@@ -16,8 +16,8 @@ begin
   if (select auth.uid()) is null then
     raise exception 'authentication required' using errcode = '42501';
   end if;
-  if not salespilot_private.is_member(p_tenant_id) then
-    raise exception 'workspace membership required' using errcode = '42501';
+  if not salespilot_private.has_role(p_tenant_id, array['owner','admin']) then
+    raise exception 'workspace owner or admin role required' using errcode = '42501';
   end if;
 
   return query
