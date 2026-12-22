@@ -57,10 +57,10 @@ async function handle(req, res) {
       });
       if (!response.ok) throw new Error("SalesPilot database readiness check failed.");
       const status = await response.json();
-      if (!status || status.healthy !== true || Number(status.schema_version) !== 6) {
+      if (!status || status.healthy !== true || Number(status.schema_version) !== 7) {
         throw new Error("SalesPilot database migrations are incomplete.");
       }
-      return send(res, 200, { ok: true, service: "salespilot-api", schema_version: 6 });
+      return send(res, 200, { ok: true, service: "salespilot-api", schema_version: 7 });
     } catch {
       return send(res, 503, { ok: false, service: "salespilot-api", ready: false });
     }
@@ -291,6 +291,16 @@ async function handle(req, res) {
     return send(res, 200, { accepted: true, tenant_id: tenantId });
   }
 
+  if (req.method === "GET" && action === "members.assignable") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner", "admin", "manager"]);
+    const members = await rest("rpc/salespilot_list_assignable_members", session.accessToken, {
+      method: "POST",
+      body: { p_tenant_id: tenantId }
+    });
+    return send(res, 200, { members: members || [] });
+  }
+
   if (req.method === "GET" && action === "members.list") {
     const tenantId = url.searchParams.get("tenant_id");
     await requireTenantRole(session, tenantId, ["owner", "admin"]);
@@ -495,6 +505,22 @@ async function handle(req, res) {
       if (Object.prototype.hasOwnProperty.call(body, "stage")) {
         if (!STAGES.has(body.stage)) return send(res, 400, { error: "Invalid lead stage." });
         patch.stage = body.stage;
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "assigned_to")) {
+        if (!["owner", "admin", "manager"].includes(tenantRole.role)) {
+          return send(res, 403, { error: "Only owners, admins or managers can assign leads." });
+        }
+        const assignee = body.assigned_to === "" || body.assigned_to == null ? null : body.assigned_to;
+        if (assignee !== null) {
+          if (!validUuid(assignee)) return send(res, 400, { error: "Choose a valid team member." });
+          const membershipRows = await rest(queryPath("salespilot_memberships", {
+            select: "user_id", tenant_id: "eq." + tenantId, user_id: "eq." + assignee, limit: "1"
+          }), session.accessToken);
+          if (!Array.isArray(membershipRows) || !membershipRows.length) {
+            return send(res, 400, { error: "The selected person is not a member of this workspace." });
+          }
+        }
+        patch.assigned_to = assignee;
       }
       if (Object.prototype.hasOwnProperty.call(body, "email")) {
         const value = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
