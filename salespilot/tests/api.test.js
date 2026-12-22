@@ -28,10 +28,16 @@ global.fetch = async (input, init = {}) => {
   if (url.hostname !== "supabase.test") return nativeFetch(input, init);
 
   if (url.pathname === "/auth/v1/token") {
+    const credentials = JSON.parse(init.body || "{}");
     return json({
       access_token: "mock-access-token",
       refresh_token: "mock-refresh-token",
-      expires_in: 3600
+      expires_in: 3600,
+      user: {
+        id: USER_ID,
+        email: credentials.email || "owner@example.com",
+        email_confirmed_at: credentials.password === "unconfirmed-password" ? null : "2026-01-01T00:00:00Z"
+      }
     });
   }
 
@@ -186,6 +192,17 @@ test("login creates an HttpOnly Secure session cookie", async () => {
   assert.match(setCookie, /Secure/);
   assert.match(setCookie, /SameSite=Lax/);
   cookie = setCookie.split(";")[0];
+});
+
+test("unverified email accounts cannot establish a session", async () => {
+  const { response, data } = await request("/api?action=auth.login", {
+    method: "POST",
+    headers: { Origin: "https://" + serverHost },
+    body: { email: "unverified@example.com", password: "unconfirmed-password" }
+  });
+  assert.equal(response.status, 403);
+  assert.match(data.error, /confirm your email/i);
+  assert.equal(response.headers.get("set-cookie"), null);
 });
 
 test("password recovery uses a generic response and configured HTTPS redirect", async () => {
