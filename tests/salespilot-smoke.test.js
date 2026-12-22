@@ -2,6 +2,8 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("salespilot/index.html", "utf8");
+const app = fs.readFileSync("salespilot/app.js", "utf8");
+const css = fs.readFileSync("salespilot/styles.css", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
 const migration = fs.readFileSync("salespilot/supabase/migrations/20261222120000_salespilot_core.sql", "utf8");
@@ -16,7 +18,7 @@ for (const required of [
   "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link", "Permanently delete", "Delete workspace and all data",
   "Customer communication requires recorded consent and human approval"
 ]) {
-  assert.ok(html.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
+  assert.ok(app.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
 }
 
 for (const action of [
@@ -68,8 +70,14 @@ assert.match(deletionMigration, /salespilot_purge_lead/);
 assert.match(deletionMigration, /salespilot_delete_tenant/);
 assert.equal(deletionMigration.split("begin;").length - 1, 1);
 assert.equal(deletionMigration.split("commit;").length - 1, 1);
-assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
-assert.match(html, /does not send messages or contact customers automatically/i);
+assert.match(html, /<script src="\/app\.js" defer><\/script>/);
+assert.match(html, /<link rel="stylesheet" href="\/styles\.css">/);
+assert.doesNotMatch(html, /<script>|<style>|\son[a-z]+=/i);
+assert.doesNotMatch(html, /style="/i);
+assert.match(css, /\.zero-margin/);
+assert.match(css, /\.compact-top/);
+assert.doesNotMatch(app, /Aarav Mehta|Diya Sharma|Kabir Singh/);
+assert.match(app, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
 assert.match(readme, /Do not load real customer data/i);
 
