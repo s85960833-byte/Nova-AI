@@ -33,6 +33,7 @@ for (const action of [
 assert.match(lib, /HttpOnly; Secure; SameSite=Lax/);
 assert.match(lib, /__Host-salespilot_session/);
 assert.match(lib, /checkSameOrigin/);
+assert.match(lib, /function appOrigin\\(\\)/);
 assert.match(migration, /enable row level security/);
 assert.match(migration, /salespilot_private\.is_member/);
 assert.match(migration, /salespilot_private\.has_role/);
@@ -72,6 +73,9 @@ assert.equal(directoryMigration.split("begin;").length - 1, 1);
 assert.equal(directoryMigration.split("commit;").length - 1, 1);
 assert.match(deletionMigration, /salespilot_purge_lead/);
 assert.match(deletionMigration, /salespilot_delete_tenant/);
+assert.match(deletionMigration, /salespilot_health_check/);
+assert.match(deletionMigration, /relrowsecurity/);
+assert.match(deletionMigration, /grant execute on function public\\.salespilot_health_check\\(\\) to anon, authenticated/);
 assert.equal(deletionMigration.split("begin;").length - 1, 1);
 assert.equal(deletionMigration.split("commit;").length - 1, 1);
 assert.match(html, /<script src="\/app\.js" defer><\/script>/);
