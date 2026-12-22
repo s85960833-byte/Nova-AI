@@ -204,6 +204,27 @@ async function handle(req, res) {
     return send(res, 201, { tenant_id: result });
   }
 
+  if (req.method === "POST" && action === "tenant.delete") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner"]);
+    const body = await readBody(req);
+    const rows = await rest(queryPath("salespilot_tenants", {
+      select: "name",
+      id: "eq." + tenantId,
+      limit: "1"
+    }), session.accessToken);
+    const tenant = Array.isArray(rows) ? rows[0] : null;
+    const confirmation = typeof body.confirmation === "string" ? body.confirmation.trim() : "";
+    if (!tenant || confirmation !== tenant.name) {
+      return send(res, 400, { error: "Type the exact workspace name to confirm permanent deletion." });
+    }
+    const deleted = await rest("rpc/salespilot_delete_tenant", session.accessToken, {
+      method: "POST",
+      body: { p_tenant_id: tenantId }
+    });
+    return send(res, 200, { deleted: deleted === true });
+  }
+
   if (req.method === "POST" && action === "tenant.invite") {
     const body = await readBody(req);
     const tenantId = url.searchParams.get("tenant_id");
@@ -508,6 +529,17 @@ async function handle(req, res) {
         select: "id,full_name,email,phone,project_name,source,budget_min,budget_max,currency,property_type,timeline_days,stage,assigned_to,notes,priority_score,score_reasons,updated_at"
       }), session.accessToken, { method: "PATCH", body: patch, prefer: "return=representation" });
       return send(res, 200, { lead: Array.isArray(data) ? data[0] || null : data });
+    }
+
+    if (req.method === "POST" && action === "leads.purge") {
+      if (!["owner", "admin"].includes(tenantRole.role)) return send(res, 403, { error: "Only company owners or admins can permanently delete a lead." });
+      const body = await readBody(req);
+      if (!validUuid(body.id)) return send(res, 400, { error: "A valid lead ID is required." });
+      const deleted = await rest("rpc/salespilot_purge_lead", session.accessToken, {
+        method: "POST",
+        body: { p_tenant_id: tenantId, p_lead_id: body.id }
+      });
+      return send(res, 200, { purged: deleted === true });
     }
 
     if (req.method === "DELETE" && action === "leads.delete") {
