@@ -105,6 +105,9 @@ as $$
 declare
   v_action text := 'invited';
 begin
+  if current_setting('salespilot.tenant_delete', true) = 'on' then
+    return new;
+  end if;
   if tg_op = 'UPDATE' then
     v_action := case
       when old.accepted_at is null and new.accepted_at is not null then 'accepted'
