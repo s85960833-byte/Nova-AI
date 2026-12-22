@@ -7,6 +7,7 @@ const TENANT_ID = "b41e1e2d-7f5c-4d47-8d12-987c6f0a1234";
 const OTHER_TENANT_ID = "c52f2f3e-8a6d-4e58-9e23-098d7a1b2345";
 const USER_ID = "d63a304f-9b7e-4f69-af34-109e8b2c3456";
 const LEAD_ID = "e74b4150-ac8f-406a-b045-210f9c3d4567";
+const FOLLOWUP_ID = "f85c5261-bd90-417b-b156-3210ad4e5678";
 
 const nativeFetch = global.fetch;
 let server;
@@ -81,7 +82,13 @@ global.fetch = async (input, init = {}) => {
     }]);
   }
 
-  if (url.pathname === "/rest/v1/salespilot_followups") return json([]);
+  if (url.pathname === "/rest/v1/salespilot_followups") {
+    if (init.method === "PATCH") {
+      const body = JSON.parse(init.body);
+      return json([{ id: FOLLOWUP_ID, lead_id: LEAD_ID, title: "Confirm site visit", due_at: "2026-01-02T00:00:00Z", ...body }]);
+    }
+    return json([]);
+  }
   return json([]);
 };
 
@@ -190,6 +197,18 @@ test("lead creation validates data and assigns the authenticated tenant and acto
   assert.equal(createdLead.created_by, USER_ID);
   assert.equal(createdLead.updated_by, USER_ID);
   assert.equal(createdLead.source, "website");
+});
+
+test("follow-up completion is scoped to the active workspace", async () => {
+  const { response, data } = await request("/api?action=followups.update&tenant_id=" + TENANT_ID, {
+    method: "PATCH",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { id: FOLLOWUP_ID, status: "completed" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.followup.id, FOLLOWUP_ID);
+  assert.equal(data.followup.status, "completed");
+  assert.ok(data.followup.completed_at);
 });
 
 test("invalid non-object JSON bodies are rejected", async () => {
