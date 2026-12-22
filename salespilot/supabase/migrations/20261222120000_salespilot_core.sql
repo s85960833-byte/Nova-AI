@@ -303,6 +303,36 @@ grant execute on function salespilot_private.audit_followup_change() to authenti
 create trigger salespilot_followups_audit after insert or update or delete on public.salespilot_followups
 for each row execute function salespilot_private.audit_followup_change();
 
+create or replace function salespilot_private.audit_consent_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, entity_id, action, metadata)
+  values (
+    new.tenant_id,
+    (select auth.uid()),
+    'communication_consent',
+    new.id,
+    'recorded',
+    jsonb_build_object(
+      'lead_id', new.lead_id,
+      'channel', new.channel,
+      'consent_status', new.consent_status,
+      'purpose', new.purpose
+    )
+  );
+  return new;
+end;
+$;
+revoke all on function salespilot_private.audit_consent_change() from public, anon, authenticated;
+grant execute on function salespilot_private.audit_consent_change() to authenticated;
+
+create trigger salespilot_consents_audit after insert on public.salespilot_communication_consents
+for each row execute function salespilot_private.audit_consent_change();
+
 alter table public.salespilot_tenants enable row level security;
 alter table public.salespilot_memberships enable row level security;
 alter table public.salespilot_leads enable row level security;
