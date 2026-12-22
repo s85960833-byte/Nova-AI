@@ -78,13 +78,13 @@ assert.match(deletionMigration, /salespilot_delete_tenant/);
 assert.match(deletionMigration, /salespilot_health_check/);
 assert.match(deletionMigration, /relrowsecurity/);
 assert.match(deletionMigration, /grant execute on function public\.salespilot_health_check\(\) to anon, authenticated/);
-assert.equal(deletionMigration.split("$").length - 1, 6);
+assert.equal(deletionMigration.split(String.fromCharCode(36, 36)).length - 1, 6);
 assert.equal(deletionMigration.includes("as $" + String.fromCharCode(10)), false);
 assert.equal(deletionMigration.split("begin;").length - 1, 1);
 assert.equal(deletionMigration.split("commit;").length - 1, 1);
 for (const sql of [migration, inviteMigration, memberMigration, directoryMigration, deletionMigration]) {
-  assert.equal((sql.match(/\\$\\$/g) || []).length % 2, 0, "SQL dollar-quoted bodies must be balanced");
-  assert.doesNotMatch(sql, /\\bas \\$(?!\\$)/, "PL/pgSQL and SQL functions must use paired dollar quotes");
+  assert.equal(sql.split(String.fromCharCode(36, 36)).length % 2, 1, "SQL dollar-quoted bodies must be balanced");
+  assert.equal(sql.includes("as $" + String.fromCharCode(10)), false, "SQL functions must use paired dollar quotes");
 }
 
 assert.match(html, /<script src="\/app\.js" defer><\/script>/);
