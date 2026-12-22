@@ -74,7 +74,9 @@ create table public.salespilot_communication_consents (
   evidence_reference text check (evidence_reference is null or char_length(evidence_reference) <= 500),
   recorded_by uuid not null references auth.users(id) on delete restrict,
   recorded_at timestamptz not null default now(),
-  foreign key (tenant_id, lead_id) references public.salespilot_leads(tenant_id, id) on delete cascade
+  foreign key (tenant_id, lead_id) references public.salespilot_leads(tenant_id, id) on delete cascade,
+  constraint salespilot_granted_consent_requires_evidence
+    check (consent_status <> 'granted' or nullif(btrim(evidence_reference), '') is not null)
 );
 
 create table public.salespilot_audit_events (
