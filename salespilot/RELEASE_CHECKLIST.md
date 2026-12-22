@@ -9,7 +9,7 @@ This checklist must be completed against the exact commit and production domain 
 - [ ] All three ordered SalesPilot migrations applied successfully.
 - [ ] Two or more independent test tenants verified to be isolated for reads, inserts, updates, deletes, follow-ups, invitations and consent records.
 - [ ] Member role changes cannot escalate an admin to owner or remove the final owner.
-- [ ] Database Auth user flow, email verification, recovery and session refresh tested.
+- [ ] Database Auth user flow, email verification, recovery email delivery, reset-token validation and session refresh tested.
 - [ ] Backups, retention, export and deletion procedures tested.
 - [ ] Supabase security, performance and health checks complete with all critical findings resolved.
 
