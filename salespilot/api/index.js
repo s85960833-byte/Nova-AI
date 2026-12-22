@@ -1,0 +1,266 @@
+const {
+  STAGES, SOURCES, config, send, readBody, setSessionCookie, clearSessionCookie,
+  supabaseAuth, rest, currentSession, checkSameOrigin, validUuid, cleanText, scoreLead
+} = require("./_lib");
+
+function queryPath(table, params) {
+  const query = new URLSearchParams(params);
+  return table + "?" + query.toString();
+}
+
+async function requireTenantRole(session, tenantId, allowedRoles) {
+  if (!validUuid(tenantId)) {
+    const err = new Error("A valid company workspace is required.");
+    err.status = 400;
+    throw err;
+  }
+  const params = {
+    select: "tenant_id,role",
+    tenant_id: "eq." + tenantId,
+    user_id: "eq." + session.user.id,
+    limit: "1"
+  };
+  const rows = await rest(queryPath("salespilot_memberships", params), session.accessToken);
+  const membership = Array.isArray(rows) ? rows[0] : null;
+  if (!membership || !allowedRoles.includes(membership.role)) {
+    const err = new Error("You do not have permission to access this workspace.");
+    err.status = 403;
+    throw err;
+  }
+  return membership;
+}
+
+async function handle(req, res) {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  if (["POST", "PATCH", "DELETE"].includes(req.method) && !checkSameOrigin(req)) {
+    return send(res, 403, { error: "Request origin could not be verified." });
+  }
+
+  const url = new URL(req.url, "https://" + (req.headers.host || "localhost"));
+  const action = url.searchParams.get("action") || "";
+  if (req.method === "GET" && action === "health") {
+    try { config(); return send(res, 200, { ok: true, service: "salespilot-api" }); }
+    catch { return send(res, 503, { ok: false, service: "salespilot-api", configured: false }); }
+  }
+
+  if (req.method === "POST" && action === "auth.signup") {
+    const body = await readBody(req);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    const fullName = cleanText(body.full_name, 120, true);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 128 || !fullName) {
+      return send(res, 400, { error: "Enter a valid email, a password of at least 12 characters, and your name." });
+    }
+    await supabaseAuth("/auth/v1/signup", { email, password, data: { full_name: fullName } });
+    return send(res, 202, { ok: true, message: "Check your email to confirm the account, then sign in." });
+  }
+
+  if (req.method === "POST" && action === "auth.login") {
+    const body = await readBody(req);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!email || !password || password.length > 128) return send(res, 400, { error: "Email and password are required." });
+    const session = await supabaseAuth("/auth/v1/token?grant_type=password", { email, password });
+    setSessionCookie(res, {
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+      expires_at: Date.now() + (Number(session.expires_in || 3600) * 1000)
+    });
+    return send(res, 200, { ok: true });
+  }
+
+  if (req.method === "POST" && action === "auth.logout") {
+    clearSessionCookie(res);
+    return send(res, 200, { ok: true });
+  }
+
+  const session = await currentSession(req, res);
+  if (!session) return send(res, 401, { error: "Please sign in to continue." });
+
+  if (req.method === "GET" && action === "session") {
+    const rows = await rest(queryPath("salespilot_memberships", {
+      select: "tenant_id,role,tenant:salespilot_tenants(id,name)",
+      user_id: "eq." + session.user.id,
+      order: "joined_at.asc"
+    }), session.accessToken);
+    return send(res, 200, { user: { id: session.user.id, email: session.user.email }, workspaces: rows || [] });
+  }
+
+  if (req.method === "POST" && action === "tenant.create") {
+    const body = await readBody(req);
+    const name = cleanText(body.name, 120, true);
+    if (!name) return send(res, 400, { error: "Company name must be between 2 and 120 characters." });
+    const result = await rest("rpc/salespilot_create_tenant", session.accessToken, {
+      method: "POST", body: { p_name: name }, prefer: "return=representation"
+    });
+    return send(res, 201, { tenant_id: result });
+  }
+
+  if (action.startsWith("leads.")) {
+    const tenantId = url.searchParams.get("tenant_id");
+    const tenantRole = await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
+
+    if (req.method === "GET" && action === "leads.list") {
+      const params = {
+        select: "id,full_name,email,phone,project_name,source,budget_min,budget_max,currency,property_type,timeline_days,stage,assigned_to,notes,priority_score,score_reasons,created_at,updated_at",
+        tenant_id: "eq." + tenantId,
+        deleted_at: "is.null",
+        order: "created_at.desc",
+        limit: String(Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50)))
+      };
+      const stage = url.searchParams.get("stage");
+      if (stage && STAGES.has(stage)) params.stage = "eq." + stage;
+      const data = await rest(queryPath("salespilot_leads", params), session.accessToken);
+      return send(res, 200, { leads: data || [] });
+    }
+
+    if (req.method === "POST" && action === "leads.create") {
+      if (tenantRole.role === "read_only") return send(res, 403, { error: "Read-only members cannot create leads." });
+      const body = await readBody(req);
+      const fullName = cleanText(body.full_name, 120, true);
+      const projectName = cleanText(body.project_name, 160, true);
+      const notes = cleanText(body.notes || "", 5000);
+      const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+      const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+      const source = SOURCES.has(body.source) ? body.source : "manual";
+      const stage = STAGES.has(body.stage) ? body.stage : "new";
+      const propertyType = cleanText(body.property_type || "", 80);
+      const timelineDays = body.timeline_days === "" || body.timeline_days == null ? null : Number(body.timeline_days);
+      const budgetMin = body.budget_min === "" || body.budget_min == null ? null : Number(body.budget_min);
+      const budgetMax = body.budget_max === "" || body.budget_max == null ? null : Number(body.budget_max);
+      if (!fullName || !projectName || notes === null || email.length > 254 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) || phone.length > 32 || propertyType === null ||
+        (timelineDays !== null && (!Number.isInteger(timelineDays) || timelineDays < 0 || timelineDays > 3650)) ||
+        (budgetMin !== null && (!Number.isFinite(budgetMin) || budgetMin < 0)) ||
+        (budgetMax !== null && (!Number.isFinite(budgetMax) || budgetMax < 0)) ||
+        (budgetMin !== null && budgetMax !== null && budgetMax < budgetMin)) {
+        return send(res, 400, { error: "Lead details are invalid. Check name, project, contact details, budget and timeline." });
+      }
+      const lead = {
+        tenant_id: tenantId, full_name: fullName, project_name: projectName,
+        email: email || null, phone: phone || null, source, stage, notes,
+        property_type: propertyType || null, timeline_days: timelineDays,
+        budget_min: budgetMin, budget_max: budgetMax,
+        created_by: session.user.id, updated_by: session.user.id
+      };
+      Object.assign(lead, scoreLead(lead));
+      const data = await rest("salespilot_leads", session.accessToken, {
+        method: "POST", body: lead, prefer: "return=representation"
+      });
+      return send(res, 201, { lead: Array.isArray(data) ? data[0] : data });
+    }
+
+    if (req.method === "PATCH" && action === "leads.update") {
+      if (tenantRole.role === "read_only") return send(res, 403, { error: "Read-only members cannot edit leads." });
+      const body = await readBody(req);
+      if (!validUuid(body.id)) return send(res, 400, { error: "A valid lead ID is required." });
+      const patch = { updated_by: session.user.id };
+      const allowedText = { full_name: 120, project_name: 160, notes: 5000, property_type: 80 };
+      for (const [key, max] of Object.entries(allowedText)) {
+        if (Object.prototype.hasOwnProperty.call(body, key)) {
+          const value = cleanText(body[key], max, key !== "notes" && key !== "property_type");
+          if (value === null) return send(res, 400, { error: "One or more lead fields are invalid." });
+          patch[key] = value || null;
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "stage")) {
+        if (!STAGES.has(body.stage)) return send(res, 400, { error: "Invalid lead stage." });
+        patch.stage = body.stage;
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "email")) {
+        const value = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+        if (value && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || value.length > 254)) return send(res, 400, { error: "Invalid email address." });
+        patch.email = value || null;
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "phone")) {
+        const value = typeof body.phone === "string" ? body.phone.trim() : "";
+        if (value.length > 32) return send(res, 400, { error: "Invalid phone number." });
+        patch.phone = value || null;
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "timeline_days")) {
+        const value = body.timeline_days === "" || body.timeline_days == null ? null : Number(body.timeline_days);
+        if (value !== null && (!Number.isInteger(value) || value < 0 || value > 3650)) return send(res, 400, { error: "Invalid timeline." });
+        patch.timeline_days = value;
+      }
+      for (const key of ["budget_min", "budget_max"]) {
+        if (Object.prototype.hasOwnProperty.call(body, key)) {
+          const value = body[key] === "" || body[key] == null ? null : Number(body[key]);
+          if (value !== null && (!Number.isFinite(value) || value < 0)) return send(res, 400, { error: "Invalid budget." });
+          patch[key] = value;
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(body, "source")) {
+        if (!SOURCES.has(body.source)) return send(res, 400, { error: "Invalid lead source." });
+        patch.source = body.source;
+      }
+      if (patch.budget_min !== undefined || patch.budget_max !== undefined || patch.timeline_days !== undefined ||
+          patch.email !== undefined || patch.phone !== undefined || patch.project_name !== undefined || patch.property_type !== undefined || patch.source !== undefined) {
+        const existing = await rest(queryPath("salespilot_leads", {
+          select: "id,email,phone,project_name,source,budget_min,budget_max,property_type,timeline_days",
+          id: "eq." + body.id, tenant_id: "eq." + tenantId, deleted_at: "is.null", limit: "1"
+        }), session.accessToken);
+        if (!existing || !existing[0]) return send(res, 404, { error: "Lead not found." });
+        Object.assign(patch, scoreLead({ ...existing[0], ...patch }));
+      }
+      const data = await rest(queryPath("salespilot_leads", {
+        id: "eq." + body.id, tenant_id: "eq." + tenantId, deleted_at: "is.null",
+        select: "id,full_name,email,phone,project_name,source,budget_min,budget_max,currency,property_type,timeline_days,stage,assigned_to,notes,priority_score,score_reasons,updated_at"
+      }), session.accessToken, { method: "PATCH", body: patch, prefer: "return=representation" });
+      return send(res, 200, { lead: Array.isArray(data) ? data[0] || null : data });
+    }
+
+    if (req.method === "DELETE" && action === "leads.delete") {
+      if (!["owner", "admin"].includes(tenantRole.role)) return send(res, 403, { error: "Only company owners or admins can archive leads." });
+      const id = url.searchParams.get("id");
+      if (!validUuid(id)) return send(res, 400, { error: "A valid lead ID is required." });
+      const data = await rest(queryPath("salespilot_leads", {
+        id: "eq." + id, tenant_id: "eq." + tenantId, deleted_at: "is.null",
+        select: "id"
+      }), session.accessToken, {
+        method: "PATCH", body: { deleted_at: new Date().toISOString(), updated_by: session.user.id },
+        prefer: "return=representation"
+      });
+      return send(res, 200, { archived: Array.isArray(data) && data.length === 1 });
+    }
+  }
+
+  if (action.startsWith("followups.")) {
+    const tenantId = url.searchParams.get("tenant_id");
+    const membership = await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
+    if (req.method === "GET" && action === "followups.list") {
+      const data = await rest(queryPath("salespilot_followups", {
+        select: "id,lead_id,title,due_at,status,assigned_to,created_at",
+        tenant_id: "eq." + tenantId,
+        order: "due_at.asc",
+        limit: "100"
+      }), session.accessToken);
+      return send(res, 200, { followups: data || [] });
+    }
+    if (req.method === "POST" && action === "followups.create") {
+      if (membership.role === "read_only") return send(res, 403, { error: "Read-only members cannot create follow-ups." });
+      const body = await readBody(req);
+      const title = cleanText(body.title, 180, true);
+      const due = typeof body.due_at === "string" ? Date.parse(body.due_at) : NaN;
+      if (!title || !validUuid(body.lead_id) || !Number.isFinite(due)) return send(res, 400, { error: "A title, lead and valid follow-up date are required." });
+      const data = await rest("salespilot_followups", session.accessToken, {
+        method: "POST",
+        body: { tenant_id: tenantId, lead_id: body.lead_id, title, due_at: new Date(due).toISOString(), created_by: session.user.id, assigned_to: session.user.id },
+        prefer: "return=representation"
+      });
+      return send(res, 201, { followup: Array.isArray(data) ? data[0] : data });
+    }
+  }
+
+  return send(res, 404, { error: "API action not found." });
+}
+
+module.exports = async (req, res) => {
+  try { await handle(req, res); }
+  catch (err) {
+    const status = Number.isInteger(err.status) ? err.status : 500;
+    if (status >= 500) console.error("SalesPilot API error", err.code || err.message);
+    if (!res.headersSent) send(res, status, { error: status >= 500 ? "The service could not complete the request." : err.message });
+  }
+};
