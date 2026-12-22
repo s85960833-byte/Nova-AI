@@ -30,6 +30,7 @@ jobs:
         run: node tests/salespilot-smoke.test.js
       - name: Check SalesPilot API syntax
         run: |
+          node --check salespilot/app.js
           node --check salespilot/api/index.js
           node --check salespilot/api/_lib.js
       - name: Run SalesPilot core unit tests
