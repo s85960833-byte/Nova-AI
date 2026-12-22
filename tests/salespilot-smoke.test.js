@@ -16,6 +16,7 @@ const memberMigration = fs.readFileSync("salespilot/supabase/migrations/20261222
 const directoryMigration = fs.readFileSync("salespilot/supabase/migrations/20261222150000_salespilot_member_directory.sql", "utf8");
 const deletionMigration = fs.readFileSync("salespilot/supabase/migrations/20261222160000_data_retention_controls.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
+const customerGuide = fs.readFileSync("salespilot/CUSTOMER_QUICKSTART.md", "utf8");
 
 for (const required of [
   "SalesPilot", "authForm", "Forgot password?", "renderPasswordReset", "Create your company workspace", "Lead pipeline",
@@ -111,5 +112,8 @@ assert.doesNotMatch(app, /\son[a-z]+=/i);
 assert.match(app, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
 assert.match(readme, /Do not load real customer data/i);
+assert.match(customerGuide, /Customer communication does not send/i);
+assert.match(customerGuide, /हिन्दी/);
+assert.match(customerGuide, /Do not use it with live customer records/i);
 
 console.log("SalesPilot workspace smoke checks passed.");
