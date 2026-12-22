@@ -1,47 +1,135 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#101827"><title>SalesPilot — Lead Desk Prototype</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="SalesPilot secure sales workspace for real-estate teams.">
+<title>SalesPilot — Sales Workspace</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#263750;--muted:#91a3bb;--text:#eef4ff;--accent:#78a9ff;--green:#54d6a0;--amber:#f3c56b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#172b49 0,transparent 40%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}
-.shell{max-width:1200px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#8bb7ff,#536de4);display:grid;place-items:center;color:#081326;font-weight:900;font-size:20px}.muted{color:var(--muted)}.pill{border:1px solid #765e31;color:var(--amber);border-radius:30px;padding:6px 10px;font-size:11px;letter-spacing:.08em}
-h1{font-size:25px;margin:0}h2{font-size:16px;margin:0 0 14px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}.panel,.stat{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}.stat strong{display:block;font-size:27px;margin-top:4px}.layout{display:grid;grid-template-columns:1.35fr .9fr;gap:16px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}input,select,textarea{background:#0c1728;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;font:inherit;min-width:0}input{flex:1}button{border:1px solid var(--line);background:#1a2b45;color:var(--text);padding:9px 12px;border-radius:9px;cursor:pointer;font:inherit}button.primary{background:#315da5;border-color:#4778c6}button:focus,input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:2px}
-.lead{padding:13px;border:1px solid var(--line);border-radius:12px;margin-top:9px;cursor:pointer;background:#101b2d}.lead.active{border-color:var(--accent);background:#172945}.lead-head{display:flex;justify-content:space-between;gap:12px}.score{font-weight:700;color:var(--green)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:3px 8px}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.field{background:#0d192a;border:1px solid var(--line);padding:10px;border-radius:10px}.field small{display:block;color:var(--muted)}textarea{width:100%;min-height:76px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.notice{margin-top:16px;padding:12px;border-left:3px solid var(--amber);background:#211f1a;color:#dfd3b9;border-radius:8px;font-size:12px}
-@media(max-width:780px){.shell{padding:15px}.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.detail-grid{grid-template-columns:1fr 1fr}}
-</style></head>
-<body><main class="shell">
-<header class="top"><div class="brand"><div class="logo">S</div><div><h1>SalesPilot</h1><div class="muted">AI Sales Employee · Real-estate lead desk</div></div></div><span class="pill">PROTOTYPE · SAMPLE DATA ONLY</span></header>
-<section class="stats">
-<div class="stat"><span class="muted">Open leads</span><strong id="count">6</strong></div><div class="stat"><span class="muted">Priority leads</span><strong id="priority">3</strong></div><div class="stat"><span class="muted">Follow-ups due</span><strong id="due">2</strong></div><div class="stat"><span class="muted">Needs review</span><strong id="review">2</strong></div>
-</section>
-<div class="layout"><section class="panel"><h2>Lead pipeline</h2><div class="toolbar"><input id="search" placeholder="Search name, project or source…" aria-label="Search leads"><select id="filter" aria-label="Filter by stage"><option value="All">All stages</option><option>New</option><option>Qualified</option><option>Visit planned</option><option>Negotiation</option></select></div><div id="leads"></div></section>
-<aside class="panel"><h2>Lead workspace</h2><div id="detail" class="muted">Select a lead to review its profile and next action.</div></aside></div>
-<div class="notice">Demo only: scores are transparent rule-based examples, not an AI prediction. No customer is contacted, no message is sent, and no real personal data should be entered. Customer-facing actions require human review and consent.</div>
-</main>
+:root{color-scheme:dark;--bg:#09111e;--panel:#111d2e;--panel2:#17263b;--line:#2a3c55;--text:#eff5ff;--muted:#9aabc2;--blue:#80adff;--green:#55d6a3;--amber:#f1c56e;--red:#ff8585}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#1b3151 0,transparent 42%),var(--bg);color:var(--text);font:14px/1.5 Inter,system-ui,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{background:#203651;border:1px solid #3b587c;color:var(--text);border-radius:10px;padding:10px 14px;cursor:pointer}button.primary{background:#315fa7;border-color:#5786ca}button.danger{background:#4b252c;border-color:#75404a}button:disabled{opacity:.55;cursor:not-allowed}input,select,textarea{width:100%;background:#0a1728;border:1px solid var(--line);color:var(--text);border-radius:9px;padding:11px}textarea{resize:vertical;min-height:85px}input:focus,select:focus,textarea:focus,button:focus{outline:2px solid var(--blue);outline-offset:2px}label{display:block;color:#bccbe0;font-size:12px;margin:0 0 6px}.field{margin:12px 0}.app{max-width:1280px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:20px}.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#9ac2ff,#536de4);display:grid;place-items:center;color:#0b1425;font-weight:900;font-size:20px}.brand h1{font-size:21px;margin:0}.muted{color:var(--muted)}.small{font-size:12px}.panel,.stat{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:17px}.auth{max-width:460px;margin:7vh auto}.auth h2{margin:0 0 4px}.auth-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:15px}.error{color:var(--red);min-height:20px}.success{color:var(--green)}.workspacebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.workspacebar select{width:auto;min-width:210px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:15px 0}.stat strong{display:block;font-size:27px;margin-top:3px}.layout{display:grid;grid-template-columns:1.25fr .9fr;gap:15px}.panel h2{font-size:16px;margin:0 0 13px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.toolbar input{flex:1;min-width:160px}.lead{display:block;width:100%;text-align:left;margin-top:8px;padding:13px;background:#0e1a2b;border:1px solid var(--line);border-radius:12px}.lead.active{border-color:var(--blue);background:#172c47}.leadhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.score{color:var(--green);font-weight:700}.tag{display:inline-block;border:1px solid var(--line);color:var(--muted);border-radius:30px;padding:3px 8px;font-size:11px;margin:6px 5px 0 0}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}.metric{padding:10px;background:#0b192a;border:1px solid var(--line);border-radius:10px}.metric small{display:block;color:var(--muted);margin-bottom:3px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.stack{display:grid;gap:10px}.rowline{display:flex;justify-content:space-between;gap:10px;align-items:center}.subpanel{background:#0c1929;border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:12px}.notice{border-left:3px solid var(--amber);background:#211f1a;color:#e0d5bd;padding:11px 13px;border-radius:7px;margin-top:15px;font-size:12px}.empty{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.hidden{display:none!important}.loading{padding:32px;text-align:center;color:var(--muted)}.foot{margin-top:24px;text-align:center;color:var(--muted);font-size:11px}
+@media(max-width:800px){.app{padding:14px}.stats{grid-template-columns:1fr 1fr}.layout{grid-template-columns:1fr}.top{align-items:flex-start}.workspacebar{width:100%}.workspacebar select{flex:1}.grid2{grid-template-columns:1fr 1fr}}
+@media(max-width:420px){.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:23px}.panel{padding:13px}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+  <div class="brand"><div class="logo">S</div><div><h1>SalesPilot</h1><div class="muted small">Real-estate sales workspace</div></div></div>
+  <div id="topActions" class="workspacebar hidden"></div>
+</header>
+<main id="root"><div class="loading">Loading SalesPilot…</div></main>
+<footer class="foot">Private workspace · Company data is isolated by database access policies · Customer communication requires recorded consent and human approval.</footer>
+</div>
 <script>
-const leads=[
-{id:1,name:"Aarav Mehta",project:"Lakeview Residences",source:"Website",budget:"₹80–95 lakh",timeline:"30 days",interest:"3 BHK",stage:"Qualified",response:"Replied today",score:92,due:"Today",review:true,notes:"Asked for floor plan and a site-visit slot."},
-{id:2,name:"Diya Sharma",project:"Orchid Heights",source:"Instagram",budget:"₹55–65 lakh",timeline:"60 days",interest:"2 BHK",stage:"New",response:"Replied yesterday",score:78,due:"Today",review:false,notes:"Wants details on possession date."},
-{id:3,name:"Kabir Singh",project:"Lakeview Residences",source:"Referral",budget:"₹1.2–1.4 crore",timeline:"14 days",interest:"Penthouse",stage:"Negotiation",response:"Active conversation",score:96,due:"Tomorrow",review:true,notes:"Requested a verified cost sheet."},
-{id:4,name:"Anaya Verma",project:"Orchid Heights",source:"Property portal",budget:"₹40–50 lakh",timeline:"6 months",interest:"1 BHK",stage:"New",response:"No reply yet",score:43,due:"—",review:false,notes:"Initial enquiry; details incomplete."},
-{id:5,name:"Ishaan Gupta",project:"Maple County",source:"Website",budget:"₹70–80 lakh",timeline:"90 days",interest:"3 BHK",stage:"Visit planned",response:"Confirmed visit",score:84,due:"Friday",review:false,notes:"Visit time to be confirmed by sales team."},
-{id:6,name:"Sara Khan",project:"Maple County",source:"Instagram",budget:"₹60–70 lakh",timeline:"45 days",interest:"2 BHK",stage:"Qualified",response:"Replied 2 days ago",score:73,due:"Thursday",review:false,notes:"Comparing two projects."}
-];
-let selected=1;
+const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],selectedId:null,search:"",stage:"all",mode:"login"};
 const $=id=>document.getElementById(id);
-function render(){
- const q=$("search").value.toLowerCase(),f=$("filter").value;
- const rows=leads.filter(x=>(f==="All"||x.stage===f)&&[x.name,x.project,x.source].join(" ").toLowerCase().includes(q));
- $("leads").innerHTML=rows.map(x=>`<article class="lead ${x.id===selected?"active":""}" data-id="${x.id}" tabindex="0"><div class="lead-head"><strong>${x.name}</strong><span class="score">${x.score}/100</span></div><div class="muted">${x.project} · ${x.interest} · ${x.source}</div><div class="toolbar" style="margin:8px 0 0"><span class="tag">${x.stage}</span><span class="tag">Budget ${x.budget}</span><span class="tag">Follow-up: ${x.due}</span></div></article>`).join("")||'<p class="muted">No matching leads.</p>';
- document.querySelectorAll(".lead").forEach(el=>{el.addEventListener("click",()=>{selected=Number(el.dataset.id);render()});el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selected=Number(el.dataset.id);render()}})});
- const x=leads.find(v=>v.id===selected);
- if(x)$("detail").innerHTML=`<div class="lead-head"><strong>${x.name}</strong><span class="score">${x.score}/100</span></div><p class="muted">${x.project}</p><div class="detail-grid"><div class="field"><small>Budget</small>${x.budget}</div><div class="field"><small>Buying timeline</small>${x.timeline}</div><div class="field"><small>Requirement</small>${x.interest}</div><div class="field"><small>Last response</small>${x.response}</div></div><div class="field"><small>Why this priority?</small> ${x.score>=85?"Strong intent, near-term timeline and active response.":x.score>=70?"Good fit signals; confirm missing details.":"Limited signals; qualify before prioritising."}</div><p style="margin:12px 0 6px"><strong>Stage</strong></p><select id="stage" style="width:100%"><option ${x.stage==="New"?"selected":""}>New</option><option ${x.stage==="Qualified"?"selected":""}>Qualified</option><option ${x.stage==="Visit planned"?"selected":""}>Visit planned</option><option ${x.stage==="Negotiation"?"selected":""}>Negotiation</option></select><p style="margin:12px 0 6px"><strong>Follow-up date</strong></p><input id="follow" type="date" style="width:100%"><p style="margin:12px 0 6px"><strong>Team notes</strong></p><textarea id="notes">${x.notes}</textarea><div class="actions"><button class="primary" id="save">Save changes</button><button id="reviewBtn">${x.review?"Review flagged":"Flag for review"}</button></div><p class="muted" style="font-size:11px">All changes remain in this page session only.</p>`;
- $("count").textContent=leads.length;$("priority").textContent=leads.filter(x=>x.score>=80).length;$("due").textContent=leads.filter(x=>x.due==="Today").length;$("review").textContent=leads.filter(x=>x.review).length;
- const date=$("follow");if(date)date.value=x.due==="Today"?"":date.value;
- const save=$("save");if(save)save.onclick=()=>{x.stage=$("stage").value;x.notes=$("notes").value;x.due=$("follow").value||x.due;render()};
- const flag=$("reviewBtn");if(flag)flag.onclick=()=>{x.review=!x.review;render()};
+function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
+function params(obj){const p=new URLSearchParams();for(const [k,v] of Object.entries(obj||{}))if(v!==undefined&&v!==null&&v!=="")p.set(k,v);return p.toString();}
+async function api(action,method="GET",body=null,query={}){
+  const qs=params({action,...query});const res=await fetch("/api?"+qs,{method,credentials:"same-origin",headers:body?{"Content-Type":"application/json"}:{},body:body?JSON.stringify(body):undefined});
+  const data=await res.json().catch(()=>({error:"Unexpected server response."}));
+  if(!res.ok){const error=new Error(data.error||"Request failed.");error.status=res.status;throw error;}return data;
 }
-$("search").addEventListener("input",render);$("filter").addEventListener("change",render);render();
-</script></body></html>
+function showError(id,message){const node=$(id);if(node)node.textContent=message||"";}
+function renderAuth(){
+ $("topActions").classList.add("hidden");
+ $("root").innerHTML=`<section class="panel auth"><h2>${state.mode==="login"?"Welcome back":"Create your SalesPilot account"}</h2><div class="muted small">${state.mode==="login"?"Sign in to your company's private workspace.":"Create your user account. You will verify your email before signing in."}</div>
+ <form id="authForm" autocomplete="on">
+ ${state.mode==="signup"?'<div class="field"><label for="fullName">Your name</label><input id="fullName" name="name" autocomplete="name" required maxlength="120"></div>':""}
+ <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
+ <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="${state.mode==="login"?"current-password":"new-password"}" minlength="12" maxlength="128" required></div>
+ <p id="authError" class="error small" role="status"></p><div class="auth-actions"><button class="primary" id="authSubmit" type="submit">${state.mode==="login"?"Sign in":"Create account"}</button><button id="modeToggle" type="button">${state.mode==="login"?"Create account":"Back to sign in"}</button></div>
+ </form><p class="muted small">A company workspace is private to its authorized members. Use a unique password for this account.</p></section>`;
+ $("modeToggle").onclick=()=>{state.mode=state.mode==="login"?"signup":"login";renderAuth();};
+ $("authForm").onsubmit=async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;showError("authError","");
+   try{const body={email:$("email").value,password:$("password").value};
+     if(state.mode==="signup"){body.full_name=$("fullName").value;await api("auth.signup","POST",body);$("authError").className="success small";showError("authError","Account request received. Confirm the email, then sign in.");}
+     else{await api("auth.login","POST",body);await loadSession();}
+   }catch(err){showError("authError",err.message);}finally{btn.disabled=false;}
+ };
+}
+function renderWorkspaceSetup(){
+ $("topActions").classList.remove("hidden");$("topActions").innerHTML='<span class="muted small">'+esc(state.user.email)+'</span><button id="signOut">Sign out</button>';
+ $("signOut").onclick=signOut;
+ $("root").innerHTML=`<section class="panel auth"><h2>Create your company workspace</h2><p class="muted small">Your leads, follow-ups and team records will be scoped to this workspace.</p><form id="workspaceForm"><div class="field"><label for="companyName">Company name</label><input id="companyName" required minlength="2" maxlength="120" placeholder="Example Realty Pvt Ltd"></div><p id="workspaceError" class="error small"></p><button class="primary" type="submit">Create workspace</button></form></section>`;
+ $("workspaceForm").onsubmit=async e=>{e.preventDefault();try{await api("tenant.create","POST",{name:$("companyName").value});await loadSession();}catch(err){showError("workspaceError",err.message);}};
+}
+function activeWorkspace(){return state.workspaces.find(w=>w.tenant_id===state.tenantId)||state.workspaces[0];}
+function renderShell(){
+ const active=activeWorkspace();if(!active){renderWorkspaceSetup();return;}
+ state.tenantId=active.tenant_id;
+ $("topActions").classList.remove("hidden");
+ $("topActions").innerHTML=`<span class="muted small">${esc(state.user.email)}</span><select id="workspaceSelect" aria-label="Company workspace">${state.workspaces.map(w=>'<option value="'+esc(w.tenant_id)+'" '+(w.tenant_id===state.tenantId?"selected":"")+'>'+esc(w.tenant?.name||"Company workspace")+'</option>').join("")}</select><button id="signOut">Sign out</button>`;
+ $("workspaceSelect").onchange=async e=>{state.tenantId=e.target.value;state.selectedId=null;await loadDashboard();};
+ $("signOut").onclick=signOut;
+ renderDashboard();
+}
+function filteredLeads(){return state.leads.filter(l=>(state.stage==="all"||l.stage===state.stage)&&[l.full_name,l.project_name,l.email,l.phone].join(" ").toLowerCase().includes(state.search.toLowerCase()));}
+function renderDashboard(){
+ const active=activeWorkspace();const leads=filteredLeads();const selected=state.leads.find(l=>l.id===state.selectedId);
+ const due=state.followups.filter(f=>f.status==="open"&&new Date(f.due_at).toDateString()===new Date().toDateString()).length;
+ const qualified=state.leads.filter(l=>["qualified","visit_planned","negotiation"].includes(l.stage)).length;
+ $("root").innerHTML=`<div class="rowline"><div><h2 style="margin:0">${esc(active?.tenant?.name||"Company workspace")}</h2><div class="muted small">Role: ${esc(active?.role||"member")} · Your team's leads and follow-ups</div></div><span class="tag">PRIVATE WORKSPACE</span></div>
+ <section class="stats"><div class="stat"><span class="muted small">Active leads</span><strong>${state.leads.length}</strong></div><div class="stat"><span class="muted small">Qualified pipeline</span><strong>${qualified}</strong></div><div class="stat"><span class="muted small">Follow-ups due today</span><strong>${due}</strong></div><div class="stat"><span class="muted small">Open follow-ups</span><strong>${state.followups.filter(f=>f.status==="open").length}</strong></div></section>
+ <div class="layout">
+ <section class="panel"><div class="rowline"><h2>Lead pipeline</h2><button class="primary" id="newLeadBtn">+ Add lead</button></div>
+ <div class="toolbar"><input id="searchLeads" placeholder="Search leads…" value="${esc(state.search)}" aria-label="Search leads"><select id="stageFilter" aria-label="Filter by stage"><option value="all">All stages</option>${["new","contacted","qualified","visit_planned","negotiation","won","lost"].map(x=>'<option value="'+x+'" '+(state.stage===x?"selected":"")+'>'+x.replace("_"," ")+'</option>').join("")}</select></div>
+ <div id="leadList">${leads.length?leads.map(l=>'<button class="lead '+(l.id===state.selectedId?"active":"")+'" data-lead="'+esc(l.id)+'"><span class="leadhead"><strong>'+esc(l.full_name)+'</strong><span class="score">'+Number(l.priority_score||0)+'/100</span></span><span class="muted small">'+esc(l.project_name)+' · '+esc(l.property_type||"Requirement not specified")+'</span><br><span class="tag">'+esc(l.stage.replace("_"," "))+'</span><span class="tag">'+esc(l.source)+'</span></button>').join(""):'<div class="empty">No leads yet. Add your first lead to start the pipeline.</div>'}</div>
+ </section>
+ <aside class="panel" id="detailPanel">${selected?renderLeadDetail(selected):'<h2>Lead workspace</h2><div class="empty">Select a lead to see its details, update its stage and schedule a follow-up.</div>'}</aside>
+ </div>
+ <div class="notice">Priority scores are transparent rule-based indicators, not an AI prediction. SalesPilot does not send messages or contact customers automatically. Record channel-specific consent and require human approval before any customer communication.</div>`;
+ $("searchLeads").oninput=e=>{state.search=e.target.value;const keep=state.selectedId;renderDashboard();state.selectedId=keep;};
+ $("stageFilter").onchange=e=>{state.stage=e.target.value;renderDashboard();};
+ $("newLeadBtn").onclick=()=>showLeadForm();
+ document.querySelectorAll("[data-lead]").forEach(el=>el.onclick=()=>{state.selectedId=el.dataset.lead;renderDashboard();});
+ if(selected)wireLeadDetail(selected);
+}
+function renderLeadDetail(l){
+ const followups=state.followups.filter(f=>f.lead_id===l.id);
+ return `<h2>Lead details</h2><div class="leadhead"><strong>${esc(l.full_name)}</strong><span class="score">${Number(l.priority_score||0)}/100</span></div><p class="muted small">${esc(l.project_name)}</p>
+ <div class="grid2"><div class="metric"><small>Budget range</small>${esc([l.budget_min,l.budget_max].filter(v=>v!==null&&v!==undefined).join(" – ")||"Not supplied")} ${esc(l.currency||"INR")}</div><div class="metric"><small>Timeline</small>${l.timeline_days===null?"Not supplied":esc(l.timeline_days)+" days"}</div><div class="metric"><small>Contact</small>${esc(l.email||l.phone||"Not supplied")}</div><div class="metric"><small>Source</small>${esc(l.source)}</div></div>
+ <div class="subpanel"><strong class="small">Priority indicators</strong><ul class="small muted">${(l.score_reasons||[]).map(r=>'<li>'+esc(r.description)+'</li>').join("")||"<li>No additional signals.</li>"}</ul></div>
+ <form id="editLeadForm"><div class="field"><label for="leadStage">Pipeline stage</label><select id="leadStage">${["new","contacted","qualified","visit_planned","negotiation","won","lost"].map(x=>'<option value="'+x+'" '+(l.stage===x?"selected":"")+'>'+x.replace("_"," ")+'</option>').join("")}</select></div>
+ <div class="field"><label for="leadNotes">Team notes</label><textarea id="leadNotes" maxlength="5000">${esc(l.notes||"")}</textarea></div>
+ <div class="actions"><button class="primary" type="submit">Save changes</button>${["owner","admin"].includes(activeWorkspace()?.role)?'<button class="danger" id="archiveLead" type="button">Archive lead</button>':""}</div><p id="editError" class="error small"></p></form>
+ <div class="subpanel"><div class="rowline"><strong class="small">Follow-ups</strong><span class="tag">${followups.length} total</span></div>
+ <div class="stack" style="margin-top:9px">${followups.map(f=>'<div class="metric"><div class="rowline"><strong>'+esc(f.title)+'</strong><span class="tag">'+esc(f.status)+'</span></div><span class="muted small">'+new Date(f.due_at).toLocaleString()+'</span></div>').join("")||'<span class="muted small">No follow-ups scheduled.</span>'}</div>
+ <form id="followupForm"><div class="field"><label for="followTitle">Next action</label><input id="followTitle" required maxlength="180" placeholder="Call to confirm a site visit"></div><div class="field"><label for="followDate">Due date and time</label><input id="followDate" type="datetime-local" required></div><button type="submit">Schedule follow-up</button><p id="followError" class="error small"></p></form></div>`;
+}
+function wireLeadDetail(l){
+ $("editLeadForm").onsubmit=async e=>{e.preventDefault();try{await api("leads.update","PATCH",{id:l.id,stage:$("leadStage").value,notes:$("leadNotes").value},{tenant_id:state.tenantId});await loadDashboard();}catch(err){showError("editError",err.message);}};
+ const archive=$("archiveLead");if(archive)archive.onclick=async()=>{if(!confirm("Archive this lead from the active pipeline?"))return;try{await api("leads.delete","DELETE",null,{tenant_id:state.tenantId,id:l.id});state.selectedId=null;await loadDashboard();}catch(err){showError("editError",err.message);}};
+ $("followupForm").onsubmit=async e=>{e.preventDefault();const date=new Date($("followDate").value);if(!Number.isFinite(date.getTime()))return showError("followError","Choose a valid due date.");try{await api("followups.create","POST",{lead_id:l.id,title:$("followTitle").value,due_at:date.toISOString()},{tenant_id:state.tenantId});await loadDashboard();}catch(err){showError("followError",err.message);}};
+}
+function showLeadForm(){
+ const panel=$("detailPanel");
+ panel.innerHTML=`<h2>Add a lead</h2><form id="newLeadForm">
+ <div class="field"><label for="newName">Full name *</label><input id="newName" required minlength="2" maxlength="120"></div>
+ <div class="field"><label for="newProject">Project *</label><input id="newProject" required minlength="2" maxlength="160"></div>
+ <div class="grid2"><div class="field"><label for="newEmail">Email</label><input id="newEmail" type="email" maxlength="254"></div><div class="field"><label for="newPhone">Phone</label><input id="newPhone" maxlength="32"></div></div>
+ <div class="grid2"><div class="field"><label for="budgetMin">Budget min (INR)</label><input id="budgetMin" type="number" min="0" step="1000"></div><div class="field"><label for="budgetMax">Budget max (INR)</label><input id="budgetMax" type="number" min="0" step="1000"></div></div>
+ <div class="grid2"><div class="field"><label for="newType">Property type</label><input id="newType" maxlength="80" placeholder="2 BHK"></div><div class="field"><label for="newTimeline">Buying timeline (days)</label><input id="newTimeline" type="number" min="0" max="3650"></div></div>
+ <div class="field"><label for="newSource">Lead source</label><select id="newSource"><option value="manual">Manual</option><option value="website">Website</option><option value="instagram">Instagram</option><option value="referral">Referral</option><option value="property_portal">Property portal</option><option value="campaign">Campaign</option><option value="other">Other</option></select></div>
+ <div class="field"><label for="newNotes">Notes</label><textarea id="newNotes" maxlength="5000"></textarea></div>
+ <p id="newLeadError" class="error small"></p><div class="actions"><button class="primary" type="submit">Save lead</button><button id="cancelNewLead" type="button">Cancel</button></div></form>`;
+ $("cancelNewLead").onclick=()=>renderDashboard();
+ $("newLeadForm").onsubmit=async e=>{e.preventDefault();const num=id=>$(id).value===""?null:Number($(id).value);const body={full_name:$("newName").value,project_name:$("newProject").value,email:$("newEmail").value,phone:$("newPhone").value,budget_min:num("budgetMin"),budget_max:num("budgetMax"),property_type:$("newType").value,timeline_days:num("newTimeline"),source:$("newSource").value,notes:$("newNotes").value};try{const result=await api("leads.create","POST",body,{tenant_id:state.tenantId});state.selectedId=result.lead?.id||null;await loadDashboard();}catch(err){showError("newLeadError",err.message);}};
+}
+async function loadSession(){
+ $("root").innerHTML='<div class="loading">Checking your secure session…</div>';
+ try{const data=await api("session");state.user=data.user;state.workspaces=data.workspaces||[];state.tenantId=state.tenantId&&state.workspaces.some(w=>w.tenant_id===state.tenantId)?state.tenantId:state.workspaces[0]?.tenant_id||null;
+   if(!state.workspaces.length){renderWorkspaceSetup();return;}renderShell();await loadDashboard();
+ }catch(err){if(err.status===401){state.user=null;state.workspaces=[];renderAuth();}else{$("root").innerHTML='<div class="panel"><p class="error">'+esc(err.message)+'</p><button onclick="location.reload()">Retry</button></div>';}}
+}
+async function loadDashboard(){
+ $("root").innerHTML='<div class="loading">Loading your company workspace…</div>';
+ try{const [l,f]=await Promise.all([api("leads.list","GET",null,{tenant_id:state.tenantId}),api("followups.list","GET",null,{tenant_id:state.tenantId})]);state.leads=l.leads||[];state.followups=f.followups||[];if(state.selectedId&&!state.leads.some(x=>x.id===state.selectedId))state.selectedId=null;renderDashboard();}
+ catch(err){$("root").innerHTML='<div class="panel"><p class="error">'+esc(err.message)+'</p><button id="retryLoad">Retry</button></div>';const b=$("retryLoad");if(b)b.onclick=loadDashboard;}
+}
+async function signOut(){try{await api("auth.logout","POST",{});}finally{state.user=null;state.workspaces=[];state.leads=[];state.followups=[];state.tenantId=null;renderAuth();}}
+(async()=>{try{await api("health");await loadSession();}catch(err){$("root").innerHTML='<section class="panel"><h2>SalesPilot setup incomplete</h2><p class="error">The secure backend is not configured yet. Please try again later.</p></section>';}})();
+</script>
+</body></html>
