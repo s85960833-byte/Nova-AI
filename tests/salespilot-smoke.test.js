@@ -18,7 +18,7 @@ for (const required of [
 }
 
 for (const action of [
-  "auth.signup", "auth.login", "auth.logout", "auth.recover", "auth.recovery_session", "auth.password_update", "session", "tenant.create",
+  "auth.signup", "auth.login", "auth.logout", "auth.recover", "auth.session.create", "auth.password.update", "session", "tenant.create",
   "leads.list", "leads.create", "leads.update", "leads.delete",
   "followups.list", "followups.create", "followups.update", "consents.list", "consents.record", "audit.list", "leads.export", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
 ]) {
