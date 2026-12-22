@@ -9,3 +9,5 @@
 .button-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;border:1px solid var(--line);border-radius:10px;color:var(--text);background:#203651;font-weight:600;cursor:pointer}
 .primary-link{background:#315fa7;border-color:#5786ca}
 .button-link:hover{filter:brightness(1.12)}
+
+.next-action-title{margin:9px 0 4px;font-size:14px;font-weight:700;color:var(--text)}
