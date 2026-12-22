@@ -5,12 +5,22 @@ const SOURCES = new Set(["manual", "website", "instagram", "referral", "property
 function config() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) {
-    const err = new Error("SalesPilot server configuration is incomplete.");
+  let parsed;
+  try { parsed = new URL(url); } catch { parsed = null; }
+  let safeKey = typeof key === "string" && key.startsWith("sb_publishable_");
+  if (!safeKey && typeof key === "string") {
+    try {
+      const payload = JSON.parse(Buffer.from(key.split(".")[1], "base64url").toString("utf8"));
+      safeKey = payload.role === "anon";
+    } catch { safeKey = false; }
+  }
+  if (!parsed || parsed.protocol !== "https:" || parsed.username || parsed.password ||
+      parsed.pathname !== "/" || parsed.search || parsed.hash || !safeKey) {
+    const err = new Error("SalesPilot server configuration is incomplete or unsafe.");
     err.status = 503;
     throw err;
   }
-  return { url: url.replace(/\/$/, ""), key };
+  return { url: parsed.origin, key };
 }
 
 function send(res, status, payload) {
