@@ -8,19 +8,20 @@ const migration = fs.readFileSync("salespilot/supabase/migrations/20261222120000
 const inviteMigration = fs.readFileSync("salespilot/supabase/migrations/20261222130000_salespilot_invitations.sql", "utf8");
 const memberMigration = fs.readFileSync("salespilot/supabase/migrations/20261222140000_salespilot_membership_hardening.sql", "utf8");
 const directoryMigration = fs.readFileSync("salespilot/supabase/migrations/20261222150000_salespilot_member_directory.sql", "utf8");
+const deletionMigration = fs.readFileSync("salespilot/supabase/migrations/20261222160000_data_retention_controls.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 
 for (const required of [
   "SalesPilot", "authForm", "Forgot password?", "renderPasswordReset", "Create your company workspace", "Lead pipeline",
-  "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link",
+  "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link", "Permanently delete", "Delete workspace and all data",
   "Customer communication requires recorded consent and human approval"
 ]) {
   assert.ok(html.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
 }
 
 for (const action of [
-  "auth.signup", "auth.login", "auth.logout", "auth.recover", "auth.session.create", "auth.password.update", "session", "tenant.create",
-  "leads.list", "leads.create", "leads.update", "leads.delete",
+  "auth.signup", "auth.login", "auth.logout", "auth.recover", "auth.session.create", "auth.password.update", "session", "tenant.create", "tenant.delete",
+  "leads.list", "leads.create", "leads.update", "leads.delete", "leads.purge",
   "followups.list", "followups.create", "followups.update", "consents.list", "consents.record", "audit.list", "leads.export", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
 ]) {
   assert.ok(api.includes(action), `Missing API action: ${action}`);
@@ -63,6 +64,10 @@ assert.match(directoryMigration, /salespilot_private\.is_member/);
 assert.equal(directoryMigration.split(String.fromCharCode(36, 36)).length - 1, 2);
 assert.equal(directoryMigration.split("begin;").length - 1, 1);
 assert.equal(directoryMigration.split("commit;").length - 1, 1);
+assert.match(deletionMigration, /salespilot_purge_lead/);
+assert.match(deletionMigration, /salespilot_delete_tenant/);
+assert.equal(deletionMigration.split("begin;").length - 1, 1);
+assert.equal(deletionMigration.split("commit;").length - 1, 1);
 assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
 assert.match(html, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
