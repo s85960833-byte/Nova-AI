@@ -61,3 +61,14 @@ Add a secure backend and database, authentication and role permissions, tenant i
 ## License
 
 No license is granted by this repository unless a separate license file is added.
+
+
+## Additional application: SalesPilot
+
+The separate SalesPilot real-estate sales workspace lives in `salespilot/`. It does not replace or share data with the Nova-AI RFQ Desk described above.
+
+- Deploy SalesPilot as a **separate Vercel project** with its Root Directory set to `salespilot`. Do not change the existing RFQ Desk Vercel project's Root Directory.
+- Provision a dedicated SalesPilot Supabase project and apply the six migrations listed in [`salespilot/README.md`](salespilot/README.md). Never reuse the database for another app.
+- Configure the three server environment variables documented in `salespilot/.env.example` in the separate SalesPilot Vercel project. Never commit real credentials.
+- SalesPilot remains a development build until every item in [`salespilot/RELEASE_CHECKLIST.md`](salespilot/RELEASE_CHECKLIST.md) is verified. Do not enter live customer records before that review.
+- Gmail, Outlook and CRM OAuth integrations, AI recommendations, and automated customer messages are not implemented. Do not treat the consent log as permission to send messages.
