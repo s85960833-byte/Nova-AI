@@ -73,7 +73,7 @@ function renderDashboard(){
   <form id="inviteForm">
    <div class="grid2">
     <div class="field"><label for="inviteEmail">Work email</label><input id="inviteEmail" type="email" required maxlength="254"></div>
-    <div class="field"><label for="inviteRole">Role</label><select id="inviteRole"><option value="manager">Manager</option><option value="agent">Sales agent</option><option value="read_only">Read only</option></select></div>
+    <div class="field"><label for="inviteRole">Role</label><select id="inviteRole">${active.role==="owner"?'<option value="admin">Admin</option>':""}<option value="manager">Manager</option><option value="agent">Sales agent</option><option value="read_only">Read only</option></select></div>
    </div>
    <button class="primary" type="submit">Generate secure invite link</button>
    <p id="inviteError" class="error small"></p>
@@ -153,7 +153,8 @@ function renderDashboard(){
  const inviteForm=$("inviteForm");if(inviteForm)inviteForm.onsubmit=async e=>{e.preventDefault();try{
    const result=await api("tenant.invite","POST",{email:$("inviteEmail").value,role:$("inviteRole").value},{tenant_id:state.tenantId});
    $("inviteResult").classList.remove("hidden");
-   $("inviteResult").innerHTML='<label for="inviteLink">One-time invitation link · expires '+esc(new Date(result.expires_at).toLocaleString())+'</label><input id="inviteLink" readonly value="'+esc(result.invitation_url)+'"><p class="muted small">Share this link only with the invited email address. The invited person must create or sign into an account using that exact verified email.</p>';
+   $("inviteResult").innerHTML='<label for="inviteLink">One-time invitation link · expires '+esc(new Date(result.expires_at).toLocaleString())+'</label><input id="inviteLink" readonly value="'+esc(result.invitation_url)+'"><div class="actions"><button id="copyInviteLink" type="button">Copy invite link</button><span id="copyInviteStatus" class="muted small"></span></div><p class="muted small">Share this link only with '+esc(result.email)+'. The invited person must create or sign into an account using that exact verified email.</p>';
+   $("copyInviteLink").onclick=async()=>{try{await navigator.clipboard.writeText(result.invitation_url);$("copyInviteStatus").textContent="Copied";}catch{$("inviteLink").focus();$("inviteLink").select();$("copyInviteStatus").textContent="Select and copy the link.";}}};
    showError("inviteError","");
  }catch(err){showError("inviteError",err.message);}};
  const deleteWorkspaceForm=$("deleteWorkspaceForm");if(deleteWorkspaceForm)deleteWorkspaceForm.onsubmit=async e=>{e.preventDefault();if(!confirm("This permanently deletes the entire company workspace. Continue?"))return;try{const result=await api("tenant.delete","POST",{confirmation:$("deleteWorkspaceName").value},{tenant_id:state.tenantId});if(!result.deleted)throw new Error("Workspace was not deleted.");state.workspaces=state.workspaces.filter(w=>w.tenant_id!==state.tenantId);state.tenantId=state.workspaces[0]?.tenant_id||null;state.selectedId=null;if(state.workspaces.length){renderShell();await loadDashboard();}else{renderWorkspaceSetup();}}catch(err){showError("deleteWorkspaceError",err.message);}};
