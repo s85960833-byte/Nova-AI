@@ -10,7 +10,7 @@ const memberMigration = fs.readFileSync("salespilot/supabase/migrations/20261222
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 
 for (const required of [
-  "SalesPilot", "authForm", "Create your company workspace", "Lead pipeline",
+  "SalesPilot", "authForm", "Forgot password?", "renderPasswordReset", "Create your company workspace", "Lead pipeline",
   "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link",
   "Customer communication requires recorded consent and human approval"
 ]) {
@@ -18,7 +18,7 @@ for (const required of [
 }
 
 for (const action of [
-  "auth.signup", "auth.login", "auth.logout", "session", "tenant.create",
+  "auth.signup", "auth.login", "auth.logout", "auth.recover", "auth.recovery_session", "auth.password_update", "session", "tenant.create",
   "leads.list", "leads.create", "leads.update", "leads.delete",
   "followups.list", "followups.create", "followups.update", "consents.list", "consents.record", "audit.list", "leads.export", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
 ]) {
