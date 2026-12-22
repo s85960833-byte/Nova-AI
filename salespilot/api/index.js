@@ -97,6 +97,56 @@ async function handle(req, res) {
     return send(res, 200, { ok: true });
   }
 
+  if (req.method === "POST" && action === "auth.recover") {
+    const body = await readBody(req);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+      return send(res, 400, { error: "Enter a valid work email address." });
+    }
+    const appUrl = process.env.SALES_PILOT_APP_URL;
+    let recoveryUrl;
+    try {
+      const parsed = new URL(appUrl);
+      if (parsed.protocol !== "https:") throw new Error("HTTPS required");
+      recoveryUrl = parsed.origin + "/?recover=1";
+    } catch {
+      return send(res, 503, { error: "Password recovery is not configured for this deployment." });
+    }
+    try {
+      await supabaseAuth("/auth/v1/recover?redirect_to=" + encodeURIComponent(recoveryUrl), { email });
+    } catch (err) {
+      // Avoid disclosing whether an account exists.
+      if (err.status >= 500 || err.status === 503) throw err;
+    }
+    return send(res, 202, { ok: true, message: "If the account is eligible, password recovery instructions will arrive by email." });
+  }
+
+  if (req.method === "POST" && action === "auth.password.update") {
+    const body = await readBody(req);
+    const accessToken = typeof body.access_token === "string" ? body.access_token : "";
+    const password = typeof body.password === "string" ? body.password : "";
+    if (!accessToken || accessToken.length > 8192 || password.length < 12 || password.length > 128) {
+      return send(res, 400, { error: "A valid recovery session and a password of at least 12 characters are required." });
+    }
+    const { url, key } = config();
+    const verify = await fetch(url + "/auth/v1/user", {
+      headers: { apikey: key, Authorization: "Bearer " + accessToken }
+    });
+    if (!verify.ok) return send(res, 401, { error: "This recovery link is invalid or expired. Request a new one." });
+    const update = await fetch(url + "/auth/v1/user", {
+      method: "PUT",
+      headers: {
+        apikey: key,
+        Authorization: "Bearer " + accessToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ password })
+    });
+    if (!update.ok) return send(res, 400, { error: "Password could not be updated. Request a new recovery link." });
+    clearSessionCookie(res);
+    return send(res, 200, { ok: true });
+  }
+
   if (req.method === "POST" && action === "auth.login") {
     const body = await readBody(req);
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
