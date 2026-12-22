@@ -162,6 +162,7 @@ function renderDashboard(){
 }
 function renderLeadDetail(l){
  const followups=state.followups.filter(f=>f.lead_id===l.id);
+ const recommendation=window.SalesPilotRecommendations.recommendLeadAction(l,followups);
  const role=activeWorkspace()?.role;
  const canWrite=["owner","admin","manager","agent"].includes(role);
  const canManage=["owner","admin"].includes(role);
@@ -201,6 +202,7 @@ function renderLeadDetail(l){
    <div class="metric"><small>Source</small>${esc(l.source)}</div>
  </div>
  <div class="subpanel"><strong class="small">Priority indicators</strong><ul class="small muted">${(l.score_reasons||[]).map(r=>'<li>'+esc(r.description)+'</li>').join("")||"<li>No additional signals.</li>"}</ul></div>
+ <div class="subpanel"><div class="rowline"><strong class="small">Suggested next step</strong><span class="tag">Rule-based guidance</span></div><p class="next-action-title">${esc(recommendation.title)}</p><p class="muted small">${esc(recommendation.reason)}</p><p class="muted small">Review before acting. No customer message is sent.</p></div>
  ${editSection}
  <div class="subpanel"><div class="rowline"><strong class="small">Communication consent</strong><span class="tag">Human-recorded</span></div>
  <div class="stack compact-top">${state.consents.filter(c=>c.lead_id===l.id).map(c=>'<div class="metric"><div class="rowline"><strong>'+esc(c.channel)+'</strong><span class="tag">'+esc(c.consent_status)+'</span></div><div class="muted small">'+esc(c.purpose)+' · '+new Date(c.recorded_at).toLocaleString()+'</div><div class="muted small">Evidence: '+esc(c.evidence_reference||"Not supplied")+'</div></div>').join("")||'<span class="muted small">No consent records. Do not contact this lead until consent has been verified.</span>'}</div>
