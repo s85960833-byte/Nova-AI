@@ -8,6 +8,8 @@ const OTHER_TENANT_ID = "c52f2f3e-8a6d-4e58-9e23-098d7a1b2345";
 const USER_ID = "d63a304f-9b7e-4f69-af34-109e8b2c3456";
 const LEAD_ID = "e74b4150-ac8f-406a-b045-210f9c3d4567";
 const FOLLOWUP_ID = "f85c5261-bd90-417b-b156-3210ad4e5678";
+const OTHER_USER_ID = "a96d6372-cea1-428c-c267-4321be5f6789";
+let mismatchRefreshUser = false;
 
 const nativeFetch = global.fetch;
 let server;
@@ -30,8 +32,8 @@ global.fetch = async (input, init = {}) => {
   if (url.pathname === "/auth/v1/token") {
     const credentials = JSON.parse(init.body || "{}");
     return json({
-      access_token: "mock-access-token",
-      refresh_token: "mock-refresh-token",
+      access_token: mismatchRefreshUser ? "mismatch-access-token" : "refreshed-access-token",
+      refresh_token: "refreshed-refresh-token",
       expires_in: 3600,
       user: {
         id: USER_ID,
@@ -42,8 +44,15 @@ global.fetch = async (input, init = {}) => {
   }
 
   if (url.pathname === "/auth/v1/user") {
-    if (init.headers?.Authorization !== "Bearer mock-access-token") return json({ message: "unauthorized" }, 401);
-    return json({ id: USER_ID, email: "owner@example.com", email_confirmed_at: "2026-01-01T00:00:00Z" });
+    const token = (init.headers?.Authorization || "").replace(/^Bearer /, "");
+    if (!["mock-access-token", "refreshed-access-token", "mismatch-access-token"].includes(token)) {
+      return json({ message: "unauthorized" }, 401);
+    }
+    return json({
+      id: token === "mismatch-access-token" ? OTHER_USER_ID : USER_ID,
+      email: "owner@example.com",
+      email_confirmed_at: "2026-01-01T00:00:00Z"
+    });
   }
 
   if (url.pathname === "/rest/v1/salespilot_tenants") {
@@ -224,6 +233,25 @@ test("signup confirmation creates a server-verified session cookie", async () =>
   assert.equal(response.status, 200);
   assert.equal(data.ok, true);
   cookie = response.headers.get("set-cookie").split(";")[0];
+  const encoded = cookie.slice(cookie.indexOf("=") + 1);
+  const session = JSON.parse(Buffer.from(decodeURIComponent(encoded), "base64url").toString("utf8"));
+  assert.equal(session.access_token, "refreshed-access-token");
+  assert.equal(session.refresh_token, "refreshed-refresh-token");
+});
+
+test("signup confirmation rejects an access token and refresh token for different users", async () => {
+  mismatchRefreshUser = true;
+  try {
+    const { response, data } = await request("/api?action=auth.session.create", {
+      method: "POST",
+      headers: { Origin: "https://" + serverHost },
+      body: { access_token: "mock-access-token", refresh_token: "mock-refresh-token", expires_in: 3600 }
+    });
+    assert.equal(response.status, 401);
+    assert.match(data.error, /tokens do not match/i);
+  } finally {
+    mismatchRefreshUser = false;
+  }
 });
 
 test("password reset validates the recovery token before updating the password", async () => {
