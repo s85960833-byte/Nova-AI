@@ -164,6 +164,10 @@ async function currentSession(req, res) {
     return null;
   }
   userResponse = await response.json();
+  if (!userResponse.email_confirmed_at) {
+    clearSessionCookie(res);
+    return null;
+  }
   return { user: userResponse, accessToken: access };
 }
 
