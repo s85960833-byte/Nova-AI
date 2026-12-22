@@ -57,7 +57,7 @@ assert.equal(inviteMigration.includes("as $" + "\n"), false);
 assert.match(memberMigration, /revoke update on public\.salespilot_memberships from authenticated/i);
 assert.match(memberMigration, /admins cannot change owner\/admin roles or their own role/i);
 assert.match(memberMigration, /v_actor_role = .admin. and/i);
-assert.match(memberMigration, /v_current_role in .owner.,.admin./i);
+assert.match(memberMigration, /v_current_role in \('owner','admin'\)/i);
 assert.match(memberMigration, /p_user_id = v_actor_id/i);
 assert.match(memberMigration, /role <> .admin./i);
 assert.match(memberMigration, /a workspace must retain at least one owner/i);
