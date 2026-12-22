@@ -155,6 +155,44 @@ async function handle(req, res) {
     return send(res, 200, { accepted: true, tenant_id: tenantId });
   }
 
+  if (req.method === "GET" && action === "members.list") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
+    const members = await rest(queryPath("salespilot_memberships", {
+      select: "tenant_id,user_id,role,joined_at",
+      tenant_id: "eq." + tenantId,
+      order: "joined_at.asc"
+    }), session.accessToken);
+    return send(res, 200, { members: members || [] });
+  }
+
+  if (req.method === "POST" && action === "members.role") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner", "admin"]);
+    const body = await readBody(req);
+    if (!validUuid(body.user_id) || !["owner", "admin", "manager", "agent", "read_only"].includes(body.role)) {
+      return send(res, 400, { error: "A valid member and role are required." });
+    }
+    await rest("rpc/salespilot_update_member_role", session.accessToken, {
+      method: "POST",
+      body: { p_tenant_id: tenantId, p_user_id: body.user_id, p_role: body.role }
+    });
+    return send(res, 200, { updated: true });
+  }
+
+  if (req.method === "DELETE" && action === "members.remove") {
+    const tenantId = url.searchParams.get("tenant_id");
+    await requireTenantRole(session, tenantId, ["owner", "admin"]);
+    const userId = url.searchParams.get("user_id");
+    if (!validUuid(userId) || userId === session.user.id) {
+      return send(res, 400, { error: "Choose another valid member to remove." });
+    }
+    const data = await rest(queryPath("salespilot_memberships", {
+      tenant_id: "eq." + tenantId, user_id: "eq." + userId, select: "user_id"
+    }), session.accessToken, { method: "DELETE", prefer: "return=representation" });
+    return send(res, 200, { removed: Array.isArray(data) && data.length === 1 });
+  }
+
   if (action.startsWith("leads.")) {
     const tenantId = url.searchParams.get("tenant_id");
     const tenantRole = await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
