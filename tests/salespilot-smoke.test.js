@@ -119,6 +119,6 @@ assert.match(readme, /not an approved production release/i);
 assert.match(readme, /Do not load real customer data/i);
 assert.match(customerGuide, /SalesPilot does not send email/i);
 assert.match(customerGuide, /हिन्दी/);
-assert.match(customerGuide, /Do not enter live customer records/i);
+assert.match(customerGuide, /Do not use it with live customer records/i);
 
 console.log("SalesPilot workspace smoke checks passed.");
