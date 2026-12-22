@@ -54,7 +54,7 @@ assert.match(inviteMigration, /salespilot_invitations_audit/);
 assert.equal(inviteMigration.split("$$").length - 1, 4);
 assert.equal(inviteMigration.includes("as $" + "\n"), false);
 assert.match(memberMigration, /revoke update on public\.salespilot_memberships from authenticated/i);
-assert.match(memberMigration, /only an owner can grant owner or admin roles/i);
+assert.match(memberMigration, /admins cannot change owner or admin privileges or their own role/i);
 assert.match(memberMigration, /v_actor_role = .admin. and/i);
 assert.match(memberMigration, /v_current_role = .owner./i);
 assert.match(memberMigration, /p_user_id = v_actor_id/i);
