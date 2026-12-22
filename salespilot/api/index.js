@@ -52,49 +52,23 @@ async function handle(req, res) {
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body.password === "string" ? body.password : "";
     const fullName = cleanText(body.full_name, 120, true);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 128 || !fullName) {
+    const inviteToken = body.invite_token == null ? "" : String(body.invite_token);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 128 || !fullName ||
+        (inviteToken && !/^[0-9a-f]{64}$/.test(inviteToken))) {
       return send(res, 400, { error: "Enter a valid email, a password of at least 12 characters, and your name." });
     }
-    await supabaseAuth("/auth/v1/signup", { email, password, data: { full_name: fullName } });
-    return send(res, 202, { ok: true, message: "Check your email to confirm the account, then sign in." });
-  }
-
-  if (req.method === "POST" && action === "auth.recover") {
-    const body = await readBody(req);
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
-      return send(res, 400, { error: "Enter a valid account email address." });
-    }
-    const appUrl = process.env.SALES_PILOT_APP_URL;
     let redirectTo;
     try {
-      const parsed = new URL(appUrl);
+      const parsed = new URL(process.env.SALES_PILOT_APP_URL);
       if (parsed.protocol !== "https:") throw new Error("HTTPS required");
-      redirectTo = parsed.origin;
+      redirectTo = parsed.origin + (inviteToken ? "/?invite=" + encodeURIComponent(inviteToken) : "/");
     } catch {
-      return send(res, 503, { error: "Password recovery is not configured for this deployment." });
+      return send(res, 503, { error: "Account verification is not configured for this deployment." });
     }
-    await supabaseAuth("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo), { email });
-    return send(res, 202, { ok: true, message: "If the account exists, recovery instructions will be sent." });
-  }
-
-  if (req.method === "POST" && action === "auth.recovery_session") {
-    const body = await readBody(req);
-    if (body.type !== "recovery" || typeof body.access_token !== "string" || body.access_token.length > 8192 ||
-        typeof body.refresh_token !== "string" || body.refresh_token.length > 8192) {
-      return send(res, 400, { error: "Recovery session is invalid or incomplete." });
-    }
-    const { url, key } = config();
-    const response = await fetch(url + "/auth/v1/user", {
-      headers: { apikey: key, Authorization: "Bearer " + body.access_token }
+    await supabaseAuth("/auth/v1/signup?redirect_to=" + encodeURIComponent(redirectTo), {
+      email, password, data: { full_name: fullName }
     });
-    if (!response.ok) return send(res, 401, { error: "Recovery session has expired. Request a new link." });
-    setSessionCookie(res, {
-      access_token: body.access_token,
-      refresh_token: body.refresh_token,
-      expires_at: Date.now() + Math.min(3600, Math.max(60, Number(body.expires_in) || 3600)) * 1000
-    });
-    return send(res, 200, { ok: true });
+    return send(res, 202, { ok: true, message: "Check your email to confirm your account. You will return here to finish setup." });
   }
 
   if (req.method === "POST" && action === "auth.recover") {
@@ -147,6 +121,26 @@ async function handle(req, res) {
     return send(res, 200, { ok: true });
   }
 
+  if (req.method === "POST" && action === "auth.session.create") {
+    const body = await readBody(req);
+    const accessToken = typeof body.access_token === "string" ? body.access_token : "";
+    const refreshToken = typeof body.refresh_token === "string" ? body.refresh_token : "";
+    if (!accessToken || accessToken.length > 8192 || !refreshToken || refreshToken.length > 8192) {
+      return send(res, 400, { error: "The sign-in confirmation is incomplete." });
+    }
+    const { url, key } = config();
+    const verify = await fetch(url + "/auth/v1/user", {
+      headers: { apikey: key, Authorization: "Bearer " + accessToken }
+    });
+    if (!verify.ok) return send(res, 401, { error: "The sign-in confirmation has expired. Please sign in again." });
+    setSessionCookie(res, {
+      access_token: accessToken,
+      refresh_token: refreshToken,
+      expires_at: Date.now() + Math.min(3600, Math.max(60, Number(body.expires_in) || 3600)) * 1000
+    });
+    return send(res, 200, { ok: true });
+  }
+
   if (req.method === "POST" && action === "auth.login") {
     const body = await readBody(req);
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -162,6 +156,12 @@ async function handle(req, res) {
   }
 
   if (req.method === "POST" && action === "auth.logout") {
+    try {
+      const activeSession = await currentSession(req, res);
+      if (activeSession) await supabaseAuth("/auth/v1/logout", {}, activeSession.accessToken);
+    } catch {
+      // Clear the local session even if the upstream logout endpoint is unavailable.
+    }
     clearSessionCookie(res);
     return send(res, 200, { ok: true });
   }
