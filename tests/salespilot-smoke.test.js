@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("salespilot/index.html", "utf8");
 const app = fs.readFileSync("salespilot/app.js", "utf8");
+const ui = html + "\\n" + app;
+const app = fs.readFileSync("salespilot/app.js", "utf8");
 const css = fs.readFileSync("salespilot/styles.css", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
