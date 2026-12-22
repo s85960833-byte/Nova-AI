@@ -106,7 +106,7 @@ async function handle(req, res) {
     const membership = await requireTenantRole(session, tenantId, ["owner", "admin"]);
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
     const role = typeof body.role === "string" ? body.role : "";
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return send(res, 400, { error: "Enter a valid invitation email address." });
     }
     if (!["admin", "manager", "agent", "read_only"].includes(role)) {
