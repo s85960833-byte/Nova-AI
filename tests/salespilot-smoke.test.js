@@ -7,6 +7,7 @@ const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
 const migration = fs.readFileSync("salespilot/supabase/migrations/20261222120000_salespilot_core.sql", "utf8");
 const inviteMigration = fs.readFileSync("salespilot/supabase/migrations/20261222130000_salespilot_invitations.sql", "utf8");
 const memberMigration = fs.readFileSync("salespilot/supabase/migrations/20261222140000_salespilot_membership_hardening.sql", "utf8");
+const directoryMigration = fs.readFileSync("salespilot/supabase/migrations/20261222150000_salespilot_member_directory.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 
 for (const required of [
@@ -56,6 +57,12 @@ assert.match(memberMigration, /for update;/i);
 assert.match(memberMigration, /salespilot_memberships_audit/);
 assert.equal(memberMigration.split("$$").length - 1, 4);
 assert.equal(memberMigration.includes("as $" + "\n"), false);
+assert.match(directoryMigration, /salespilot_list_members/);
+assert.match(directoryMigration, /raw_user_meta_data/);
+assert.match(directoryMigration, /salespilot_private\.is_member/);
+assert.equal(directoryMigration.split("$").length - 1, 2);
+assert.equal(directoryMigration.split("begin;").length - 1, 1);
+assert.equal(directoryMigration.split("commit;").length - 1, 1);
 assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
 assert.match(html, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
