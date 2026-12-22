@@ -54,10 +54,6 @@ begin
     raise exception 'only an owner or admin may manage member roles' using errcode = '42501';
   end if;
 
-  if v_actor_role = 'admin' and p_role in ('owner','admin') then
-    raise exception 'only an owner can grant owner or admin roles' using errcode = '42501';
-  end if;
-
   select m.role into v_current_role
   from public.salespilot_memberships m
   where m.tenant_id = p_tenant_id and m.user_id = p_user_id
@@ -65,6 +61,11 @@ begin
 
   if not found then
     raise exception 'member not found' using errcode = 'P0002';
+  end if;
+
+  if v_actor_role = 'admin' and
+     (p_role in ('owner','admin') or v_current_role = 'owner' or p_user_id = v_actor_id) then
+    raise exception 'admins cannot change owner or admin privileges or their own role' using errcode = '42501';
   end if;
 
   if v_current_role = 'owner' and p_role <> 'owner' then
