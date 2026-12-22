@@ -8,6 +8,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 - HTTP-only, secure, same-site session cookie; refresh token is not exposed to browser JavaScript.
 - Company workspace creation with an atomic owner membership operation.
 - One-time, email-bound team invitations with a seven-day expiry and verified-email acceptance.
+- Admin/owner member management with role-escalation guardrails and last-owner protection.
 - Tenant-scoped leads, editable pipeline stages, archive (soft delete), follow-up scheduling, and lead audit events.
 - PostgreSQL Row Level Security policies for company isolation and role-based access.
 - Input validation, same-origin checks for mutations, no-store API responses, and security response headers.
@@ -16,7 +17,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 
 ## Database setup
 
-Apply both ordered migrations in `supabase/migrations/` only to a dedicated SalesPilot Supabase project: `20261222120000_salespilot_core.sql` followed by `20261222130000_salespilot_invitations.sql`. Do not apply it to OpsPilot or any database containing another product's records.
+Apply all three ordered migrations in `supabase/migrations/` only to a dedicated SalesPilot Supabase project: `20261222120000_salespilot_core.sql`, `20261222130000_salespilot_invitations.sql`, then `20261222140000_salespilot_membership_hardening.sql`. Do not apply it to OpsPilot or any database containing another product's records.
 
 The migration creates private helper functions outside the exposed API schema, an atomic tenant bootstrap RPC, tenant-specific tables, indexes, audit triggers, and RLS policies. Do not turn off RLS to resolve an access error.
 
