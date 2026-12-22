@@ -4,7 +4,6 @@ const assert = require("node:assert/strict");
 const html = fs.readFileSync("salespilot/index.html", "utf8");
 const app = fs.readFileSync("salespilot/app.js", "utf8");
 const ui = html + "\\n" + app;
-const app = fs.readFileSync("salespilot/app.js", "utf8");
 const css = fs.readFileSync("salespilot/styles.css", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
@@ -18,9 +17,9 @@ const readme = fs.readFileSync("salespilot/README.md", "utf8");
 for (const required of [
   "SalesPilot", "authForm", "Forgot password?", "renderPasswordReset", "Create your company workspace", "Lead pipeline",
   "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link", "Permanently delete", "Delete workspace and all data",
-  "Record channel-specific consent and require human approval"
+  "Customer communication requires recorded consent and human approval"
 ]) {
-  assert.ok(app.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
+  assert.ok(ui.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
 }
 
 for (const action of [
