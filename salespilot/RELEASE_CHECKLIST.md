@@ -1,0 +1,36 @@
+# SalesPilot Production Release Checklist
+
+This checklist must be completed against the exact commit and production domain before a customer pilot.
+
+## Platform and database
+- [ ] Dedicated SalesPilot Supabase project selected; no OpsPilot database reuse.
+- [ ] Migration applied successfully to the dedicated project.
+- [ ] RLS is enabled on every SalesPilot table; private helper schema is not exposed through the Data API.
+- [ ] Two or more independent test tenants verified to be isolated for reads, inserts, updates, deletes, follow-ups, and consent records.
+- [ ] Database Auth user flow, email verification, recovery and session refresh tested.
+- [ ] Backups, retention, export and deletion procedures tested.
+- [ ] Supabase security, performance and health checks complete with all critical findings resolved.
+
+## Vercel and application
+- [ ] Production Supabase URL and publishable key configured as server environment variables.
+- [ ] Production domain and Auth redirect allow-list verified.
+- [ ] CSP, HSTS, secure cookies, CSRF/origin checks and no-store API behavior verified over HTTPS.
+- [ ] Authentication, workspace creation, tenant switch, lead CRUD, archive and follow-up flows tested in browser on desktop and Android.
+- [ ] API input validation, body limits, abuse controls and error handling tested.
+- [ ] Automated CI passes on the exact release commit.
+
+## Customer communications and integrations
+- [ ] Consent model, evidence and withdrawal flow reviewed for India privacy obligations.
+- [ ] Human approval is enforced before sending any customer-facing message.
+- [ ] Gmail/Outlook OAuth apps, scopes, redirect URIs, secure token storage, reconnect and revoke flows tested.
+- [ ] CRM, email and calendar integrations tested with non-production test accounts.
+- [ ] No unapproved or synthetic lead is used as real customer information.
+
+## Operations and handoff
+- [ ] Monitoring, alert routing, incident response and backup restoration tested.
+- [ ] Privacy notice, terms, data processing details, support route and customer onboarding guide published.
+- [ ] A customer pilot is scoped, authorized and onboarded.
+- [ ] Production domain smoke test passes after deployment.
+- [ ] Final release review records the commit SHA, deployment ID, evidence and approver.
+
+**Release rule:** any unchecked item is a no-go for paid customer onboarding. The current branch is a development build.
