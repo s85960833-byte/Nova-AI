@@ -11,6 +11,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 - Admin/owner member management with role-escalation guardrails, last-owner protection, and a tenant-scoped team directory.
 - Per-channel consent evidence records; granted consent requires a supporting evidence reference.
 - Tenant-scoped audit trail and owner/admin lead CSV export with formula-injection mitigation.
+- Permanent lead deletion and owner-only workspace deletion with exact-name confirmation.
 - Tenant-scoped leads, editable pipeline stages, archive (soft delete), follow-up scheduling/completion/cancellation, and lead/follow-up audit events.
 - PostgreSQL Row Level Security policies for company isolation and role-based access.
 - Input validation, same-origin checks for mutations, no-store API responses, and security response headers.
@@ -19,7 +20,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 
 ## Database setup
 
-Apply all four ordered migrations in `supabase/migrations/` only to a dedicated SalesPilot Supabase project: `20261222120000_salespilot_core.sql`, `20261222130000_salespilot_invitations.sql`, `20261222140000_salespilot_membership_hardening.sql`, then `20261222150000_salespilot_member_directory.sql`. Do not apply it to OpsPilot or any database containing another product's records.
+Apply all five ordered migrations in `supabase/migrations/` only to a dedicated SalesPilot Supabase project: `20261222120000_salespilot_core.sql`, `20261222130000_salespilot_invitations.sql`, `20261222140000_salespilot_membership_hardening.sql`, `20261222150000_salespilot_member_directory.sql`, then `20261222160000_data_retention_controls.sql`. Do not apply it to OpsPilot or any database containing another product's records.
 
 The migration creates private helper functions outside the exposed API schema, an atomic tenant bootstrap RPC, tenant-specific tables, indexes, audit triggers, and RLS policies. Do not turn off RLS to resolve an access error.
 
