@@ -202,7 +202,11 @@ async function handle(req, res) {
           id: "eq." + body.id, tenant_id: "eq." + tenantId, deleted_at: "is.null", limit: "1"
         }), session.accessToken);
         if (!existing || !existing[0]) return send(res, 404, { error: "Lead not found." });
-        Object.assign(patch, scoreLead({ ...existing[0], ...patch }));
+        const mergedLead = { ...existing[0], ...patch };
+        if (mergedLead.budget_min != null && mergedLead.budget_max != null && Number(mergedLead.budget_max) < Number(mergedLead.budget_min)) {
+          return send(res, 400, { error: "Maximum budget must be greater than or equal to minimum budget." });
+        }
+        Object.assign(patch, scoreLead(mergedLead));
       }
       const data = await rest(queryPath("salespilot_leads", {
         id: "eq." + body.id, tenant_id: "eq." + tenantId, deleted_at: "is.null",
