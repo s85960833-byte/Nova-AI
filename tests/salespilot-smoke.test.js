@@ -16,6 +16,7 @@ const inviteMigration = fs.readFileSync("salespilot/supabase/migrations/20261222
 const memberMigration = fs.readFileSync("salespilot/supabase/migrations/20261222140000_salespilot_membership_hardening.sql", "utf8");
 const directoryMigration = fs.readFileSync("salespilot/supabase/migrations/20261222150000_salespilot_member_directory.sql", "utf8");
 const deletionMigration = fs.readFileSync("salespilot/supabase/migrations/20261222160000_data_retention_controls.sql", "utf8");
+const assignmentMigration = fs.readFileSync("salespilot/supabase/migrations/20261222170000_salespilot_lead_assignment.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 const customerGuide = fs.readFileSync("salespilot/CUSTOMER_QUICKSTART.md", "utf8");
 
@@ -30,7 +31,7 @@ for (const required of [
 for (const action of [
   "auth.signup", "auth.login", "auth.logout", "auth.recover", "auth.session.create", "auth.password.update", "session", "tenant.create", "tenant.delete",
   "leads.list", "leads.create", "leads.update", "leads.delete", "leads.purge",
-  "followups.list", "followups.create", "followups.update", "consents.list", "consents.record", "audit.list", "leads.export", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
+  "followups.list", "followups.create", "followups.update", "consents.list", "consents.record", "audit.list", "leads.export", "tenant.invite", "invitation.accept", "members.list", "members.assignable", "members.role", "members.remove"
 ]) {
   assert.ok(api.includes(action), `Missing API action: ${action}`);
 }
@@ -87,7 +88,12 @@ assert.equal(deletionMigration.split(String.fromCharCode(36, 36)).length - 1, 6)
 assert.equal(deletionMigration.includes("as $" + String.fromCharCode(10)), false);
 assert.equal(deletionMigration.split("begin;").length - 1, 1);
 assert.equal(deletionMigration.split("commit;").length - 1, 1);
-for (const sql of [migration, inviteMigration, memberMigration, directoryMigration, deletionMigration]) {
+assert.match(assignmentMigration, /salespilot_list_assignable_members/);
+assert.match(assignmentMigration, /salespilot_leads_assignee_membership_guard/);
+assert.match(assignmentMigration, /schema_version[\s\S]*7/);
+assert.equal(assignmentMigration.split("begin;").length - 1, 1);
+assert.equal(assignmentMigration.split("commit;").length - 1, 1);
+for (const sql of [migration, inviteMigration, memberMigration, directoryMigration, deletionMigration, assignmentMigration]) {
   assert.equal(sql.split(String.fromCharCode(36, 36)).length % 2, 1, "SQL dollar-quoted bodies must be balanced");
   assert.equal(sql.includes("as $" + String.fromCharCode(10)), false, "SQL functions must use paired dollar quotes");
 }
@@ -109,6 +115,8 @@ assert.match(html, /href="\/workspace\.html"/);
 assert.match(workspace, /id="root"/);
 assert.doesNotMatch(html, /<script>|<style>|\son[a-z]+=/i);
 assert.doesNotMatch(html, /style="/i);
+assert.match(app, /Assigned to/);
+assert.match(app, /members\.assignable/);
 assert.match(css, /\.zero-margin/);
 assert.match(css, /\.compact-top/);
 assert.doesNotMatch(app, /Aarav Mehta|Diya Sharma|Kabir Singh/);
