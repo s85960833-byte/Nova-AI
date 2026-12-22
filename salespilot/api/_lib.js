@@ -42,7 +42,15 @@ function readBody(req, maxBytes = 20000) {
         return reject(err);
       }
       if (!data) return resolve({});
-      try { resolve(JSON.parse(data)); }
+      try {
+        const parsed = JSON.parse(data);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+          const err = new Error("JSON body must be an object.");
+          err.status = 400;
+          return reject(err);
+        }
+        resolve(parsed);
+      }
       catch {
         const err = new Error("Invalid JSON body.");
         err.status = 400;
@@ -149,7 +157,10 @@ function checkSameOrigin(req) {
   const origin = req.headers.origin;
   const host = req.headers.host;
   if (!origin || !host) return false;
-  try { return new URL(origin).host === host; } catch { return false; }
+  try {
+    const parsed = new URL(origin);
+    return parsed.protocol === "https:" && parsed.host === host;
+  } catch { return false; }
 }
 
 function validUuid(value) {
