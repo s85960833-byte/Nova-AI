@@ -1,6 +1,6 @@
 # SalesPilot — secure multi-tenant workspace
 
-SalesPilot is an India-first real-estate sales workspace. The production build is isolated on the `salespilot-production-build` branch and does not change the repository's `main` branch or the separate OpsPilot deployment.
+SalesPilot is a separate India-first real-estate sales workspace in this repository's `salespilot/` directory. It does not replace the Nova-AI RFQ Desk at the repository root and must not share that app's database or deployment. Deploy it as a separate Vercel project with **Root Directory = `salespilot`**.
 
 ## Implemented in this branch
 
@@ -66,3 +66,18 @@ This branch is a development build, not an approved production release. Before c
 7. Verify all checks against the exact production commit and domain before customer handoff.
 
 Do not load real customer data, send outbound communications, or represent this branch as production-ready until all gates pass.
+
+
+## Separate Vercel deployment
+
+1. Create a new Vercel project for this repository; leave the existing Nova-AI RFQ Desk project unchanged.
+2. Set the new project's **Root Directory** to `salespilot` and enable the production branch only after release approval.
+3. Provision a new Supabase project exclusively for SalesPilot. Apply the six migrations above in order, then verify the health endpoint reports schema version 7.
+4. Add the three values from `.env.example` as server-side environment variables in the SalesPilot Vercel project. Use the project's publishable key, never a service-role or secret key.
+5. Configure verified-email delivery and the exact production redirect allow-list. Run the full release checklist on the deployed domain.
+
+Do not point the RFQ Desk Vercel project at this directory. The two applications have different purposes, routes, data models, and deployment settings.
+
+## Integration status
+
+Gmail/Outlook and CRM OAuth integrations, AI-generated recommendations, and automated outbound customer communications are **not implemented** in this build. The consent and audit screens store evidence only; they do not authorize or send messages. These items require provider applications, reviewed scopes, secure token storage, end-to-end tests, and explicit customer consent before activation.
