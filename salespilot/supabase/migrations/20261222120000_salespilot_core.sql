@@ -180,6 +180,39 @@ begin
 end;
 $$;
 revoke all on function salespilot_private.touch_updated_at() from public, anon, authenticated;
+grant execute on function salespilot_private.touch_updated_at() to authenticated;
+
+create or replace function salespilot_private.prevent_lead_reparenting()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if new.tenant_id <> old.tenant_id or new.created_by <> old.created_by then
+    raise exception 'lead tenant and creator are immutable' using errcode = '42501';
+  end if;
+  return new;
+end;
+$;
+revoke all on function salespilot_private.prevent_lead_reparenting() from public, anon, authenticated;
+grant execute on function salespilot_private.prevent_lead_reparenting() to authenticated;
+
+create or replace function salespilot_private.prevent_followup_reparenting()
+returns trigger
+language plpgsql
+set search_path = ''
+as $
+begin
+  if new.tenant_id <> old.tenant_id
+     or new.lead_id <> old.lead_id
+     or new.created_by <> old.created_by then
+    raise exception 'follow-up tenant, lead and creator are immutable' using errcode = '42501';
+  end if;
+  return new;
+end;
+$;
+revoke all on function salespilot_private.prevent_followup_reparenting() from public, anon, authenticated;
+grant execute on function salespilot_private.prevent_followup_reparenting() to authenticated;
 
 create trigger salespilot_tenants_touch_updated_at before update on public.salespilot_tenants
 for each row execute function salespilot_private.touch_updated_at();
@@ -187,6 +220,10 @@ create trigger salespilot_leads_touch_updated_at before update on public.salespi
 for each row execute function salespilot_private.touch_updated_at();
 create trigger salespilot_followups_touch_updated_at before update on public.salespilot_followups
 for each row execute function salespilot_private.touch_updated_at();
+create trigger salespilot_leads_prevent_reparent before update on public.salespilot_leads
+for each row execute function salespilot_private.prevent_lead_reparenting();
+create trigger salespilot_followups_prevent_reparent before update on public.salespilot_followups
+for each row execute function salespilot_private.prevent_followup_reparenting();
 
 create or replace function salespilot_private.audit_lead_change()
 returns trigger
@@ -221,6 +258,7 @@ begin
 end;
 $$;
 revoke all on function salespilot_private.audit_lead_change() from public, anon, authenticated;
+grant execute on function salespilot_private.audit_lead_change() to authenticated;
 
 create trigger salespilot_leads_audit after insert or update or delete on public.salespilot_leads
 for each row execute function salespilot_private.audit_lead_change();
