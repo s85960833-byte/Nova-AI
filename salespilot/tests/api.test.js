@@ -184,22 +184,22 @@ test("password recovery uses a generic response and configured HTTPS redirect", 
   assert.equal(data.ok, true);
 });
 
-test("recovery token is verified server-side before creating a session cookie", async () => {
-  const { response, data } = await request("/api?action=auth.recovery_session", {
+test("signup confirmation creates a server-verified session cookie", async () => {
+  const { response, data } = await request("/api?action=auth.session.create", {
     method: "POST",
     headers: { Origin: "https://" + serverHost },
-    body: { type: "recovery", access_token: "mock-access-token", refresh_token: "mock-refresh-token", expires_in: 3600 }
+    body: { access_token: "mock-access-token", refresh_token: "mock-refresh-token", expires_in: 3600 }
   });
   assert.equal(response.status, 200);
   assert.equal(data.ok, true);
   cookie = response.headers.get("set-cookie").split(";")[0];
 });
 
-test("password reset requires an authenticated recovery session", async () => {
-  const { response, data } = await request("/api?action=auth.password_update", {
+test("password reset validates the recovery token before updating the password", async () => {
+  const { response, data } = await request("/api?action=auth.password.update", {
     method: "POST",
-    headers: { Cookie: cookie, Origin: "https://" + serverHost },
-    body: { password: "a-new-and-strong-password-2026" }
+    headers: { Origin: "https://" + serverHost },
+    body: { access_token: "mock-access-token", password: "a-new-and-strong-password-2026" }
   });
   assert.equal(response.status, 200);
   assert.equal(data.ok, true);
@@ -297,6 +297,18 @@ test("CSV export is role-protected and neutralizes spreadsheet formulas", async 
   assert.match(response.headers.get("content-type"), /text\/csv/i);
   assert.match(response.headers.get("cache-control"), /no-store/i);
   assert.match(text, /' =2\+2|\'=2\+2/);
+});
+
+
+test("logout revokes the upstream session and clears the local cookie", async () => {
+  const { response, data } = await request("/api?action=auth.logout", {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: {}
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.ok, true);
+  assert.match(response.headers.get("set-cookie"), /Max-Age=0/);
 });
 
 test("invalid non-object JSON bodies are rejected", async () => {
