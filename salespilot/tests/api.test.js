@@ -179,11 +179,26 @@ test.after(async () => {
   global.fetch = nativeFetch;
 });
 
-test("health route verifies the expected database schema without exposing secrets", async () => {
-  const { response, data } = await request("/api?action=health");
-  assert.equal(response.status, 200);
-  assert.deepEqual(data, { ok: true, service: "salespilot-api", schema_version: 6 });
-  assert.match(response.headers.get("cache-control"), /no-store/);
+test("health route verifies the expected database schema using a publishable key without a bearer JWT", async () => {
+  const native = global.fetch;
+  let healthHeaders;
+  global.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === "string" ? input : input.url);
+    if (url.hostname === "supabase.test" && url.pathname === "/rest/v1/rpc/salespilot_health_check") {
+      healthHeaders = init.headers;
+    }
+    return native(input, init);
+  };
+  try {
+    const { response, data } = await request("/api?action=health");
+    assert.equal(response.status, 200);
+    assert.deepEqual(data, { ok: true, service: "salespilot-api", schema_version: 6 });
+    assert.equal(healthHeaders.Authorization, undefined);
+    assert.equal(healthHeaders.apikey, process.env.SUPABASE_PUBLISHABLE_KEY);
+    assert.match(response.headers.get("cache-control"), /no-store/);
+  } finally {
+    global.fetch = native;
+  }
 });
 
 test("health route fails closed when required migrations are absent", async () => {
