@@ -262,11 +262,10 @@ async function handle(req, res) {
   if (req.method === "GET" && action === "members.list") {
     const tenantId = url.searchParams.get("tenant_id");
     await requireTenantRole(session, tenantId, ["owner", "admin", "manager", "agent", "read_only"]);
-    const members = await rest(queryPath("salespilot_memberships", {
-      select: "tenant_id,user_id,role,joined_at",
-      tenant_id: "eq." + tenantId,
-      order: "joined_at.asc"
-    }), session.accessToken);
+    const members = await rest("rpc/salespilot_list_members", session.accessToken, {
+      method: "POST",
+      body: { p_tenant_id: tenantId }
+    });
     return send(res, 200, { members: members || [] });
   }
 
