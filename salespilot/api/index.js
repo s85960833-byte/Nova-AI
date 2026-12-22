@@ -59,6 +59,44 @@ async function handle(req, res) {
     return send(res, 202, { ok: true, message: "Check your email to confirm the account, then sign in." });
   }
 
+  if (req.method === "POST" && action === "auth.recover") {
+    const body = await readBody(req);
+    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+      return send(res, 400, { error: "Enter a valid account email address." });
+    }
+    const appUrl = process.env.SALES_PILOT_APP_URL;
+    let redirectTo;
+    try {
+      const parsed = new URL(appUrl);
+      if (parsed.protocol !== "https:") throw new Error("HTTPS required");
+      redirectTo = parsed.origin;
+    } catch {
+      return send(res, 503, { error: "Password recovery is not configured for this deployment." });
+    }
+    await supabaseAuth("/auth/v1/recover?redirect_to=" + encodeURIComponent(redirectTo), { email });
+    return send(res, 202, { ok: true, message: "If the account exists, recovery instructions will be sent." });
+  }
+
+  if (req.method === "POST" && action === "auth.recovery_session") {
+    const body = await readBody(req);
+    if (body.type !== "recovery" || typeof body.access_token !== "string" || body.access_token.length > 8192 ||
+        typeof body.refresh_token !== "string" || body.refresh_token.length > 8192) {
+      return send(res, 400, { error: "Recovery session is invalid or incomplete." });
+    }
+    const { url, key } = config();
+    const response = await fetch(url + "/auth/v1/user", {
+      headers: { apikey: key, Authorization: "Bearer " + body.access_token }
+    });
+    if (!response.ok) return send(res, 401, { error: "Recovery session has expired. Request a new link." });
+    setSessionCookie(res, {
+      access_token: body.access_token,
+      refresh_token: body.refresh_token,
+      expires_at: Date.now() + Math.min(3600, Math.max(60, Number(body.expires_in) || 3600)) * 1000
+    });
+    return send(res, 200, { ok: true });
+  }
+
   if (req.method === "POST" && action === "auth.login") {
     const body = await readBody(req);
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
@@ -80,6 +118,22 @@ async function handle(req, res) {
 
   const session = await currentSession(req, res);
   if (!session) return send(res, 401, { error: "Please sign in to continue." });
+
+  if (req.method === "POST" && action === "auth.password_update") {
+    const body = await readBody(req);
+    const password = typeof body.password === "string" ? body.password : "";
+    if (password.length < 12 || password.length > 128) {
+      return send(res, 400, { error: "Use a new password between 12 and 128 characters." });
+    }
+    const { url, key } = config();
+    const response = await fetch(url + "/auth/v1/user", {
+      method: "PUT",
+      headers: { apikey: key, Authorization: "Bearer " + session.accessToken, "Content-Type": "application/json" },
+      body: JSON.stringify({ password })
+    });
+    if (!response.ok) return send(res, 400, { error: "Password could not be updated. Request a fresh recovery link." });
+    return send(res, 200, { ok: true });
+  }
 
   if (req.method === "GET" && action === "session") {
     const rows = await rest(queryPath("salespilot_memberships", {
