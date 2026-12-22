@@ -40,6 +40,13 @@ global.fetch = async (input, init = {}) => {
     return json({ id: USER_ID, email: "owner@example.com", email_confirmed_at: "2026-01-01T00:00:00Z" });
   }
 
+  if (url.pathname === "/rest/v1/rpc/salespilot_list_members") {
+    return json([{
+      user_id: USER_ID, email: "owner@example.com", full_name: "Workspace Owner",
+      role: "owner", joined_at: "2026-01-01T00:00:00Z"
+    }]);
+  }
+
   if (url.pathname === "/rest/v1/salespilot_memberships") {
     const tenantFilter = url.searchParams.get("tenant_id");
     const userFilter = url.searchParams.get("user_id");
@@ -213,6 +220,17 @@ test("session returns only workspaces for the authenticated user", async () => {
   assert.equal(data.user.id, USER_ID);
   assert.equal(data.workspaces.length, 1);
   assert.equal(data.workspaces[0].tenant_id, TENANT_ID);
+});
+
+test("member directory returns authorized tenant members with display labels", async () => {
+  const { response, data } = await request("/api?action=members.list&tenant_id=" + TENANT_ID, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.members.length, 1);
+  assert.equal(data.members[0].email, "owner@example.com");
+  assert.equal(data.members[0].full_name, "Workspace Owner");
+  assert.equal(data.members[0].role, "owner");
 });
 
 test("tenant guard blocks access to another company's leads", async () => {
