@@ -37,7 +37,7 @@ assert.match(migration, /salespilot_followups_audit/);
 assert.match(migration, /salespilot_consents_audit/);
 assert.match(migration, /salespilot_granted_consent_requires_evidence/);
 assert.match(migration, /salespilot_log_lead_export/);
-assert.equal((migration.match(/\\$\\$/g) || []).length, 22);
+assert.equal(migration.split("$$").length - 1, 22);
 assert.equal(migration.split("begin;").length - 1, 1);
 assert.equal(migration.split("commit;").length - 1, 1);
 assert.equal(migration.includes("as $" + "\n"), false);
