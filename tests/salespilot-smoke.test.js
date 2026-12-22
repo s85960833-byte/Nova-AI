@@ -2,8 +2,9 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("salespilot/index.html", "utf8");
+const workspace = fs.readFileSync("salespilot/workspace.html", "utf8");
 const app = fs.readFileSync("salespilot/app.js", "utf8");
-const ui = html + app;
+const ui = html + workspace + app;
 const css = fs.readFileSync("salespilot/styles.css", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
@@ -87,8 +88,11 @@ for (const sql of [migration, inviteMigration, memberMigration, directoryMigrati
   assert.equal(sql.includes("as $" + String.fromCharCode(10)), false, "SQL functions must use paired dollar quotes");
 }
 
-assert.match(html, /<script src="\/app\.js" defer><\/script>/);
-assert.match(html, /<link rel="stylesheet" href="\/styles\.css">/);
+assert.match(workspace, /<script src="\/app\.js" defer><\/script>/);
+assert.match(workspace, /<link rel="stylesheet" href="\/styles\.css">/);
+assert.match(html, /href="\/demo\.html"/);
+assert.match(html, /href="\/workspace\.html"/);
+assert.match(workspace, /id="root"/);
 assert.doesNotMatch(html, /<script>|<style>|\son[a-z]+=/i);
 assert.doesNotMatch(html, /style="/i);
 assert.match(css, /\.zero-margin/);
