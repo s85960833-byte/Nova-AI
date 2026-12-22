@@ -1,5 +1,5 @@
 
-const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:"login",recoveryToken:null,inviteToken:new URLSearchParams(location.search).get("invite")||new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
+const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:new URLSearchParams(location.search).get("signup")==="1"?"signup":"login",recoveryToken:null,inviteToken:new URLSearchParams(location.search).get("invite")||new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
 const $=id=>document.getElementById(id);
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function params(obj){const p=new URLSearchParams();for(const [k,v] of Object.entries(obj||{}))if(v!==undefined&&v!==null&&v!=="")p.set(k,v);return p.toString();}
@@ -22,7 +22,7 @@ function renderAuth(){
  ${mode==="signup"?'<div class="field"><label for="fullName">Your name</label><input id="fullName" name="name" autocomplete="name" required maxlength="120"></div>':""}
  <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
  ${mode!=="recover"?'<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="12" maxlength="128" required></div>':""}
- <p id="authError" class="error small" role="status"></p><div class="auth-actions"><button class="primary" id="authSubmit" type="submit">${mode==="login"?"Sign in":mode==="signup"?"Create account":"Send recovery link"}</button><button id="modeToggle" type="button">${mode==="login"?"Create account":"Back to sign in"}</button>${mode==="login"?'<button id="forgotToggle" type="button">Forgot password?</button>':""}</div>
+ <p id="authError" class="error small" role="status"></p><div class="auth-actions"><button class="primary" id="authSubmit" type="submit">${mode==="login"?"Sign in":mode==="signup"?"Create account":"Send recovery link"}</button><button id="modeToggle" type="button">${mode==="login"?"Create account":"Back to sign in"}</button>${mode==="login"?'<button id="forgotToggle" type="button">Forgot password?</button>':""}<a class="button-link" href="/demo.html">Explore demo</a></div>
  </form><p class="muted small">A company workspace is private to its authorized members. Use a unique password for this account.</p></section>`;
  $("modeToggle").onclick=()=>{state.mode=mode==="login"?"signup":"login";renderAuth();};
  const forgot=$("forgotToggle");if(forgot)forgot.onclick=()=>{state.mode="recover";renderAuth();};
