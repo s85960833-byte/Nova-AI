@@ -179,11 +179,29 @@ test.after(async () => {
   global.fetch = nativeFetch;
 });
 
-test("health route reports configured API without exposing secrets", async () => {
+test("health route verifies the expected database schema without exposing secrets", async () => {
   const { response, data } = await request("/api?action=health");
   assert.equal(response.status, 200);
   assert.deepEqual(data, { ok: true, service: "salespilot-api", schema_version: 6 });
   assert.match(response.headers.get("cache-control"), /no-store/);
+});
+
+test("health route fails closed when required migrations are absent", async () => {
+  const originalFetch = global.fetch;
+  global.fetch = async (input, init = {}) => {
+    const url = new URL(typeof input === "string" ? input : input.url);
+    if (url.hostname === "supabase.test" && url.pathname === "/rest/v1/rpc/salespilot_health_check") {
+      return json({ healthy: false, schema_version: 5 });
+    }
+    return originalFetch(input, init);
+  };
+  try {
+    const { response, data } = await request("/api?action=health");
+    assert.equal(response.status, 503);
+    assert.deepEqual(data, { ok: false, service: "salespilot-api", ready: false });
+  } finally {
+    global.fetch = originalFetch;
+  }
 });
 
 test("unauthenticated private requests are rejected", async () => {
