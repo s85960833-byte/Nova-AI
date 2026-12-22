@@ -6,6 +6,7 @@ This checklist must be completed against the exact commit and production domain 
 - [ ] Dedicated SalesPilot Supabase project selected; no OpsPilot database reuse.
 - [ ] Migration applied successfully to the dedicated project.
 - [ ] RLS is enabled on every SalesPilot table; private helper schema is not exposed through the Data API.
+- [ ] The live health endpoint reports schema version 6 only after all seven SalesPilot tables have RLS enabled.
 - [ ] All five ordered SalesPilot migrations applied successfully.
 - [ ] Permanent lead deletion and owner-only workspace deletion tested with cascading related records.
 - [ ] Two or more independent test tenants verified to be isolated for reads, inserts, updates, deletes, follow-ups, invitations and consent records.
