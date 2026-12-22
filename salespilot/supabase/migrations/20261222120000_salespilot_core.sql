@@ -188,14 +188,14 @@ create or replace function salespilot_private.prevent_lead_reparenting()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if new.tenant_id <> old.tenant_id or new.created_by <> old.created_by then
     raise exception 'lead tenant and creator are immutable' using errcode = '42501';
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function salespilot_private.prevent_lead_reparenting() from public, anon, authenticated;
 grant execute on function salespilot_private.prevent_lead_reparenting() to authenticated;
 
@@ -203,7 +203,7 @@ create or replace function salespilot_private.prevent_followup_reparenting()
 returns trigger
 language plpgsql
 set search_path = ''
-as $
+as $$
 begin
   if new.tenant_id <> old.tenant_id
      or new.lead_id <> old.lead_id
@@ -212,7 +212,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 revoke all on function salespilot_private.prevent_followup_reparenting() from public, anon, authenticated;
 grant execute on function salespilot_private.prevent_followup_reparenting() to authenticated;
 
@@ -270,7 +270,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_tenant_id uuid;
   v_followup_id uuid;
@@ -296,7 +296,7 @@ begin
   if tg_op = 'DELETE' then return old; end if;
   return new;
 end;
-$;
+$$;
 revoke all on function salespilot_private.audit_followup_change() from public, anon, authenticated;
 grant execute on function salespilot_private.audit_followup_change() to authenticated;
 
@@ -308,7 +308,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, entity_id, action, metadata)
   values (
@@ -326,7 +326,7 @@ begin
   );
   return new;
 end;
-$;
+$$;
 revoke all on function salespilot_private.audit_consent_change() from public, anon, authenticated;
 grant execute on function salespilot_private.audit_consent_change() to authenticated;
 
@@ -341,7 +341,7 @@ returns void
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_actor_id uuid := (select auth.uid());
 begin
@@ -364,7 +364,7 @@ begin
     jsonb_build_object('row_count', p_row_count)
   );
 end;
-$;
+$$;
 revoke all on function public.salespilot_log_lead_export(uuid, integer) from public, anon;
 grant execute on function public.salespilot_log_lead_export(uuid, integer) to authenticated;
 
