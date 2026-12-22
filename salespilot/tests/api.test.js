@@ -102,13 +102,23 @@ global.fetch = async (input, init = {}) => {
       createdLead = JSON.parse(init.body);
       return json([{ ...createdLead, id: LEAD_ID, created_at: "2026-01-01T00:00:00Z" }], 201);
     }
+    if (init.method === "PATCH") {
+      const patch = JSON.parse(init.body);
+      return json([{ id: LEAD_ID, tenant_id: TENANT_ID, full_name: "Test Lead", project_name: "Test Project", ...patch }]);
+    }
     return json([{
       id: LEAD_ID,
       tenant_id: TENANT_ID,
       full_name: "Test Lead",
       project_name: "Test Project",
+      email: "test@example.com",
+      phone: null,
       source: "website",
       stage: "new",
+      budget_min: null,
+      budget_max: null,
+      property_type: null,
+      timeline_days: null,
       priority_score: 55,
       score_reasons: [],
       notes: "=2+2"
@@ -304,6 +314,16 @@ test("lead listing is available only inside the member's workspace", async () =>
   assert.equal(response.status, 200);
   assert.equal(data.leads.length, 1);
   assert.equal(data.leads[0].tenant_id, TENANT_ID);
+});
+
+test("lead notes can be cleared to an empty string", async () => {
+  const { response, data } = await request("/api?action=leads.update&tenant_id=" + TENANT_ID, {
+    method: "PATCH",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { id: LEAD_ID, notes: "" }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.lead.notes, "");
 });
 
 test("lead creation validates data and assigns the authenticated tenant and actor", async () => {
