@@ -25,7 +25,7 @@ This checklist must be completed against the exact commit and production domain 
 - [ ] Authentication, workspace creation, tenant switch, lead CRUD, archive and follow-up flows tested in browser on desktop and Android.
 - [ ] Consent grant/revocation evidence flow, audit trail and CSV export tested.
 - [ ] API input validation, body limits, abuse controls and error handling tested.
-- [ ] Vercel Firewall rate-limit rules for signup, login and password recovery are configured on the SalesPilot deployment and verified against the production domain; record the rule configuration and test evidence.
+- [ ] Vercel Firewall authentication rate-limit rule is published and tested on the exact production hostname using [`FIREWALL_SETUP.md`](FIREWALL_SETUP.md); record rule configuration and 429 test evidence.
 - [ ] Automated CI passes on the exact release commit.
 
 ## Customer communications and integrations
