@@ -36,6 +36,10 @@ The app does not require or accept a service-role key. Invitation tokens are sto
 
 Supabase Auth email verification must be enabled and its SMTP/delivery configuration verified before inviting customer users. Configure the production Site URL and allowed redirect URLs to the SalesPilot Vercel domain.
 
+## Customer documentation
+
+See [`CUSTOMER_QUICKSTART.md`](CUSTOMER_QUICKSTART.md) for a bilingual English/Hindi pilot guide. It documents the current workflow and clearly lists features that are not yet enabled.
+
 ## Local checks
 
 Run:
