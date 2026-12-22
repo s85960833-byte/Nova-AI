@@ -265,6 +265,44 @@ grant execute on function salespilot_private.audit_lead_change() to authenticate
 create trigger salespilot_leads_audit after insert or update or delete on public.salespilot_leads
 for each row execute function salespilot_private.audit_lead_change();
 
+create or replace function salespilot_private.audit_followup_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_tenant_id uuid;
+  v_followup_id uuid;
+begin
+  if tg_op = 'DELETE' then
+    v_tenant_id := old.tenant_id;
+    v_followup_id := old.id;
+  else
+    v_tenant_id := new.tenant_id;
+    v_followup_id := new.id;
+  end if;
+
+  insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, entity_id, action, metadata)
+  values (
+    v_tenant_id,
+    (select auth.uid()),
+    'followup',
+    v_followup_id,
+    lower(tg_op),
+    jsonb_build_object('status', case when tg_op = 'DELETE' then old.status else new.status end)
+  );
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$;
+revoke all on function salespilot_private.audit_followup_change() from public, anon, authenticated;
+grant execute on function salespilot_private.audit_followup_change() to authenticated;
+
+create trigger salespilot_followups_audit after insert or update or delete on public.salespilot_followups
+for each row execute function salespilot_private.audit_followup_change();
+
 alter table public.salespilot_tenants enable row level security;
 alter table public.salespilot_memberships enable row level security;
 alter table public.salespilot_leads enable row level security;
