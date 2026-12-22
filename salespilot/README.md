@@ -15,7 +15,7 @@ SalesPilot is a separate India-first real-estate sales workspace in this reposit
 - Tenant-scoped leads, editable pipeline stages, archive (soft delete), follow-up scheduling/completion/cancellation, and lead/follow-up audit events.
 - PostgreSQL Row Level Security policies for company isolation and role-based access.
 - Input validation, same-origin checks for mutations, no-store API responses, security response headers, and a DB/RLS readiness probe.
-- Transparent rule-based priority signals. This is not represented as an AI prediction.
+- Transparent rule-based priority signals and next-step prompts based on missing lead details, pipeline stage and follow-up status. These are not represented as AI predictions.
 - No automatic email, WhatsApp, or phone contact. Customer communication remains disabled until consent, approval, and provider integration are implemented and tested.
 
 ## Database setup
@@ -38,7 +38,7 @@ Supabase Auth email verification must be enabled and its SMTP/delivery configura
 
 ## Customer documentation
 
-See [`CUSTOMER_QUICKSTART.md`](CUSTOMER_QUICKSTART.md) for a bilingual English/Hindi pilot guide. It documents the current workflow and clearly lists features that are not yet enabled.
+See [`CUSTOMER_QUICKSTART.md`](CUSTOMER_QUICKSTART.md) for a bilingual English/Hindi pilot guide and [`FIREWALL_SETUP.md`](FIREWALL_SETUP.md) for the production authentication rate-limit rule. It documents the current workflow and clearly lists features that are not yet enabled.
 
 ## Local checks
 
@@ -80,4 +80,4 @@ Do not point the RFQ Desk Vercel project at this directory. The two applications
 
 ## Integration status
 
-Gmail/Outlook and CRM OAuth integrations, AI-generated recommendations, and automated outbound customer communications are **not implemented** in this build. The consent and audit screens store evidence only; they do not authorize or send messages. These items require provider applications, reviewed scopes, secure token storage, end-to-end tests, and explicit customer consent before activation.
+Gmail/Outlook and CRM OAuth integrations, AI-generated recommendations, and automated outbound customer communications are **not implemented** in this build. Deterministic next-step prompts are available in the workspace, but they are not AI. The consent and audit screens store evidence only; they do not authorize or send messages. These items require provider applications, reviewed scopes, secure token storage, end-to-end tests, and explicit customer consent before activation.
