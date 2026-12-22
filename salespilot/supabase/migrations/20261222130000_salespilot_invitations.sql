@@ -101,7 +101,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_action text := 'invited';
 begin
@@ -124,7 +124,7 @@ begin
 
   return new;
 end;
-$;
+$$;
 revoke all on function salespilot_private.audit_invitation_change() from public, anon, authenticated;
 grant execute on function salespilot_private.audit_invitation_change() to authenticated;
 
