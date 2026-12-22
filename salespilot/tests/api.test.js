@@ -1,0 +1,203 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const http = require("node:http");
+const handler = require("../api");
+
+const TENANT_ID = "b41e1e2d-7f5c-4d47-8d12-987c6f0a1234";
+const OTHER_TENANT_ID = "c52f2f3e-8a6d-4e58-9e23-098d7a1b2345";
+const USER_ID = "d63a304f-9b7e-4f69-af34-109e8b2c3456";
+const LEAD_ID = "e74b4150-ac8f-406a-b045-210f9c3d4567";
+
+const nativeFetch = global.fetch;
+let server;
+let baseUrl;
+let serverHost;
+let cookie;
+let createdLead;
+
+function json(payload, status = 200) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+}
+
+global.fetch = async (input, init = {}) => {
+  const url = new URL(typeof input === "string" ? input : input.url);
+  if (url.hostname !== "supabase.test") return nativeFetch(input, init);
+
+  if (url.pathname === "/auth/v1/token") {
+    return json({
+      access_token: "mock-access-token",
+      refresh_token: "mock-refresh-token",
+      expires_in: 3600
+    });
+  }
+
+  if (url.pathname === "/auth/v1/user") {
+    if (init.headers?.Authorization !== "Bearer mock-access-token") return json({ message: "unauthorized" }, 401);
+    return json({ id: USER_ID, email: "owner@example.com", email_confirmed_at: "2026-01-01T00:00:00Z" });
+  }
+
+  if (url.pathname === "/rest/v1/salespilot_memberships") {
+    const tenantFilter = url.searchParams.get("tenant_id");
+    const userFilter = url.searchParams.get("user_id");
+    if (userFilter === "eq." + USER_ID && !tenantFilter) {
+      return json([{
+        tenant_id: TENANT_ID,
+        role: "owner",
+        tenant: { id: TENANT_ID, name: "Example Realty" },
+        user_id: USER_ID,
+        joined_at: "2026-01-01T00:00:00Z"
+      }]);
+    }
+    if (tenantFilter === "eq." + TENANT_ID) {
+      return json([{
+        tenant_id: TENANT_ID,
+        role: "owner",
+        user_id: USER_ID,
+        joined_at: "2026-01-01T00:00:00Z"
+      }]);
+    }
+    if (tenantFilter === "eq." + OTHER_TENANT_ID) return json([]);
+    return json([]);
+  }
+
+  if (url.pathname === "/rest/v1/salespilot_leads") {
+    if ((init.method || "GET") === "POST") {
+      createdLead = JSON.parse(init.body);
+      return json([{ ...createdLead, id: LEAD_ID, created_at: "2026-01-01T00:00:00Z" }], 201);
+    }
+    return json([{
+      id: LEAD_ID,
+      tenant_id: TENANT_ID,
+      full_name: "Test Lead",
+      project_name: "Test Project",
+      source: "website",
+      stage: "new",
+      priority_score: 55,
+      score_reasons: [],
+      notes: ""
+    }]);
+  }
+
+  if (url.pathname === "/rest/v1/salespilot_followups") return json([]);
+  return json([]);
+};
+
+async function request(path, { method = "GET", body, headers = {} } = {}) {
+  const h = { ...headers, Host: serverHost };
+  if (body !== undefined && !Object.keys(h).some(k => k.toLowerCase() === "content-type")) {
+    h["Content-Type"] = "application/json";
+  }
+  const response = await nativeFetch(baseUrl + path, {
+    method,
+    headers: h,
+    body: body === undefined ? undefined : (typeof body === "string" ? body : JSON.stringify(body))
+  });
+  return { response, data: await response.json().catch(() => null) };
+}
+
+test.before(async () => {
+  process.env.SUPABASE_URL = "https://supabase.test";
+  process.env.SUPABASE_PUBLISHABLE_KEY = "sb_publishable_test_key";
+  server = http.createServer((req, res) => handler(req, res));
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  const address = server.address();
+  serverHost = "127.0.0.1:" + address.port;
+  baseUrl = "http://" + serverHost;
+});
+
+test.after(async () => {
+  await new Promise(resolve => server.close(resolve));
+  global.fetch = nativeFetch;
+});
+
+test("health route reports configured API without exposing secrets", async () => {
+  const { response, data } = await request("/api?action=health");
+  assert.equal(response.status, 200);
+  assert.deepEqual(data, { ok: true, service: "salespilot-api" });
+  assert.match(response.headers.get("cache-control"), /no-store/);
+});
+
+test("unauthenticated private requests are rejected", async () => {
+  const { response, data } = await request("/api?action=session");
+  assert.equal(response.status, 401);
+  assert.match(data.error, /sign in/i);
+});
+
+test("mutating requests without a matching HTTPS origin are rejected", async () => {
+  const { response } = await request("/api?action=auth.login", {
+    method: "POST",
+    headers: { Origin: "http://" + serverHost },
+    body: { email: "owner@example.com", password: "valid-long-password" }
+  });
+  assert.equal(response.status, 403);
+});
+
+test("login creates an HttpOnly Secure session cookie", async () => {
+  const { response, data } = await request("/api?action=auth.login", {
+    method: "POST",
+    headers: { Origin: "https://" + serverHost },
+    body: { email: "owner@example.com", password: "valid-long-password" }
+  });
+  assert.equal(response.status, 200);
+  assert.deepEqual(data, { ok: true });
+  const setCookie = response.headers.get("set-cookie");
+  assert.match(setCookie, /__Host-salespilot_session=/);
+  assert.match(setCookie, /HttpOnly/);
+  assert.match(setCookie, /Secure/);
+  assert.match(setCookie, /SameSite=Lax/);
+  cookie = setCookie.split(";")[0];
+});
+
+test("session returns only workspaces for the authenticated user", async () => {
+  const { response, data } = await request("/api?action=session", {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.user.id, USER_ID);
+  assert.equal(data.workspaces.length, 1);
+  assert.equal(data.workspaces[0].tenant_id, TENANT_ID);
+});
+
+test("tenant guard blocks access to another company's leads", async () => {
+  const { response, data } = await request("/api?action=leads.list&tenant_id=" + OTHER_TENANT_ID, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 403);
+  assert.match(data.error, /permission/i);
+});
+
+test("lead listing is available only inside the member's workspace", async () => {
+  const { response, data } = await request("/api?action=leads.list&tenant_id=" + TENANT_ID, {
+    headers: { Cookie: cookie }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.leads.length, 1);
+  assert.equal(data.leads[0].tenant_id, TENANT_ID);
+});
+
+test("lead creation validates data and assigns the authenticated tenant and actor", async () => {
+  const { response, data } = await request("/api?action=leads.create&tenant_id=" + TENANT_ID, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { full_name: "New Buyer", project_name: "Central Homes", email: "buyer@example.com", source: "website" }
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.lead.id, LEAD_ID);
+  assert.equal(createdLead.tenant_id, TENANT_ID);
+  assert.equal(createdLead.created_by, USER_ID);
+  assert.equal(createdLead.updated_by, USER_ID);
+  assert.equal(createdLead.source, "website");
+});
+
+test("invalid non-object JSON bodies are rejected", async () => {
+  const { response, data } = await request("/api?action=auth.signup", {
+    method: "POST",
+    headers: { Origin: "https://" + serverHost, "Content-Type": "application/json" },
+    body: "null"
+  });
+  assert.equal(response.status, 400);
+  assert.match(data.error, /object/i);
+});
