@@ -8,7 +8,7 @@ const OTHER_TENANT_ID = "c52f2f3e-8a6d-4e58-9e23-098d7a1b2345";
 const USER_ID = "d63a304f-9b7e-4f69-af34-109e8b2c3456";
 const LEAD_ID = "e74b4150-ac8f-406a-b045-210f9c3d4567";
 const FOLLOWUP_ID = "f85c5261-bd90-417b-b156-3210ad4e5678";
-const OTHER_USER_ID = "a96d6372-cea1-428c-c267-4321be5f6789";
+const OTHER_USER_ID = "a96d6372-cea1-428c-8267-4321be5f6789";
 let mismatchRefreshUser = false;
 
 const nativeFetch = global.fetch;
