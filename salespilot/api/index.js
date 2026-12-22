@@ -336,6 +336,24 @@ async function handle(req, res) {
       }), session.accessToken);
       return send(res, 200, { followups: data || [] });
     }
+    if (req.method === "PATCH" && action === "followups.update") {
+      if (membership.role === "read_only") return send(res, 403, { error: "Read-only members cannot update follow-ups." });
+      const body = await readBody(req);
+      if (!validUuid(body.id) || !["open", "completed", "cancelled"].includes(body.status)) {
+        return send(res, 400, { error: "A valid follow-up and status are required." });
+      }
+      const patch = {
+        status: body.status,
+        completed_at: body.status === "completed" ? new Date().toISOString() : null
+      };
+      const data = await rest(queryPath("salespilot_followups", {
+        id: "eq." + body.id, tenant_id: "eq." + tenantId,
+        select: "id,lead_id,title,due_at,status,completed_at"
+      }), session.accessToken, { method: "PATCH", body: patch, prefer: "return=representation" });
+      if (!Array.isArray(data) || !data.length) return send(res, 404, { error: "Follow-up not found." });
+      return send(res, 200, { followup: data[0] });
+    }
+
     if (req.method === "POST" && action === "followups.create") {
       if (membership.role === "read_only") return send(res, 403, { error: "Read-only members cannot create follow-ups." });
       const body = await readBody(req);
