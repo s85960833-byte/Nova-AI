@@ -22,7 +22,7 @@ The priority score is a transparent, rule-based indicator based on the fields su
 ### 3. Manage your team
 Workspace owners and admins can generate a one-time invitation link for a specific work email. The invited person must verify an account with that same email address before the invitation can be accepted. Links expire after seven days and can only be used once.
 
-Owners and admins can review member roles. The workspace must always retain an owner; admins cannot promote themselves, edit owner/admin privileges, or remove another admin.
+Owners and admins can review member roles. Managers can also assign a lead to a member of the same workspace from the lead details panel; only owners, admins and managers can change assignments. The database rejects assignments to people outside that company. The workspace must always retain an owner; admins cannot promote themselves, edit owner/admin privileges, or remove another admin.
 
 ### 4. Record communication consent
 Before a salesperson contacts a prospect, confirm that the prospect has consented to the specific channel and stated purpose. Record:
@@ -62,7 +62,7 @@ Priority score उपलब्ध जानकारी पर आधारि�
 ### 3. टीम जोड़ें
 Workspace owner या admin किसी खास work email के लिए एक बार इस्तेमाल होने वाला invite link बना सकता है। आमंत्रित व्यक्ति उसी email से account verify करके लिंक स्वीकार करे। लिंक सात दिन बाद expire होता है और दोबारा इस्तेमाल नहीं किया जा सकता।
 
-कंपनी में कम-से-कम एक owner हमेशा रहना चाहिए। Admin अपने privilege नहीं बढ़ा सकता और दूसरे admin या owner की भूमिका नहीं बदल सकता।
+Manager भी lead के विवरण में जाकर उसे उसी workspace के किसी team member को assign कर सकता है। Assignment बदलने का अधिकार owner, admin और manager को है; दूसरी कंपनी के सदस्य को assign करना सिस्टम रोकता है। कंपनी में कम-से-कम एक owner हमेशा रहना चाहिए। Admin अपने privilege नहीं बढ़ा सकता और दूसरे admin या owner की भूमिका नहीं बदल सकता।
 
 ### 4. संपर्क की अनुमति दर्ज करें
 ग्राहक से संपर्क करने से पहले उस channel और उद्देश्य के लिए उसकी अनुमति की पुष्टि करें। Channel, अनुमति मिली/वापस ली गई स्थिति, उद्देश्य और supporting evidence का reference दर्ज करें।
