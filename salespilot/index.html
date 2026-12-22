@@ -67,6 +67,11 @@ function renderShell(){
  renderDashboard();
 }
 function filteredLeads(){return state.leads.filter(l=>(state.stage==="all"||l.stage===state.stage)&&[l.full_name,l.project_name,l.email,l.phone].join(" ").toLowerCase().includes(state.search.toLowerCase()));}
+function renderLeadList(){
+ const rows=filteredLeads();
+ $("leadList").innerHTML=rows.length?rows.map(l=>'<button class="lead '+(l.id===state.selectedId?"active":"")+'" data-lead="'+esc(l.id)+'"><span class="leadhead"><strong>'+esc(l.full_name)+'</strong><span class="score">'+Number(l.priority_score||0)+'/100</span></span><span class="muted small">'+esc(l.project_name)+' · '+esc(l.property_type||"Requirement not specified")+'</span><br><span class="tag">'+esc(l.stage.replace("_"," "))+'</span><span class="tag">'+esc(l.source)+'</span></button>').join(""):'<div class="empty">No leads match this filter.</div>';
+ document.querySelectorAll("[data-lead]").forEach(el=>el.onclick=()=>{state.selectedId=el.dataset.lead;renderDashboard();});
+}
 function renderDashboard(){
  const active=activeWorkspace();const leads=filteredLeads();const selected=state.leads.find(l=>l.id===state.selectedId);
  const due=state.followups.filter(f=>f.status==="open"&&new Date(f.due_at).toDateString()===new Date().toDateString()).length;
@@ -82,8 +87,9 @@ function renderDashboard(){
  </div>
  ${["owner","admin"].includes(active?.role)?'<section class="panel" id="invitePanel" hidden><h2>Invite a team member</h2><form id="inviteForm"><div class="grid2"><div class="field"><label for="inviteEmail">Work email</label><input id="inviteEmail" type="email" required maxlength="254"></div><div class="field"><label for="inviteRole">Role</label><select id="inviteRole"><option value="manager">Manager</option><option value="agent">Sales agent</option><option value="read_only">Read only</option></select></div></div><button class="primary" type="submit">Generate secure invite link</button><p id="inviteError" class="error small"></p><div id="inviteResult" class="subpanel hidden"></div></form></section>':''}
  <div class="notice">Priority scores are transparent rule-based indicators, not an AI prediction. SalesPilot does not send messages or contact customers automatically. Record channel-specific consent and require human approval before any customer communication.</div>`;
- $("searchLeads").oninput=e=>{state.search=e.target.value;const keep=state.selectedId;renderDashboard();state.selectedId=keep;};
- $("stageFilter").onchange=e=>{state.stage=e.target.value;renderDashboard();};
+ $("searchLeads").oninput=e=>{state.search=e.target.value;renderLeadList();};
+ $("stageFilter").onchange=e=>{state.stage=e.target.value;renderLeadList();};
+ renderLeadList();
  $("newLeadBtn").onclick=()=>showLeadForm();
  const inviteToggle=$("inviteToggle");if(inviteToggle)inviteToggle.onclick=()=>{$("invitePanel").hidden=!$("invitePanel").hidden;};
  const inviteForm=$("inviteForm");if(inviteForm)inviteForm.onsubmit=async e=>{e.preventDefault();try{
@@ -92,7 +98,6 @@ function renderDashboard(){
    $("inviteResult").innerHTML='<label for="inviteLink">One-time invitation link · expires '+esc(new Date(result.expires_at).toLocaleString())+'</label><input id="inviteLink" readonly value="'+esc(result.invitation_url)+'"><p class="muted small">Share this link only with the invited email address. The invited person must create or sign into an account using that exact verified email.</p>';
    showError("inviteError","");
  }catch(err){showError("inviteError",err.message);}};
- document.querySelectorAll("[data-lead]").forEach(el=>el.onclick=()=>{state.selectedId=el.dataset.lead;renderDashboard();});
  if(selected)wireLeadDetail(selected);
 }
 function renderLeadDetail(l){
