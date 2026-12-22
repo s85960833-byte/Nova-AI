@@ -7,7 +7,9 @@ const quickstart = fs.readFileSync("salespilot/quickstart.html", "utf8");
 const demoApp = fs.readFileSync("salespilot/demo.js", "utf8");
 const workspace = fs.readFileSync("salespilot/workspace.html", "utf8");
 const app = fs.readFileSync("salespilot/app.js", "utf8");
-const ui = html + workspace + app + demo + demoApp + quickstart;
+const recommendations = fs.readFileSync("salespilot/recommendations.js", "utf8");
+const firewallGuide = fs.readFileSync("salespilot/FIREWALL_SETUP.md", "utf8");
+const ui = html + workspace + app + recommendations + demo + demoApp + quickstart;
 const css = fs.readFileSync("salespilot/styles.css", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
@@ -130,3 +132,12 @@ assert.match(customerGuide, /हिन्दी/);
 assert.match(customerGuide, /Do not use it with live customer records/i);
 
 console.log("SalesPilot workspace smoke checks passed.");
+
+assert.match(workspace, /recommendations\.js/);
+assert.match(app, /SalesPilotRecommendations\.recommendLeadAction/);
+assert.match(app, /Suggested next step/);
+assert.match(readme, /rule-based priority signals and next-step prompts/i);
+assert.match(firewallGuide, /auth\.signup/);
+assert.match(firewallGuide, /auth\.login/);
+assert.match(firewallGuide, /auth\.recover/);
+assert.match(firewallGuide, /HTTP 429/);
