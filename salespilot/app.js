@@ -1,5 +1,5 @@
 
-const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:new URLSearchParams(location.search).get("signup")==="1"?"signup":"login",recoveryToken:null,inviteToken:new URLSearchParams(location.search).get("invite")||new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
+const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],assignableMembers:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:new URLSearchParams(location.search).get("signup")==="1"?"signup":"login",recoveryToken:null,inviteToken:new URLSearchParams(location.search).get("invite")||new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
 const $=id=>document.getElementById(id);
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function params(obj){const p=new URLSearchParams();for(const [k,v] of Object.entries(obj||{}))if(v!==undefined&&v!==null&&v!=="")p.set(k,v);return p.toString();}
@@ -165,9 +165,15 @@ function renderLeadDetail(l){
  const role=activeWorkspace()?.role;
  const canWrite=["owner","admin","manager","agent"].includes(role);
  const canManage=["owner","admin"].includes(role);
+ const canAssign=["owner","admin","manager"].includes(role);
+ const assigneeOptions=state.assignableMembers.map(m=>'<option value="'+esc(m.user_id)+'" '+(l.assigned_to===m.user_id?"selected":"")+'>'+esc(m.full_name||"Team member")+' · '+esc(m.role)+'</option>').join("");
+ const assignmentField=canAssign
+  ? '<div class="field"><label for="leadAssignee">Assigned to</label><select id="leadAssignee"><option value="">Unassigned</option>'+assigneeOptions+'</select></div>'
+  : '<div class="metric"><small>Assigned to</small>'+(esc(state.assignableMembers.find(m=>m.user_id===l.assigned_to)?.full_name||"Not assigned"))+'</div>';
  const editSection=canWrite
   ? `<form id="editLeadForm">
       <div class="field"><label for="leadStage">Pipeline stage</label><select id="leadStage">${["new","contacted","qualified","visit_planned","negotiation","won","lost"].map(x=>'<option value="'+x+'" '+(l.stage===x?"selected":"")+'>'+x.replace("_"," ")+'</option>').join("")}</select></div>
+      ${assignmentField}
       <div class="field"><label for="leadNotes">Team notes</label><textarea id="leadNotes" maxlength="5000">${esc(l.notes||"")}</textarea></div>
       <div class="actions"><button class="primary" type="submit">Save changes</button>${canManage?'<button class="danger" id="archiveLead" type="button">Archive lead</button><button class="danger" id="purgeLead" type="button">Permanently delete</button>':""}</div>
       <p id="editError" class="error small"></p>
@@ -206,7 +212,7 @@ function renderLeadDetail(l){
 }
 function wireLeadDetail(l){
  const editForm=$("editLeadForm");
- if(editForm)editForm.onsubmit=async e=>{e.preventDefault();try{await api("leads.update","PATCH",{id:l.id,stage:$("leadStage").value,notes:$("leadNotes").value},{tenant_id:state.tenantId});await loadDashboard();}catch(err){showError("editError",err.message);}};
+ if(editForm)editForm.onsubmit=async e=>{e.preventDefault();const patch={id:l.id,stage:$("leadStage").value,notes:$("leadNotes").value};if($("leadAssignee"))patch.assigned_to=$("leadAssignee").value||null;try{await api("leads.update","PATCH",patch,{tenant_id:state.tenantId});await loadDashboard();}catch(err){showError("editError",err.message);}};
  const archive=$("archiveLead");if(archive)archive.onclick=async()=>{if(!confirm("Archive this lead from the active pipeline?"))return;try{await api("leads.delete","DELETE",null,{tenant_id:state.tenantId,id:l.id});state.selectedId=null;await loadDashboard();}catch(err){showError("editError",err.message);}};
  const purge=$("purgeLead");if(purge)purge.onclick=async()=>{if(!confirm("Permanently delete this lead and its follow-ups and consent records? This cannot be undone."))return;try{await api("leads.purge","POST",{id:l.id},{tenant_id:state.tenantId});state.selectedId=null;await loadDashboard();}catch(err){showError("editError",err.message);}};
  const consentForm=$("consentForm");
@@ -240,7 +246,7 @@ async function loadSession(){
 }
 async function loadDashboard(){
  $("root").innerHTML='<div class="loading">Loading your company workspace…</div>';
- try{const canAudit=["owner","admin","manager"].includes(activeWorkspace()?.role);const canManageTeam=["owner","admin"].includes(activeWorkspace()?.role);const [l,f,m,c,a]=await Promise.all([api("leads.list","GET",null,{tenant_id:state.tenantId}),api("followups.list","GET",null,{tenant_id:state.tenantId}),canManageTeam?api("members.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({members:[]}),api("consents.list","GET",null,{tenant_id:state.tenantId}),canAudit?api("audit.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({events:[]})]);state.leads=l.leads||[];state.followups=f.followups||[];state.members=m.members||[];state.consents=c.consents||[];state.auditEvents=a.events||[];if(state.selectedId&&!state.leads.some(x=>x.id===state.selectedId))state.selectedId=null;renderDashboard();}
+ try{const canAudit=["owner","admin","manager"].includes(activeWorkspace()?.role);const canManageTeam=["owner","admin"].includes(activeWorkspace()?.role);const canAssign=["owner","admin","manager"].includes(activeWorkspace()?.role);const [l,f,m,c,a,am]=await Promise.all([api("leads.list","GET",null,{tenant_id:state.tenantId}),api("followups.list","GET",null,{tenant_id:state.tenantId}),canManageTeam?api("members.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({members:[]}),api("consents.list","GET",null,{tenant_id:state.tenantId}),canAudit?api("audit.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({events:[]}),canAssign?api("members.assignable","GET",null,{tenant_id:state.tenantId}):Promise.resolve({members:[]})]);state.leads=l.leads||[];state.followups=f.followups||[];state.members=m.members||[];state.assignableMembers=am.members||[];state.consents=c.consents||[];state.auditEvents=a.events||[];if(state.selectedId&&!state.leads.some(x=>x.id===state.selectedId))state.selectedId=null;renderDashboard();}
  catch(err){$("root").innerHTML='<div class="panel"><p class="error">'+esc(err.message)+'</p><button id="retryLoad">Retry</button></div>';const b=$("retryLoad");if(b)b.onclick=loadDashboard;}
 }
 async function signOut(){try{await api("auth.logout","POST",{});}finally{state.user=null;state.workspaces=[];state.leads=[];state.followups=[];state.tenantId=null;renderAuth();}}
