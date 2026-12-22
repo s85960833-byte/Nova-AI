@@ -60,7 +60,7 @@ assert.equal(memberMigration.includes("as $" + "\n"), false);
 assert.match(directoryMigration, /salespilot_list_members/);
 assert.match(directoryMigration, /raw_user_meta_data/);
 assert.match(directoryMigration, /salespilot_private\.is_member/);
-assert.equal(directoryMigration.split("$").length - 1, 2);
+assert.equal(directoryMigration.split(String.fromCharCode(36, 36)).length - 1, 2);
 assert.equal(directoryMigration.split("begin;").length - 1, 1);
 assert.equal(directoryMigration.split("commit;").length - 1, 1);
 assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
