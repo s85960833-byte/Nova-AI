@@ -90,7 +90,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_tenant_id uuid;
   v_user_id uuid;
@@ -119,7 +119,7 @@ begin
   if tg_op = 'DELETE' then return old; end if;
   return new;
 end;
-$;
+$$;
 revoke all on function salespilot_private.audit_membership_change() from public, anon, authenticated;
 grant execute on function salespilot_private.audit_membership_change() to authenticated;
 
