@@ -23,7 +23,7 @@
 <footer class="foot">Private workspace · Company data is isolated by database access policies · Customer communication requires recorded consent and human approval.</footer>
 </div>
 <script>
-const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:"login",inviteToken:new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
+const state={user:null,workspaces:[],tenantId:null,leads:[],followups:[],members:[],consents:[],auditEvents:[],selectedId:null,search:"",stage:"all",mode:"login",recoveryToken:null,inviteToken:new URLSearchParams(location.hash.replace(/^#/,"")).get("invite")||null};
 const $=id=>document.getElementById(id);
 function esc(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function params(obj){const p=new URLSearchParams();for(const [k,v] of Object.entries(obj||{}))if(v!==undefined&&v!==null&&v!=="")p.set(k,v);return p.toString();}
@@ -62,7 +62,7 @@ function renderAuth(){
 function renderPasswordReset(){
  $("topActions").classList.add("hidden");
  $("root").innerHTML=`<section class="panel auth"><h2>Set a new password</h2><p class="muted small">Choose a new unique password for your SalesPilot account.</p><form id="resetForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div><div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div><p id="resetError" class="error small"></p><button class="primary" id="resetSubmit" type="submit">Update password</button></form></section>`;
- $("resetForm").onsubmit=async e=>{e.preventDefault();const password=$("newPassword").value;if(password!==$("confirmPassword").value)return showError("resetError","The passwords do not match.");const btn=$("resetSubmit");btn.disabled=true;try{await api("auth.password_update","POST",{password});await api("auth.logout","POST",{});state.loginNotice="Password updated. Sign in with your new password.";state.mode="login";renderAuth();}catch(err){showError("resetError",err.message);}finally{btn.disabled=false;}};
+ $("resetForm").onsubmit=async e=>{e.preventDefault();const password=$("newPassword").value;if(password!==$("confirmPassword").value)return showError("resetError","The passwords do not match.");const btn=$("resetSubmit");btn.disabled=true;try{await api("auth.password.update","POST",{password,access_token:state.recoveryToken});state.recoveryToken=null;state.loginNotice="Password updated. Sign in with your new password.";state.mode="login";history.replaceState(null,"",location.pathname);renderAuth();}catch(err){showError("resetError",err.message);}finally{btn.disabled=false;}};
 }
 function renderWorkspaceSetup(){
  $("topActions").classList.remove("hidden");$("topActions").innerHTML='<span class="muted small">'+esc(state.user.email)+'</span><button id="signOut">Sign out</button>';
@@ -172,16 +172,15 @@ async function loadDashboard(){
 async function signOut(){try{await api("auth.logout","POST",{});}finally{state.user=null;state.workspaces=[];state.leads=[];state.followups=[];state.tenantId=null;renderAuth();}}
 (async()=>{
  const recovery=new URLSearchParams(location.hash.replace(/^#/,""));
- if(recovery.get("type")==="recovery"){
-   try{
-     await api("auth.recovery_session","POST",{type:"recovery",access_token:recovery.get("access_token"),refresh_token:recovery.get("refresh_token"),expires_in:recovery.get("expires_in")});
-     history.replaceState(null,"",location.pathname);
-     renderPasswordReset();
-   }catch(err){
-     history.replaceState(null,"",location.pathname);
-     state.mode="login";renderAuth();showError("authError",err.message);
-   }
+ if(recovery.get("type")==="recovery" && recovery.get("access_token")){
+   state.recoveryToken=recovery.get("access_token");
+   history.replaceState(null,"",location.pathname+"?recover=1");
+   renderPasswordReset();
    return;
+ }
+ if(location.search.includes("recover=1")){
+   state.mode="login";
+   state.loginNotice="The recovery link was opened without a valid reset token. Request a new recovery email.";
  }
  try{await api("health");await loadSession();}
  catch(err){$("root").innerHTML='<section class="panel"><h2>SalesPilot setup incomplete</h2><p class="error">The secure backend is not configured yet. Please try again later.</p></section>';}
