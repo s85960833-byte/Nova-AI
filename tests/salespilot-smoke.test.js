@@ -16,7 +16,7 @@ const readme = fs.readFileSync("salespilot/README.md", "utf8");
 for (const required of [
   "SalesPilot", "authForm", "Forgot password?", "renderPasswordReset", "Create your company workspace", "Lead pipeline",
   "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link", "Permanently delete", "Delete workspace and all data",
-  "Customer communication requires recorded consent and human approval"
+  "Record channel-specific consent and require human approval"
 ]) {
   assert.ok(app.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
 }
@@ -80,6 +80,8 @@ assert.doesNotMatch(html, /style="/i);
 assert.match(css, /\.zero-margin/);
 assert.match(css, /\.compact-top/);
 assert.doesNotMatch(app, /Aarav Mehta|Diya Sharma|Kabir Singh/);
+assert.doesNotMatch(app, /style="/i);
+assert.doesNotMatch(app, /\son[a-z]+=/i);
 assert.match(app, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
 assert.match(readme, /Do not load real customer data/i);
