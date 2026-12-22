@@ -5,11 +5,12 @@ const html = fs.readFileSync("salespilot/index.html", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
 const migration = fs.readFileSync("salespilot/supabase/migrations/20261222120000_salespilot_core.sql", "utf8");
+const inviteMigration = fs.readFileSync("salespilot/supabase/migrations/20261222130000_salespilot_invitations.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 
 for (const required of [
   "SalesPilot", "authForm", "Create your company workspace", "Lead pipeline",
-  "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out",
+  "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out", "Invite member", "Generate secure invite link",
   "Customer communication requires recorded consent and human approval"
 ]) {
   assert.ok(html.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
@@ -18,7 +19,7 @@ for (const required of [
 for (const action of [
   "auth.signup", "auth.login", "auth.logout", "session", "tenant.create",
   "leads.list", "leads.create", "leads.update", "leads.delete",
-  "followups.list", "followups.create"
+  "followups.list", "followups.create", "tenant.invite", "invitation.accept"
 ]) {
   assert.ok(api.includes(action), `Missing API action: ${action}`);
 }
@@ -31,6 +32,9 @@ assert.match(migration, /salespilot_private\.is_member/);
 assert.match(migration, /salespilot_private\.has_role/);
 assert.match(migration, /salespilot_create_tenant/);
 assert.match(migration, /salespilot_leads_audit/);
+assert.match(inviteMigration, /salespilot_accept_invitation/);
+assert.match(inviteMigration, /lower\(i\.invited_email\)/);
+assert.match(inviteMigration, /expires_at > now\(\)/);
 assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
 assert.match(html, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
