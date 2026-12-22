@@ -17,6 +17,7 @@ This checklist must be completed against the exact commit and production domain 
 
 ## Vercel and application
 - [ ] Production Supabase URL and publishable key configured as server environment variables.
+- [ ] Public landing page, public demo and private workspace routes verified on the production domain.
 - [ ] Production domain and Auth redirect allow-list verified.
 - [ ] CSP, HSTS, secure cookies, CSRF/origin checks and no-store API behavior verified over HTTPS.
 - [ ] Authentication, workspace creation, tenant switch, lead CRUD, archive and follow-up flows tested in browser on desktop and Android.
