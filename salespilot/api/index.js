@@ -78,7 +78,7 @@ async function handle(req, res) {
     }
     let redirectTo;
     try {
-      redirectTo = appOrigin() + (inviteToken ? "/?invite=" + encodeURIComponent(inviteToken) : "/");
+      redirectTo = appOrigin() + "/workspace.html" + (inviteToken ? "?invite=" + encodeURIComponent(inviteToken) : "");
     } catch {
       return send(res, 503, { error: "Account verification is not configured for this deployment." });
     }
@@ -96,7 +96,7 @@ async function handle(req, res) {
     }
     let recoveryUrl;
     try {
-      recoveryUrl = appOrigin() + "/?recover=1";
+      recoveryUrl = appOrigin() + "/workspace.html?recover=1";
     } catch {
       return send(res, 503, { error: "Password recovery is not configured for this deployment." });
     }
@@ -273,7 +273,7 @@ async function handle(req, res) {
       prefer: "return=minimal"
     });
     return send(res, 201, {
-      invitation_url: origin + "/#invite=" + token,
+      invitation_url: origin + "/workspace.html?invite=" + token,
       expires_at: expiresAt,
       email
     });
