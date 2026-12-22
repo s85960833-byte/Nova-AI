@@ -40,6 +40,13 @@ global.fetch = async (input, init = {}) => {
     return json({ id: USER_ID, email: "owner@example.com", email_confirmed_at: "2026-01-01T00:00:00Z" });
   }
 
+  if (url.pathname === "/rest/v1/salespilot_tenants") {
+    return json([{ name: "Example Realty" }]);
+  }
+
+  if (url.pathname === "/rest/v1/rpc/salespilot_purge_lead") return json(true);
+  if (url.pathname === "/rest/v1/rpc/salespilot_delete_tenant") return json(true);
+
   if (url.pathname === "/rest/v1/rpc/salespilot_list_members") {
     return json([{
       user_id: USER_ID, email: "owner@example.com", full_name: "Workspace Owner",
@@ -305,6 +312,33 @@ test("audit events are tenant-scoped and returned to an authorized manager", asy
   assert.equal(response.status, 200);
   assert.equal(data.events.length, 1);
   assert.equal(data.events[0].entity_id, LEAD_ID);
+});
+
+test("permanent lead deletion uses a tenant-scoped server RPC", async () => {
+  const { response, data } = await request("/api?action=leads.purge&tenant_id=" + TENANT_ID, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { id: LEAD_ID }
+  });
+  assert.equal(response.status, 200);
+  assert.equal(data.purged, true);
+});
+
+test("workspace deletion requires exact company-name confirmation", async () => {
+  const denied = await request("/api?action=tenant.delete&tenant_id=" + TENANT_ID, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { confirmation: "Wrong Company" }
+  });
+  assert.equal(denied.response.status, 400);
+
+  const allowed = await request("/api?action=tenant.delete&tenant_id=" + TENANT_ID, {
+    method: "POST",
+    headers: { Cookie: cookie, Origin: "https://" + serverHost },
+    body: { confirmation: "Example Realty" }
+  });
+  assert.equal(allowed.response.status, 200);
+  assert.equal(allowed.data.deleted, true);
 });
 
 test("CSV export is role-protected and neutralizes spreadsheet formulas", async () => {
