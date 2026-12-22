@@ -65,7 +65,7 @@ begin
   end if;
 
   if v_actor_role = 'admin' and
-     (p_role in ('owner','admin') or v_current_role = 'owner' or p_user_id = v_actor_id) then
+     (p_role in ('owner','admin') or v_current_role in ('owner','admin') or p_user_id = v_actor_id) then
     raise exception 'admins cannot change owner/admin roles or their own role' using errcode = '42501';
   end if;
 
@@ -98,6 +98,10 @@ declare
   v_user_id uuid;
   v_role text;
 begin
+  if current_setting('salespilot.tenant_delete', true) = 'on' then
+    if tg_op = 'DELETE' then return old; end if;
+    return new;
+  end if;
   if tg_op = 'DELETE' then
     v_tenant_id := old.tenant_id;
     v_user_id := old.user_id;
