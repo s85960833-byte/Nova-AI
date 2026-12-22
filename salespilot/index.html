@@ -35,20 +35,34 @@ async function api(action,method="GET",body=null,query={}){
 function showError(id,message){const node=$(id);if(node)node.textContent=message||"";}
 function renderAuth(){
  $("topActions").classList.add("hidden");
- $("root").innerHTML=`<section class="panel auth"><h2>${state.mode==="login"?"Welcome back":"Create your SalesPilot account"}</h2><div class="muted small">${state.mode==="login"?"Sign in to your company's private workspace.":"Create your user account. You will verify your email before signing in."}</div>
+ const mode=state.mode;
+ const heading=mode==="login"?"Welcome back":mode==="signup"?"Create your SalesPilot account":"Recover your account";
+ const description=mode==="login"?"Sign in to your company's private workspace.":mode==="signup"?"Create your user account. You will verify your email before signing in.":"Enter your account email to receive a secure password-recovery link.";
+ const notice=state.loginNotice;
+ state.loginNotice=null;
+ $("root").innerHTML=`<section class="panel auth"><h2>${heading}</h2><div class="muted small">${description}</div>
+ ${notice?'<p class="success small">'+esc(notice)+'</p>':""}
  <form id="authForm" autocomplete="on">
- ${state.mode==="signup"?'<div class="field"><label for="fullName">Your name</label><input id="fullName" name="name" autocomplete="name" required maxlength="120"></div>':""}
+ ${mode==="signup"?'<div class="field"><label for="fullName">Your name</label><input id="fullName" name="name" autocomplete="name" required maxlength="120"></div>':""}
  <div class="field"><label for="email">Work email</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="254"></div>
- <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="${state.mode==="login"?"current-password":"new-password"}" minlength="12" maxlength="128" required></div>
- <p id="authError" class="error small" role="status"></p><div class="auth-actions"><button class="primary" id="authSubmit" type="submit">${state.mode==="login"?"Sign in":"Create account"}</button><button id="modeToggle" type="button">${state.mode==="login"?"Create account":"Back to sign in"}</button></div>
+ ${mode!=="recover"?'<div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="'+(mode==="login"?"current-password":"new-password")+'" minlength="12" maxlength="128" required></div>':""}
+ <p id="authError" class="error small" role="status"></p><div class="auth-actions"><button class="primary" id="authSubmit" type="submit">${mode==="login"?"Sign in":mode==="signup"?"Create account":"Send recovery link"}</button><button id="modeToggle" type="button">${mode==="login"?"Create account":"Back to sign in"}</button>${mode==="login"?'<button id="forgotToggle" type="button">Forgot password?</button>':""}</div>
  </form><p class="muted small">A company workspace is private to its authorized members. Use a unique password for this account.</p></section>`;
- $("modeToggle").onclick=()=>{state.mode=state.mode==="login"?"signup":"login";renderAuth();};
+ $("modeToggle").onclick=()=>{state.mode=mode==="login"?"signup":"login";renderAuth();};
+ const forgot=$("forgotToggle");if(forgot)forgot.onclick=()=>{state.mode="recover";renderAuth();};
  $("authForm").onsubmit=async e=>{e.preventDefault();const btn=$("authSubmit");btn.disabled=true;showError("authError","");
-   try{const body={email:$("email").value,password:$("password").value};
-     if(state.mode==="signup"){body.full_name=$("fullName").value;await api("auth.signup","POST",body);$("authError").className="success small";showError("authError","Account request received. Confirm the email, then sign in.");}
-     else{await api("auth.login","POST",body);await loadSession();}
+   try{
+     const body={email:$("email").value};
+     if(mode==="signup"){body.password=$("password").value;body.full_name=$("fullName").value;await api("auth.signup","POST",body);$("authError").className="success small";showError("authError","Account request received. Confirm the email, then sign in.");}
+     else if(mode==="recover"){await api("auth.recover","POST",body);$("authError").className="success small";showError("authError","If the account exists, recovery instructions will be sent.");}
+     else{body.password=$("password").value;await api("auth.login","POST",body);await loadSession();}
    }catch(err){showError("authError",err.message);}finally{btn.disabled=false;}
  };
+}
+function renderPasswordReset(){
+ $("topActions").classList.add("hidden");
+ $("root").innerHTML=`<section class="panel auth"><h2>Set a new password</h2><p class="muted small">Choose a new unique password for your SalesPilot account.</p><form id="resetForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div><div class="field"><label for="confirmPassword">Confirm new password</label><input id="confirmPassword" type="password" minlength="12" maxlength="128" required autocomplete="new-password"></div><p id="resetError" class="error small"></p><button class="primary" id="resetSubmit" type="submit">Update password</button></form></section>`;
+ $("resetForm").onsubmit=async e=>{e.preventDefault();const password=$("newPassword").value;if(password!==$("confirmPassword").value)return showError("resetError","The passwords do not match.");const btn=$("resetSubmit");btn.disabled=true;try{await api("auth.password_update","POST",{password});await api("auth.logout","POST",{});state.loginNotice="Password updated. Sign in with your new password.";state.mode="login";renderAuth();}catch(err){showError("resetError",err.message);}finally{btn.disabled=false;}};
 }
 function renderWorkspaceSetup(){
  $("topActions").classList.remove("hidden");$("topActions").innerHTML='<span class="muted small">'+esc(state.user.email)+'</span><button id="signOut">Sign out</button>';
@@ -156,6 +170,21 @@ async function loadDashboard(){
  catch(err){$("root").innerHTML='<div class="panel"><p class="error">'+esc(err.message)+'</p><button id="retryLoad">Retry</button></div>';const b=$("retryLoad");if(b)b.onclick=loadDashboard;}
 }
 async function signOut(){try{await api("auth.logout","POST",{});}finally{state.user=null;state.workspaces=[];state.leads=[];state.followups=[];state.tenantId=null;renderAuth();}}
-(async()=>{try{await api("health");await loadSession();}catch(err){$("root").innerHTML='<section class="panel"><h2>SalesPilot setup incomplete</h2><p class="error">The secure backend is not configured yet. Please try again later.</p></section>';}})();
+(async()=>{
+ const recovery=new URLSearchParams(location.hash.replace(/^#/,""));
+ if(recovery.get("type")==="recovery"){
+   try{
+     await api("auth.recovery_session","POST",{type:"recovery",access_token:recovery.get("access_token"),refresh_token:recovery.get("refresh_token"),expires_in:recovery.get("expires_in")});
+     history.replaceState(null,"",location.pathname);
+     renderPasswordReset();
+   }catch(err){
+     history.replaceState(null,"",location.pathname);
+     state.mode="login";renderAuth();showError("authError",err.message);
+   }
+   return;
+ }
+ try{await api("health");await loadSession();}
+ catch(err){$("root").innerHTML='<section class="panel"><h2>SalesPilot setup incomplete</h2><p class="error">The secure backend is not configured yet. Please try again later.</p></section>';}
+})();
 </script>
 </body></html>
