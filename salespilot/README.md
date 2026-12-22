@@ -4,7 +4,7 @@ SalesPilot is an India-first real-estate sales workspace. The production build i
 
 ## Implemented in this branch
 
-- Email/password account creation and sign-in through Supabase Auth.
+- Email/password account creation and sign-in through Supabase Auth, including self-service password recovery.
 - HTTP-only, secure, same-site session cookie; refresh token is not exposed to browser JavaScript.
 - Company workspace creation with an atomic owner membership operation.
 - One-time, email-bound team invitations with a seven-day expiry and verified-email acceptance.
@@ -29,7 +29,7 @@ Set these in the SalesPilot Vercel project for Preview and Production:
 
 - `SUPABASE_URL` — dedicated SalesPilot project's API URL.
 - `SUPABASE_PUBLISHABLE_KEY` — that project's publishable key (never a secret/service-role key).
-- `SALES_PILOT_APP_URL` — the exact HTTPS production origin used to generate invitation links.
+- `SALES_PILOT_APP_URL` — the exact HTTPS production origin used to generate invitation and password-recovery redirects.
 
 The app does not require or accept a service-role key. Invitation tokens are stored only as SHA-256 hashes and are accepted only by the invited, email-verified account. Never commit environment values to GitHub or paste secret keys into chat.
 
