@@ -85,4 +85,45 @@ $$;
 revoke all on function public.salespilot_update_member_role(uuid, uuid, text) from public, anon;
 grant execute on function public.salespilot_update_member_role(uuid, uuid, text) to authenticated;
 
+create or replace function salespilot_private.audit_membership_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  v_tenant_id uuid;
+  v_user_id uuid;
+  v_role text;
+begin
+  if tg_op = 'DELETE' then
+    v_tenant_id := old.tenant_id;
+    v_user_id := old.user_id;
+    v_role := old.role;
+  else
+    v_tenant_id := new.tenant_id;
+    v_user_id := new.user_id;
+    v_role := new.role;
+  end if;
+
+  insert into public.salespilot_audit_events(tenant_id, actor_id, entity_type, entity_id, action, metadata)
+  values (
+    v_tenant_id,
+    (select auth.uid()),
+    'membership',
+    v_user_id,
+    lower(tg_op),
+    jsonb_build_object('member_id', v_user_id, 'role', v_role)
+  );
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$;
+revoke all on function salespilot_private.audit_membership_change() from public, anon, authenticated;
+grant execute on function salespilot_private.audit_membership_change() to authenticated;
+
+create trigger salespilot_memberships_audit after insert or update or delete on public.salespilot_memberships
+for each row execute function salespilot_private.audit_membership_change();
+
 commit;
