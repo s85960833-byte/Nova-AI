@@ -2,9 +2,11 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("salespilot/index.html", "utf8");
+const demo = fs.readFileSync("salespilot/demo.html", "utf8");
+const demoApp = fs.readFileSync("salespilot/demo.js", "utf8");
 const workspace = fs.readFileSync("salespilot/workspace.html", "utf8");
 const app = fs.readFileSync("salespilot/app.js", "utf8");
-const ui = html + workspace + app;
+const ui = html + workspace + app + demo + demoApp;
 const css = fs.readFileSync("salespilot/styles.css", "utf8");
 const api = fs.readFileSync("salespilot/api/index.js", "utf8");
 const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
@@ -89,6 +91,12 @@ for (const sql of [migration, inviteMigration, memberMigration, directoryMigrati
 }
 
 assert.match(workspace, /<script src="\/app\.js" defer><\/script>/);
+assert.match(workspace, /href="\/demo.html"/);
+assert.match(html, /href="\/demo.html"/);
+assert.match(html, /href="\/workspace.html\?signup=1"/);
+assert.match(demo, /href="\/workspace.html"/);
+assert.match(demoApp, /Demo Buyer A/);
+assert.match(demoApp, /does not send a message/i);
 assert.match(workspace, /<link rel="stylesheet" href="\/styles\.css">/);
 assert.match(html, /href="\/demo\.html"/);
 assert.match(html, /href="\/workspace\.html"/);
