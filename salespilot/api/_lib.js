@@ -187,7 +187,7 @@ function cleanText(value, max, required = false) {
 function scoreLead(lead) {
   let score = 20;
   const reasons = [];
-  const days = Number(lead.timeline_days);
+  const days = lead.timeline_days == null || lead.timeline_days === "" ? NaN : Number(lead.timeline_days);
   if (Number.isFinite(days) && days >= 0) {
     const points = days <= 30 ? 25 : days <= 90 ? 18 : days <= 180 ? 10 : 3;
     score += points;
