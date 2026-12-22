@@ -66,6 +66,68 @@ function renderDashboard(){
  const active=activeWorkspace();const leads=filteredLeads();const selected=state.leads.find(l=>l.id===state.selectedId);
  const due=state.followups.filter(f=>f.status==="open"&&new Date(f.due_at).toDateString()===new Date().toDateString()).length;
  const qualified=state.leads.filter(l=>["qualified","visit_planned","negotiation"].includes(l.stage)).length;
+
+ const invitePanel=["owner","admin"].includes(active?.role)?`
+ <section class="panel" id="invitePanel" hidden>
+  <h2>Invite a team member</h2>
+  <form id="inviteForm">
+   <div class="grid2">
+    <div class="field"><label for="inviteEmail">Work email</label><input id="inviteEmail" type="email" required maxlength="254"></div>
+    <div class="field"><label for="inviteRole">Role</label><select id="inviteRole"><option value="manager">Manager</option><option value="agent">Sales agent</option><option value="read_only">Read only</option></select></div>
+   </div>
+   <button class="primary" type="submit">Generate secure invite link</button>
+   <p id="inviteError" class="error small"></p>
+   <div id="inviteResult" class="subpanel hidden"></div>
+  </form>
+ </section>`:"";
+
+ const memberCards=state.members.map(m=>{
+   const canManage=["owner","admin"].includes(active?.role) &&
+     !(active?.role==="admin" && ["owner","admin"].includes(m.role)) &&
+     m.user_id!==state.user.id;
+   const roleControls=canManage?`
+    <div class="actions">
+     <select aria-label="Member role" data-member-role="${esc(m.user_id)}">
+      ${["owner","admin","manager","agent","read_only"].filter(role=>active.role==="owner"||!["owner","admin"].includes(role)).map(role=>`<option value="${role}" ${m.role===role?"selected":""}>${role}</option>`).join("")}
+     </select>
+     <button data-member-save="${esc(m.user_id)}">Save role</button>
+     <button class="danger" data-member-remove="${esc(m.user_id)}">Remove</button>
+    </div>`:"";
+   return `<div class="metric">
+    <div class="rowline"><span class="small">${esc(m.full_name||m.email||m.user_id.slice(0,8)+"…"+m.user_id.slice(-4))}</span><span class="tag">${esc(m.role)}</span></div>
+    <div class="muted small">${esc(m.email||"")} · Joined ${esc(new Date(m.joined_at).toLocaleDateString())}</div>
+    ${roleControls}
+   </div>`;
+ }).join("")||'<div class="empty">No team members yet.</div>';
+ const teamPanel=`
+ <section class="panel" id="membersPanel">
+  <h2>Team members</h2>
+  <div id="memberList" class="stack">${memberCards}</div>
+  <p id="memberError" class="error small"></p>
+ </section>`;
+
+ const auditPanel=["owner","admin","manager"].includes(active?.role)?`
+ <section class="panel">
+  <h2>Audit trail</h2>
+  <div class="stack">${state.auditEvents.length?state.auditEvents.map(e=>`
+   <div class="metric">
+    <div class="rowline"><strong>${esc(e.entity_type)} · ${esc(e.action)}</strong><span class="muted small">${new Date(e.created_at).toLocaleString()}</span></div>
+    <div class="muted small">Record: ${esc(e.entity_id||"—")} · Actor: ${esc(e.actor_id||"system")}</div>
+    <div class="muted small">${esc(JSON.stringify(e.metadata||{}))}</div>
+   </div>`).join(""):'<div class="empty">No audit events yet.</div>'}</div>
+ </section>`:"";
+
+ const dangerPanel=active?.role==="owner"?`
+ <section class="panel">
+  <h2>Danger zone</h2>
+  <p class="muted small">Permanently delete this workspace and its leads, follow-ups, invitations, consent records and audit history. Export any records you need before continuing.</p>
+  <form id="deleteWorkspaceForm">
+   <div class="field"><label for="deleteWorkspaceName">Type the exact company name to confirm</label><input id="deleteWorkspaceName" required autocomplete="off" placeholder="${esc(active.tenant?.name||"Company workspace")}"></div>
+   <button class="danger" type="submit">Delete workspace and all data</button>
+   <p id="deleteWorkspaceError" class="error small"></p>
+  </form>
+ </section>`:"";
+
  $("root").innerHTML=`<div class="rowline"><div><h2 class="zero-margin">${esc(active?.tenant?.name||"Company workspace")}</h2><div class="muted small">Role: ${esc(active?.role||"member")} · Your team's leads and follow-ups</div></div><span class="tag">PRIVATE WORKSPACE</span></div>
  <section class="stats"><div class="stat"><span class="muted small">Active leads</span><strong>${state.leads.length}</strong></div><div class="stat"><span class="muted small">Qualified pipeline</span><strong>${qualified}</strong></div><div class="stat"><span class="muted small">Follow-ups due today</span><strong>${due}</strong></div><div class="stat"><span class="muted small">Open follow-ups</span><strong>${state.followups.filter(f=>f.status==="open").length}</strong></div></section>
  <div class="layout">
@@ -75,9 +137,10 @@ function renderDashboard(){
  </section>
  <aside class="panel" id="detailPanel">${selected?renderLeadDetail(selected):'<h2>Lead workspace</h2><div class="empty">Select a lead to see its details, update its stage and schedule a follow-up.</div>'}</aside>
  </div>
- ${["owner","admin"].includes(active?.role)?'<section class="panel" id="invitePanel" hidden><h2>Invite a team member</h2><form id="inviteForm"><div class="grid2"><div class="field"><label for="inviteEmail">Work email</label><input id="inviteEmail" type="email" required maxlength="254"></div><div class="field"><label for="inviteRole">Role</label><select id="inviteRole"><option value="manager">Manager</option><option value="agent">Sales agent</option><option value="read_only">Read only</option></select></div></div><button class="primary" type="submit">Generate secure invite link</button><p id="inviteError" class="error small"></p><div id="inviteResult" class="subpanel hidden"></div></form></section><section class="panel" id="membersPanel"><h2>Team members</h2><div id="memberList" class="stack">${state.members.map(m=>'<div class="metric"><div class="rowline"><span class="small">'+esc(m.full_name||m.email||m.user_id.slice(0,8)+'…'+m.user_id.slice(-4))+'</span><span class="tag">'+esc(m.role)+'</span></div><div class="muted small">Joined '+esc(new Date(m.joined_at).toLocaleDateString())+'</div>${active.role==="owner"||active.role==="admin"?'<div class="actions"><select aria-label="Member role" data-member-role="'+esc(m.user_id)+'">'+["owner","admin","manager","agent","read_only"].filter(role=>active.role==="owner"||!["owner","admin"].includes(role)).map(role=>'<option value="'+role+'" '+(m.role===role?"selected":"")+'>'+role+'</option>').join("")+'</select><button data-member-save="'+esc(m.user_id)+'">Save role</button><button class="danger" data-member-remove="'+esc(m.user_id)+'">Remove</button></div>':""}</div>').join("")||'<div class="empty">No team members yet.</div>'}</div><p id="memberError" class="error small"></p></section>':''}
- ${["owner","admin","manager"].includes(active?.role)?'<section class="panel"><h2>Audit trail</h2><div class="stack">'+(state.auditEvents.length?state.auditEvents.map(e=>'<div class="metric"><div class="rowline"><strong>'+esc(e.entity_type)+' · '+esc(e.action)+'</strong><span class="muted small">'+new Date(e.created_at).toLocaleString()+'</span></div><div class="muted small">Record: '+esc(e.entity_id||"—")+' · Actor: '+esc(e.actor_id||"system")+'</div><div class="muted small">'+esc(JSON.stringify(e.metadata||{}))+'</div></div>').join(""):'<div class="empty">No audit events yet.</div>')+'</div></section>':''}
- ${active?.role==="owner"?'<section class="panel"><h2>Danger zone</h2><p class="muted small">Permanently delete this workspace and its leads, follow-ups, invitations, consent records and audit history. Export any records you need before continuing.</p><form id="deleteWorkspaceForm"><div class="field"><label for="deleteWorkspaceName">Type the exact company name to confirm</label><input id="deleteWorkspaceName" required autocomplete="off" placeholder="'+esc(active.tenant?.name||"Company workspace")+'"></div><button class="danger" type="submit">Delete workspace and all data</button><p id="deleteWorkspaceError" class="error small"></p></form></section>':''}
+ ${invitePanel}
+ ${teamPanel}
+ ${auditPanel}
+ ${dangerPanel}
  <div class="notice">Priority scores are transparent rule-based indicators, not an AI prediction. SalesPilot does not send messages or contact customers automatically. Record channel-specific consent and require human approval before any customer communication.</div>`;
  $("searchLeads").oninput=e=>{state.search=e.target.value;renderLeadList();};
  $("stageFilter").onchange=e=>{state.stage=e.target.value;renderLeadList();};
