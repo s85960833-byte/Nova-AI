@@ -91,12 +91,12 @@ for (const sql of [migration, inviteMigration, memberMigration, directoryMigrati
 }
 
 assert.match(workspace, /<script src="\/app\.js" defer><\/script>/);
-assert.match(workspace, /href="\/demo.html"/);
+assert.match(app, /href="\/demo.html"/);
 assert.match(html, /href="\/demo.html"/);
 assert.match(html, /href="\/workspace.html\?signup=1"/);
 assert.match(demo, /href="\/workspace.html"/);
 assert.match(demoApp, /Demo Buyer A/);
-assert.match(demoApp, /does not send a message/i);
+assert.match(demoApp, /No action has been sent/i);
 assert.match(workspace, /<link rel="stylesheet" href="\/styles\.css">/);
 assert.match(html, /href="\/demo\.html"/);
 assert.match(html, /href="\/workspace\.html"/);
