@@ -62,6 +62,10 @@ global.fetch = async (input, init = {}) => {
   if (url.pathname === "/rest/v1/rpc/salespilot_purge_lead") return json(true);
   if (url.pathname === "/rest/v1/rpc/salespilot_delete_tenant") return json(true);
 
+  if (url.pathname === "/rest/v1/rpc/salespilot_health_check") {
+    return json({ healthy: true, schema_version: 6 });
+  }
+
   if (url.pathname === "/rest/v1/rpc/salespilot_list_members") {
     return json([{
       user_id: USER_ID, email: "owner@example.com", full_name: "Workspace Owner",
@@ -168,7 +172,7 @@ test.after(async () => {
 test("health route reports configured API without exposing secrets", async () => {
   const { response, data } = await request("/api?action=health");
   assert.equal(response.status, 200);
-  assert.deepEqual(data, { ok: true, service: "salespilot-api" });
+  assert.deepEqual(data, { ok: true, service: "salespilot-api", schema_version: 6 });
   assert.match(response.headers.get("cache-control"), /no-store/);
 });
 
