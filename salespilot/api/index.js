@@ -219,16 +219,16 @@ async function handle(req, res) {
     const columns = ["full_name","email","phone","project_name","source","budget_min","budget_max","currency","property_type","timeline_days","stage","assigned_to","notes","created_at","updated_at"];
     const csvCell = value => {
       let text = value === null || value === undefined ? "" : String(value);
-      if (typeof value === "string" && /^[\\t\\r\\n ]*[=+@-]/.test(text)) text = "'" + text;
+      if (typeof value === "string" && /^[\t\r\n ]*[=+@-]/.test(text)) text = "'" + text;
       return '"' + text.replace(/"/g, '""') + '"';
     };
-    const csv = [columns.map(csvCell).join(","), ...(rows || []).map(row => columns.map(key => csvCell(row[key])).join(","))].join("\\r\\n");
+    const csv = [columns.map(csvCell).join(","), ...(rows || []).map(row => columns.map(key => csvCell(row[key])).join(","))].join("\r\n");
     res.statusCode = 200;
     res.setHeader("Content-Type", "text/csv; charset=utf-8");
     res.setHeader("Content-Disposition", 'attachment; filename="salespilot-leads.csv"');
     res.setHeader("Cache-Control", "private, no-store, max-age=0");
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.end("\\uFEFF" + csv);
+    res.end("\uFEFF" + csv);
     return;
   }
 
