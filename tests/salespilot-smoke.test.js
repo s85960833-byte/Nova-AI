@@ -2,26 +2,38 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 
 const html = fs.readFileSync("salespilot/index.html", "utf8");
+const api = fs.readFileSync("salespilot/api/index.js", "utf8");
+const lib = fs.readFileSync("salespilot/api/_lib.js", "utf8");
+const migration = fs.readFileSync("salespilot/supabase/migrations/20261222120000_salespilot_core.sql", "utf8");
 const readme = fs.readFileSync("salespilot/README.md", "utf8");
 
 for (const required of [
-  "Lead pipeline",
-  "Lead workspace",
-  "Search leads",
-  "Filter by stage",
-  "Follow-up date",
-  "Why this priority?",
-  "PROTOTYPE · SAMPLE DATA ONLY"
+  "SalesPilot", "authForm", "Create your company workspace", "Lead pipeline",
+  "Add a lead", "Follow-ups", "PRIVATE WORKSPACE", "sign out",
+  "Customer communication requires recorded consent and human approval"
 ]) {
-  assert.ok(html.includes(required), `Missing SalesPilot UI element: ${required}`);
+  assert.ok(html.toLowerCase().includes(required.toLowerCase()), `Missing SalesPilot UI element: ${required}`);
 }
 
-assert.match(html, /const leads\s*=\s*\[/, "Expected illustrative sample leads");
-assert.match(html, /addEventListener\("click"/, "Lead selection should be interactive");
-assert.match(html, /x\.stage\s*=\s*\$\("stage"\)\.value/, "Stage changes should be saveable");
-assert.match(html, /x\.review\s*=\s*!x\.review/, "Review flag should be toggleable");
-assert.match(readme, /browser-only prototype/i);
-assert.match(readme, /No email, WhatsApp, calls/i);
-assert.match(readme, /Do not describe this prototype as production-ready/i);
+for (const action of [
+  "auth.signup", "auth.login", "auth.logout", "session", "tenant.create",
+  "leads.list", "leads.create", "leads.update", "leads.delete",
+  "followups.list", "followups.create"
+]) {
+  assert.ok(api.includes(action), `Missing API action: ${action}`);
+}
 
-console.log("SalesPilot prototype smoke checks passed.");
+assert.match(lib, /HttpOnly; Secure; SameSite=Lax/);
+assert.match(lib, /__Host-salespilot_session/);
+assert.match(lib, /checkSameOrigin/);
+assert.match(migration, /enable row level security/);
+assert.match(migration, /salespilot_private\.is_member/);
+assert.match(migration, /salespilot_private\.has_role/);
+assert.match(migration, /salespilot_create_tenant/);
+assert.match(migration, /salespilot_leads_audit/);
+assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
+assert.match(html, /does not send messages or contact customers automatically/i);
+assert.match(readme, /not an approved production release/i);
+assert.match(readme, /Do not load real customer data/i);
+
+console.log("SalesPilot workspace smoke checks passed.");
