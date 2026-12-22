@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09111e">
+<meta name="description" content="Explore the SalesPilot real-estate sales workspace with illustrative demo data.">
+<title>SalesPilot — Product Demo</title>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/demo.css">
+</head>
+<body>
+<main class="app">
+<header class="top">
+  <div class="brand"><div class="logo">S</div><div><h1>SalesPilot</h1><div class="muted small">Product walkthrough · Illustrative data only</div></div></div>
+  <div class="workspacebar"><a class="button-link" href="/index.html">Sign in</a><a class="button-link primary-link" href="/index.html?signup=1">Create workspace</a></div>
+</header>
+<section class="demo-hero">
+  <div class="tag">INTERACTIVE PRODUCT DEMO</div>
+  <h1>Every lead. Every follow-up. One clear workspace.</h1>
+  <p class="muted">See how a real-estate team can organize enquiries, prioritize next actions and keep consent records visible.</p>
+</section>
+<section class="stats">
+  <div class="stat"><span class="muted small">Illustrative leads</span><strong id="demoTotal">6</strong></div>
+  <div class="stat"><span class="muted small">Qualified pipeline</span><strong id="demoQualified">3</strong></div>
+  <div class="stat"><span class="muted small">Follow-ups due</span><strong id="demoDue">2</strong></div>
+  <div class="stat"><span class="muted small">Visits planned</span><strong id="demoVisits">1</strong></div>
+</section>
+<div class="layout">
+  <section class="panel">
+    <div class="rowline"><h2>Lead pipeline</h2><span class="tag">SAMPLE WORKSPACE</span></div>
+    <div class="toolbar"><input id="demoSearch" placeholder="Search by buyer or project…" aria-label="Search demo leads"><select id="demoStage" aria-label="Filter by stage"><option value="all">All stages</option><option value="new">New</option><option value="contacted">Contacted</option><option value="qualified">Qualified</option><option value="visit_planned">Visit planned</option><option value="negotiation">Negotiation</option></select></div>
+    <div id="demoLeads"></div>
+  </section>
+  <aside class="panel" id="demoDetail"><h2>Lead overview</h2><div class="empty">Select a sample lead to see its next action.</div></aside>
+</div>
+<section class="demo-cta">
+  <div><h2>Ready to see your own team's workspace?</h2><p class="muted small">Create a private company workspace. Your account, leads and team records remain separate from other companies.</p></div>
+  <a class="button-link primary-link" href="/index.html?signup=1">Create your workspace</a>
+</section>
+<div class="notice">All names, projects, budgets and activity shown here are fictional examples. This demo does not connect to a CRM, store changes, send email or WhatsApp messages, or contact any customer. Lead scores are transparent examples, not an AI prediction.</div>
+<footer class="foot">SalesPilot · Product preview · No real customer data</footer>
+</main>
+<script src="/demo.js" defer></script>
+</body>
+</html>
