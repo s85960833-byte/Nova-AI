@@ -20,7 +20,7 @@ for (const required of [
 for (const action of [
   "auth.signup", "auth.login", "auth.logout", "session", "tenant.create",
   "leads.list", "leads.create", "leads.update", "leads.delete",
-  "followups.list", "followups.create", "followups.update", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
+  "followups.list", "followups.create", "followups.update", "consents.list", "consents.record", "audit.list", "leads.export", "tenant.invite", "invitation.accept", "members.list", "members.role", "members.remove"
 ]) {
   assert.ok(api.includes(action), `Missing API action: ${action}`);
 }
@@ -34,16 +34,19 @@ assert.match(migration, /salespilot_private\.has_role/);
 assert.match(migration, /salespilot_create_tenant/);
 assert.match(migration, /salespilot_leads_audit/);
 assert.match(migration, /salespilot_followups_audit/);
+assert.match(migration, /salespilot_consents_audit/);
 assert.match(migration, /salespilot_granted_consent_requires_evidence/);
 assert.match(inviteMigration, /salespilot_accept_invitation/);
 assert.match(inviteMigration, /lower\(i\.invited_email\)/);
 assert.match(inviteMigration, /expires_at > now\(\)/);
 assert.match(inviteMigration, /role <> .admin./);
+assert.match(inviteMigration, /salespilot_invitations_audit/);
 assert.match(memberMigration, /revoke update on public\.salespilot_memberships from authenticated/i);
 assert.match(memberMigration, /only an owner can grant owner or admin roles/i);
 assert.match(memberMigration, /a workspace must retain at least one owner/i);
 assert.match(memberMigration, /v_actor_role is null or v_actor_role not in/i);
 assert.match(memberMigration, /for update;/i);
+assert.match(memberMigration, /salespilot_memberships_audit/);
 assert.doesNotMatch(html, /Aarav Mehta|Diya Sharma|Kabir Singh/);
 assert.match(html, /does not send messages or contact customers automatically/i);
 assert.match(readme, /not an approved production release/i);
