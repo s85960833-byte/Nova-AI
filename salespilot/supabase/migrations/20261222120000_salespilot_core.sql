@@ -221,12 +221,12 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   perform set_config('salespilot.tenant_delete', 'on', true);
   return old;
 end;
-$;
+$$;
 revoke all on function salespilot_private.mark_tenant_purge() from public, anon;
 grant execute on function salespilot_private.mark_tenant_purge() to authenticated;
 
