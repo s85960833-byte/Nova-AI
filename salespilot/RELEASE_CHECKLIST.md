@@ -18,6 +18,7 @@ This checklist must be completed against the exact commit and production domain 
 - [ ] Production domain and Auth redirect allow-list verified.
 - [ ] CSP, HSTS, secure cookies, CSRF/origin checks and no-store API behavior verified over HTTPS.
 - [ ] Authentication, workspace creation, tenant switch, lead CRUD, archive and follow-up flows tested in browser on desktop and Android.
+- [ ] Consent grant/revocation evidence flow, audit trail and CSV export tested.
 - [ ] API input validation, body limits, abuse controls and error handling tested.
 - [ ] Automated CI passes on the exact release commit.
 
