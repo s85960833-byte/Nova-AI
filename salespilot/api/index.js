@@ -62,7 +62,7 @@ async function handle(req, res) {
   if (req.method === "POST" && action === "auth.recover") {
     const body = await readBody(req);
     const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return send(res, 400, { error: "Enter a valid account email address." });
     }
     const appUrl = process.env.SALES_PILOT_APP_URL;
