@@ -489,7 +489,7 @@ async function handle(req, res) {
         if (Object.prototype.hasOwnProperty.call(body, key)) {
           const value = cleanText(body[key], max, key !== "notes" && key !== "property_type");
           if (value === null) return send(res, 400, { error: "One or more lead fields are invalid." });
-          patch[key] = value || null;
+          patch[key] = key === "notes" ? value : (value || null);
         }
       }
       if (Object.prototype.hasOwnProperty.call(body, "stage")) {
