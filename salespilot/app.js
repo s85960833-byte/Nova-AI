@@ -99,12 +99,12 @@ function renderDashboard(){
     ${roleControls}
    </div>`;
  }).join("")||'<div class="empty">No team members yet.</div>';
- const teamPanel=`
+ const teamPanel=["owner","admin"].includes(active?.role)?`
  <section class="panel" id="membersPanel">
   <h2>Team members</h2>
   <div id="memberList" class="stack">${memberCards}</div>
   <p id="memberError" class="error small"></p>
- </section>`;
+ </section>`:"";
 
  const auditPanel=["owner","admin","manager"].includes(active?.role)?`
  <section class="panel">
@@ -240,7 +240,7 @@ async function loadSession(){
 }
 async function loadDashboard(){
  $("root").innerHTML='<div class="loading">Loading your company workspace…</div>';
- try{const canAudit=["owner","admin","manager"].includes(activeWorkspace()?.role);const [l,f,m,c,a]=await Promise.all([api("leads.list","GET",null,{tenant_id:state.tenantId}),api("followups.list","GET",null,{tenant_id:state.tenantId}),api("members.list","GET",null,{tenant_id:state.tenantId}),api("consents.list","GET",null,{tenant_id:state.tenantId}),canAudit?api("audit.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({events:[]})]);state.leads=l.leads||[];state.followups=f.followups||[];state.members=m.members||[];state.consents=c.consents||[];state.auditEvents=a.events||[];if(state.selectedId&&!state.leads.some(x=>x.id===state.selectedId))state.selectedId=null;renderDashboard();}
+ try{const canAudit=["owner","admin","manager"].includes(activeWorkspace()?.role);const canManageTeam=["owner","admin"].includes(activeWorkspace()?.role);const [l,f,m,c,a]=await Promise.all([api("leads.list","GET",null,{tenant_id:state.tenantId}),api("followups.list","GET",null,{tenant_id:state.tenantId}),canManageTeam?api("members.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({members:[]}),api("consents.list","GET",null,{tenant_id:state.tenantId}),canAudit?api("audit.list","GET",null,{tenant_id:state.tenantId}):Promise.resolve({events:[]})]);state.leads=l.leads||[];state.followups=f.followups||[];state.members=m.members||[];state.consents=c.consents||[];state.auditEvents=a.events||[];if(state.selectedId&&!state.leads.some(x=>x.id===state.selectedId))state.selectedId=null;renderDashboard();}
  catch(err){$("root").innerHTML='<div class="panel"><p class="error">'+esc(err.message)+'</p><button id="retryLoad">Retry</button></div>';const b=$("retryLoad");if(b)b.onclick=loadDashboard;}
 }
 async function signOut(){try{await api("auth.logout","POST",{});}finally{state.user=null;state.workspaces=[];state.leads=[];state.followups=[];state.tenantId=null;renderAuth();}}
