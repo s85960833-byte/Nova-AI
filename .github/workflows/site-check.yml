@@ -73,7 +73,8 @@ jobs:
                       "english_hindi": "en:{" in source and "hi:{" in source,
                       "language_toggle": "langButton.addEventListener" in source,
                       "mobile_navigation": "menuButton.addEventListener" in source,
-                      "honest_builder_status": "not available on this landing page yet" in source and "not a live agent builder" in source,
+                      "honest_builder_status": "local builder preview creates a draft workflow specification only" in source and "not a live agent builder" in source,
+                  "builder_preview_link": 'href="builder.html"' in source,
                       "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
                   }
               else:
