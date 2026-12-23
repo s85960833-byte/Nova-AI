@@ -143,7 +143,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install --prefix /tmp/nova-playwright --no-save playwright@1.56.1
-          node /tmp/nova-playwright/node_modules/playwright/cli.js install --with-deps chromium
+          node /tmp/nova-playwright/node_modules/playwright/cli.js install chromium
 
       - name: Run desktop and mobile browser tests
         shell: bash
