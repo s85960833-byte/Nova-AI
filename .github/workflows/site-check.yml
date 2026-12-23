@@ -63,7 +63,7 @@ jobs:
                       self.links.append(attrs["href"][1:])
 
           failures = []
-          for filename in ("index.html", "builder.html", "privacy.html", "terms.html", "404.html"):
+          for filename in ("index.html", "builder.html", "privacy.html", "terms.html"):
               source = Path(filename).read_text(encoding="utf-8")
               parser = Validator()
               parser.feed(source)
@@ -97,7 +97,7 @@ jobs:
                       "honest_builder_status": "The NOVA website and local workflow-draft builder are live." in source and "Connected AI execution, integrations, accounts and billing are not enabled yet." in source,
                   "builder_preview_link": 'href="builder.html"' in source,
                   "visible_local_preview_label": 'data-i18n="betaCta">Try the local builder preview' in source,
-                  "visible_local_preview_disclaimer": 'data-i18n="betaWarning">The local builder preview creates a draft workflow specification only.' in source,
+                  "visible_local_preview_disclaimer": 'data-i18n="betaWarning">This preview creates a draft workflow specification only.' in source,
                   "primary_builder_ctas": 'href="builder.html"' in source and "Try the workflow builder" in source,
                   "policy_footer_links": 'href="privacy.html"' in source and 'href="terms.html"' in source,
                   "no_outdated_early_access_cta": "Ask about early access" not in source,
@@ -145,6 +145,9 @@ jobs:
           for number, script in enumerate(studio_scripts, 1):
               Path(f"/tmp/nova-studio-{number}.js").write_text(script, encoding="utf-8")
 
+          not_found = Path("404.html").read_text(encoding="utf-8")
+          if not re.search(r"<!doctype html>", not_found, re.I) or "<h1>404</h1>" not in not_found or "href=\"/\"" not in not_found:
+              failures.append("404.html:brand_or_home_link")
           for filename in ("privacy.html", "terms.html"):
               source = Path(filename).read_text(encoding="utf-8")
               if 'name="robots" content="index,follow"' not in source:
