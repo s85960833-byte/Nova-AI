@@ -1,0 +1,68 @@
+name: Website checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-static-site:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Validate HTML structure and website features
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s index.html
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import re
+
+          source = Path("index.html").read_text(encoding="utf-8")
+
+          class Validator(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids = []
+                  self.links = []
+                  self.errors = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if "id" in attrs:
+                      self.ids.append(attrs["id"])
+                  if tag == "a" and attrs.get("href", "").startswith("#"):
+                      self.links.append(attrs["href"][1:])
+              def error(self, message):
+                  self.errors.append(message)
+
+          parser = Validator()
+          parser.feed(source)
+          parser.close()
+
+          duplicates = sorted({x for x in parser.ids if parser.ids.count(x) > 1})
+          missing = sorted(set(parser.links) - set(parser.ids))
+          required = {
+              "doctype": bool(re.search(r"<!doctype html>", source, re.I)),
+              "viewport": 'name="viewport"' in source,
+              "responsive": all(x in source for x in ("max-width:900px", "max-width:680px", "max-width:390px")),
+              "reduced_motion": "prefers-reduced-motion:reduce" in source,
+              "english_hindi": "en:{" in source and "hi:{" in source,
+              "language_toggle": "langButton.addEventListener" in source,
+              "mobile_navigation": "menuButton.addEventListener" in source,
+              "honest_builder_status": "not available on this landing page yet" in source and "not a live agent builder" in source,
+              "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
+          }
+          failed = [name for name, ok in required.items() if not ok]
+          if duplicates or missing or failed:
+              raise SystemExit(f"Validation failed. checks={failed}, duplicate_ids={duplicates}, missing_anchors={missing}")
+          print(f"PASS: {len(required)} feature checks; {len(parser.ids)} unique IDs; all in-page links resolve.")
+          PY
