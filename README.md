@@ -21,7 +21,7 @@ The serverless API source now includes:
 - \`api/lib/\` — bounded input handling, same-origin checks, session validation, and fixed system policy for text-only agent runs.
 - \`supabase/migrations/20261223130000_nova_agent_studio_core.sql\` — owner-scoped agent and run tables with RLS, constraints, indexes, and an update timestamp trigger.
 
-The initial engine deliberately prepares text and analysis only. It does not send messages, make purchases, access external accounts, or modify third-party systems. Outputs require human review.
+The initial engine deliberately prepares text and analysis only. It does not send messages, make purchases, access external accounts, or modify third-party systems. Outputs require human review. Each authenticated account has a hard database-backed limit of 10 run attempts per UTC day; a claim is consumed before a provider call to prevent retry loops from bypassing the limit.
 
 ## Configuration required before activation
 
