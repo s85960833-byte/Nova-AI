@@ -1,9 +1,0 @@
-{
-  "name": "Orbit Personal AI Agent",
-  "short_name": "Orbit",
-  "start_url": "/",
-  "display": "standalone",
-  "background_color": "#10131c",
-  "theme_color": "#10131c",
-  "description": "Your personal AI agent for everyday work."
-}
