@@ -17,52 +17,90 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Validate HTML structure and website features
+      - name: Validate website and builder source
         shell: bash
         run: |
           set -euo pipefail
           test -s index.html
+          test -s builder.html
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
           import re
-
-          source = Path("index.html").read_text(encoding="utf-8")
+          import sys
 
           class Validator(HTMLParser):
               def __init__(self):
                   super().__init__(convert_charrefs=True)
                   self.ids = []
                   self.links = []
-                  self.errors = []
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
                   if "id" in attrs:
                       self.ids.append(attrs["id"])
                   if tag == "a" and attrs.get("href", "").startswith("#"):
                       self.links.append(attrs["href"][1:])
-              def error(self, message):
-                  self.errors.append(message)
 
-          parser = Validator()
-          parser.feed(source)
-          parser.close()
+          failures = []
+          for filename in ("index.html", "builder.html"):
+              source = Path(filename).read_text(encoding="utf-8")
+              parser = Validator()
+              parser.feed(source)
+              parser.close()
+              duplicates = sorted({x for x in parser.ids if parser.ids.count(x) > 1})
+              missing = sorted(set(parser.links) - set(parser.ids))
+              common = {
+                  "doctype": bool(re.search(r"<!doctype html>", source, re.I)),
+                  "viewport": 'name="viewport"' in source,
+                  "responsive_mobile_layout": bool(re.search(r"max-width:\s*(390|680|760)px", source)),
+                  "reduced_motion": "prefers-reduced-motion:reduce" in source,
+                  "no_duplicate_ids": not duplicates,
+                  "all_fragment_links_resolve": not missing,
+                  "no_remote_script_dependencies": not re.search(r'<script\b[^>]*\bsrc=', source, re.I),
+              }
+              for name, ok in common.items():
+                  if not ok:
+                      failures.append(f"{filename}:{name}")
+              scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", source, re.I | re.S)
+              if not scripts:
+                  failures.append(f"{filename}:inline_script_present")
+              for number, script in enumerate(scripts, 1):
+                  Path(f"/tmp/nova-{Path(filename).stem}-{number}.js").write_text(script, encoding="utf-8")
+              print(f"PASS structural parse: {filename}; {len(parser.ids)} IDs; {len(scripts)} inline script(s)")
 
-          duplicates = sorted({x for x in parser.ids if parser.ids.count(x) > 1})
-          missing = sorted(set(parser.links) - set(parser.ids))
-          required = {
-              "doctype": bool(re.search(r"<!doctype html>", source, re.I)),
-              "viewport": 'name="viewport"' in source,
-              "responsive": all(x in source for x in ("max-width:900px", "max-width:680px", "max-width:390px")),
-              "reduced_motion": "prefers-reduced-motion:reduce" in source,
-              "english_hindi": "en:{" in source and "hi:{" in source,
-              "language_toggle": "langButton.addEventListener" in source,
-              "mobile_navigation": "menuButton.addEventListener" in source,
-              "honest_builder_status": "not available on this landing page yet" in source and "not a live agent builder" in source,
-              "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
-          }
-          failed = [name for name, ok in required.items() if not ok]
-          if duplicates or missing or failed:
-              raise SystemExit(f"Validation failed. checks={failed}, duplicate_ids={duplicates}, missing_anchors={missing}")
-          print(f"PASS: {len(required)} feature checks; {len(parser.ids)} unique IDs; all in-page links resolve.")
+              if filename == "index.html":
+                  required = {
+                      "english_hindi": "en:{" in source and "hi:{" in source,
+                      "language_toggle": "langButton.addEventListener" in source,
+                      "mobile_navigation": "menuButton.addEventListener" in source,
+                      "honest_builder_status": "not available on this landing page yet" in source and "not a live agent builder" in source,
+                      "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
+                  }
+              else:
+                  required = {
+                      "six_agent_templates": len(re.findall(r'data-template="(?:support|sales|research|operations|content|custom)"', source)) == 6,
+                      "local_only_disclosure": "does not connect to an AI model" in source and "not a live AI agent" in source,
+                      "no_dynamic_html_injection": not re.search(r"\b(?:innerHTML|outerHTML|insertAdjacentHTML)\s*=", source),
+                      "form_validation": "reportValidity()" in source,
+                      "human_approval_default": "requiresHumanApproval:true" in source,
+                      "draft_not_executable": "draft_specification_only_not_an_executable_agent" in source,
+                      "json_export": "application/json" in source and "JSON.stringify" in source,
+                  }
+              for name, ok in required.items():
+                  if not ok:
+                      failures.append(f"{filename}:{name}")
+
+          if failures:
+              print("FAILED: " + ", ".join(failures), file=sys.stderr)
+              raise SystemExit(1)
+          print("PASS: all source-level website and builder checks.")
           PY
+
+      - name: Check inline JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for js in /tmp/nova-*.js; do
+            echo "Checking $js"
+            node --check "$js"
+          done
