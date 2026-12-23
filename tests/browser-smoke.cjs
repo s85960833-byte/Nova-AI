@@ -120,6 +120,14 @@ async function main() {
     assert.equal(await page.locator('#copy-button').isDisabled(), true, 'reset must disable export until another preview is generated');
     assert.equal(await page.locator('#download-button').isDisabled(), true);
 
+    for (const templateId of ['support','sales','research','operations','content','custom']) {
+      await page.locator('[data-template="' + templateId + '"]').click();
+      await page.getByLabel('Agent name').fill('QA ' + templateId + ' Agent');
+      await page.getByRole('button', {name:'Generate workflow preview'}).click();
+      assert.equal(await page.locator('#preview-content .step').count(), 5, templateId + ' template must generate five workflow steps');
+      assert.match(await page.locator('#preview-content h3').innerText(), new RegExp('QA ' + templateId + ' Agent'));
+    }
+
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
     await mobile.setViewportSize({width:375,height:812});
