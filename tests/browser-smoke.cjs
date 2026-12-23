@@ -83,6 +83,17 @@ async function main() {
     assert.equal(await page.locator('#copy-button').isEnabled(), true);
     assert.equal(await page.locator('#download-button').isEnabled(), true);
 
+    const taskBeforeLanguageSwitch = await page.getByLabel('What should this agent help with?').inputValue();
+    await page.locator('#builder-lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi');
+    assert.match(await page.locator('#preview-content').innerText(), /सेल्स सहायक/);
+    assert.match(await page.locator('#preview-content').innerText(), /पूछताछ देखें/);
+    assert.equal(await page.getByLabel('यह एजेंट किस काम में मदद करे?').inputValue(), taskBeforeLanguageSwitch, 'language switch must preserve entered task');
+    await page.locator('#builder-lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+    assert.match(await page.locator('#preview-content').innerText(), /Sales assistant/);
+    assert.match(await page.locator('#preview-content').innerText(), /Review the enquiry/);
+
     await page.locator('#copy-button').click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     const copiedSpec = JSON.parse(copied);
