@@ -131,7 +131,7 @@ async function main() {
 
     // Studio: the workspace must fail closed while backend configuration is absent.
     await page.route('**/api/health', route => route.fulfill({
-      status:503, contentType:'application/json', body:JSON.stringify({status:'setup_required'})
+      status:200, contentType:'application/json', body:JSON.stringify({status:'setup_required',readyForAuthenticatedRuns:false})
     }));
     const studioResponse = await page.goto(baseUrl + '/studio.html', {waitUntil:'networkidle'});
     assert.equal(studioResponse.status(), 200, 'studio workspace must return HTTP 200');
@@ -161,7 +161,7 @@ async function main() {
     assert.equal(await mobile.locator('#preview-content').isVisible(), true);
 
     await mobile.route('**/api/health', route => route.fulfill({
-      status:503, contentType:'application/json', body:JSON.stringify({status:'setup_required'})
+      status:200, contentType:'application/json', body:JSON.stringify({status:'setup_required',readyForAuthenticatedRuns:false})
     }));
     await mobile.goto(baseUrl + '/studio.html', {waitUntil:'networkidle'});
     const overflowStudio = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
