@@ -80,6 +80,10 @@ jobs:
                   "visible_local_preview_label": 'data-i18n="betaCta">Try the local builder preview' in source,
                   "visible_local_preview_disclaimer": 'data-i18n="betaWarning">The local builder preview creates a draft workflow specification only.' in source,
                   "no_outdated_early_access_cta": "Ask about early access" not in source,
+                      "seo_description": bool(re.search(r'<meta name="description" content="[^"]{20,}"', source)),
+                      "seo_indexing": '<meta name="robots" content="index,follow">' in source,
+                      "open_graph": 'property="og:title"' in source and 'property="og:description"' in source,
+                      "twitter_card": 'name="twitter:card" content="summary"' in source,
                       "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
                   }
               else:
@@ -91,6 +95,8 @@ jobs:
                       "human_approval_default": "requiresHumanApproval:true" in source,
                       "draft_not_executable": "draft_specification_only_not_an_executable_agent" in source,
                       "json_export": "application/json" in source and "JSON.stringify" in source,
+                      "bilingual_builder": 'id="builder-lang"' in source and 'अपने एजेंट को एक असली काम' in source and 'Shape an agent around one real task' in source,
+                      "language_switch_preserves_state": "specification.language = language" in source and "applyLanguage();" in source,
                   }
               for name, ok in required.items():
                   if not ok:
