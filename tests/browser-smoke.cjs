@@ -1,0 +1,131 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs/promises');
+const http = require('node:http');
+const path = require('node:path');
+const { chromium } = require('playwright');
+
+const root = path.resolve(__dirname, '..');
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8'};
+
+async function main() {
+  const server = http.createServer(async (req, res) => {
+    const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
+    if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
+    const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html'].includes(relative)) {
+      res.writeHead(404); res.end('Not found'); return;
+    }
+    try {
+      const body = await fs.readFile(path.join(root, relative));
+      res.writeHead(200, {'content-type': mime[pathname], 'cache-control':'no-store'});
+      res.end(body);
+    } catch {
+      res.writeHead(500); res.end('Unable to load test fixture');
+    }
+  });
+
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  const baseUrl = `http://127.0.0.1:${address.port}`;
+  let browser;
+
+  try {
+    browser = await chromium.launch({headless:true});
+    const context = await browser.newContext({viewport:{width:1365,height:900},acceptDownloads:true});
+    await context.grantPermissions(['clipboard-read','clipboard-write']);
+    const page = await context.newPage();
+    const pageErrors = [];
+    const consoleErrors = [];
+    const externalRequests = [];
+    page.on('pageerror', error => pageErrors.push(error.message));
+    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+    page.on('request', request => {
+      if (request.url().startsWith('http') && !request.url().startsWith(baseUrl)) externalRequests.push(request.url());
+    });
+
+    // Landing page: metadata, English/Hindi switch, and CTA navigation.
+    const home = await page.goto(baseUrl, {waitUntil:'networkidle'});
+    assert.equal(home.status(), 200, 'homepage must return HTTP 200');
+    assert.match(await page.title(), /NOVA Agent Studio/);
+    assert.match(await page.locator('h1').innerText(), /Make everyday work/);
+    assert.equal(await page.locator('a[data-i18n="betaCta"]').getAttribute('href'), 'builder.html');
+    assert.match(await page.locator('a[data-i18n="betaCta"]').innerText(), /Try the local builder preview/);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'language toggle must switch to Hindi');
+    assert.match(await page.locator('h1').innerText(), /रोज़मर्रा के काम/);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'language toggle must switch back to English');
+    await page.locator('a[data-i18n="betaCta"]').click();
+    assert.match(new URL(page.url()).pathname, /builder\.html$/);
+    assert.match(await page.locator('h1').innerText(), /Shape an agent/);
+
+    // Builder: select a template, validate input, generate preview, and export JSON.
+    await page.getByRole('button', {name:/Sales assistant/}).click();
+    assert.equal(await page.locator('[data-template="sales"]').getAttribute('aria-pressed'), 'true');
+    await page.getByLabel('Agent name').fill('NOVA QA Sales Agent');
+    await page.getByLabel('What should this agent help with?').fill('Review a sample enquiry and prepare a follow-up draft for human approval.');
+    await page.getByLabel('Who will use the result?').fill('Internal QA team');
+    await page.getByLabel('What must the agent never do?').fill('Never send an external message without approval.');
+    await page.getByRole('button', {name:'Generate workflow preview'}).click();
+    await page.getByRole('heading', {name:'NOVA QA Sales Agent'}).waitFor();
+    assert.equal(await page.locator('#preview-content .step').count(), 5, 'sales template must show five reviewable steps');
+    assert.match(await page.locator('#preview-content').innerText(), /Never send an external message without approval/);
+    assert.equal(await page.locator('#copy-button').isEnabled(), true);
+    assert.equal(await page.locator('#download-button').isEnabled(), true);
+
+    await page.locator('#copy-button').click();
+    const copied = await page.evaluate(() => navigator.clipboard.readText());
+    const copiedSpec = JSON.parse(copied);
+    assert.equal(copiedSpec.name, 'NOVA QA Sales Agent');
+    assert.equal(copiedSpec.execution.enabled, false);
+    assert.equal(copiedSpec.execution.requiresHumanApproval, true);
+
+    const downloadPromise = page.waitForEvent('download');
+    await page.locator('#download-button').click();
+    const download = await downloadPromise;
+    const downloadedPath = await download.path();
+    assert.ok(downloadedPath, 'JSON download must produce a file');
+    const downloadedSpec = JSON.parse(await fs.readFile(downloadedPath, 'utf8'));
+    assert.equal(downloadedSpec.status, 'draft_specification_only_not_an_executable_agent');
+    assert.equal(downloadedSpec.steps.length, 5);
+
+    await page.getByRole('button', {name:'Reset'}).click();
+    assert.equal(await page.locator('#copy-button').isDisabled(), true, 'reset must disable export until another preview is generated');
+    assert.equal(await page.locator('#download-button').isDisabled(), true);
+
+    // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
+    const mobile = await context.newPage({viewport:{width:375,height:812}});
+    await mobile.goto(baseUrl, {waitUntil:'networkidle'});
+    const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowHome, false, 'homepage must not overflow at 375px');
+    await mobile.locator('#menuToggle').click();
+    assert.match(await mobile.locator('#navlinks').getAttribute('class'), /open/);
+    await mobile.locator('#navlinks a[href="#solutions"]').click();
+    assert.doesNotMatch(await mobile.locator('#navlinks').getAttribute('class'), /open/);
+
+    await mobile.goto(baseUrl + '/builder.html', {waitUntil:'networkidle'});
+    const overflowBuilder = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowBuilder, false, 'builder must not overflow at 375px');
+    assert.equal(await mobile.getByRole('button', {name:'Generate workflow preview'}).isVisible(), true);
+    assert.equal(await mobile.locator('#preview-content').isVisible(), true);
+
+    assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
+    assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');
+    assert.deepEqual(consoleErrors, [], 'browser console must not report errors');
+    console.log('PASS: desktop navigation, bilingual toggle, builder CTA, template selection, form preview, JSON copy/download, reset, mobile layout, and browser runtime checks.');
+    await context.close();
+  } finally {
+    if (browser) await browser.close();
+    await new Promise(resolve => server.close(resolve));
+  }
+}
+
+main().catch(error => {
+  console.error(error);
+  process.exitCode = 1;
+});
