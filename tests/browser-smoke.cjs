@@ -7,7 +7,7 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/privacy.html':'text/html; charset=utf-8','/terms.html':'text/html; charset=utf-8','/404.html':'text/html; charset=utf-8','/favicon.svg':'image/svg+xml'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/privacy.html':'text/html; charset=utf-8','/terms.html':'text/html; charset=utf-8','/404.html':'text/html; charset=utf-8','/favicon.svg':'image/svg+xml','/assets/opspilot-intro.mp4':'video/mp4'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
