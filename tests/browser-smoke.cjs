@@ -140,6 +140,26 @@ async function main() {
     assert.equal(await page.locator('#auth-panel').isVisible(), false, 'auth must stay disabled before backend setup');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'agent execution must stay disabled before backend setup');
 
+    // Public policy pages: reachable, responsive, bilingual, and internally consistent.
+    await page.goto(baseUrl + '/privacy.html', {waitUntil:'networkidle'});
+    assert.match(await page.title(), /Privacy Notice/);
+    assert.match(await page.locator('#summary').innerText(), /does not upload your draft/i);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi');
+    assert.match(await page.locator('#title').innerText(), /प्राइवेसी/);
+    assert.equal(await page.locator('a[href="/"]').count(), 1);
+
+    await page.goto(baseUrl + '/terms.html', {waitUntil:'networkidle'});
+    assert.match(await page.title(), /Terms of Use/);
+    assert.match(await page.locator('#summary').innerText(), /does not execute workflows/i);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi');
+    assert.match(await page.locator('#title').innerText(), /उपयोग की शर्तें/);
+
+    await page.goto(baseUrl + '/404.html', {waitUntil:'networkidle'});
+    assert.match(await page.locator('h1').innerText(), /404/);
+    assert.equal(await page.locator('a[href="/"]').count(), 1);
+
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
     await mobile.setViewportSize({width:375,height:812});
