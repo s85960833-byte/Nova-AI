@@ -108,3 +108,17 @@ jobs:
             echo "Checking $js"
             node --check "$js"
           done
+          node --check tests/browser-smoke.cjs
+
+      - name: Install Playwright and Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install --prefix /tmp/nova-playwright --no-save playwright@1.56.1
+          node /tmp/nova-playwright/node_modules/playwright/cli.js install --with-deps chromium
+
+      - name: Run desktop and mobile browser tests
+        shell: bash
+        env:
+          NODE_PATH: /tmp/nova-playwright/node_modules
+        run: node tests/browser-smoke.cjs
