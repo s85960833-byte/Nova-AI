@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100e">
+  <meta name="description" content="NOVA Agent Studio — local, no-code agent specification preview.">
+  <title>Agent Builder Preview — NOVA Agent Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10100e;--panel:#191914;--panel2:#211f18;--ink:#f2efe7;--muted:#aaa69a;--gold:#c9aa70;--gold2:#e5d0a5;--line:rgba(201,170,112,.23);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,rgba(150,115,55,.12),transparent 38%),var(--bg);color:var(--ink);line-height:1.55}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1120px,calc(100% - 32px));margin:auto}.top{border-bottom:1px solid rgba(255,255,255,.08);background:rgba(16,16,14,.94);position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}.topin{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:.2em;font-weight:800}.brand span{color:var(--gold)}.top a{color:var(--gold2);font-size:12px;text-decoration:none}.intro{padding:38px 0 24px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:800}.intro h1{font:clamp(34px,5vw,54px)/1.05 Georgia,serif;font-weight:400;margin:12px 0}.intro p{max-width:700px;color:var(--muted);font-size:13px}.notice{border:1px solid var(--line);background:rgba(201,170,112,.06);padding:12px 15px;color:#c9c2b3;font-size:11px;margin:18px 0 26px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}.panel{border:1px solid var(--line);background:rgba(25,25,20,.94);padding:22px}.panel h2{font:25px Georgia,serif;font-weight:400;margin:0 0 5px}.sub{color:var(--muted);font-size:11px;margin:0 0 20px}.field{margin:17px 0}.field label{display:block;font-size:11px;color:#ded8ca;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid rgba(201,170,112,.25);background:#11110e;color:var(--ink);padding:12px;border-radius:2px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,170,112,.12)}.field textarea{min-height:116px;resize:vertical}.hint{color:#898476;font-size:10px;margin-top:6px}.templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.template{border:1px solid rgba(201,170,112,.2);background:#14140f;color:var(--ink);padding:12px;text-align:left;min-height:68px}.template strong{display:block;font-size:11px}.template small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.template[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,170,112,.1)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.btn{border:1px solid var(--gold);background:var(--gold);color:#17140e;padding:11px 16px;font-size:11px;font-weight:800}.btn.secondary{background:transparent;color:var(--gold)}.btn:focus-visible,.template:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}.preview{position:sticky;top:88px}.empty{padding:22px;border:1px dashed rgba(201,170,112,.3);color:var(--muted);font-size:12px}.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:16px}.pill{border:1px solid var(--line);color:var(--gold);font-size:9px;padding:5px 8px;letter-spacing:.1em}.preview h3{font:22px Georgia,serif;font-weight:400;margin:0 0 5px}.preview p{font-size:11px;color:var(--muted)}.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.num{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);color:var(--gold);font:13px Georgia,serif;flex:0 0 auto}.step strong{font-size:11px;display:block}.step small{font-size:10px;color:var(--muted)}.warning{margin-top:15px;padding:12px;border-left:2px solid var(--gold);background:rgba(201,170,112,.06);font-size:10px;color:#c7c0b2}.status{font-size:10px;color:var(--gold);min-height:16px;margin-top:12px}.foot{padding:28px 0 40px;color:#817d72;font-size:10px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:760px){.layout{grid-template-columns:1fr}.preview{position:static}.intro{padding-top:27px}.panel{padding:17px}.topin{height:60px}}
+    @media(max-width:390px){.shell{width:calc(100% - 22px)}.templates{grid-template-columns:1fr}.actions .btn{width:100%}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="shell topin"><div class="brand">NOVA <span>·</span> AGENT STUDIO</div><nav><a href="index.html">← Main site</a></nav></div></header>
+  <main class="shell">
+    <section class="intro">
+      <div class="eyebrow">NO-CODE WORKFLOW DESIGN · PREVIEW</div>
+      <h1>Shape an agent around <span style="color:var(--gold)">one real task.</span></h1>
+      <p>Describe a repeatable task and review a structured workflow draft. This page creates a local specification only; it does not connect to an AI model, run actions, or save information to a server.</p>
+      <div class="notice"><strong>Prototype status:</strong> This is a local builder preview, not a live AI agent. Do not enter personal, confidential, customer, or business-sensitive information. Your draft is only processed in this browser session unless you export it yourself.</div>
+    </section>
+    <div class="layout">
+      <section class="panel" aria-labelledby="form-title">
+        <h2 id="form-title">Describe your agent</h2>
+        <p class="sub">Start with a focused task. You can change the details before exporting the draft.</p>
+        <form id="builder-form">
+          <div class="field"><label for="agent-name">Agent name</label><input id="agent-name" name="agentName" maxlength="60" required value="My Work Assistant" autocomplete="off"></div>
+          <div class="field"><label>Choose a starting point</label>
+            <div class="templates" id="templates">
+              <button class="template" type="button" data-template="support" aria-pressed="true"><strong>Customer support</strong><small>Sort questions and prepare reply drafts</small></button>
+              <button class="template" type="button" data-template="sales" aria-pressed="false"><strong>Sales assistant</strong><small>Organise enquiries and follow-ups</small></button>
+              <button class="template" type="button" data-template="research" aria-pressed="false"><strong>Research assistant</strong><small>Structure notes and compare findings</small></button>
+              <button class="template" type="button" data-template="operations" aria-pressed="false"><strong>Operations helper</strong><small>Prepare checklists and status summaries</small></button>
+              <button class="template" type="button" data-template="content" aria-pressed="false"><strong>Content assistant</strong><small>Turn a brief into a content outline</small></button>
+              <button class="template" type="button" data-template="custom" aria-pressed="false"><strong>Custom workflow</strong><small>Describe a task of your own</small></button>
+            </div>
+          </div>
+          <div class="field"><label for="task">What should this agent help with?</label><textarea id="task" name="task" maxlength="1200" required placeholder="Example: Review a new customer question, classify the topic, and prepare a helpful reply for a person to check."></textarea><div class="hint">Be specific about the task and the result. Maximum 1,200 characters.</div></div>
+          <div class="field"><label for="audience">Who will use the result?</label><input id="audience" name="audience" maxlength="120" placeholder="Example: A small customer support team"></div>
+          <div class="field"><label for="guardrail">What must the agent never do?</label><textarea id="guardrail" name="guardrail" maxlength="600" placeholder="Example: Never send a message or change a customer record without human approval."></textarea><div class="hint">Keep people in control of messages, payments, account changes, and other important actions.</div></div>
+          <div class="actions"><button class="btn" type="submit">Generate workflow preview</button><button class="btn secondary" type="reset" id="reset-button">Reset</button></div>
+          <div id="form-status" class="status" role="status" aria-live="polite"></div>
+        </form>
+      </section>
+      <aside class="panel preview" aria-labelledby="preview-title">
+        <div class="preview-head"><div><div class="eyebrow">YOUR DRAFT</div><h2 id="preview-title">Workflow preview</h2></div><span class="pill">LOCAL ONLY</span></div>
+        <div id="preview-content" aria-live="polite"><div class="empty">Your workflow steps will appear here after you generate a preview.</div></div>
+        <div class="actions"><button class="btn secondary" id="copy-button" type="button" disabled>Copy specification</button><button class="btn secondary" id="download-button" type="button" disabled>Download JSON</button></div>
+        <div id="export-status" class="status" role="status" aria-live="polite"></div>
+        <div class="warning"><strong>Before real use:</strong> A production agent needs a secure server, tested execution limits, data access controls, authentication, monitoring, and explicit approval rules. None of those services are connected here.</div>
+      </aside>
+    </div>
+    <footer class="foot">NOVA AGENT STUDIO · INDIA · WORKFLOW DESIGN PREVIEW</footer>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const templates = {
+        support: {label:"Customer support",steps:[["Understand the request","Read the provided question and identify its intent."],["Classify the topic","Group it by subject and urgency using supplied guidance."],["Prepare a reply draft","Write a clear draft grounded in the available information."],["Human review","A person checks accuracy and decides what happens next."],["Record the outcome","Summarise the reviewed result without sending anything."]]},
+        sales: {label:"Sales assistant",steps:[["Review the enquiry","Read the supplied enquiry and identify its stated needs."],["Organise lead context","Structure only the information provided by the user."],["Prepare follow-up options","Draft a helpful next message for a person to review."],["Human approval","A person decides whether to contact the prospect."],["Summarise the next step","Prepare a short note for the sales team."]]},
+        research: {label:"Research assistant",steps:[["Define the question","Restate the research objective and its boundaries."],["Organise source notes","Group the supplied notes by topic and source."],["Compare findings","Highlight agreements, differences, and missing evidence."],["Flag uncertainty","Separate verified notes from assumptions and gaps."],["Prepare a concise brief","Create a structured summary for human review."]]},
+        operations: {label:"Operations helper",steps:[["Understand the task","Identify the requested outcome and constraints."],["Create a checklist","Break the task into clear, reviewable steps."],["Identify dependencies","Mark missing inputs, owners, and blockers."],["Prepare a status summary","Summarise progress using supplied information."],["Request human review","Leave approvals and consequential actions to a person."]]},
+        content: {label:"Content assistant",steps:[["Understand the brief","Identify the audience, topic, format, and goal."],["Organise key points","Build an outline from the supplied information."],["Prepare a first draft","Create original draft content for review."],["Check factual claims","Mark statements that need reliable sources."],["Prepare final review","Return the draft and a list of open questions."]]},
+        custom: {label:"Custom workflow",steps:[["Clarify the task","Identify the goal, inputs, and expected result."],["Plan the workflow","Break the task into small, testable steps."],["Check constraints","Identify risks, missing information, and restrictions."],["Prepare a draft result","Create an output for a person to inspect."],["Human review","Require review before any consequential action."]]}
+      };
+      const form = document.getElementById("builder-form");
+      const task = document.getElementById("task");
+      const name = document.getElementById("agent-name");
+      const audience = document.getElementById("audience");
+      const guardrail = document.getElementById("guardrail");
+      const preview = document.getElementById("preview-content");
+      const formStatus = document.getElementById("form-status");
+      const exportStatus = document.getElementById("export-status");
+      const copyButton = document.getElementById("copy-button");
+      const downloadButton = document.getElementById("download-button");
+      let selected = "support";
+      let specification = null;
+
+      document.getElementById("templates").addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-template]");
+        if (!button) return;
+        selected = button.dataset.template;
+        document.querySelectorAll(".template").forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+        const defaults = {
+          support:"Review a customer question, identify its topic, and prepare a helpful reply draft for a person to check.",
+          sales:"Review a new sales enquiry, organise the stated needs, and prepare a follow-up draft for a person to approve.",
+          research:"Organise supplied research notes, compare the findings, and prepare a concise brief with uncertainties clearly marked.",
+          operations:"Turn a repeatable team task into a checklist, identify missing inputs, and prepare a status summary.",
+          content:"Turn a supplied brief into a content outline and first draft, then flag claims that need fact-checking.",
+          custom:"Describe the repeatable task, the information it uses, and the result a person should review."
+        };
+        task.value = defaults[selected];
+        formStatus.textContent = templates[selected].label + " template selected.";
+        specification = null;
+        preview.replaceChildren(Object.assign(document.createElement("div"), {className:"empty", textContent:"Generate a new preview to see your selected template."}));
+        copyButton.disabled = true;
+        downloadButton.disabled = true;
+      });
+
+      function addText(parent, tag, className, value) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        element.textContent = value;
+        parent.appendChild(element);
+        return element;
+      }
+
+      function render(spec) {
+        const fragment = document.createDocumentFragment();
+        const heading = addText(fragment, "h3", "", spec.name);
+        addText(fragment, "p", "", spec.template + " · Draft workflow");
+        if (spec.audience) addText(fragment, "p", "", "For: " + spec.audience);
+        const list = document.createElement("div");
+        spec.steps.forEach((step, index) => {
+          const row = document.createElement("div");
+          row.className = "step";
+          addText(row, "span", "num", String(index + 1));
+          const details = document.createElement("div");
+          addText(details, "strong", "", step.title);
+          addText(details, "small", "", step.description);
+          row.appendChild(details);
+          list.appendChild(row);
+        });
+        fragment.appendChild(list);
+        addText(fragment, "p", "warning", "Task: " + spec.task);
+        addText(fragment, "p", "warning", "Guardrail: " + (spec.guardrail || "Human review is required before any external or consequential action."));
+        preview.replaceChildren(fragment);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        if (!form.reportValidity()) return;
+        const selectedTemplate = templates[selected];
+        specification = {
+          schemaVersion: 1,
+          product: "NOVA Agent Studio",
+          status: "draft_specification_only_not_an_executable_agent",
+          name: name.value.trim(),
+          templateId: selected,
+          template: selectedTemplate.label,
+          task: task.value.trim(),
+          audience: audience.value.trim(),
+          guardrail: guardrail.value.trim() || "Human review is required before any external or consequential action.",
+          steps: selectedTemplate.steps.map(([title, description]) => ({title, description})),
+          execution: {enabled:false, externalIntegrations:[], requiresHumanApproval:true},
+          createdLocallyAt: new Date().toISOString()
+        };
+        render(specification);
+        copyButton.disabled = false;
+        downloadButton.disabled = false;
+        formStatus.textContent = "Draft preview generated. No agent was deployed or executed.";
+        exportStatus.textContent = "";
+      });
+
+      copyButton.addEventListener("click", async () => {
+        if (!specification) return;
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(specification, null, 2));
+          exportStatus.textContent = "Draft specification copied.";
+        } catch {
+          exportStatus.textContent = "Clipboard access is unavailable here. Use Download JSON instead.";
+        }
+      });
+
+      downloadButton.addEventListener("click", () => {
+        if (!specification) return;
+        const blob = new Blob([JSON.stringify(specification, null, 2)], {type:"application/json"});
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "nova-agent-draft.json";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        exportStatus.textContent = "Draft JSON download requested.";
+      });
+
+      form.addEventListener("reset", () => {
+        selected = "support";
+        specification = null;
+        document.querySelectorAll(".template").forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.template === selected)));
+        preview.replaceChildren(Object.assign(document.createElement("div"), {className:"empty", textContent:"Your workflow steps will appear here after you generate a preview."}));
+        copyButton.disabled = true;
+        downloadButton.disabled = true;
+        formStatus.textContent = "Form reset.";
+        exportStatus.textContent = "";
+      });
+    })();
+  </script>
+</body>
+</html>
