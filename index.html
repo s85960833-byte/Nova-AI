@@ -45,7 +45,7 @@
 <body>
   <div id="opspilot-intro" role="dialog" aria-label="OpsPilot introduction">
     <video class="op-intro-video" autoplay muted playsinline preload="auto" aria-hidden="true"><source src="/assets/opspilot-intro.mp4" type="video/mp4"></video>
-    <div class="op-intro-core"><div class="op-intro-mark"><span>OP</span></div><div class="op-intro-name">OPSPILOT</div><div class="op-intro-line"></div><div class="op-intro-sub">AI OPERATIONS AGENT</div></div>
+    <div class="op-intro-core"><div class="op-intro-mark"><span>OP</span></div><div class="op-intro-name">opspilot.official</div><div class="op-intro-line"></div><div class="op-intro-sub">AI OPERATIONS AGENT</div></div>
     <button id="op-intro-skip" type="button">SKIP INTRO ↗</button>
   </div>
   <div class="topline"></div>
@@ -195,7 +195,7 @@
       if(seen||window.matchMedia('(prefers-reduced-motion: reduce)').matches){intro.remove();return}
       document.getElementById('op-intro-skip').addEventListener('click',finish);
       if(video){video.play().catch(()=>{});video.addEventListener('ended',finish,{once:true})}
-      window.setTimeout(finish,6400);
+      window.setTimeout(finish,10000);
     })();
   </script>
 </body>
