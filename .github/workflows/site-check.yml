@@ -28,6 +28,7 @@ jobs:
           test -s sitemap.xml
           test -s robots.txt
           test -s 404.html
+          test -s favicon.svg
           test -s vercel.json
           test -s studio.html
           test -s api/health.js
@@ -145,6 +146,8 @@ jobs:
           for number, script in enumerate(studio_scripts, 1):
               Path(f"/tmp/nova-studio-{number}.js").write_text(script, encoding="utf-8")
 
+          if "<svg" not in Path("favicon.svg").read_text(encoding="utf-8"):
+              failures.append("favicon.svg:invalid_svg")
           not_found = Path("404.html").read_text(encoding="utf-8")
           if not re.search(r"<!doctype html>", not_found, re.I) or "<h1>404</h1>" not in not_found or "href=\"/\"" not in not_found:
               failures.append("404.html:brand_or_home_link")
