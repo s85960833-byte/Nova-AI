@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/privacy.html':'text/html; charset=utf-8','/terms.html':'text/html; charset=utf-8','/404.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','privacy.html','terms.html','404.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -145,7 +145,7 @@ async function main() {
     await mobile.setViewportSize({width:375,height:812});
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.equal(overflowHome, false, 'homepage must not overflow at 375px');
+    assert.equal(overflowHome, false, 'homepage must not overflow at 375px');\n    assert.equal(await mobile.locator('a[href=\"builder.html\"]').count(), 2, 'primary homepage CTAs must lead to the local builder');
     await mobile.locator('#menuToggle').click();
     assert.match(await mobile.locator('#navlinks').getAttribute('class'), /open/);
     await mobile.locator('#navlinks a[href="#solutions"]').click();
@@ -172,7 +172,7 @@ async function main() {
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
     assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');
     assert.deepEqual(consoleErrors, [], 'browser console must not report errors');
-    console.log('PASS: desktop and mobile landing, builder, workspace setup gate, template runs, exports, security smoke checks, and browser runtime.');
+    console.log('PASS: desktop/mobile homepage, builder templates and exports, bilingual policy pages, branded 404, workspace setup gate, security smoke checks, and browser runtime.');
     await context.close();
   } finally {
     if (browser) await browser.close();
