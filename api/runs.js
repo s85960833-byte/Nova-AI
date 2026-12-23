@@ -1,7 +1,7 @@
 'use strict';
 
-const { methodNotAllowed, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
+const { methodNotAllowed, sendJson } = require('../server/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/lib/auth');
 
 module.exports = async function runs(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
