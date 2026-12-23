@@ -29,8 +29,8 @@ The runtime is not yet a live service. Before enabling it, choose a **dedicated 
 
 Set these variables in the Vercel project as encrypted/sensitive values where applicable:
 
-- \`OpsPilot_SUPABASE_URL\` — URL of the dedicated Supabase project.
-- \`OpsPilot_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
+- \`NOVA_SUPABASE_URL\` — URL of the dedicated Supabase project.
+- \`NOVA_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
 - \`OPENAI_API_KEY\` — provider secret, server-side only.
 - \`OPENAI_MODEL\` — a model enabled for the provider account.
 
