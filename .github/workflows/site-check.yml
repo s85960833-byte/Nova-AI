@@ -23,6 +23,11 @@ jobs:
           set -euo pipefail
           test -s index.html
           test -s builder.html
+          test -s privacy.html
+          test -s terms.html
+          test -s sitemap.xml
+          test -s robots.txt
+          test -s 404.html
           test -s vercel.json
           test -s studio.html
           test -s api/health.js
@@ -58,7 +63,7 @@ jobs:
                       self.links.append(attrs["href"][1:])
 
           failures = []
-          for filename in ("index.html", "builder.html"):
+          for filename in ("index.html", "builder.html", "privacy.html", "terms.html", "404.html"):
               source = Path(filename).read_text(encoding="utf-8")
               parser = Validator()
               parser.feed(source)
@@ -89,11 +94,11 @@ jobs:
                       "english_hindi": "en:{" in source and "hi:{" in source,
                       "language_toggle": "langButton.addEventListener" in source,
                       "mobile_navigation": "menuButton.addEventListener" in source,
-                      "honest_builder_status": "local builder preview creates a draft workflow specification only" in source and "not a live agent builder" in source,
+                      "honest_builder_status": "The NOVA website and local workflow-draft builder are live." in source and "Connected AI execution, integrations, accounts and billing are not enabled yet." in source,
                   "builder_preview_link": 'href="builder.html"' in source,
                   "visible_local_preview_label": 'data-i18n="betaCta">Try the local builder preview' in source,
                   "visible_local_preview_disclaimer": 'data-i18n="betaWarning">The local builder preview creates a draft workflow specification only.' in source,
-                  "no_outdated_early_access_cta": "Ask about early access" not in source,
+                  "primary_builder_ctas": 'href="builder.html"' in source and "Try the workflow builder" in source,\n                  "policy_footer_links": 'href="privacy.html"' in source and 'href="terms.html"' in source,\n                  "no_outdated_early_access_cta": "Ask about early access" not in source,
                       "seo_description": bool(re.search(r'<meta name="description" content="[^"]{20,}"', source)),
                       "seo_indexing": '<meta name="robots" content="index,follow">' in source,
                       "open_graph": 'property="og:title"' in source and 'property="og:description"' in source,
@@ -138,6 +143,18 @@ jobs:
           for number, script in enumerate(studio_scripts, 1):
               Path(f"/tmp/nova-studio-{number}.js").write_text(script, encoding="utf-8")
 
+          for filename in ("privacy.html", "terms.html"):
+              source = Path(filename).read_text(encoding="utf-8")
+              if 'name="robots" content="index,follow"' not in source:
+                  failures.append(filename + ":indexing")
+              if 'id="lang"' not in source or "प्राइवेसी" not in source and filename == "privacy.html" or "उपयोग की शर्तें" not in source and filename == "terms.html":
+                  failures.append(filename + ":bilingual_content")
+          sitemap = Path("sitemap.xml").read_text(encoding="utf-8")
+          for url in ("/", "/builder.html", "/privacy.html", "/terms.html"):
+              if "https://nova-agent-studio-six.vercel.app" + url not in sitemap:
+                  failures.append("sitemap.xml:missing_" + url)
+          if "Disallow: /studio.html" not in Path("robots.txt").read_text(encoding="utf-8"):
+              failures.append("robots.txt:studio_private")
           config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
           header_sets = config.get("headers", [])
           headers = {}
