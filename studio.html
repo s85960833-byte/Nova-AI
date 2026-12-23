@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100e">
+  <meta name="description" content="NOVA Agent Studio workspace for creating and running human-reviewed AI work assistants.">
+  <meta name="robots" content="noindex,nofollow">
+  <title>NOVA Studio — Workspace</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10100e;--panel:#181813;--panel2:#201f19;--ink:#f2efe7;--muted:#aaa69a;--gold:#c9aa70;--gold2:#e5d0a5;--line:rgba(201,170,112,.24);--sans:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;--serif:Georgia,"Times New Roman",serif}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--sans)}a{color:var(--gold2);text-decoration:none}.topline{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}header{border-bottom:1px solid rgba(255,255,255,.07);background:#12120f}.nav,main{width:min(1080px,calc(100% - 36px));margin:auto}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}.brand{display:flex;align-items:center;gap:11px;font-size:11px;font-weight:800;letter-spacing:.18em}.mark{height:30px;width:30px;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);font:19px var(--serif);transform:rotate(45deg)}.mark span{transform:rotate(-45deg)}.nav-actions{display:flex;gap:9px;align-items:center}.lang,.btn{border:1px solid var(--line);background:transparent;color:var(--gold2);padding:9px 13px;font:inherit;cursor:pointer}.btn.primary{background:var(--gold);color:#17140e;border-color:var(--gold);font-weight:750}.btn:hover,.lang:hover{border-color:var(--gold2)}main{padding:40px 0 70px}.intro{margin-bottom:25px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--gold);text-transform:uppercase}.intro h1{font:clamp(36px,6vw,56px)/1.06 var(--serif);margin:12px 0}.intro p{max-width:700px;color:var(--muted);line-height:1.8}.notice{padding:15px 17px;border:1px solid var(--line);background:rgba(201,170,112,.06);color:#d8d0bf;margin:18px 0}.notice.error{border-color:rgba(220,120,100,.45);background:rgba(140,50,35,.12)}.grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:17px;align-items:start}.panel{border:1px solid var(--line);background:var(--panel);padding:22px}.panel h2{font:25px var(--serif);margin:0 0 16px}.panel p{color:var(--muted);font-size:12px}.field{display:grid;gap:6px;margin:13px 0}.field label{color:#d7d0c1;font-size:11px}.field input,.field textarea,.field select{width:100%;border:1px solid rgba(255,255,255,.13);background:#10100e;color:var(--ink);padding:11px 12px;font:inherit;border-radius:0}.field textarea{min-height:88px;resize:vertical}.field input:focus,.field textarea:focus,.field select:focus{outline:1px solid var(--gold)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}.hidden{display:none!important}.muted{color:var(--muted)}.agent-list{display:grid;gap:8px;margin:0 0 18px}.agent-item{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:10px;width:100%;padding:12px;border:1px solid rgba(255,255,255,.1);background:#12120f;color:var(--ink);cursor:pointer}.agent-item[aria-pressed=true]{border-color:var(--gold);background:rgba(201,170,112,.08)}.agent-item strong{display:block;font:17px var(--serif)}.agent-item small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.run-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:460px;overflow:auto;background:#10100e;border:1px solid rgba(255,255,255,.1);padding:14px;color:#e7e0d3;font:12px/1.75 ui-monospace,SFMono-Regular,Consolas,monospace}.runs{display:grid;gap:9px}.run-item{padding:11px 0;border-top:1px solid rgba(255,255,255,.08)}.run-item strong{font-size:11px}.run-item small{display:block;color:var(--muted);font-size:10px}.footer-note{margin-top:24px;color:#888375;font-size:10px;line-height:1.8}.status{font-size:11px;color:var(--muted);min-height:20px}
+    @media(max-width:760px){.grid{grid-template-columns:1fr}.nav,main{width:calc(100% - 28px)}main{padding-top:28px}.panel{padding:18px}.nav{height:64px}.brand{font-size:9px;letter-spacing:.12em}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="topline"></div>
+  <header><nav class="nav" aria-label="NOVA">
+    <a class="brand" href="/" aria-label="NOVA home"><span class="mark"><span>N</span></span><span>NOVA AGENT STUDIO</span></a>
+    <div class="nav-actions"><button class="lang" id="language" type="button">EN / हिं</button><button class="btn hidden" id="logout" type="button">Sign out</button></div>
+  </nav></header>
+  <main>
+    <section class="intro">
+      <div class="eyebrow">NOVA · PRIVATE WORKSPACE</div>
+      <h1 id="page-title">Your work, shaped into an agent.</h1>
+      <p id="page-copy">Create a focused assistant, describe one real task, and review its output. The first runtime prepares text and analysis only; it does not send messages or change external systems.</p>
+    </section>
+
+    <div id="setup-notice" class="notice" role="status">Checking service configuration…</div>
+
+    <section id="auth-panel" class="panel hidden">
+      <h2 id="auth-title">Sign in to NOVA</h2>
+      <p id="auth-copy">Use your email address. New accounts may need to confirm their email before signing in.</p>
+      <form id="auth-form">
+        <div class="field"><label for="email" id="email-label">Email address</label><input id="email" type="email" maxlength="254" autocomplete="email" required></div>
+        <div class="field"><label for="password" id="password-label">Password (10 characters minimum)</label><input id="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></div>
+        <div class="actions"><button class="btn primary" id="login" type="submit">Sign in</button><button class="btn" id="signup" type="button">Create account</button></div>
+      </form>
+      <div class="status" id="auth-status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section id="workspace" class="grid hidden">
+      <div class="panel">
+        <h2 id="create-title">Create an agent</h2>
+        <form id="agent-form">
+          <div class="field"><label for="agent-name" id="name-label">Agent name</label><input id="agent-name" maxlength="80" minlength="2" required placeholder="e.g. Customer support assistant"></div>
+          <div class="field"><label for="template" id="template-label">Starting point</label>
+            <select id="template">
+              <option value="support">Customer support</option><option value="sales">Sales</option><option value="research">Research</option><option value="operations">Operations</option><option value="content">Content</option><option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="field"><label for="task" id="task-label">What should it help with?</label><textarea id="task" minlength="8" maxlength="2000" required></textarea></div>
+          <div class="field"><label for="audience" id="audience-label">Who uses the result?</label><input id="audience" maxlength="300"></div>
+          <div class="field"><label for="guardrail" id="guardrail-label">What must it never do?</label><textarea id="guardrail" minlength="5" maxlength="1000" required>Never send messages or take external actions without human review.</textarea></div>
+          <div class="actions"><button class="btn primary" type="submit" id="save-agent">Save agent</button></div>
+          <div class="status" id="agent-status" role="status" aria-live="polite"></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2 id="agents-title">Your agents</h2>
+        <div id="agent-list" class="agent-list"><p class="muted">No agents yet.</p></div>
+        <h2 id="run-title">Run for human review</h2>
+        <form id="run-form">
+          <div class="field"><label for="run-input" id="run-label">What should this agent work on?</label><textarea id="run-input" minlength="2" maxlength="8000" required placeholder="Paste a non-sensitive task or sample text."></textarea></div>
+          <div class="actions"><button class="btn primary" type="submit" id="run-agent" disabled>Prepare result</button></div>
+        </form>
+        <div class="status" id="run-status" role="status" aria-live="polite"></div>
+        <pre id="run-output" class="run-output hidden"></pre>
+        <div class="notice">Human review required. This initial runtime does not send emails, publish content, access third-party accounts, or perform external actions.</div>
+        <h2 id="history-title">Recent runs</h2>
+        <div id="run-history" class="runs"><p class="muted">No runs yet.</p></div>
+      </div>
+    </section>
+
+    <p class="footer-note" id="privacy-note">Do not submit passwords, payment details, confidential records, or sensitive customer data as agent prompts. Account data is private to the signed-in account under row-level security. You can sign out at any time.</p>
+  </main>
+
+  <script>
+  (() => {
+    'use strict';
+    const copy = {
+      en: {
+        title:'Your work, shaped into an agent.',
+        intro:'Create a focused assistant, describe one real task, and review its output. The first runtime prepares text and analysis only; it does not send messages or change external systems.',
+        setup:'The NOVA runtime is not configured yet. Account sign-in, saved agents, and model runs stay disabled until a dedicated Supabase project is selected, its database migration is applied, and server-side model credentials are configured.',
+        auth:'Sign in to NOVA', authCopy:'Use your email address. New accounts may need to confirm their email before signing in.',
+        email:'Email address', password:'Password (10 characters minimum)', login:'Sign in', signup:'Create account',
+        create:'Create an agent', name:'Agent name', template:'Starting point', task:'What should it help with?', audience:'Who uses the result?', guardrail:'What must it never do?', save:'Save agent',
+        agents:'Your agents', run:'Run for human review', runLabel:'What should this agent work on?', runButton:'Prepare result', history:'Recent runs',
+        noAgents:'No agents yet.', noRuns:'No runs yet.', selected:'Selected', saved:'Agent saved.', select:'Select',
+        signOut:'Sign out', privacy:'Do not submit passwords, payment details, confidential records, or sensitive customer data as agent prompts. Account data is private to the signed-in account under row-level security. You can sign out at any time.',
+        busy:'Working…', loginFailed:'Sign-in failed. Check your details and try again.', signupDone:'Check your email if confirmation is enabled.', savedFailed:'Could not save the agent. Check database setup and try again.',
+        runFailed:'The run could not be completed. Check model configuration and try again.', needAgent:'Select an agent first.', outputNote:'Prepared for human review. No external actions were performed.',
+        customerSupport:'Customer support', sales:'Sales', research:'Research', operations:'Operations', content:'Content', custom:'Custom',
+        emptyTask:'Prepare helpful replies for customer questions.', audienceDefault:'Internal team'
+      },
+      hi: {
+        title:'अपने काम के लिए AI एजेंट बनाएँ।',
+        intro:'एक काम चुनें, एजेंट को निर्देश दें और उसके परिणाम की समीक्षा करें। शुरुआती रनटाइम केवल टेक्स्ट और विश्लेषण तैयार करता है; यह संदेश नहीं भेजता और बाहरी सिस्टम नहीं बदलता।',
+        setup:'NOVA रनटाइम अभी कॉन्फ़िगर नहीं है। लॉगिन, सेव किए गए एजेंट और AI रन तब तक बंद रहेंगे जब तक अलग Supabase प्रोजेक्ट चुना न जाए, डेटाबेस माइग्रेशन लागू न हो और सर्वर मॉडल क्रेडेंशियल सेट न हों।',
+        auth:'NOVA में साइन इन करें', authCopy:'अपना ईमेल इस्तेमाल करें। नए अकाउंट को साइन इन करने से पहले ईमेल कन्फर्म करना पड़ सकता है।',
+        email:'ईमेल पता', password:'पासवर्ड (कम से कम 10 अक्षर)', login:'साइन इन', signup:'अकाउंट बनाएँ',
+        create:'एजेंट बनाएँ', name:'एजेंट का नाम', template:'शुरुआती प्रकार', task:'यह किस काम में मदद करे?', audience:'नतीजा कौन इस्तेमाल करेगा?', guardrail:'इसे क्या नहीं करना चाहिए?', save:'एजेंट सेव करें',
+        agents:'आपके एजेंट', run:'मानवीय समीक्षा के लिए रन करें', runLabel:'एजेंट को किस काम पर चलाना है?', runButton:'नतीजा तैयार करें', history:'हाल के रन',
+        noAgents:'अभी कोई एजेंट नहीं है।', noRuns:'अभी कोई रन नहीं है।', selected:'चुना गया', saved:'एजेंट सेव हो गया।', select:'चुनें',
+        signOut:'साइन आउट', privacy:'पासवर्ड, भुगतान जानकारी, गोपनीय रिकॉर्ड या संवेदनशील ग्राहक डेटा प्रॉम्प्ट में न डालें। अकाउंट डेटा RLS के तहत केवल साइन-इन अकाउंट के लिए उपलब्ध है।',
+        busy:'काम जारी है…', loginFailed:'साइन इन नहीं हुआ। जानकारी जाँचकर फिर कोशिश करें।', signupDone:'ईमेल कन्फर्मेशन चालू है तो अपना ईमेल देखें।', savedFailed:'एजेंट सेव नहीं हुआ। डेटाबेस कॉन्फ़िगरेशन जाँचें।',
+        runFailed:'रन पूरा नहीं हुआ। मॉडल कॉन्फ़िगरेशन जाँचें।', needAgent:'पहले एजेंट चुनें।', outputNote:'मानवीय समीक्षा के लिए तैयार। कोई बाहरी कार्रवाई नहीं हुई।',
+        customerSupport:'कस्टमर सपोर्ट', sales:'सेल्स', research:'रिसर्च', operations:'ऑपरेशंस', content:'कंटेंट', custom:'कस्टम',
+        emptyTask:'ग्राहकों के सवालों के उपयोगी जवाब तैयार करें।', audienceDefault:'आंतरिक टीम'
+      }
+    };
+
+    let lang = 'en';
+    let agents = [];
+    let selectedAgent = null;
+    const $ = id => document.getElementById(id);
+    const t = key => copy[lang][key] || copy.en[key] || key;
+
+    function translate() {
+      document.documentElement.lang = lang;
+      $('language').textContent = lang === 'en' ? 'EN / हिं' : 'हिं / EN';
+      $('page-title').textContent=t('title'); $('page-copy').textContent=t('intro');
+      $('auth-title').textContent=t('auth'); $('auth-copy').textContent=t('authCopy');
+      $('email-label').textContent=t('email'); $('password-label').textContent=t('password');
+      $('login').textContent=t('login'); $('signup').textContent=t('signup');
+      $('logout').textContent=t('signOut'); $('create-title').textContent=t('create');
+      $('name-label').textContent=t('name'); $('template-label').textContent=t('template');
+      $('task-label').textContent=t('task'); $('audience-label').textContent=t('audience');
+      $('guardrail-label').textContent=t('guardrail'); $('save-agent').textContent=t('save');
+      $('agents-title').textContent=t('agents'); $('run-title').textContent=t('run');
+      $('run-label').textContent=t('runLabel'); $('run-agent').textContent=t('runButton');
+      $('history-title').textContent=t('history'); $('privacy-note').textContent=t('privacy');
+      const values = ['support','sales','research','operations','content','custom'];
+      [...$('template').options].forEach((option,i) => option.textContent=t(values[i] === 'support' ? 'customerSupport' : values[i]));
+      renderAgents();
+    }
+
+    async function request(path, options) {
+      const response = await fetch(path, Object.assign({
+        credentials:'same-origin', cache:'no-store',
+        headers:{'Content-Type':'application/json'}
+      }, options || {}));
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || 'request_failed');
+      return data;
+    }
+
+    function showSetup(message) {
+      $('setup-notice').textContent = message;
+      $('setup-notice').classList.remove('hidden');
+      $('auth-panel').classList.add('hidden');
+      $('workspace').classList.add('hidden');
+      $('logout').classList.add('hidden');
+    }
+
+    function renderAgents() {
+      const list = $('agent-list');
+      list.replaceChildren();
+      if (!agents.length) {
+        const empty = document.createElement('p');
+        empty.className='muted'; empty.textContent=t('noAgents'); list.appendChild(empty);
+        $('run-agent').disabled=true;
+        return;
+      }
+      agents.forEach(agent => {
+        const button = document.createElement('button');
+        button.type='button'; button.className='agent-item';
+        button.setAttribute('aria-pressed',String(selectedAgent && selectedAgent.id === agent.id));
+        const info = document.createElement('span');
+        const title = document.createElement('strong'); title.textContent=agent.name;
+        const detail = document.createElement('small'); detail.textContent=t(agent.template_id === 'support' ? 'customerSupport' : agent.template_id);
+        info.append(title,detail);
+        const action = document.createElement('span'); action.textContent=t('select');
+        button.append(info,action);
+        button.addEventListener('click',() => {
+          selectedAgent=agent; $('run-agent').disabled=false;
+          renderAgents();
+        });
+        list.appendChild(button);
+      });
+    }
+
+    async function loadWorkspace() {
+      const health = await request('/api/health');
+      if (!health.readyForAuthenticatedRuns) {
+        showSetup(t('setup')); return;
+      }
+      $('setup-notice').classList.add('hidden');
+      try {
+        await request('/api/auth');
+        $('auth-panel').classList.add('hidden');
+        $('workspace').classList.remove('hidden');
+        $('logout').classList.remove('hidden');
+        await loadAgents();
+        await loadRuns();
+      } catch {
+        $('auth-panel').classList.remove('hidden');
+        $('workspace').classList.add('hidden');
+      }
+    }
+
+    async function loadAgents() {
+      const data = await request('/api/agents');
+      agents = Array.isArray(data.agents) ? data.agents : [];
+      if (!selectedAgent || !agents.some(item=>item.id===selectedAgent.id)) selectedAgent=agents[0] || null;
+      $('run-agent').disabled=!selectedAgent;
+      renderAgents();
+    }
+
+    async function loadRuns() {
+      const data = await request('/api/runs');
+      const root = $('run-history'); root.replaceChildren();
+      const items = Array.isArray(data.runs) ? data.runs : [];
+      if (!items.length) {
+        const empty=document.createElement('p'); empty.className='muted'; empty.textContent=t('noRuns'); root.appendChild(empty); return;
+      }
+      items.forEach(run => {
+        const item=document.createElement('div'); item.className='run-item';
+        const heading=document.createElement('strong'); heading.textContent=run.status === 'succeeded' ? '✓ ' + run.model : run.status;
+        const date=document.createElement('small'); date.textContent=new Date(run.created_at).toLocaleString();
+        const summary=document.createElement('small'); summary.textContent=String(run.output || '').slice(0,180);
+        item.append(heading,date,summary); root.appendChild(item);
+      });
+    }
+
+    $('language').addEventListener('click',()=>{lang=lang==='en'?'hi':'en';translate();});
+    $('auth-form').addEventListener('submit',async event=>{
+      event.preventDefault(); $('auth-status').textContent=t('busy');
+      try {
+        await request('/api/auth',{method:'POST',body:JSON.stringify({
+          action:'login',email:$('email').value,password:$('password').value
+        })});
+        await loadWorkspace();
+      } catch { $('auth-status').textContent=t('loginFailed'); }
+    });
+    $('signup').addEventListener('click',async()=>{
+      $('auth-status').textContent=t('busy');
+      try {
+        const result=await request('/api/auth',{method:'POST',body:JSON.stringify({
+          action:'signup',email:$('email').value,password:$('password').value
+        })});
+        $('auth-status').textContent=result.authenticated?t('signupDone'):t('signupDone');
+        if(result.authenticated) await loadWorkspace();
+      } catch { $('auth-status').textContent=t('loginFailed'); }
+    });
+    $('logout').addEventListener('click',async()=>{
+      try{await request('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});}catch{}
+      agents=[];selectedAgent=null;$('workspace').classList.add('hidden');$('logout').classList.add('hidden');$('auth-panel').classList.remove('hidden');
+    });
+    $('agent-form').addEventListener('submit',async event=>{
+      event.preventDefault(); $('agent-status').textContent=t('busy');
+      try{
+        const result=await request('/api/agents',{method:'POST',body:JSON.stringify({
+          name:$('agent-name').value,template_id:$('template').value,
+          task:$('task').value,audience:$('audience').value,
+          guardrail:$('guardrail').value
+        })});
+        if(result.agent) selectedAgent=result.agent;
+        $('agent-form').reset(); $('guardrail').value='Never send messages or take external actions without human review.';
+        await loadAgents(); $('agent-status').textContent=t('saved');
+      }catch{$('agent-status').textContent=t('savedFailed');}
+    });
+    $('run-form').addEventListener('submit',async event=>{
+      event.preventDefault();
+      if(!selectedAgent){$('run-status').textContent=t('needAgent');return;}
+      $('run-status').textContent=t('busy');$('run-agent').disabled=true;$('run-output').classList.add('hidden');
+      try{
+        const result=await request('/api/agent-run',{method:'POST',body:JSON.stringify({
+          agent_id:selectedAgent.id,input:$('run-input').value
+        })});
+        $('run-output').textContent=(result.run && result.run.output ? result.run.output : '')+'\n\n'+t('outputNote');
+        $('run-output').classList.remove('hidden');$('run-status').textContent=t('outputNote');
+        await loadRuns();
+      }catch{$('run-status').textContent=t('runFailed');}
+      finally{$('run-agent').disabled=!selectedAgent;}
+    });
+
+    translate();
+    loadWorkspace().catch(()=>showSetup(t('setup')));
+  })();
+  </script>
+</body>
+</html>
