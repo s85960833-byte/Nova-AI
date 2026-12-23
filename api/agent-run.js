@@ -34,6 +34,32 @@ module.exports = async function agentRun(req, res) {
     const agent = agents[0];
     if (!agent || !agent.is_active) return sendJson(res, 404, { error: 'agent_not_found' });
 
+
+    const quotaResponse = await fetch(config.url + '/rest/v1/rpc/nova_claim_agent_run', {
+      method: 'POST',
+      headers: {
+        apikey: config.key,
+        Authorization: 'Bearer ' + state.session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: '{}',
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!quotaResponse.ok) return sendJson(res, 502, { error: 'usage_limit_unavailable' });
+    const quotaRows = await quotaResponse.json().catch(() => []);
+    const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
+    if (!quota || typeof quota.allowed !== 'boolean') {
+      return sendJson(res, 502, { error: 'usage_limit_unavailable' });
+    }
+    if (!quota.allowed) {
+      return sendJson(res, 429, {
+        error: 'daily_run_limit_reached',
+        runsUsed: Number(quota.runs_used) || 10,
+        dailyLimit: 10,
+        resetsAt: '00:00 UTC'
+      });
+    }
+
     const modelResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
