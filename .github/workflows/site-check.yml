@@ -2,7 +2,7 @@ name: Website checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/nova-agent-engine]
   pull_request:
     branches: [main]
   workflow_dispatch:
