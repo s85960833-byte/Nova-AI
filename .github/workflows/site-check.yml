@@ -95,7 +95,7 @@ jobs:
                       "english_hindi": "en:{" in source and "hi:{" in source,
                       "language_toggle": "langButton.addEventListener" in source,
                       "mobile_navigation": "menuButton.addEventListener" in source,
-                      "honest_builder_status": "The NOVA website and local workflow-draft builder are live." in source and "Connected AI execution, integrations, accounts and billing are not enabled yet." in source,
+                      "honest_builder_status": "The OpsPilot website and local workflow-draft builder are live." in source and "Connected AI execution, integrations, accounts and billing are not enabled yet." in source,
                   "builder_preview_link": 'href="builder.html"' in source,
                   "visible_local_preview_label": 'data-i18n="betaCta">Try the local builder preview' in source,
                   "visible_local_preview_disclaimer": 'data-i18n="betaWarning">This preview creates a draft workflow specification only.' in source,
@@ -108,7 +108,7 @@ jobs:
                       "twitter_card": 'name="twitter:card" content="summary"' in source,
                       "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
                   }
-              else:
+              elif filename == "builder.html":
                   required = {
                       "six_agent_templates": len(re.findall(r'data-template="(?:support|sales|research|operations|content|custom)"', source)) == 6,
                       "local_only_disclosure": "does not connect to an AI model" in source and "not a live AI agent" in source,
@@ -120,6 +120,8 @@ jobs:
                       "bilingual_builder": 'id="builder-lang"' in source and 'अपने एजेंट को एक असली काम' in source and 'Shape an agent around one real task' in source,
                       "language_switch_preserves_state": "specification.language = language" in source and "applyLanguage();" in source,
                   }
+              else:
+                  required = {}
               for name, ok in required.items():
                   if not ok:
                       failures.append(f"{filename}:{name}")
