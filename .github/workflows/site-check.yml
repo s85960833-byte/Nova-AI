@@ -23,9 +23,11 @@ jobs:
           set -euo pipefail
           test -s index.html
           test -s builder.html
+          test -s vercel.json
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
+          import json
           import re
           import sys
 
@@ -94,10 +96,30 @@ jobs:
                   if not ok:
                       failures.append(f"{filename}:{name}")
 
+          config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+          header_sets = config.get("headers", [])
+          headers = {}
+          for item in header_sets:
+              if item.get("source") == "/(.*)":
+                  headers.update({h.get("key","").lower():h.get("value","") for h in item.get("headers", [])})
+          security_headers = {
+              "x-content-type-options": "nosniff",
+              "x-frame-options": "DENY",
+              "referrer-policy": "strict-origin-when-cross-origin",
+              "permissions-policy": "camera=(), microphone=(), geolocation=()",
+              "strict-transport-security": "max-age=31536000; includeSubDomains",
+          }
+          for key, expected in security_headers.items():
+              if headers.get(key) != expected:
+                  failures.append("vercel.json:" + key)
+          csp = headers.get("content-security-policy", "")
+          for directive in ("default-src 'self'", "object-src 'none'", "frame-ancestors 'none'", "connect-src 'self'"):
+              if directive not in csp:
+                  failures.append("vercel.json:csp_missing_" + directive.split()[0])
           if failures:
               print("FAILED: " + ", ".join(failures), file=sys.stderr)
               raise SystemExit(1)
-          print("PASS: all source-level website and builder checks.")
+          print("PASS: all source-level website, builder, and security-header checks.")
           PY
 
       - name: Check inline JavaScript syntax
