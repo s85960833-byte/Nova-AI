@@ -73,7 +73,7 @@ jobs:
               common = {
                   "doctype": bool(re.search(r"<!doctype html>", source, re.I)),
                   "viewport": 'name="viewport"' in source,
-                  "responsive_mobile_layout": bool(re.search(r"max-width:\s*(390|680|760)px", source)),
+                  "responsive_mobile_layout": bool(re.search(r"max-width:\s*(390|600|680|760)px", source)),
                   "reduced_motion": "prefers-reduced-motion:reduce" in source,
                   "no_duplicate_ids": not duplicates,
                   "all_fragment_links_resolve": not missing,
