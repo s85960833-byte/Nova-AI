@@ -81,7 +81,7 @@ async function main() {
     await page.getByLabel('Who will use the result?').fill('Internal QA team');
     await page.getByLabel('What must the agent never do?').fill('Never send an external message without approval.');
     await page.getByRole('button', {name:'Generate workflow preview'}).click();
-    await page.getByRole('heading', {name:'NOVA QA Sales Agent'}).waitFor();
+    await page.getByRole('heading', {name:'OpsPilot QA Sales Agent'}).waitFor();
     assert.equal(await page.locator('#preview-content .step').count(), 5, 'sales template must show five reviewable steps');
     assert.match(await page.locator('#preview-content').innerText(), /Never send an external message without approval/);
     assert.equal(await page.locator('#copy-button').isEnabled(), true);
@@ -101,7 +101,7 @@ async function main() {
     await page.locator('#copy-button').click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     const copiedSpec = JSON.parse(copied);
-    assert.equal(copiedSpec.name, 'NOVA QA Sales Agent');
+    assert.equal(copiedSpec.name, 'OpsPilot QA Sales Agent');
     assert.equal(copiedSpec.execution.enabled, false);
     assert.equal(copiedSpec.execution.requiresHumanApproval, true);
 
