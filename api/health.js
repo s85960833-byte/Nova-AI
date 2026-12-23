@@ -1,6 +1,6 @@
 'use strict';
 
-const { sendJson, methodNotAllowed } = require('./lib/http');
+const { sendJson, methodNotAllowed } = require('../server/lib/http');
 
 module.exports = function health(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
@@ -9,7 +9,7 @@ module.exports = function health(req, res) {
     modelConfigured: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL)
   };
   const readyForAuthenticatedRuns = checks.databaseAuthConfigured && checks.modelConfigured;
-  return sendJson(res, readyForAuthenticatedRuns ? 200 : 503, {
+  return sendJson(res, 200, {
     service: 'NOVA Agent Studio API',
     status: readyForAuthenticatedRuns ? 'configured' : 'setup_required',
     readyForAuthenticatedRuns,
