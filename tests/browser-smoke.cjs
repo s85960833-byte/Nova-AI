@@ -155,6 +155,11 @@ async function main() {
     await mobile.locator('#builder-lang').click();
     assert.equal(await mobile.locator('html').getAttribute('lang'), 'hi', 'mobile builder must switch to Hindi');
     assert.match(await mobile.locator('h1').innerText(), /अपने एजेंट/);
+    const overflowBuilder = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowBuilder, false, 'builder must not overflow at 375px');
+    assert.equal(await mobile.locator('#builder-form button[type="submit"]').isVisible(), true);
+    assert.equal(await mobile.locator('#preview-content').isVisible(), true);
+
     await mobile.route('**/api/health', route => route.fulfill({
       status:503, contentType:'application/json', body:JSON.stringify({status:'setup_required'})
     }));
@@ -164,15 +169,10 @@ async function main() {
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
 
-    const overflowBuilder = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.equal(overflowBuilder, false, 'builder must not overflow at 375px');
-    assert.equal(await mobile.locator('#builder-form button[type="submit"]').isVisible(), true);
-    assert.equal(await mobile.locator('#preview-content').isVisible(), true);
-
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
     assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');
     assert.deepEqual(consoleErrors, [], 'browser console must not report errors');
-    console.log('PASS: desktop navigation, bilingual toggle, builder CTA, template selection, form preview, JSON copy/download, reset, mobile layout, and browser runtime checks.');
+    console.log('PASS: desktop and mobile landing, builder, workspace setup gate, template runs, exports, security smoke checks, and browser runtime.');
     await context.close();
   } finally {
     if (browser) await browser.close();
