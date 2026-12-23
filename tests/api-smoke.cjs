@@ -1,16 +1,22 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase/migrations/20261223130000_nova_agent_studio_core.sql'), 'utf8');
+const runHandler = fs.readFileSync(path.join(__dirname, '..', 'api/agent-run.js'), 'utf8');
+const healthHandler = fs.readFileSync(path.join(__dirname, '..', 'api/health.js'), 'utf8');
 const {
   isSameOrigin,
   readSessionCookie,
   setSessionCookie
-} = require('../api/lib/http');
+} = require('../server/lib/http');
 const {
   buildAgentMessages,
   validateAgentInput,
   validateRunInput
-} = require('../api/lib/validation');
+} = require('../server/lib/validation');
 
 function test(name, fn) {
   fn();
@@ -76,6 +82,19 @@ test('session cookie is HttpOnly, Secure, and round-trips without exposing it to
   const value = cookie.split(';')[0].slice('NOVA_SESSION='.length);
   const req = {headers:{cookie:'NOVA_SESSION=' + value}};
   assert.deepEqual(readSessionCookie(req), {access_token:'access',refresh_token:'refresh'});
+});
+
+
+test('database migration enforces owner-only RLS and private atomic daily run quota', () => {
+  assert.match(migration, /alter table public\.nova_agents enable row level security/i);
+  assert.match(migration, /alter table public\.nova_agent_runs enable row level security/i);
+  assert.match(migration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
+  assert.match(migration, /private\.nova_agent_daily_usage/i);
+  assert.match(migration, /run_count < 10/i);
+  assert.match(migration, /revoke all on function public\.nova_claim_agent_run\(\) from public, anon/i);
+  assert.match(runHandler, /rpc\/nova_claim_agent_run/);
+  assert.match(runHandler, /daily_run_limit_reached/);
+  assert.match(healthHandler, /rpc\/nova_agent_studio_health/);
 });
 
 process.stdout.write('PASS all NOVA API smoke tests.\n');

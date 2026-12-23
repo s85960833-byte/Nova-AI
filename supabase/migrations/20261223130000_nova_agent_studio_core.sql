@@ -97,3 +97,72 @@ comment on table public.nova_agents is
   'User-owned NOVA Agent Studio workflow definitions; no external execution permissions are stored.';
 comment on table public.nova_agent_runs is
   'User-owned NOVA model outputs for human review; the initial runtime performs no external actions.';
+
+
+-- A private, atomic UTC-day usage ledger keeps the initial free runtime bounded.
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated, service_role;
+
+create table if not exists private.nova_agent_daily_usage (
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  usage_date date not null,
+  run_count integer not null check (run_count between 0 and 10),
+  primary key (owner_id, usage_date)
+);
+revoke all on table private.nova_agent_daily_usage from public, anon, authenticated, service_role;
+
+-- Safe readiness probe: returns only whether the required tables exist.
+create or replace function public.nova_agent_studio_health()
+returns boolean
+language sql
+security definer
+set search_path = ''
+as $$
+  select
+    pg_catalog.to_regclass('public.nova_agents') is not null
+    and pg_catalog.to_regclass('public.nova_agent_runs') is not null;
+$$;
+revoke all on function public.nova_agent_studio_health() from public;
+grant execute on function public.nova_agent_studio_health() to anon, authenticated;
+
+-- Atomic per-user daily run claim. Secrets and usage rows stay server-side.
+create or replace function public.nova_claim_agent_run()
+returns table (allowed boolean, runs_used integer, daily_limit integer)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  actor uuid := auth.uid();
+  current_count integer;
+begin
+  if actor is null then
+    raise exception 'authentication_required' using errcode = '42501';
+  end if;
+
+  insert into private.nova_agent_daily_usage (owner_id, usage_date, run_count)
+  values (actor, (pg_catalog.now() at time zone 'utc')::date, 1)
+  on conflict (owner_id, usage_date)
+  do update
+    set run_count = private.nova_agent_daily_usage.run_count + 1
+    where private.nova_agent_daily_usage.run_count < 10
+  returning run_count into current_count;
+
+  if not found then
+    select usage.run_count into current_count
+    from private.nova_agent_daily_usage as usage
+    where usage.owner_id = actor
+      and usage.usage_date = (pg_catalog.now() at time zone 'utc')::date;
+    return query select false, current_count, 10;
+  else
+    return query select true, current_count, 10;
+  end if;
+end;
+$$;
+revoke all on function public.nova_claim_agent_run() from public, anon;
+grant execute on function public.nova_claim_agent_run() to authenticated;
+
+comment on function public.nova_agent_studio_health() is
+  'Returns only whether the NOVA Agent Studio schema exists; exposes no user data.';
+comment on function public.nova_claim_agent_run() is
+  'Atomically limits each authenticated user to ten text-only agent run attempts per UTC day.';
