@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -128,6 +128,18 @@ async function main() {
       assert.match(await page.locator('#preview-content h3').innerText(), new RegExp('QA ' + templateId + ' Agent'));
     }
 
+
+    // Studio: the workspace must fail closed while backend configuration is absent.
+    await page.route('**/api/health', route => route.fulfill({
+      status:503, contentType:'application/json', body:JSON.stringify({status:'setup_required'})
+    }));
+    const studioResponse = await page.goto(baseUrl + '/studio.html', {waitUntil:'networkidle'});
+    assert.equal(studioResponse.status(), 200, 'studio workspace must return HTTP 200');
+    assert.match(await page.title(), /NOVA Studio/);
+    assert.match(await page.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
+    assert.equal(await page.locator('#auth-panel').isVisible(), false, 'auth must stay disabled before backend setup');
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'agent execution must stay disabled before backend setup');
+
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
     await mobile.setViewportSize({width:375,height:812});
@@ -143,6 +155,15 @@ async function main() {
     await mobile.locator('#builder-lang').click();
     assert.equal(await mobile.locator('html').getAttribute('lang'), 'hi', 'mobile builder must switch to Hindi');
     assert.match(await mobile.locator('h1').innerText(), /अपने एजेंट/);
+    await mobile.route('**/api/health', route => route.fulfill({
+      status:503, contentType:'application/json', body:JSON.stringify({status:'setup_required'})
+    }));
+    await mobile.goto(baseUrl + '/studio.html', {waitUntil:'networkidle'});
+    const overflowStudio = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowStudio, false, 'studio must not overflow at 375px');
+    assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
+    assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
+
     const overflowBuilder = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowBuilder, false, 'builder must not overflow at 375px');
     assert.equal(await mobile.locator('#builder-form button[type="submit"]').isVisible(), true);
