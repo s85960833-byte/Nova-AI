@@ -43,7 +43,7 @@ module.exports = async function agentRun(req, res) {
       body: JSON.stringify({
         model: process.env.OPENAI_MODEL,
         messages: buildAgentMessages(agent, validated.value.input),
-        max_tokens: 1200,
+        max_completion_tokens: 1200,
         temperature: 0.2,
         stream: false
       }),
