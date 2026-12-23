@@ -30,9 +30,12 @@ jobs:
           test -s api/agents.js
           test -s api/agent-run.js
           test -s api/runs.js
-          test -s api/lib/http.js
-          test -s api/lib/auth.js
-          test -s api/lib/validation.js
+          test -s server/lib/http.js
+          test -s server/lib/auth.js
+          test -s server/lib/validation.js
+          test ! -e api/lib/http.js
+          test ! -e api/lib/auth.js
+          test ! -e api/lib/validation.js
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
           python - <<'PY'
@@ -173,7 +176,7 @@ jobs:
           while IFS= read -r -d '' js; do
             echo "Checking $js"
             node --check "$js"
-          done < <(find api -type f -name '*.js' -print0)
+          done < <(find api server -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
 
       - name: Install Playwright and Chromium
