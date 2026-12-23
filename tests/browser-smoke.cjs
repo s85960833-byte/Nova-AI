@@ -120,7 +120,7 @@ async function main() {
     assert.match(await mobile.locator('h1').innerText(), /अपने एजेंट/);
     const overflowBuilder = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowBuilder, false, 'builder must not overflow at 375px');
-    assert.equal(await mobile.getByRole('button', {name:'Generate workflow preview'}).isVisible(), true);
+    assert.equal(await mobile.locator('#builder-form button[type="submit"]').isVisible(), true);
     assert.equal(await mobile.locator('#preview-content').isVisible(), true);
 
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
