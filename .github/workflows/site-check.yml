@@ -75,6 +75,9 @@ jobs:
                       "mobile_navigation": "menuButton.addEventListener" in source,
                       "honest_builder_status": "local builder preview creates a draft workflow specification only" in source and "not a live agent builder" in source,
                   "builder_preview_link": 'href="builder.html"' in source,
+                  "visible_local_preview_label": 'data-i18n="betaCta">Try the local builder preview' in source,
+                  "visible_local_preview_disclaimer": 'data-i18n="betaWarning">The local builder preview creates a draft workflow specification only.' in source,
+                  "no_outdated_early_access_cta": "Ask about early access" not in source,
                       "no_fake_social_proof": not re.search(r"\b\d[\d,]*\+\s*(customers|users|companies)\b|testimonials?", source, re.I),
                   }
               else:
