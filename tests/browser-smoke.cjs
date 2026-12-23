@@ -151,7 +151,7 @@ async function main() {
     await page.locator('#lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'hi');
     assert.match(await page.locator('#title').innerText(), /प्राइवेसी/);
-    assert.equal(await page.locator('a[href="/"]').count(), 1);
+    assert.equal(await page.locator('a[href="/"]').count(), 2, 'privacy page brand and Home links must return to the homepage');
 
     await page.goto(baseUrl + '/terms.html', {waitUntil:'networkidle'});
     assert.match(await page.title(), /Terms of Use/);
