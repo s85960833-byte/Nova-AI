@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/privacy.html':'text/html; charset=utf-8','/terms.html':'text/html; charset=utf-8','/404.html':'text/html; charset=utf-8','/favicon.svg':'image/svg+xml','/assets/opspilot-intro.mp4':'video/mp4'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/privacy.html':'text/html; charset=utf-8','/terms.html':'text/html; charset=utf-8','/404.html':'text/html; charset=utf-8','/favicon.svg':'image/svg+xml'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','privacy.html','terms.html','404.html','favicon.svg','assets/opspilot-intro.mp4'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','privacy.html','terms.html','404.html','favicon.svg','favicon.svg'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -53,7 +53,7 @@ async function main() {
     assert.equal(home.status(), 200, 'homepage must return HTTP 200');
     assert.match(await page.title(), /OpsPilot/);
     assert.equal(await page.locator('#opspilot-intro').isVisible(), true, 'first visit must show the cinematic intro');
-    assert.equal(await page.locator('#opspilot-intro video source').getAttribute('src'), '/assets/opspilot-intro.mp4');
+    assert.equal(await page.locator('.op-intro-name').innerText(), 'opspilot.official', 'intro must show the exact OpsPilot brand');
     await page.locator('#op-intro-skip').click();
     await page.locator('#opspilot-intro').waitFor({state:'detached'});
     assert.match(await page.locator('h1').innerText(), /Make everyday work/);
