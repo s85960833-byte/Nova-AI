@@ -110,6 +110,12 @@ async function main() {
     assert.equal(downloadedSpec.status, 'draft_specification_only_not_an_executable_agent');
     assert.equal(downloadedSpec.steps.length, 5);
 
+    const harmlessMarkup = '<img src=x onerror=alert(1)> user-supplied text';
+    await page.getByLabel('What should this agent help with?').fill(harmlessMarkup);
+    await page.getByRole('button', {name:'Generate workflow preview'}).click();
+    assert.match(await page.locator('#preview-content').innerText(), /<img src=x onerror=alert\(1\)> user-supplied text/);
+    assert.equal(await page.locator('#preview-content img').count(), 0, 'user-provided markup must render as text, not executable HTML');
+
     await page.getByRole('button', {name:'Reset'}).click();
     assert.equal(await page.locator('#copy-button').isDisabled(), true, 'reset must disable export until another preview is generated');
     assert.equal(await page.locator('#download-button').isDisabled(), true);
