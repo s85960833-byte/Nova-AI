@@ -123,13 +123,13 @@ jobs:
               failures.append("studio.html:doctype")
           if 'name="robots" content="noindex,nofollow"' not in studio_source:
               failures.append("studio.html:noindex")
-          if not re.search(r"max-width:\\s*(760|680)px", studio_source):
+          if not re.search(r"max-width:\s*(760|680)px", studio_source):
               failures.append("studio.html:mobile_layout")
           if "service setup required" not in studio_source.lower() and "not configured yet" not in studio_source.lower():
               failures.append("studio.html:honest_setup_state")
           if "textContent" not in studio_source or "innerHTML" in studio_source:
               failures.append("studio.html:safe_text_rendering")
-          studio_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", studio_source, re.I | re.S)
+          studio_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", studio_source, re.I | re.S)
           if not studio_scripts:
               failures.append("studio.html:inline_script_present")
           for number, script in enumerate(studio_scripts, 1):
