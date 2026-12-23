@@ -18,8 +18,8 @@ function restHeaders(config, token, extra) {
 }
 
 module.exports = async function agents(req, res) {
-  if (req.method !== 'GET' && req.method !== 'POST') return methodNotAllowed(res, ['GET', 'POST']);
-  if (req.method === 'POST' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
+  if (!['GET', 'POST', 'DELETE'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST', 'DELETE']);
+  if (req.method !== 'GET' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
   if (!config) return sendJson(res, 503, { error: 'service_not_configured' });
@@ -34,6 +34,18 @@ module.exports = async function agents(req, res) {
       });
       if (!response.ok) return sendJson(res, response.status === 401 ? 401 : 502, { error: 'agent_store_unavailable' });
       return sendJson(res, 200, { agents: await response.json() });
+    }
+
+    if (req.method === 'DELETE') {
+      const id = new URL(req.url, 'https://nova.invalid').searchParams.get('id') || '';
+      if (!/^[0-9a-f-]{36}$/i.test(id)) return sendJson(res, 400, { error: 'invalid_agent_id' });
+      const response = await fetch(config.url + '/rest/v1/nova_agents?id=eq.' + encodeURIComponent(id), {
+        method: 'DELETE',
+        headers: restHeaders(config, state.session.access_token, { Prefer: 'return=minimal' }),
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) return sendJson(res, response.status === 401 ? 401 : 502, { error: 'agent_delete_failed' });
+      return sendJson(res, 200, { deleted: true });
     }
 
     const body = await readJson(req);
