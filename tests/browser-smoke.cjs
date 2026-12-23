@@ -170,7 +170,7 @@ async function main() {
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowHome, false, 'homepage must not overflow at 375px');
-    assert.equal(await mobile.locator('a[href=\"builder.html\"]').count(), 2, 'primary homepage CTAs must lead to the local builder');
+    assert.equal(await mobile.locator('a[href=\"builder.html\"]').count(), 4, 'all homepage builder links must lead to the local builder');
     await mobile.locator('#menuToggle').click();
     assert.match(await mobile.locator('#navlinks').getAttribute('class'), /open/);
     await mobile.locator('#navlinks a[href="#solutions"]').click();
