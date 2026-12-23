@@ -2,7 +2,7 @@ name: Website checks
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/nova-agent-engine]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -24,6 +24,17 @@ jobs:
           test -s index.html
           test -s builder.html
           test -s vercel.json
+          test -s studio.html
+          test -s api/health.js
+          test -s api/auth.js
+          test -s api/agents.js
+          test -s api/agent-run.js
+          test -s api/runs.js
+          test -s api/lib/http.js
+          test -s api/lib/auth.js
+          test -s api/lib/validation.js
+          test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
+          test -s tests/api-smoke.cjs
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -102,6 +113,28 @@ jobs:
                   if not ok:
                       failures.append(f"{filename}:{name}")
 
+          studio_source = Path("studio.html").read_text(encoding="utf-8")
+          studio_parser = Validator()
+          studio_parser.feed(studio_source)
+          studio_parser.close()
+          if len(studio_parser.ids) != len(set(studio_parser.ids)):
+              failures.append("studio.html:duplicate_ids")
+          if not re.search(r"<!doctype html>", studio_source, re.I):
+              failures.append("studio.html:doctype")
+          if 'name="robots" content="noindex,nofollow"' not in studio_source:
+              failures.append("studio.html:noindex")
+          if not re.search(r"max-width:\s*(760|680)px", studio_source):
+              failures.append("studio.html:mobile_layout")
+          if "service setup required" not in studio_source.lower() and "not configured yet" not in studio_source.lower():
+              failures.append("studio.html:honest_setup_state")
+          if "textContent" not in studio_source or "innerHTML" in studio_source:
+              failures.append("studio.html:safe_text_rendering")
+          studio_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", studio_source, re.I | re.S)
+          if not studio_scripts:
+              failures.append("studio.html:inline_script_present")
+          for number, script in enumerate(studio_scripts, 1):
+              Path(f"/tmp/nova-studio-{number}.js").write_text(script, encoding="utf-8")
+
           config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
           header_sets = config.get("headers", [])
           headers = {}
@@ -137,6 +170,11 @@ jobs:
             node --check "$js"
           done
           node --check tests/browser-smoke.cjs
+          while IFS= read -r -d '' js; do
+            echo "Checking $js"
+            node --check "$js"
+          done < <(find api -type f -name '*.js' -print0)
+          node tests/api-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
