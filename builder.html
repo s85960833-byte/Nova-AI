@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10100e">
-  <meta name="description" content="Create a bilingual draft AI-agent workflow with the NOVA local no-code builder. Preview steps and export JSON.">
+  <meta name="description" content="Create a bilingual draft AI-agent workflow with the OpsPilot local no-code builder. Preview steps and export JSON.">
   <meta name="robots" content="index,follow">
-  <link rel="canonical" href="https://nova-agent-studio-six.vercel.app/builder.html">
-  <title>Agent Builder Preview — NOVA Agent Studio</title>
+  <link rel="canonical" href="https://opspilot-six.vercel.app/builder.html">
+  <title>Agent Builder Preview — OpsPilot</title>
   <style>
     :root{color-scheme:dark;--bg:#10100e;--panel:#191914;--panel2:#211f18;--ink:#f2efe7;--muted:#aaa69a;--gold:#c9aa70;--gold2:#e5d0a5;--line:rgba(201,170,112,.23);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0,rgba(150,115,55,.12),transparent 38%),var(--bg);color:var(--ink);line-height:1.55}button,input,select,textarea{font:inherit}button{cursor:pointer}.shell{width:min(1120px,calc(100% - 32px));margin:auto}.top{border-bottom:1px solid rgba(255,255,255,.08);background:rgba(16,16,14,.94);position:sticky;top:0;z-index:5;backdrop-filter:blur(14px)}.topin{height:68px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:12px;letter-spacing:.2em;font-weight:800}.brand span{color:var(--gold)}.top a{color:var(--gold2);font-size:12px;text-decoration:none}.top-actions{display:flex;align-items:center;gap:14px}.lang{border:1px solid var(--line);background:transparent;color:var(--gold);padding:8px 10px;font-size:10px;letter-spacing:.1em}.lang[aria-pressed="true"]{background:rgba(201,170,112,.08)}.intro{padding:38px 0 24px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:800}.intro h1{font:clamp(34px,5vw,54px)/1.05 Georgia,serif;font-weight:400;margin:12px 0}.intro p{max-width:700px;color:var(--muted);font-size:13px}.notice{border:1px solid var(--line);background:rgba(201,170,112,.06);padding:12px 15px;color:#c9c2b3;font-size:11px;margin:18px 0 26px}.layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(300px,.9fr);gap:18px;align-items:start}.panel{border:1px solid var(--line);background:rgba(25,25,20,.94);padding:22px}.panel h2{font:25px Georgia,serif;font-weight:400;margin:0 0 5px}.sub{color:var(--muted);font-size:11px;margin:0 0 20px}.field{margin:17px 0}.field label{display:block;font-size:11px;color:#ded8ca;margin-bottom:7px}.field input,.field select,.field textarea{width:100%;border:1px solid rgba(201,170,112,.25);background:#11110e;color:var(--ink);padding:12px;border-radius:2px;outline:none}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 2px rgba(201,170,112,.12)}.field textarea{min-height:116px;resize:vertical}.hint{color:#898476;font-size:10px;margin-top:6px}.templates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.template{border:1px solid rgba(201,170,112,.2);background:#14140f;color:var(--ink);padding:12px;text-align:left;min-height:68px}.template strong{display:block;font-size:11px}.template small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.template[aria-pressed="true"]{border-color:var(--gold);background:rgba(201,170,112,.1)}.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px}.btn{border:1px solid var(--gold);background:var(--gold);color:#17140e;padding:11px 16px;font-size:11px;font-weight:800}.btn.secondary{background:transparent;color:var(--gold)}.btn:focus-visible,.template:focus-visible,a:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}.preview{position:sticky;top:88px}.empty{padding:22px;border:1px dashed rgba(201,170,112,.3);color:var(--muted);font-size:12px}.preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:16px}.pill{border:1px solid var(--line);color:var(--gold);font-size:9px;padding:5px 8px;letter-spacing:.1em}.preview h3{font:22px Georgia,serif;font-weight:400;margin:0 0 5px}.preview p{font-size:11px;color:var(--muted)}.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.num{width:24px;height:24px;display:grid;place-items:center;border:1px solid var(--line);color:var(--gold);font:13px Georgia,serif;flex:0 0 auto}.step strong{font-size:11px;display:block}.step small{font-size:10px;color:var(--muted)}.warning{margin-top:15px;padding:12px;border-left:2px solid var(--gold);background:rgba(201,170,112,.06);font-size:10px;color:#c7c0b2}.status{font-size:10px;color:var(--gold);min-height:16px;margin-top:12px}.foot{padding:28px 0 40px;color:#817d72;font-size:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.foot a{color:var(--gold2);text-decoration:none}.foot a:hover{text-decoration:underline}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -18,7 +18,7 @@
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
-  <header class="top"><div class="shell topin"><div class="brand">NOVA <span>·</span> AGENT STUDIO</div><nav class="top-actions"><button class="lang" id="builder-lang" type="button" aria-label="Switch language" aria-pressed="false">EN / हिं</button><a id="home-link" href="index.html" data-i18n="homeLink">← Main site</a></nav></div></header>
+  <header class="top"><div class="shell topin"><div class="brand">OpsPilot <span>·</span> AGENT STUDIO</div><nav class="top-actions"><button class="lang" id="builder-lang" type="button" aria-label="Switch language" aria-pressed="false">EN / हिं</button><a id="home-link" href="index.html" data-i18n="homeLink">← Main site</a></nav></div></header>
   <main class="shell">
     <section class="intro">
       <div class="eyebrow" data-i18n="eyebrow">NO-CODE WORKFLOW DESIGN · PREVIEW</div>
@@ -57,7 +57,7 @@
         <div class="warning"><strong data-i18n="warningTitle">Before real use:</strong> <span data-i18n="warningCopy">A production agent needs a secure server, tested execution limits, data access controls, authentication, monitoring, and explicit approval rules. None of those services are connected here.</span></div>
       </aside>
     </div>
-    <footer class="foot"><span data-i18n="footer">NOVA AGENT STUDIO · INDIA · WORKFLOW DESIGN PREVIEW</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></footer>
+    <footer class="foot"><span data-i18n="footer">OpsPilot · INDIA · WORKFLOW DESIGN PREVIEW</span><span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></span></footer>
   </main>
   <script>
     (() => {
@@ -77,7 +77,7 @@
           generateButton:"Generate workflow preview",resetButton:"Reset",draftEyebrow:"YOUR DRAFT",previewTitle:"Workflow preview",localOnly:"LOCAL ONLY",
           emptyPreview:"Your workflow steps will appear here after you generate a preview.",copyButton:"Copy specification",downloadButton:"Download JSON",
           warningTitle:"Before real use:",warningCopy:"A production agent needs a secure server, tested execution limits, data access controls, authentication, monitoring, and explicit approval rules. None of those services are connected here.",
-          footer:"NOVA AGENT STUDIO · INDIA · WORKFLOW DESIGN PREVIEW",
+          footer:"OpsPilot · INDIA · WORKFLOW DESIGN PREVIEW",
           selected:(label)=>label+" template selected.",changed:"Generate a new preview to see your selected template.",generated:"Draft preview generated. No agent was deployed or executed.",
           reset:"Form reset.",copied:"Draft specification copied.",copyError:"Clipboard access is unavailable here. Use Download JSON instead.",
           downloaded:"Draft JSON download requested.",forAudience:"For:",taskPrefix:"Task:",guardrailPrefix:"Guardrail:",
@@ -106,7 +106,7 @@
           generateButton:"वर्कफ़्लो प्रीव्यू बनाएँ",resetButton:"रीसेट",draftEyebrow:"आपका ड्राफ़्ट",previewTitle:"वर्कफ़्लो प्रीव्यू",localOnly:"केवल लोकल",
           emptyPreview:"प्रीव्यू बनाने के बाद आपके वर्कफ़्लो के चरण यहाँ दिखेंगे।",copyButton:"स्पेसिफ़िकेशन कॉपी करें",downloadButton:"JSON डाउनलोड करें",
           warningTitle:"वास्तविक उपयोग से पहले:",warningCopy:"प्रोडक्शन एजेंट के लिए सुरक्षित सर्वर, जाँची हुई निष्पादन सीमाएँ, डेटा एक्सेस नियंत्रण, लॉगिन, मॉनिटरिंग और स्पष्ट मंज़ूरी नियम चाहिए। यहाँ इनमें से कोई सेवा जुड़ी नहीं है।",
-          footer:"NOVA AGENT STUDIO · भारत · वर्कफ़्लो डिज़ाइन प्रीव्यू",
+          footer:"OpsPilot · भारत · वर्कफ़्लो डिज़ाइन प्रीव्यू",
           selected:(label)=>label+" टेम्पलेट चुना गया।",changed:"चुने हुए टेम्पलेट का नया प्रीव्यू बनाने के लिए बटन दबाएँ।",generated:"ड्राफ़्ट प्रीव्यू बन गया। कोई एजेंट डिप्लॉय या चलाया नहीं गया।",
           reset:"फ़ॉर्म रीसेट हुआ।",copied:"ड्राफ़्ट स्पेसिफ़िकेशन कॉपी हो गया।",copyError:"यहाँ क्लिपबोर्ड उपलब्ध नहीं है। JSON डाउनलोड करें।",
           downloaded:"ड्राफ़्ट JSON डाउनलोड शुरू किया गया।",forAudience:"उपयोगकर्ता:",taskPrefix:"काम:",guardrailPrefix:"सुरक्षा नियम:",
@@ -218,7 +218,7 @@
         const selectedTemplate = ui.en.templates[selected];
         specification = {
           schemaVersion: 1,
-          product: "NOVA Agent Studio",
+          product: "OpsPilot",
           status: "draft_specification_only_not_an_executable_agent",
           language,
           name: name.value.trim(),
