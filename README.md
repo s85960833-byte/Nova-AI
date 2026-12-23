@@ -1,6 +1,6 @@
-# NOVA Agent Studio
+# OpsPilot
 
-NOVA Agent Studio is an India-first, mobile-first no-code workspace concept with a premium dark-and-champagne visual identity and English/Hindi support.
+OpsPilot is an India-first, mobile-first no-code workspace concept with a premium dark-and-champagne visual identity and English/Hindi support.
 
 ## Website and builder
 
@@ -25,12 +25,12 @@ The initial engine deliberately prepares text and analysis only. It does not sen
 
 ## Configuration required before activation
 
-The runtime is not yet a live service. Before enabling it, choose a **dedicated NOVA Agent Studio Supabase project** and apply the migration above. Do not apply it to an existing Nova Business Intelligence or unrelated database.
+The runtime is not yet a live service. Before enabling it, choose a **dedicated OpsPilot Supabase project** and apply the migration above. Do not apply it to an existing OpsPilot Business Intelligence or unrelated database.
 
 Set these variables in the Vercel project as encrypted/sensitive values where applicable:
 
-- \`NOVA_SUPABASE_URL\` — URL of the dedicated Supabase project.
-- \`NOVA_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
+- \`OpsPilot_SUPABASE_URL\` — URL of the dedicated Supabase project.
+- \`OpsPilot_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
 - \`OPENAI_API_KEY\` — provider secret, server-side only.
 - \`OPENAI_MODEL\` — a model enabled for the provider account.
 
