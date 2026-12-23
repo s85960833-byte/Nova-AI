@@ -63,6 +63,11 @@ async function main() {
     await page.locator('a[data-i18n="betaCta"]').click();
     assert.match(new URL(page.url()).pathname, /builder\.html$/);
     assert.match(await page.locator('h1').innerText(), /Shape an agent/);
+    await page.locator('#builder-lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'builder language toggle must switch to Hindi');
+    assert.match(await page.locator('h1').innerText(), /अपने एजेंट/);
+    await page.locator('#builder-lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'builder language toggle must switch back to English');
 
     // Builder: select a template, validate input, generate preview, and export JSON.
     await page.getByRole('button', {name:/Sales assistant/}).click();
@@ -109,6 +114,9 @@ async function main() {
     assert.doesNotMatch(await mobile.locator('#navlinks').getAttribute('class'), /open/);
 
     await mobile.goto(baseUrl + '/builder.html', {waitUntil:'networkidle'});
+    await mobile.locator('#builder-lang').click();
+    assert.equal(await mobile.locator('html').getAttribute('lang'), 'hi', 'mobile builder must switch to Hindi');
+    assert.match(await mobile.locator('h1').innerText(), /अपने एजेंट/);
     const overflowBuilder = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowBuilder, false, 'builder must not overflow at 375px');
     assert.equal(await mobile.getByRole('button', {name:'Generate workflow preview'}).isVisible(), true);
