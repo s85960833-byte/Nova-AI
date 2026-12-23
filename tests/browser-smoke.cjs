@@ -104,7 +104,8 @@ async function main() {
     assert.equal(await page.locator('#download-button').isDisabled(), true);
 
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
-    const mobile = await context.newPage({viewport:{width:375,height:812}});
+    const mobile = await context.newPage();
+    await mobile.setViewportSize({width:375,height:812});
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowHome, false, 'homepage must not overflow at 375px');
