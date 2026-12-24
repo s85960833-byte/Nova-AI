@@ -59,3 +59,24 @@ Before adding runtime code, each module must have an explicit contract for input
 3. Implement each specialist in its own module, with no cross-agent imports except through documented shared interfaces.
 4. Connect the shared dashboard to the three separate agent workspaces.
 5. Add isolated tests and combined end-to-end tests; verify all changes on this branch.
+
+
+## Implemented on the feature branch
+
+- Versioned specialist contracts and separate prompt runtimes now exist under all three agent directories.
+- Shared registry and fail-closed approval policy live under `api/core/`.
+- Authenticated specialist run and owner-scoped run-history endpoints are implemented.
+- Approval request/decision and audit-history endpoints are implemented. They record approvals but do not execute external actions.
+- Two additive Supabase migrations define owner-scoped approval/audit records and specialist run history. They are committed but not applied.
+- `ops-pilot.html` provides the combined three-specialist workspace and shared controls.
+- CI now includes specialist runtime tests and workspace source checks.
+
+## Not yet verified / not implemented
+
+- Live Supabase migration application, RLS verification, auth lifecycle, and tenant-isolation E2E tests.
+- Live OpenAI provider run and cost/usage limits.
+- Real Gmail/Outlook, ads-platform, or CRM connectors. The current specialists work only on user-supplied context.
+- Browser E2E pass for the new workspace and full approval/audit lifecycle integration tests.
+- Independent security/privacy review, monitoring, backups, and recovery checks.
+
+The branch is still draft-only. Do not merge or deploy until all release gates are evidenced and explicit production authorization is provided.
