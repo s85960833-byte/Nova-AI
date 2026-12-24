@@ -18,6 +18,9 @@ module.exports = function health(req, res) {
       accountAuthentication: checks.databaseAuthConfigured,
       savedAgents: checks.databaseAuthConfigured,
       modelRuns: readyForAuthenticatedRuns,
+      specialistAgents: readyForAuthenticatedRuns,
+      approvalRecords: checks.databaseAuthConfigured,
+      auditHistory: checks.databaseAuthConfigured,
       externalActions: false,
       humanReviewRequired: true
     }
