@@ -19,7 +19,7 @@ create index if not exists ops_pilot_specialist_runs_agent_created_idx
   on public.ops_pilot_specialist_runs (owner_id, agent_id, created_at desc);
 
 alter table public.ops_pilot_specialist_runs enable row level security;
-revoke all on public.ops_pilot_specialist_runs from anon, public;
+revoke all on public.ops_pilot_specialist_runs from anon, authenticated, public;
 grant select, insert on public.ops_pilot_specialist_runs to authenticated;
 
 drop policy if exists ops_pilot_specialist_runs_owner_select on public.ops_pilot_specialist_runs;
