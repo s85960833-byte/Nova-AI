@@ -1,0 +1,190 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+
+const originalFetch = global.fetch;
+const originalEnv = {
+  NOVA_SUPABASE_URL: process.env.NOVA_SUPABASE_URL,
+  NOVA_SUPABASE_ANON_KEY: process.env.NOVA_SUPABASE_ANON_KEY,
+  OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+  OPENAI_MODEL: process.env.OPENAI_MODEL
+};
+
+process.env.NOVA_SUPABASE_URL = 'https://project.example.supabase.co';
+process.env.NOVA_SUPABASE_ANON_KEY = 'test-anon-key';
+process.env.OPENAI_API_KEY = 'test-model-key';
+process.env.OPENAI_MODEL = 'test-model';
+
+function response(status, data) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { 'Content-Type': 'application/json' }
+  });
+}
+
+function request(method, body) {
+  return {
+    method,
+    url: '/api/test',
+    headers: {
+      host: 'nova.example',
+      origin: 'https://nova.example',
+      cookie: 'NOVA_SESSION=' + Buffer.from(JSON.stringify({
+        access_token: 'test-access-token',
+        refresh_token: 'test-refresh-token'
+      })).toString('base64url'),
+      'content-length': String(Buffer.byteLength(JSON.stringify(body || {})))
+    },
+    body: body || {}
+  };
+}
+
+async function invoke(handler, method, body, fetchMock) {
+  global.fetch = fetchMock;
+  const res = {
+    statusCode: 200,
+    headers: {},
+    body: '',
+    setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
+    end(value) { this.body = value || ''; }
+  };
+  await handler(request(method, body), res);
+  return { status: res.statusCode, headers: res.headers, body: JSON.parse(res.body || '{}') };
+}
+
+function authFetch(url) {
+  if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1', email: 'owner@example.test' });
+  throw new Error('Unexpected fetch URL: ' + url);
+}
+
+async function main() {
+  const specialistRun = require('../api/specialist-run');
+  const approvals = require('../api/approvals');
+  const approvalId = '00000000-0000-4000-8000-000000000001';
+  let modelRequest;
+  let savedRun;
+
+  let result = await invoke(specialistRun, 'POST', {
+    agent_id: 'opspilot',
+    input: 'Summarize the supplied sample inbox item.',
+    context: { source: 'test fixture' }
+  }, async (url, options = {}) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url === 'https://api.openai.com/v1/chat/completions') {
+      modelRequest = JSON.parse(options.body);
+      return response(200, {
+        choices: [{ message: { content: 'Priority: normal. Draft: review before sending.' } }],
+        usage: { prompt_tokens: 21, completion_tokens: 12 }
+      });
+    }
+    if (url.includes('/rest/v1/ops_pilot_specialist_runs')) {
+      savedRun = JSON.parse(options.body);
+      return response(201, [{
+        id: 'run-1', agent_id: savedRun.agent_id, output: savedRun.output,
+        model: savedRun.model, prompt_tokens: savedRun.prompt_tokens,
+        completion_tokens: savedRun.completion_tokens, created_at: new Date().toISOString()
+      }]);
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 200);
+  assert.equal(result.body.humanReviewRequired, true);
+  assert.equal(result.body.externalActionsPerformed, false);
+  assert.equal(savedRun.agent_id, 'opspilot');
+  assert.equal(savedRun.prompt_tokens, 21);
+  assert.match(modelRequest.messages[0].content, /Do not perform external actions/);
+
+  let modelCalled = false;
+  result = await invoke(specialistRun, 'POST', {
+    agent_id: 'unknown', input: 'This should not reach the model.'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    modelCalled = true;
+    throw new Error('Model must not be called for invalid agent');
+  });
+  assert.equal(result.status, 400);
+  assert.equal(result.body.error, 'invalid_agent_id');
+  assert.equal(modelCalled, false);
+
+  result = await invoke(specialistRun, 'POST', {
+    agent_id: 'opspilot', input: 'Valid prompt.'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url === 'https://api.openai.com/v1/chat/completions') return response(429, { error: 'rate_limited' });
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 502);
+  assert.equal(result.body.error, 'model_request_failed');
+
+  let approvalPayload;
+  let auditEvent;
+  result = await invoke(approvals, 'POST', {
+    agent_id: 'opspilot',
+    action: 'send_email',
+    payload: 'Draft email body for approval.'
+  }, async (url, options = {}) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_approvals')) {
+      approvalPayload = JSON.parse(options.body);
+      return response(201, [{
+        id: approvalId, agent_id: approvalPayload.agent_id, action: approvalPayload.action,
+        status: 'pending', expires_at: approvalPayload.expires_at, created_at: new Date().toISOString()
+      }]);
+    }
+    if (url.includes('/rest/v1/ops_pilot_audit_events')) {
+      auditEvent = JSON.parse(options.body);
+      return response(201, {});
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 201);
+  assert.equal(result.body.externalActionPerformed, false);
+  assert.equal(approvalPayload.payload_sha256, crypto.createHash('sha256').update('Draft email body for approval.').digest('hex'));
+  assert.equal(Object.hasOwn(approvalPayload, 'payload'), false);
+  assert.equal(auditEvent.event_type, 'approval.requested');
+  assert.equal(auditEvent.approval_id, approvalId);
+
+  let patchBody;
+  result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url, options = {}) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_approvals')) {
+      patchBody = JSON.parse(options.body);
+      return response(200, [{
+        id: approvalId, agent_id: 'opspilot', action: 'send_email',
+        status: 'approved', expires_at: new Date(Date.now() + 60000).toISOString(),
+        decided_at: patchBody.decided_at
+      }]);
+    }
+    if (url.includes('/rest/v1/ops_pilot_audit_events')) {
+      auditEvent = JSON.parse(options.body);
+      return response(201, {});
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 200);
+  assert.deepEqual(Object.keys(patchBody).sort(), ['decided_at', 'status']);
+  assert.equal(result.body.externalActionPerformed, false);
+  assert.equal(auditEvent.event_type, 'approval.approved');
+
+  result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, []);
+    throw new Error('Audit must not be written for an expired or non-pending approval');
+  });
+  assert.equal(result.status, 409);
+  assert.equal(result.body.error, 'approval_not_pending_or_expired');
+
+  process.stdout.write('PASS specialist execution, fail-closed model errors, approval hashing, decision updates, and audit API smoke tests.\\n');
+}
+
+main().catch(error => {
+  process.stderr.write(String(error.stack || error) + '\\n');
+  process.exitCode = 1;
+}).finally(() => {
+  global.fetch = originalFetch;
+  for (const [key, value] of Object.entries(originalEnv)) {
+    if (value === undefined) delete process.env[key];
+    else process.env[key] = value;
+  }
+});
