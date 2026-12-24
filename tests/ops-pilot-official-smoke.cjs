@@ -47,7 +47,7 @@ const auditHardeningMigration = fs.readFileSync(path.join(__dirname, '../supabas
 const auditPrivacyMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql'), 'utf8');
 const encryptedRunMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql'), 'utf8');
 const encryptedApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql'), 'utf8');
-const runQuotaMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224190000_ops_pilot_run_usage_limits.sql'), 'utf8');
+const runQuotaMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224190000_ops_pilot_run_usage_limits.sql'), 'utf8');\nconst gmailConnectionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql'), 'utf8');
 assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
 assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
 assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
