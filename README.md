@@ -66,3 +66,14 @@ Vercel hosts the website and serverless routes. The current Vercel project uses 
 6. Set up monitoring, alerts, backup/recovery, and production ownership.
 
 No production-readiness or paid-launch claim should be made until these gates have passed with recorded evidence.
+
+
+## Ops Pilot Official (feature branch)
+
+The isolated feature branch `feature/ops-pilot-official-platform` adds the first platform foundation:
+
+- Separate versioned contracts under `agents/opspilot/`, `agents/marketing/`, and `agents/revops/`.
+- Shared contract registry and fail-closed approval policy under `api/core/`.
+- Dedicated smoke tests in `tests/ops-pilot-official-smoke.cjs`, included in the branch's GitHub Actions workflow.
+
+These are implementation foundations, not completed specialist runtimes. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. No database migration, production merge, or deployment is part of this change.
