@@ -48,6 +48,7 @@ const auditPrivacyMigration = fs.readFileSync(path.join(__dirname, '../supabase/
 const encryptedRunMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql'), 'utf8');
 const encryptedApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql'), 'utf8');
 const runQuotaMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224190000_ops_pilot_run_usage_limits.sql'), 'utf8');
+const gmailConnectionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql'), 'utf8');
 assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
 assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
 assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
@@ -81,6 +82,10 @@ assert.match(runQuotaMigration, /set search_path = ''/i);
 assert.match(runQuotaMigration, /return v_minute_count <= 10 and v_day_count <= 100/i);
 assert.match(runQuotaMigration, /revoke all on function public\.ops_pilot_consume_run_quota\(\) from public, anon, authenticated/i);
 assert.match(runQuotaMigration, /grant execute on function public\.ops_pilot_consume_run_quota\(\) to authenticated/i);
+assert.match(gmailConnectionMigration, /alter table public\.ops_pilot_google_connections enable row level security/i);
+assert.match(gmailConnectionMigration, /using \(owner_id = \(select auth\.uid\(\)\)\)/i);
+assert.match(gmailConnectionMigration, /access_token_ciphertext text not null/i);
+assert.match(gmailConnectionMigration, /refresh_token_ciphertext text/i);
 assert.match(runsMigration, /alter table public\.ops_pilot_specialist_runs enable row level security/i);
 assert.match(runsMigration, /grant select, insert on public\.ops_pilot_specialist_runs to authenticated/i);
 assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/i);
