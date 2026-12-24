@@ -38,6 +38,6 @@ assert.equal(buildAuditEvent({ agentId: 'unknown', eventType: 'approval.requeste
 
 const permissionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql'), 'utf8');
 assert.match(permissionMigration, /revoke update on public\.ops_pilot_approvals from authenticated/i);
-assert.match(permissionMigration, /grant update \\(status, decided_at\\) on public\\.ops_pilot_approvals to authenticated/i);
+assert.match(permissionMigration, /grant update \(status, decided_at\) on public\.ops_pilot_approvals to authenticated/i);
 
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
