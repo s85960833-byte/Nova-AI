@@ -2,7 +2,7 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -35,6 +35,12 @@ jobs:
           test -s api/lib/validation.js
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
+          test -s tests/ops-pilot-official-smoke.cjs
+          test -s agents/opspilot/contract.json
+          test -s agents/marketing/contract.json
+          test -s agents/revops/contract.json
+          test -s api/core/agent-contracts.js
+          test -s api/core/approval-policy.js
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -175,6 +181,7 @@ jobs:
             node --check "$js"
           done < <(find api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
+          node tests/ops-pilot-official-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
