@@ -1,0 +1,41 @@
+{
+  "id": "revops",
+  "name": "RevOps AI Studio",
+  "version": 1,
+  "description": "Sales pipeline and revenue-operations specialist.",
+  "capabilities": [
+    "lead_qualification",
+    "pipeline_health_analysis",
+    "follow_up_drafts",
+    "forecast_explanations",
+    "sales_process_audits"
+  ],
+  "inputs": [
+    "user_authorized_crm_data",
+    "sales_stage_definitions",
+    "approved_pricing_context",
+    "forecast_period"
+  ],
+  "outputs": [
+    "lead_priorities",
+    "pipeline_risks",
+    "follow_up_drafts",
+    "forecast_summary",
+    "process_recommendations"
+  ],
+  "allowedActions": [
+    "analyze",
+    "classify",
+    "draft",
+    "summarize"
+  ],
+  "requiresApprovalFor": [
+    "send_sales_message",
+    "update_crm_record",
+    "change_deal_stage",
+    "change_quote_or_price"
+  ],
+  "externalActionsEnabled": false,
+  "dataScope": "authenticated_owner_only",
+  "failureBehavior": "fail_closed_and_record_audit_event"
+}
