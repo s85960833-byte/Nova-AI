@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const { getAgentContract, listAgentContracts } = require('../api/core/agent-contracts');
 const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../api/core/approval-policy');
 
-const expected = ['opspilot', 'marketing', 'revops'];
+const expected = ['marketing', 'opspilot', 'revops'];
 assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
 
 for (const id of expected) {
@@ -29,4 +29,4 @@ assert.equal(transitionApproval({ status: 'pending' }, 'approved').value.status,
 assert.equal(transitionApproval({ status: 'approved' }, 'rejected').error, 'approval_not_pending');
 assert.equal(transitionApproval({ status: 'pending' }, 'executed').error, 'invalid_approval_transition');
 
-process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\\n');
+process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
