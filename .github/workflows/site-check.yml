@@ -29,6 +29,13 @@ jobs:
           test -s api/auth.js
           test -s api/agents.js
           test -s api/agent-run.js
+          test -s api/specialist-run.js
+          test -s api/specialist-runs.js
+          test -s api/core/specialist-runtime.js
+          test -s agents/opspilot/runtime.js
+          test -s agents/marketing/runtime.js
+          test -s agents/revops/runtime.js
+          test -s supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql
           test -s api/approvals.js
           test -s api/audit-events.js
           test -s api/core/audit.js
