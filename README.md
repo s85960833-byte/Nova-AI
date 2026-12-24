@@ -77,3 +77,12 @@ The isolated feature branch `feature/ops-pilot-official-platform` adds the first
 - Dedicated smoke tests in `tests/ops-pilot-official-smoke.cjs`, included in the branch's GitHub Actions workflow.
 
 These are implementation foundations, not completed specialist runtimes. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. No database migration, production merge, or deployment is part of this change.
+
+
+The shared approval/audit foundation also adds:
+
+- `POST/GET/PATCH /api/approvals` — owner-scoped approval requests and decisions, bound to a SHA-256 hash of the proposed payload; decisions expire after one hour.
+- `GET /api/audit-events` — owner-scoped audit history.
+- `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
+
+These routes record approval state only. They do not execute the requested email, marketing, or CRM action. The migration has been committed but has **not** been applied to any database.
