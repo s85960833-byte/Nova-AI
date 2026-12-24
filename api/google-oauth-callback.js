@@ -38,7 +38,7 @@ module.exports = async function googleOAuthCallback(req, res) {
       signal: AbortSignal.timeout(10000)
     });
     const profile = await profileResponse.json().catch(() => ({}));
-    if (!profileResponse.ok || typeof profile.email !== 'string' || profile.verified_email !== true) {
+    if (!profileResponse.ok || typeof profile.email !== 'string' || profile.email_verified !== true) {
       return redirect(res, 302, '/ops-pilot.html?gmail=profile_unavailable');
     }
     const existingResponse = await fetch(supabase.url + '/rest/v1/ops_pilot_google_connections?select=refresh_token_ciphertext&owner_id=eq.' + encodeURIComponent(session.user.id), {
