@@ -84,3 +84,11 @@ Before adding runtime code, each module must have an explicit contract for input
 - Independent security/privacy review, monitoring, backups, and recovery checks.
 
 The branch is still draft-only. Do not merge or deploy until all release gates are evidenced and explicit production authorization is provided.
+
+
+## Approval proposal confidentiality
+
+- Approval payloads are encrypted with the same server-only AES-256-GCM key used for specialist run history.
+- The approval API returns the decrypted proposal only through the authenticated owner-scoped path, alongside the SHA-256 fingerprint.
+- Approval creation and listing fail closed if the encryption key is unavailable. Legacy rows created before encrypted payload storage retain a NULL ciphertext and cannot be reconstructed from their hash.
+- Migration `20261224180000_ops_pilot_encrypted_approval_payloads.sql` adds the encrypted payload column and validates its envelope format.
