@@ -133,6 +133,31 @@ async function main() {
     }
 
 
+    // OpsPilot demo: customer walkthrough is bilingual and local-only.
+    const demoResponse = await page.goto(baseUrl + '/ops-pilot-demo.html', {waitUntil:'networkidle'});
+    assert.equal(demoResponse.status(), 200, 'OpsPilot demo must return HTTP 200');
+    assert.match(await page.title(), /OpsPilot.*Demo/);
+    assert.match(await page.locator('.notice').innerText(), /Demo only, no live sending/i);
+    assert.match(await page.locator('.notice').innerText(), /not connected to Gmail, Outlook/i);
+    assert.equal(await page.locator('[data-tab]').count(), 3, 'demo must expose three walkthrough tabs');
+    await page.locator('[data-tab="follow"]').click();
+    await page.locator('#leadName').fill('QA Customer');
+    await page.locator('#draft').click();
+    assert.match(await page.locator('#draftOutput').innerText(), /QA Customer/);
+    assert.match(await page.locator('#draftStatus').innerText(), /Nothing was sent/);
+    await page.locator('[data-tab="insights"]').click();
+    assert.equal(await page.locator('#tab-insights').isVisible(), true);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'demo must switch to Hindi');
+    assert.match(await page.locator('h1').innerText(), /आपके रियल-एस्टेट/);
+    assert.match(await page.locator('[data-tab="follow"]').innerText(), /फॉलो-अप सहायक/);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'demo must switch back to English without reload');
+    assert.match(await page.locator('h1').innerText(), /A clearer view/);
+    assert.equal(await page.locator('#contact').getAttribute('href'), '/builder.html');
+    const demoDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(demoDesktopOverflow, false, 'OpsPilot demo must not overflow on desktop');
+
     // Studio: the workspace must fail closed while backend configuration is absent.
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({status:'setup_required',readyForAuthenticatedRuns:false})
@@ -175,6 +200,18 @@ async function main() {
     assert.match(await mobile.locator('#navlinks').getAttribute('class'), /open/);
     await mobile.locator('#navlinks a[href="#solutions"]').click();
     assert.doesNotMatch(await mobile.locator('#navlinks').getAttribute('class'), /open/);
+
+    await mobile.goto(baseUrl + '/ops-pilot-demo.html', {waitUntil:'networkidle'});
+    const overflowDemo = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowDemo, false, 'OpsPilot demo must not overflow at 375px');
+    await mobile.locator('[data-tab="follow"]').click();
+    await mobile.locator('#leadName').fill('Mobile QA');
+    await mobile.locator('#draft').click();
+    assert.match(await mobile.locator('#draftOutput').innerText(), /Mobile QA/);
+    await mobile.locator('#lang').click();
+    assert.equal(await mobile.locator('html').getAttribute('lang'), 'hi');
+    await mobile.locator('#lang').click();
+    assert.equal(await mobile.locator('html').getAttribute('lang'), 'en');
 
     await mobile.goto(baseUrl + '/builder.html', {waitUntil:'networkidle'});
     await mobile.locator('#builder-lang').click();
