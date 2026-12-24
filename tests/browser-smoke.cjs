@@ -229,6 +229,37 @@ async function main() {
     assert.equal(overflowStudio, false, 'studio must not overflow at 375px');
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
+    await mobile.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true})
+    }));
+    await mobile.route('**/api/auth', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
+    }));
+    await mobile.route('**/api/specialist-runs', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({runs:[]})
+    }));
+    await mobile.route('**/api/specialist-run', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({run:{agent_id:'marketing',input:'Mobile QA',output:'Mobile QA draft',created_at:new Date().toISOString()},humanReviewRequired:true,externalActionsPerformed:false})
+    }));
+    await mobile.route('**/api/approvals', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({approvals:[]})
+    }));
+    await mobile.route('**/api/audit-events', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({events:[]})
+    }));
+    await mobile.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    await mobile.locator('#workspace').waitFor({state:'visible'});
+    const overflowOpsPilot = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowOpsPilot, false, 'Ops Pilot workspace must not overflow at 375px');
+    assert.equal(await mobile.locator('.agent').count(), 3, 'mobile workspace must show all three specialists');
+    await mobile.locator('[data-agent="marketing"]').click();
+    assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
+    await mobile.locator('#task').fill('Prepare a harmless sample campaign outline.');
+    await mobile.locator('#run').click();
+    await mobile.locator('#output:not(.hidden)').waitFor();
+    assert.match(await mobile.locator('#output').innerText(), /Mobile QA draft/);
+
 
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
     assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');
