@@ -29,6 +29,21 @@ module.exports = async function specialistRun(req, res) {
     const messages = buildSpecialistMessages(body.agent_id, body.input, context);
     if (!messages) return sendJson(res, 400, { error: 'specialist_runtime_unavailable' });
 
+    // Consume an atomic per-owner quota before any billable model request.
+    const quotaResponse = await fetch(config.url + '/rest/v1/rpc/ops_pilot_consume_run_quota', {
+      method: 'POST',
+      headers: {
+        apikey: config.key,
+        Authorization: 'Bearer ' + state.session.access_token,
+        'Content-Type': 'application/json'
+      },
+      body: '{}',
+      signal: AbortSignal.timeout(10000)
+    });
+    if (!quotaResponse.ok) return sendJson(res, 503, { error: 'usage_limit_unavailable' });
+    const quotaAllowed = await quotaResponse.json().catch(() => false);
+    if (quotaAllowed !== true) return sendJson(res, 429, { error: 'run_limit_reached' });
+
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
