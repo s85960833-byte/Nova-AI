@@ -4,13 +4,14 @@ const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/ht
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
 const { getAgentContract } = require('./core/agent-contracts');
 const { buildSpecialistMessages } = require('./core/specialist-runtime');
+const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
 
 module.exports = async function specialistRun(req, res) {
   if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
   if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
-  if (!config || !process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) {
+  if (!config || !process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL || !getEncryptionKey()) {
     return sendJson(res, 503, { error: 'service_not_configured' });
   }
   const state = await getUserSession(req, res);
@@ -56,8 +57,8 @@ module.exports = async function specialistRun(req, res) {
       },
       body: JSON.stringify({
         agent_id: body.agent_id,
-        input: body.input,
-        output: output.slice(0, 12000),
+        input: encryptText(body.input),
+        output: encryptText(output.slice(0, 12000)),
         model: String(process.env.OPENAI_MODEL).slice(0, 120),
         prompt_tokens: Number.isInteger(usage.prompt_tokens) ? usage.prompt_tokens : null,
         completion_tokens: Number.isInteger(usage.completion_tokens) ? usage.completion_tokens : null
@@ -67,7 +68,7 @@ module.exports = async function specialistRun(req, res) {
     if (!save.ok) return sendJson(res, 502, { error: 'specialist_run_save_failed' });
     const rows = await save.json();
     return sendJson(res, 200, {
-      run: rows[0] || null,
+      run: rows[0] ? Object.assign({}, rows[0], { output: decryptText(rows[0].output) }) : null,
       specialist: { id: contract.id, name: contract.name },
       humanReviewRequired: true,
       externalActionsPerformed: false
