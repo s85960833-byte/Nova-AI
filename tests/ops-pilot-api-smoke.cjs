@@ -74,6 +74,7 @@ async function main() {
     context: { source: 'test fixture' }
   }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/rpc/ops_pilot_consume_run_quota')) return response(200, true);
     if (url === 'https://api.openai.com/v1/chat/completions') {
       modelRequest = JSON.parse(options.body);
       return response(200, {
@@ -113,10 +114,24 @@ async function main() {
   assert.equal(result.body.error, 'invalid_agent_id');
   assert.equal(modelCalled, false);
 
+  let limitedModelCalled = false;
   result = await invoke(specialistRun, 'POST', {
     agent_id: 'opspilot', input: 'Valid prompt.'
   }, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/rpc/ops_pilot_consume_run_quota')) return response(200, false);
+    limitedModelCalled = true;
+    throw new Error('Model must not be called after quota is exhausted');
+  });
+  assert.equal(result.status, 429);
+  assert.equal(result.body.error, 'run_limit_reached');
+  assert.equal(limitedModelCalled, false);
+
+  result = await invoke(specialistRun, 'POST', {
+    agent_id: 'opspilot', input: 'Valid prompt.'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/rpc/ops_pilot_consume_run_quota')) return response(200, true);
     if (url === 'https://api.openai.com/v1/chat/completions') return response(429, { error: 'rate_limited' });
     throw new Error('Unexpected fetch URL: ' + url);
   });
