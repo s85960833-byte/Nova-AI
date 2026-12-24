@@ -118,7 +118,7 @@ async function main() {
   assert.equal(result.body.error, 'model_request_failed');
 
   let approvalPayload;
-  let auditEvent;
+  let auditEndpointCalled = false;
   result = await invoke(approvals, 'POST', {
     agent_id: 'opspilot',
     action: 'send_email',
@@ -132,18 +132,14 @@ async function main() {
         status: 'pending', expires_at: approvalPayload.expires_at, created_at: new Date().toISOString()
       }]);
     }
-    if (url.includes('/rest/v1/ops_pilot_audit_events')) {
-      auditEvent = JSON.parse(options.body);
-      return response(201, {});
-    }
+    if (url.includes('/rest/v1/ops_pilot_audit_events')) { auditEndpointCalled = true; throw new Error('Audit writes must be database-triggered'); }
     throw new Error('Unexpected fetch URL: ' + url);
   });
   assert.equal(result.status, 201);
   assert.equal(result.body.externalActionPerformed, false);
   assert.equal(approvalPayload.payload_sha256, crypto.createHash('sha256').update('Draft email body for approval.').digest('hex'));
   assert.equal(Object.hasOwn(approvalPayload, 'payload'), false);
-  assert.equal(auditEvent.event_type, 'approval.requested');
-  assert.equal(auditEvent.approval_id, approvalId);
+  assert.equal(auditEndpointCalled, false);
 
   let patchBody;
   result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url, options = {}) => {
@@ -157,15 +153,15 @@ async function main() {
       }]);
     }
     if (url.includes('/rest/v1/ops_pilot_audit_events')) {
-      auditEvent = JSON.parse(options.body);
-      return response(201, {});
+      auditEndpointCalled = true;
+      throw new Error('Audit writes must be database-triggered');
     }
     throw new Error('Unexpected fetch URL: ' + url);
   });
   assert.equal(result.status, 200);
   assert.deepEqual(Object.keys(patchBody).sort(), ['decided_at', 'status']);
   assert.equal(result.body.externalActionPerformed, false);
-  assert.equal(auditEvent.event_type, 'approval.approved');
+  assert.equal(auditEndpointCalled, false);
 
   result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
