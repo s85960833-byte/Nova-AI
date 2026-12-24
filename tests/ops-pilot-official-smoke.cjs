@@ -46,6 +46,7 @@ const runsMigration = fs.readFileSync(path.join(__dirname, '../supabase/migratio
 const auditHardeningMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224150000_ops_pilot_database_generated_audit.sql'), 'utf8');
 const auditPrivacyMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql'), 'utf8');
 const encryptedRunMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql'), 'utf8');
+const encryptedApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql'), 'utf8');
 assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
 assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
 assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
@@ -71,6 +72,8 @@ assert.match(auditPrivacyMigration, /revoke all on function private\.ops_pilot_r
 assert.doesNotMatch(auditPrivacyMigration, /create or replace function public\.ops_pilot_record_approval_audit/i);
 assert.match(encryptedRunMigration, /input_check[\s\S]*between 2 and 24000/i);
 assert.match(encryptedRunMigration, /output_check[\s\S]*between 1 and 70000/i);
+assert.match(encryptedApprovalMigration, /add column if not exists payload_ciphertext text/i);
+assert.match(encryptedApprovalMigration, /payload_ciphertext_format_check/i);
 assert.match(runsMigration, /alter table public\.ops_pilot_specialist_runs enable row level security/i);
 assert.match(runsMigration, /grant select, insert on public\.ops_pilot_specialist_runs to authenticated/i);
 assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/i);
