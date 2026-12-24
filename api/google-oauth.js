@@ -2,12 +2,11 @@
 
 const crypto = require('node:crypto');
 const { getUserSession } = require('./lib/auth');
-const { sendJson, methodNotAllowed, isSameOrigin } = require('./lib/http');
+const { sendJson, methodNotAllowed } = require('./lib/http');
 const { buildAuthorizationUrl, getOAuthConfig, randomToken, setOAuthCookie } = require('./core/google-oauth');
 
 module.exports = async function googleOAuth(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
-  if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
   const config = getOAuthConfig();
   if (!config) return sendJson(res, 503, { error: 'google_oauth_not_configured' });
   const state = await getUserSession(req, res);
