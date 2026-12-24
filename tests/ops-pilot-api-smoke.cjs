@@ -8,13 +8,16 @@ const originalEnv = {
   NOVA_SUPABASE_URL: process.env.NOVA_SUPABASE_URL,
   NOVA_SUPABASE_ANON_KEY: process.env.NOVA_SUPABASE_ANON_KEY,
   OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-  OPENAI_MODEL: process.env.OPENAI_MODEL
+  OPENAI_MODEL: process.env.OPENAI_MODEL,
+  OPS_PILOT_DATA_ENCRYPTION_KEY: process.env.OPS_PILOT_DATA_ENCRYPTION_KEY
 };
 
 process.env.NOVA_SUPABASE_URL = 'https://project.example.supabase.co';
 process.env.NOVA_SUPABASE_ANON_KEY = 'test-anon-key';
 process.env.OPENAI_API_KEY = 'test-model-key';
 process.env.OPENAI_MODEL = 'test-model';
+process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64url');
+const { decryptText } = require('../api/core/data-encryption');
 
 function response(status, data) {
   return new Response(JSON.stringify(data), {
@@ -92,6 +95,9 @@ async function main() {
   assert.equal(result.body.humanReviewRequired, true);
   assert.equal(result.body.externalActionsPerformed, false);
   assert.equal(savedRun.agent_id, 'opspilot');
+  assert.equal(decryptText(savedRun.input), 'Summarize the supplied sample inbox item.');
+  assert.equal(decryptText(savedRun.output), 'Priority: normal. Draft: review before sending.');
+  assert.equal(result.body.run.output, 'Priority: normal. Draft: review before sending.');
   assert.equal(savedRun.prompt_tokens, 21);
   assert.match(modelRequest.messages[0].content, /Do not perform external actions/);
 
