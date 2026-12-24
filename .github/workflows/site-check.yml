@@ -49,6 +49,7 @@ jobs:
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
           test -s tests/ops-pilot-official-smoke.cjs
+          test -s tests/ops-pilot-api-smoke.cjs
           test -s agents/opspilot/contract.json
           test -s agents/marketing/contract.json
           test -s agents/revops/contract.json
@@ -217,6 +218,7 @@ jobs:
           done < <(find api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
+          node tests/ops-pilot-api-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
 
       - name: Install Playwright and Chromium
