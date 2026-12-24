@@ -1,0 +1,61 @@
+# Ops Pilot Official — implementation map
+
+## Scope
+
+Ops Pilot Official is one platform with three separate specialist agents:
+
+1. **OpsPilot** — operations and email monitoring.
+2. **Marketing Agent** — marketing and campaigns.
+3. **RevOps AI Studio** — sales and revenue operations.
+
+Shared platform capabilities are implemented once in the shared/core layer: authentication, dashboard shell, permissions and approvals, and the shared audit log. Agent-specific workflows, prompts, data models, and execution logic remain isolated.
+
+## Repository baseline inspected
+
+The starting point for this feature branch is `feature/nova-agent-engine` at `139bf3e13ccae172f3053f5a275a2875de4aa15f`.
+
+Verified existing paths:
+
+- `api/auth.js` and `api/lib/auth.js`: existing Supabase session/auth foundation.
+- `api/agents.js`: generic owner-scoped agent CRUD.
+- `api/agent-run.js`: generic text-only agent execution; requires human review and performs no external actions.
+- `api/runs.js`: owner-scoped run history.
+- `api/lib/http.js`, `api/lib/validation.js`: shared request and validation helpers.
+- `supabase/migrations/20261223130000_nova_agent_studio_core.sql`: generic agent/run tables with RLS.
+- `studio.html`: current private workspace UI.
+- `tests/api-smoke.cjs`, `tests/browser-smoke.cjs`: existing smoke-test entry points.
+
+The README explicitly states that the runtime is not activated until a dedicated Supabase project and provider configuration are supplied and release gates are passed.
+
+## Source gaps — do not fabricate
+
+The inspected branch does not contain separate OpsPilot, Marketing Agent, or RevOps AI Studio implementation directories. The similarly named `personal-agent-mvp`, `salespilot-production-build`, and `salespilot-standalone` refs resolve to empty-tree commits in this repository. The two open SalesPilot draft PRs contain a standalone RFQ/lead-desk prototype, not verified source modules for all three specialists.
+
+Therefore no existing specialist code has been moved, copied, overwritten, or represented as complete.
+
+## Target module boundaries
+
+- `agents/opspilot/`: OpsPilot-only workflows, prompts, schemas, and tests.
+- `agents/marketing/`: Marketing Agent-only workflows, prompts, schemas, and tests.
+- `agents/revops/`: RevOps AI Studio-only workflows, prompts, schemas, and tests.
+- `api/core/` (or the repository's established shared API layer): shared authorization/permission checks, approval lifecycle, audit events, and common platform services.
+- Shared dashboard shell remains separate from agent-specific screens/components.
+
+Before adding runtime code, each module must have an explicit contract for inputs, outputs, allowed tools, data ownership, approval requirements, and failure behavior. Shared services must enforce tenant/owner scope server-side; UI-only permission checks are insufficient.
+
+## Release and safety constraints
+
+- Keep all work on this feature branch; do not merge to `main` or deploy without explicit authorization.
+- Do not enable email sending, campaign publishing, CRM writes, or other external side effects until explicit server-side approval gates and audit records are implemented and tested.
+- Never expose provider credentials to browser code.
+- Apply database changes only to a dedicated, confirmed project after reviewing migration compatibility.
+- Required verification includes unit/API tests, browser tests, tenant-isolation tests, approval bypass tests, audit completeness tests, and end-to-end tests against configured services.
+- Do not claim production readiness until configuration, security/privacy review, monitoring, recovery, and all release gates are evidenced.
+
+## Next implementation sequence
+
+1. Define specialist contracts and map each existing feature to its owner module.
+2. Implement shared core identity, role/permission enforcement, approval records, and audit event primitives.
+3. Implement each specialist in its own module, with no cross-agent imports except through documented shared interfaces.
+4. Connect the shared dashboard to the three separate agent workspaces.
+5. Add isolated tests and combined end-to-end tests; verify all changes on this branch.
