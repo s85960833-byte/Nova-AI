@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { getAgentContract, listAgentContracts } = require('../api/core/agent-contracts');
 const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../api/core/approval-policy');
 const { buildAuditEvent } = require('../api/core/audit');
@@ -33,5 +35,9 @@ const audit = buildAuditEvent({ agentId: 'opspilot', eventType: 'approval.reques
 assert.equal(audit.error, undefined);
 assert.deepEqual(audit.value.metadata, {});
 assert.equal(buildAuditEvent({ agentId: 'unknown', eventType: 'approval.requested', approvalId: '00000000-0000-4000-8000-000000000001', action: 'send_email' }).error, 'invalid_agent_id');
+
+const permissionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql'), 'utf8');
+assert.match(permissionMigration, /revoke update on public\\.ops_pilot_approvals from authenticated/i);
+assert.match(permissionMigration, /grant update \\(status, decided_at\\) on public\\.ops_pilot_approvals to authenticated/i);
 
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
