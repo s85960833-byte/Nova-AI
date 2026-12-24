@@ -2,9 +2,9 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
   pull_request:
-    branches: [main]
+    branches: [main, feature/nova-agent-engine]
   workflow_dispatch:
 
 permissions:
@@ -25,16 +25,42 @@ jobs:
           test -s builder.html
           test -s vercel.json
           test -s studio.html
+          test -s ops-pilot.html
+          test -s ops-pilot-demo.html
           test -s api/health.js
           test -s api/auth.js
           test -s api/agents.js
           test -s api/agent-run.js
+          test -s api/specialist-run.js
+          test -s api/specialist-runs.js
+          test -s api/core/specialist-runtime.js
+          test -s agents/opspilot/runtime.js
+          test -s agents/marketing/runtime.js
+          test -s agents/revops/runtime.js
+          test -s supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql
+          test -s api/approvals.js
+          test -s api/audit-events.js
+          test -s api/core/audit.js
+          test -s supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql
+          test -s supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql
+          test -s supabase/migrations/20261224150000_ops_pilot_database_generated_audit.sql
+          test -s supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql
+          test -s supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql
+          test -s supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql
           test -s api/runs.js
           test -s api/lib/http.js
           test -s api/lib/auth.js
           test -s api/lib/validation.js
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
+          test -s tests/ops-pilot-official-smoke.cjs
+          test -s tests/ops-pilot-api-smoke.cjs
+          test -s tests/data-encryption-smoke.cjs
+          test -s agents/opspilot/contract.json
+          test -s agents/marketing/contract.json
+          test -s agents/revops/contract.json
+          test -s api/core/agent-contracts.js
+          test -s api/core/approval-policy.js
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -113,6 +139,61 @@ jobs:
                   if not ok:
                       failures.append(f"{filename}:{name}")
 
+          ops_source = Path("ops-pilot.html").read_text(encoding="utf-8")
+          ops_parser = Validator()
+          ops_parser.feed(ops_source)
+          ops_parser.close()
+          if len(ops_parser.ids) != len(set(ops_parser.ids)):
+              failures.append("ops-pilot.html:duplicate_ids")
+          if not re.search(r"<!doctype html>", ops_source, re.I):
+              failures.append("ops-pilot.html:doctype")
+          if 'name="robots" content="noindex,nofollow"' not in ops_source:
+              failures.append("ops-pilot.html:noindex")
+          if not re.search(r"max-width:\s*(760|680)px", ops_source):
+              failures.append("ops-pilot.html:mobile_layout")
+          if "OpsPilot" not in ops_source or "Marketing Agent" not in ops_source or "RevOps AI Studio" not in ops_source:
+              failures.append("ops-pilot.html:three_specialists")
+          if "external actions remain disabled" not in ops_source.lower() and "external actions" not in ops_source.lower():
+              failures.append("ops-pilot.html:external_action_disclosure")
+          ops_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", ops_source, re.I | re.S)
+          if not ops_scripts:
+              failures.append("ops-pilot.html:inline_script_present")
+          for number, script in enumerate(ops_scripts, 1):
+              Path(f"/tmp/nova-ops-pilot-{number}.js").write_text(script, encoding="utf-8")
+
+          demo_source = Path("ops-pilot-demo.html").read_text(encoding="utf-8")
+          demo_parser = Validator()
+          demo_parser.feed(demo_source)
+          demo_parser.close()
+          demo_duplicates = sorted({x for x in demo_parser.ids if demo_parser.ids.count(x) > 1})
+          demo_missing = sorted(set(demo_parser.links) - set(demo_parser.ids))
+          if demo_duplicates:
+              failures.append("ops-pilot-demo.html:duplicate_ids")
+          if demo_missing:
+              failures.append("ops-pilot-demo.html:broken_fragment_links")
+          if not re.search(r"<!doctype html>", demo_source, re.I):
+              failures.append("ops-pilot-demo.html:doctype")
+          if 'name="viewport"' not in demo_source:
+              failures.append("ops-pilot-demo.html:viewport")
+          if not re.search(r"max-width:\s*(700|760)px", demo_source):
+              failures.append("ops-pilot-demo.html:mobile_layout")
+          if "prefers-reduced-motion:reduce" not in demo_source:
+              failures.append("ops-pilot-demo.html:reduced_motion")
+          if "fictional sample data only" not in demo_source:
+              failures.append("ops-pilot-demo.html:sample_data_disclosure")
+          if "not connected to Gmail" not in demo_source:
+              failures.append("ops-pilot-demo.html:no_live_integration_disclosure")
+          if "Nothing was sent." not in demo_source:
+              failures.append("ops-pilot-demo.html:no_send_disclosure")
+          if "location.reload()" in demo_source:
+              failures.append("ops-pilot-demo.html:language_toggle_reload")
+          demo_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", demo_source, re.I | re.S)
+          if not demo_scripts:
+              failures.append("ops-pilot-demo.html:inline_script_present")
+          for number, script in enumerate(demo_scripts, 1):
+              Path(f"/tmp/nova-ops-pilot-demo-{number}.js").write_text(script, encoding="utf-8")
+          print(f"PASS structural parse: ops-pilot-demo.html; {len(demo_parser.ids)} IDs; {len(demo_scripts)} inline script(s)")
+
           studio_source = Path("studio.html").read_text(encoding="utf-8")
           studio_parser = Validator()
           studio_parser.feed(studio_source)
@@ -175,6 +256,10 @@ jobs:
             node --check "$js"
           done < <(find api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
+          node tests/ops-pilot-official-smoke.cjs
+          node tests/ops-pilot-api-smoke.cjs
+          node tests/data-encryption-smoke.cjs
+          node tests/specialist-runtime-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash

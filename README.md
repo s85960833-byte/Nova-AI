@@ -33,6 +33,7 @@ Set these variables in the Vercel project as encrypted/sensitive values where ap
 - \`NOVA_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
 - \`OPENAI_API_KEY\` — provider secret, server-side only.
 - \`OPENAI_MODEL\` — a model enabled for the provider account.
+- \`OPS_PILOT_DATA_ENCRYPTION_KEY\` — a server-only 32-byte key encoded as unpadded base64url; required for Ops Pilot specialist runs and history. Generate it in a trusted environment, store it only as a sensitive deployment variable, and keep a secure backup. Losing the key makes encrypted run history unreadable.
 
 The account must also have email authentication configured in Supabase. Review email confirmation and password-reset settings before onboarding users. No keys are committed to the repository.
 
@@ -66,3 +67,73 @@ Vercel hosts the website and serverless routes. The current Vercel project uses 
 6. Set up monitoring, alerts, backup/recovery, and production ownership.
 
 No production-readiness or paid-launch claim should be made until these gates have passed with recorded evidence.
+
+
+## Ops Pilot Official (feature branch)
+
+The isolated feature branch `feature/ops-pilot-official-platform` adds the first platform foundation:
+
+- Separate versioned contracts under `agents/opspilot/`, `agents/marketing/`, and `agents/revops/`.
+- Shared contract registry and fail-closed approval policy under `api/core/`.
+- Dedicated smoke tests in `tests/ops-pilot-official-smoke.cjs`, included in the branch's GitHub Actions workflow.
+
+The three isolated specialist runtimes, authenticated run/history APIs, shared approval/audit APIs, and mobile workspace are implemented on this feature branch. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. The Ops Pilot migrations are applied to a separate development Supabase project (`ops-pilot-official`, Mumbai region). The unrelated NOVA Agent Studio core migration has not been applied to this Ops Pilot database. No production merge or deployment is part of this change.
+
+
+The shared approval/audit foundation also adds:
+
+- `POST/GET/PATCH /api/approvals` — owner-scoped approval requests and decisions, bound to a SHA-256 hash of the proposed payload; decisions expire after one hour.
+- `GET /api/audit-events` — owner-scoped audit history.
+- `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
+- `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — limits authenticated approval updates to `status` and `decided_at`.
+
+These routes record approval state only. They do not execute the requested email, marketing, or CRM action. The approval/audit and specialist-run migrations have been applied to the dedicated Ops Pilot development project; production remains untouched.
+
+
+## Ops Pilot Official specialist implementation
+
+The feature branch now includes three isolated prompt runtimes:
+
+- `agents/opspilot/runtime.js` — operations triage, supplied-email summarization, follow-up detection, and reply drafts.
+- `agents/marketing/runtime.js` — campaign briefs, content variants, audience hypotheses, and measurement plans.
+- `agents/revops/runtime.js` — lead prioritization, pipeline risk analysis, forecast explanations, and follow-up drafts.
+- `api/specialist-run.js` and `api/specialist-runs.js` — authenticated specialist execution and owner-scoped history.
+- `ops-pilot.html` — shared account workspace with three distinct specialist selections, recent runs, approval list, and audit history.
+- `ops-pilot-demo.html` — public-facing, mobile-first interactive walkthrough using fictional sample data only; it does not connect to inboxes, CRM systems, or send messages.
+
+The specialist run route only accepts user-supplied context and returns drafts/analysis. It encrypts saved run inputs and outputs with AES-256-GCM using \`OPS_PILOT_DATA_ENCRYPTION_KEY\`; the API decrypts them only for the authenticated owner. The new migration bounds encrypted storage sizes. It does not connect to Gmail, Outlook, advertising platforms, or CRM systems. It cannot send email, publish campaigns, or modify deals.
+
+Shared governance foundations:
+
+- `api/approvals.js` — owner-scoped request and decision records; payloads are represented by SHA-256 hashes and decisions expire after one hour.
+- `api/audit-events.js` — owner-scoped audit history.
+- `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
+- `supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql` — RLS-protected specialist run history.
+- `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — restricts authenticated approval updates to decision fields only.
+
+Approval proposals are stored with an AES-256-GCM encrypted payload plus a SHA-256 integrity fingerprint. The owner-facing approval API decrypts the exact proposal for review; approval creation and review fail closed when the server-only encryption key is unavailable. Existing legacy approval rows without ciphertext are shown with an unavailable payload marker.
+
+The specialist data-encryption helper and tests are in \`api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. All seven Ops Pilot migrations are applied to the dedicated development database. RLS, owner isolation, restricted approval columns, private audit-trigger permissions, and security advisors have been checked. The production database remains untouched. The unified workspace is not a live production service until the dedicated Supabase project, model credentials, and encryption key are configured and live integration tests pass.
+
+Run local source tests with:
+
+```bash
+node tests/api-smoke.cjs
+node tests/ops-pilot-official-smoke.cjs
+node tests/specialist-runtime-smoke.cjs
+```
+
+The feature branch GitHub Actions workflow also checks the new routes, specialist runtime files, migrations, workspace HTML, and browser suite.
+
+
+### Dedicated Ops Pilot development database
+
+- Project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), region `ap-south-1` (Mumbai).
+- All seven Ops Pilot migrations are applied and recorded in migration history.
+- Direct database checks confirm RLS is enabled on all three Ops Pilot tables; `anon` has no table privileges; authenticated approval updates are limited to `status` and `decided_at`; audit events are database-generated and append-only.
+- A transactional smoke check confirmed the approval trigger writes an audit event and another authenticated owner sees zero rows. Test records were rolled back.
+- Supabase security and health advisors returned no findings. Performance advisor reports unused indexes on this new, empty database (informational; expected before workload exists).
+- This is a development database only. It is not connected to production or a customer deployment.
+
+
+Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
