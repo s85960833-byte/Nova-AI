@@ -33,7 +33,7 @@ module.exports = async function googleOAuthCallback(req, res) {
   if (!session.user || session.user.id !== saved.owner) return redirect(res, 302, '/ops-pilot.html?gmail=session_changed');
   try {
     const tokens = await exchangeCode(config, code, saved.verifier);
-    const profileResponse = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+    const profileResponse = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
       headers: { Authorization: 'Bearer ' + tokens.access_token },
       signal: AbortSignal.timeout(10000)
     });
