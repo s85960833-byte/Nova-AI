@@ -2,7 +2,7 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth]
   pull_request:
     branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
   workflow_dispatch:
