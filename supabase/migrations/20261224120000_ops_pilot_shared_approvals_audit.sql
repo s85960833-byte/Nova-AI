@@ -41,10 +41,10 @@ create index if not exists ops_pilot_audit_approval_idx
 alter table public.ops_pilot_approvals enable row level security;
 alter table public.ops_pilot_audit_events enable row level security;
 
-revoke all on table public.ops_pilot_approvals from anon, authenticated, public;
-revoke all on table public.ops_pilot_audit_events from anon, authenticated, public;
-grant select, insert, update on table public.ops_pilot_approvals to authenticated;
-grant select, insert on table public.ops_pilot_audit_events to authenticated;
+revoke all on public.ops_pilot_approvals from anon, authenticated, public;
+revoke all on public.ops_pilot_audit_events from anon, authenticated, public;
+grant select, insert, update on public.ops_pilot_approvals to authenticated;
+grant select, insert on public.ops_pilot_audit_events to authenticated;
 
 drop policy if exists ops_pilot_approvals_owner_select on public.ops_pilot_approvals;
 create policy ops_pilot_approvals_owner_select on public.ops_pilot_approvals
