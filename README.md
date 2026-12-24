@@ -33,6 +33,7 @@ Set these variables in the Vercel project as encrypted/sensitive values where ap
 - \`NOVA_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
 - \`OPENAI_API_KEY\` — provider secret, server-side only.
 - \`OPENAI_MODEL\` — a model enabled for the provider account.
+- \`OPS_PILOT_DATA_ENCRYPTION_KEY\` — a server-only 32-byte key encoded as unpadded base64url; required for Ops Pilot specialist runs and history. Generate it in a trusted environment, store it only as a sensitive deployment variable, and keep a secure backup. Losing the key makes encrypted run history unreadable.
 
 The account must also have email authentication configured in Supabase. Review email confirmation and password-reset settings before onboarding users. No keys are committed to the repository.
 
@@ -99,7 +100,7 @@ The feature branch now includes three isolated prompt runtimes:
 - `api/specialist-run.js` and `api/specialist-runs.js` — authenticated specialist execution and owner-scoped history.
 - `ops-pilot.html` — shared account workspace with three distinct specialist selections, recent runs, approval list, and audit history.
 
-The specialist run route only accepts user-supplied context and returns drafts/analysis. It does not connect to Gmail, Outlook, advertising platforms, or CRM systems. It cannot send email, publish campaigns, or modify deals.
+The specialist run route only accepts user-supplied context and returns drafts/analysis. It encrypts saved run inputs and outputs with AES-256-GCM using \`OPS_PILOT_DATA_ENCRYPTION_KEY\`; the API decrypts them only for the authenticated owner. The new migration bounds encrypted storage sizes. It does not connect to Gmail, Outlook, advertising platforms, or CRM systems. It cannot send email, publish campaigns, or modify deals.
 
 Shared governance foundations:
 
@@ -109,7 +110,7 @@ Shared governance foundations:
 - `supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql` — RLS-protected specialist run history.
 - `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — restricts authenticated approval updates to decision fields only.
 
-Both new migrations are committed but **not applied** to a database. The unified workspace is not a live production service until the dedicated Supabase project and model credentials are configured and the full integration tests pass.
+The specialist data-encryption helper and tests are in \`api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. All Ops Pilot migrations are committed but **not applied** to a database. The unified workspace is not a live production service until the dedicated Supabase project, model credentials, and encryption key are configured and live integration tests pass.
 
 Run local source tests with:
 
