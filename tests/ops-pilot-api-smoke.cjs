@@ -135,7 +135,7 @@ async function main() {
       approvalPayload = JSON.parse(options.body);
       return response(201, [{
         id: approvalId, agent_id: approvalPayload.agent_id, action: approvalPayload.action,
-        status: 'pending', payload_ciphertext: approvalPayload.payload_ciphertext, expires_at: approvalPayload.expires_at, created_at: new Date().toISOString()
+        payload_sha256: approvalPayload.payload_sha256, status: 'pending', payload_ciphertext: approvalPayload.payload_ciphertext, expires_at: approvalPayload.expires_at, created_at: new Date().toISOString()
       }]);
     }
     if (url.includes('/rest/v1/ops_pilot_audit_events')) { auditEndpointCalled = true; throw new Error('Audit writes must be database-triggered'); }
