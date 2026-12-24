@@ -25,6 +25,7 @@ jobs:
           test -s builder.html
           test -s vercel.json
           test -s studio.html
+          test -s ops-pilot.html
           test -s api/health.js
           test -s api/auth.js
           test -s api/agents.js
@@ -129,6 +130,28 @@ jobs:
               for name, ok in required.items():
                   if not ok:
                       failures.append(f"{filename}:{name}")
+
+          ops_source = Path("ops-pilot.html").read_text(encoding="utf-8")
+          ops_parser = Validator()
+          ops_parser.feed(ops_source)
+          ops_parser.close()
+          if len(ops_parser.ids) != len(set(ops_parser.ids)):
+              failures.append("ops-pilot.html:duplicate_ids")
+          if not re.search(r"<!doctype html>", ops_source, re.I):
+              failures.append("ops-pilot.html:doctype")
+          if 'name="robots" content="noindex,nofollow"' not in ops_source:
+              failures.append("ops-pilot.html:noindex")
+          if not re.search(r"max-width:\\s*(760|680)px", ops_source):
+              failures.append("ops-pilot.html:mobile_layout")
+          if "OpsPilot" not in ops_source or "Marketing Agent" not in ops_source or "RevOps AI Studio" not in ops_source:
+              failures.append("ops-pilot.html:three_specialists")
+          if "external actions remain disabled" not in ops_source.lower() and "external actions" not in ops_source.lower():
+              failures.append("ops-pilot.html:external_action_disclosure")
+          ops_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", ops_source, re.I | re.S)
+          if not ops_scripts:
+              failures.append("ops-pilot.html:inline_script_present")
+          for number, script in enumerate(ops_scripts, 1):
+              Path(f"/tmp/nova-ops-pilot-{number}.js").write_text(script, encoding="utf-8")
 
           studio_source = Path("studio.html").read_text(encoding="utf-8")
           studio_parser = Validator()
