@@ -99,6 +99,7 @@ The feature branch now includes three isolated prompt runtimes:
 - `agents/revops/runtime.js` — lead prioritization, pipeline risk analysis, forecast explanations, and follow-up drafts.
 - `api/specialist-run.js` and `api/specialist-runs.js` — authenticated specialist execution and owner-scoped history.
 - `ops-pilot.html` — shared account workspace with three distinct specialist selections, recent runs, approval list, and audit history.
+- `ops-pilot-demo.html` — public-facing, mobile-first interactive walkthrough using fictional sample data only; it does not connect to inboxes, CRM systems, or send messages.
 
 The specialist run route only accepts user-supplied context and returns drafts/analysis. It encrypts saved run inputs and outputs with AES-256-GCM using \`OPS_PILOT_DATA_ENCRYPTION_KEY\`; the API decrypts them only for the authenticated owner. The new migration bounds encrypted storage sizes. It does not connect to Gmail, Outlook, advertising platforms, or CRM systems. It cannot send email, publish campaigns, or modify deals.
 
