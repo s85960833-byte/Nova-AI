@@ -163,6 +163,20 @@ async function main() {
   assert.equal(result.status, 200);
   assert.equal(result.body.approvals[0].payload, 'Draft email body for approval.');
 
+  result = await invoke(approvals, 'GET', {}, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, [{
+      id: approvalId, agent_id: 'opspilot', action: 'send_email',
+      payload_sha256: crypto.createHash('sha256').update('different payload').digest('hex'),
+      payload_ciphertext: approvalPayload.payload_ciphertext,
+      status: 'pending', expires_at: approvalPayload.expires_at,
+      created_at: new Date().toISOString()
+    }]);
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 502);
+  assert.equal(result.body.error, 'approval_request_failed');
+
   let patchBody;
   result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
