@@ -3,6 +3,7 @@
 const assert = require('node:assert/strict');
 const { getAgentContract, listAgentContracts } = require('../api/core/agent-contracts');
 const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../api/core/approval-policy');
+const { buildAuditEvent } = require('../api/core/audit');
 
 const expected = ['marketing', 'opspilot', 'revops'];
 assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
@@ -28,5 +29,9 @@ assert.equal(canExecuteExternalAction(getAgentContract('opspilot'), 'send_email'
 assert.equal(transitionApproval({ status: 'pending' }, 'approved').value.status, 'approved');
 assert.equal(transitionApproval({ status: 'approved' }, 'rejected').error, 'approval_not_pending');
 assert.equal(transitionApproval({ status: 'pending' }, 'executed').error, 'invalid_approval_transition');
+const audit = buildAuditEvent({ agentId: 'opspilot', eventType: 'approval.requested', approvalId: '00000000-0000-4000-8000-000000000001', action: 'send_email' });
+assert.equal(audit.error, undefined);
+assert.deepEqual(audit.value.metadata, {});
+assert.equal(buildAuditEvent({ agentId: 'unknown', eventType: 'approval.requested', approvalId: '00000000-0000-4000-8000-000000000001', action: 'send_email' }).error, 'invalid_agent_id');
 
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
