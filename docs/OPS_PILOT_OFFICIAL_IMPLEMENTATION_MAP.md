@@ -67,7 +67,7 @@ Before adding runtime code, each module must have an explicit contract for input
 - Shared registry and fail-closed approval policy live under `api/core/`.
 - Authenticated specialist run and owner-scoped run-history endpoints are implemented.
 - Approval request/decision and audit-history endpoints are implemented. They record approvals but do not execute external actions.
-- Two additive Supabase migrations define owner-scoped approval/audit records and specialist run history. They are committed but not applied.
+- Seven ordered Supabase migrations define owner-scoped approval/audit records, specialist run history, narrow approval updates, database-generated audit events, private trigger hardening, encrypted payload columns, and storage bounds. They are applied to the dedicated development project only.
 - `ops-pilot.html` provides the combined three-specialist workspace and shared controls.
 - CI now includes specialist runtime tests and workspace source checks.
 - Specialist run inputs and outputs are encrypted at rest with AES-256-GCM; the key is server-only and the API fails closed when it is absent or malformed.
@@ -76,11 +76,11 @@ Before adding runtime code, each module must have an explicit contract for input
 
 ## Not yet verified / not implemented
 
-- Live Supabase migration application, RLS verification, auth lifecycle, and tenant-isolation E2E tests.
+- Live Supabase migration application and structural security verification are complete on the dedicated development project. Full Auth lifecycle tests and application-level tenant-isolation E2E tests remain outstanding.
 - Configure and securely back up `OPS_PILOT_DATA_ENCRYPTION_KEY` in the deployment environment; verify encryption/decryption against the actual database.
 - Live OpenAI provider run and cost/usage limits.
 - Real Gmail/Outlook, ads-platform, or CRM connectors. The current specialists work only on user-supplied context.
-- Browser E2E pass for the new workspace and full approval/audit lifecycle integration tests.
+- GitHub Actions desktop/mobile browser tests pass. Full application-level approval/audit lifecycle integration tests against the deployed API remain outstanding.
 - Independent security/privacy review, monitoring, backups, and recovery checks.
 
 The branch is still draft-only. Do not merge or deploy until all release gates are evidenced and explicit production authorization is provided.
@@ -92,3 +92,15 @@ The branch is still draft-only. Do not merge or deploy until all release gates a
 - The approval API returns the decrypted proposal only through the authenticated owner-scoped path, alongside the SHA-256 fingerprint.
 - Approval creation and listing fail closed if the encryption key is unavailable. Legacy rows created before encrypted payload storage retain a NULL ciphertext and cannot be reconstructed from their hash.
 - Migration `20261224180000_ops_pilot_encrypted_approval_payloads.sql` adds the encrypted payload column and validates its envelope format.
+
+
+## Dedicated development database verification
+
+- Project `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai (`ap-south-1`); created on the zero-cost project quote.
+- All seven Ops Pilot migrations are recorded as applied.
+- The three `ops_pilot_*` public tables all have RLS enabled and owner-scoped policies.
+- `anon` has no table privileges. Authenticated users can update only the approval decision columns; owner and payload-hash columns are not updateable. Audit rows cannot be inserted, updated, deleted, or truncated by authenticated users.
+- The audit trigger is in the non-exposed `private` schema and cannot be executed directly by `anon` or `authenticated`.
+- Transactional SQL smoke test confirmed an approval creates an audit event and a second owner sees zero approval/audit rows; test rows were rolled back.
+- Supabase security and health advisors returned no findings. Performance advisor's unused-index notices are informational on a fresh database with no workload.
+- GitHub Actions push and pull-request workflows passed, including desktop/mobile browser tests. PR #6 remains Draft and targets `feature/nova-agent-engine`; no merge or production deployment occurred.
