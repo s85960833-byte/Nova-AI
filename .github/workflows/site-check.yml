@@ -31,6 +31,7 @@ jobs:
           test -s favicon.svg
           test -s vercel.json
           test -s studio.html
+          test -s ops-pilot-demo.html
           test -s api/health.js
           test -s api/auth.js
           test -s api/agents.js
@@ -97,6 +98,8 @@ jobs:
                       "mobile_navigation": "menuButton.addEventListener" in source,
                       "honest_builder_status": "The OpsPilot website and local workflow-draft builder are live." in source and "Connected AI execution, integrations, accounts and billing are not enabled yet." in source,
                   "builder_preview_link": 'href="builder.html"' in source,
+                  "ops_pilot_demo_link": 'href="ops-pilot-demo.html"' in source,
+                  "bilingual_demo_link": "heroDemo:" in source,
                   "visible_local_preview_label": 'data-i18n="betaCta">Try the local builder preview' in source,
                   "visible_local_preview_disclaimer": 'data-i18n="betaWarning">This preview creates a draft workflow specification only.' in source,
                   "primary_builder_ctas": 'href="builder.html"' in source and "Try the workflow builder" in source,
@@ -165,6 +168,34 @@ jobs:
                   failures.append("sitemap.xml:missing_" + url)
           if "Disallow: /studio.html" not in Path("robots.txt").read_text(encoding="utf-8"):
               failures.append("robots.txt:studio_private")
+          demo_source = Path("ops-pilot-demo.html").read_text(encoding="utf-8")
+          demo_parser = Validator()
+          demo_parser.feed(demo_source)
+          demo_parser.close()
+          if len(demo_parser.ids) != len(set(demo_parser.ids)):
+              failures.append("ops-pilot-demo.html:duplicate_ids")
+          if not re.search(r"<!doctype html>", demo_source, re.I):
+              failures.append("ops-pilot-demo.html:doctype")
+          if 'name="viewport"' not in demo_source:
+              failures.append("ops-pilot-demo.html:viewport")
+          if not re.search(r"max-width:\s*700px", demo_source):
+              failures.append("ops-pilot-demo.html:mobile_layout")
+          if "prefers-reduced-motion:reduce" not in demo_source:
+              failures.append("ops-pilot-demo.html:reduced_motion")
+          if "Demo only, no live sending." not in demo_source:
+              failures.append("ops-pilot-demo.html:demo_only_disclosure")
+          if "not connected to Gmail" not in demo_source:
+              failures.append("ops-pilot-demo.html:no_live_integration_disclosure")
+          if "pricing are not yet set" not in demo_source:
+              failures.append("ops-pilot-demo.html:no_price_or_delivery_commitment")
+          if "₹" in demo_source:
+              failures.append("ops-pilot-demo.html:premature_pricing")
+          if not re.search(r"<script\b[^>]*>(.*?)</script\s*>", demo_source, re.I | re.S):
+              failures.append("ops-pilot-demo.html:inline_script_present")
+          if re.search(r'<script\\b[^>]*\bsrc=', demo_source, re.I):
+              failures.append("ops-pilot-demo.html:remote_script_dependency")
+          print(f"PASS structural parse: ops-pilot-demo.html; {len(demo_parser.ids)} IDs")
+
           config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
           header_sets = config.get("headers", [])
           headers = {}
