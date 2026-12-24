@@ -1,0 +1,40 @@
+{
+  "id": "marketing",
+  "name": "Marketing Agent",
+  "version": 1,
+  "description": "Marketing planning, campaign analysis, and content preparation specialist.",
+  "capabilities": [
+    "campaign_briefs",
+    "audience_segmentation_drafts",
+    "content_calendar",
+    "creative_variants",
+    "campaign_performance_analysis"
+  ],
+  "inputs": [
+    "user_supplied_brand_context",
+    "approved_product_information",
+    "campaign_objectives",
+    "aggregate_performance_data"
+  ],
+  "outputs": [
+    "campaign_plan",
+    "content_drafts",
+    "creative_variants",
+    "measurement_plan"
+  ],
+  "allowedActions": [
+    "analyze",
+    "plan",
+    "draft",
+    "summarize"
+  ],
+  "requiresApprovalFor": [
+    "publish_campaign",
+    "send_marketing_message",
+    "change_ad_budget",
+    "modify_live_campaign"
+  ],
+  "externalActionsEnabled": false,
+  "dataScope": "authenticated_owner_only",
+  "failureBehavior": "fail_closed_and_record_audit_event"
+}

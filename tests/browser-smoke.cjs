@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -140,6 +140,100 @@ async function main() {
     assert.equal(await page.locator('#auth-panel').isVisible(), false, 'auth must stay disabled before backend setup');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'agent execution must stay disabled before backend setup');
 
+    // Ops Pilot Official must remain closed when only the model/database are configured but encryption is missing.
+    await page.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
+    }));
+    const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed without encryption key');
+    assert.equal(await page.locator('#auth').isVisible(), false, 'sign-in must stay closed until specialist services are ready');
+    assert.match(await page.locator('#notice').innerText(), /Setup required/);
+
+    // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
+    let specialistRuns = [];
+    await page.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+    }));
+    await page.route('**/api/auth', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
+    }));
+    await page.route('**/api/specialist-runs', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({runs:specialistRuns})
+    }));
+    await page.route('**/api/specialist-run', async route => {
+      const requestBody = route.request().postDataJSON();
+      const run = {
+        id:'00000000-0000-4000-8000-000000000011',
+        agent_id:requestBody.agent_id,
+        input:requestBody.input,
+        output:'QA draft: review the supplied information before taking action.',
+        created_at:new Date().toISOString()
+      };
+      specialistRuns.unshift(run);
+      await route.fulfill({
+        status:200, contentType:'application/json',
+        body:JSON.stringify({run,specialist:{id:requestBody.agent_id,name:requestBody.agent_id},humanReviewRequired:true,externalActionsPerformed:false})
+      });
+    });
+    await page.route('**/api/approvals', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({approvals:[{id:'approval-1',agent_id:'opspilot',action:'send_email',status:'pending',created_at:new Date().toISOString()}]})
+    }));
+    await page.route('**/api/audit-events', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({events:[{id:'event-1',agent_id:'marketing',event_type:'approval.requested',action:'publish_campaign',created_at:new Date().toISOString()}]})
+    }));
+    const opsResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    assert.equal(opsResponse.status(), 200, 'Ops Pilot workspace must return HTTP 200');
+    await page.locator('#workspace').waitFor({state:'visible'});
+    assert.match(await page.locator('h1').innerText(), /Operations/);
+    assert.equal(await page.locator('.agent').count(), 3, 'workspace must show all three specialists');
+    assert.equal(await page.locator('#agent-title').innerText(), 'OpsPilot');
+    await page.locator('[data-agent="marketing"]').click();
+    assert.equal(await page.locator('#agent-title').innerText(), 'Marketing Agent');
+    await page.locator('[data-agent="revops"]').click();
+    assert.equal(await page.locator('#agent-title').innerText(), 'RevOps AI Studio');
+    await page.locator('[data-agent="opspilot"]').click();
+    await page.locator('#task').fill('Summarize this harmless sample inbox item.');
+    await page.locator('#context').fill('Automated browser test');
+    await page.locator('#run').click();
+    await page.locator('#output:not(.hidden)').waitFor();
+    assert.match(await page.locator('#output').innerText(), /QA draft/);
+    assert.match(await page.locator('#run-status').innerText(), /Analysis prepared/);
+    await page.locator('#refresh-approvals').click();
+    await page.getByText('opspilot · pending').waitFor();
+    await page.locator('#refresh-audit').click();
+    await page.getByText('marketing · approval.requested').waitFor();
+    const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(opsDesktopOverflow, false, 'Ops Pilot desktop workspace must not overflow');
+    const opsErrors = [...pageErrors, ...consoleErrors];
+    assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors');
+
+    // OpsPilot public demo: tabs, local-only sample generator, language toggle, and disclosures.
+    const demoResponse = await page.goto(baseUrl + '/ops-pilot-demo.html', {waitUntil:'networkidle'});
+    assert.equal(demoResponse.status(), 200, 'OpsPilot demo must return HTTP 200');
+    assert.match(await page.title(), /OpsPilot.*Demo/);
+    assert.match(await page.locator('.notice').first().innerText(), /fictional sample data only/i);
+    assert.equal(await page.locator('[data-tab]').count(), 3, 'demo must expose three walkthrough tabs');
+    await page.locator('[data-tab="follow"]').click();
+    await page.locator('#leadName').fill('QA Customer');
+    await page.locator('#draft').click();
+    assert.match(await page.locator('#draftOutput').innerText(), /QA Customer/);
+    assert.match(await page.locator('#draftStatus').innerText(), /Nothing was sent/);
+    await page.locator('[data-tab="insights"]').click();
+    assert.equal(await page.locator('#tab-insights').isVisible(), true);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'demo language must switch to Hindi');
+    assert.match(await page.locator('h1').innerText(), /आपके रियल-एस्टेट/);
+    await page.locator('#lang').click();
+    assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'demo language must switch back to English without reload');
+    assert.match(await page.locator('h1').innerText(), /A clearer view/);
+    const demoDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(demoDesktopOverflow, false, 'demo must not overflow on desktop');
+
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
     await mobile.setViewportSize({width:375,height:812});
@@ -150,6 +244,18 @@ async function main() {
     assert.match(await mobile.locator('#navlinks').getAttribute('class'), /open/);
     await mobile.locator('#navlinks a[href="#solutions"]').click();
     assert.doesNotMatch(await mobile.locator('#navlinks').getAttribute('class'), /open/);
+
+    await mobile.goto(baseUrl + '/ops-pilot-demo.html', {waitUntil:'networkidle'});
+    const overflowDemo = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowDemo, false, 'OpsPilot demo must not overflow at 375px');
+    await mobile.locator('[data-tab="follow"]').click();
+    await mobile.locator('#leadName').fill('Mobile QA');
+    await mobile.locator('#draft').click();
+    assert.match(await mobile.locator('#draftOutput').innerText(), /Mobile QA/);
+    await mobile.locator('#lang').click();
+    assert.equal(await mobile.locator('html').getAttribute('lang'), 'hi');
+    await mobile.locator('#lang').click();
+    assert.equal(await mobile.locator('html').getAttribute('lang'), 'en');
 
     await mobile.goto(baseUrl + '/builder.html', {waitUntil:'networkidle'});
     await mobile.locator('#builder-lang').click();
@@ -168,6 +274,37 @@ async function main() {
     assert.equal(overflowStudio, false, 'studio must not overflow at 375px');
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
+    await mobile.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+    }));
+    await mobile.route('**/api/auth', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
+    }));
+    await mobile.route('**/api/specialist-runs', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({runs:[]})
+    }));
+    await mobile.route('**/api/specialist-run', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({run:{agent_id:'marketing',input:'Mobile QA',output:'Mobile QA draft',created_at:new Date().toISOString()},humanReviewRequired:true,externalActionsPerformed:false})
+    }));
+    await mobile.route('**/api/approvals', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({approvals:[]})
+    }));
+    await mobile.route('**/api/audit-events', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({events:[]})
+    }));
+    await mobile.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    await mobile.locator('#workspace').waitFor({state:'visible'});
+    const overflowOpsPilot = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowOpsPilot, false, 'Ops Pilot workspace must not overflow at 375px');
+    assert.equal(await mobile.locator('.agent').count(), 3, 'mobile workspace must show all three specialists');
+    await mobile.locator('[data-agent="marketing"]').click();
+    assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
+    await mobile.locator('#task').fill('Prepare a harmless sample campaign outline.');
+    await mobile.locator('#run').click();
+    await mobile.locator('#output:not(.hidden)').waitFor();
+    assert.match(await mobile.locator('#output').innerText(), /Mobile QA draft/);
+
 
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
     assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');

@@ -1,0 +1,95 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { getAgentContract, listAgentContracts } = require('../api/core/agent-contracts');
+const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../api/core/approval-policy');
+const { buildAuditEvent } = require('../api/core/audit');
+
+const expected = ['marketing', 'opspilot', 'revops'];
+assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
+
+for (const id of expected) {
+  const contract = getAgentContract(id);
+  assert.ok(contract, id + ' contract exists');
+  assert.equal(contract.dataScope, 'authenticated_owner_only');
+  assert.equal(contract.externalActionsEnabled, false);
+  assert.ok(contract.capabilities.length > 0);
+  assert.ok(contract.requiresApprovalFor.length > 0);
+}
+
+assert.equal(getAgentContract('unknown'), null);
+assert.equal(requiresApproval(getAgentContract('opspilot'), 'send_email'), true);
+assert.equal(requiresApproval(getAgentContract('marketing'), 'publish_campaign'), true);
+assert.equal(requiresApproval(getAgentContract('revops'), 'update_crm_record'), true);
+assert.equal(requiresApproval(null, 'anything'), true);
+assert.equal(canExecuteExternalAction(getAgentContract('opspilot'), 'send_email', {
+  status: 'approved', action: 'send_email', owner_id: 'owner-1',
+  expires_at: new Date(Date.now() + 60000).toISOString()
+}), false);
+assert.equal(transitionApproval({ status: 'pending' }, 'approved').value.status, 'approved');
+assert.equal(transitionApproval({ status: 'approved' }, 'rejected').error, 'approval_not_pending');
+assert.equal(transitionApproval({ status: 'pending' }, 'executed').error, 'invalid_approval_transition');
+const audit = buildAuditEvent({ agentId: 'opspilot', eventType: 'approval.requested', approvalId: '00000000-0000-4000-8000-000000000001', action: 'send_email' });
+assert.equal(audit.error, undefined);
+assert.deepEqual(audit.value.metadata, {});
+assert.equal(buildAuditEvent({ agentId: 'unknown', eventType: 'approval.requested', approvalId: '00000000-0000-4000-8000-000000000001', action: 'send_email' }).error, 'invalid_agent_id');
+
+const permissionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql'), 'utf8');
+assert.match(permissionMigration, /revoke update on public\.ops_pilot_approvals from authenticated/i);
+assert.match(permissionMigration, /grant update \(status, decided_at\) on public\.ops_pilot_approvals to authenticated/i);
+
+
+const approvalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql'), 'utf8');
+const runsMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql'), 'utf8');
+const auditHardeningMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224150000_ops_pilot_database_generated_audit.sql'), 'utf8');
+const auditPrivacyMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql'), 'utf8');
+const encryptedRunMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql'), 'utf8');
+const encryptedApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql'), 'utf8');
+const runQuotaMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224190000_ops_pilot_run_usage_limits.sql'), 'utf8');
+const gmailConnectionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql'), 'utf8');
+assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
+assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
+assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
+assert.match(approvalMigration, /grant select, insert on public\.ops_pilot_audit_events to authenticated/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, authenticated, public/i);
+assert.doesNotMatch(approvalMigration, /grant [^;]*delete[^;]*ops_pilot_audit_events/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_approvals from anon, authenticated, public/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, authenticated, public/i);
+assert.match(runsMigration, /revoke all on public\.ops_pilot_specialist_runs from anon, authenticated, public/i);
+assert.match(auditHardeningMigration, /security definer/i);
+assert.match(auditHardeningMigration, /after insert or update of status on public\.ops_pilot_approvals/i);
+assert.match(auditHardeningMigration, /approval\.requested/i);
+assert.match(auditHardeningMigration, /'approval\.' \|\| new\.status/i);
+assert.match(auditHardeningMigration, /revoke insert, update, delete, truncate on public\.ops_pilot_audit_events from anon, authenticated, public/i);
+assert.match(auditHardeningMigration, /grant select on public\.ops_pilot_audit_events to authenticated/i);
+assert.match(auditHardeningMigration, /drop policy if exists ops_pilot_audit_owner_insert/i);
+assert.match(auditPrivacyMigration, /on delete cascade/i);
+assert.match(auditPrivacyMigration, /create schema if not exists private/i);
+assert.match(auditPrivacyMigration, /set search_path = ''/i);
+assert.match(auditPrivacyMigration, /create or replace function private\.ops_pilot_record_approval_audit/i);
+assert.match(auditPrivacyMigration, /execute function private\.ops_pilot_record_approval_audit/i);
+assert.match(auditPrivacyMigration, /revoke all on function private\.ops_pilot_record_approval_audit\(\)\s+from public, anon, authenticated/i);
+assert.doesNotMatch(auditPrivacyMigration, /create or replace function public\.ops_pilot_record_approval_audit/i);
+assert.match(encryptedRunMigration, /input_check[\s\S]*between 2 and 24000/i);
+assert.match(encryptedRunMigration, /output_check[\s\S]*between 1 and 70000/i);
+assert.match(encryptedApprovalMigration, /add column if not exists payload_ciphertext text/i);
+assert.match(encryptedApprovalMigration, /payload_ciphertext_format_check/i);
+assert.match(runQuotaMigration, /create table if not exists private\.ops_pilot_run_rate_limits/i);
+assert.match(runQuotaMigration, /security definer/i);
+assert.match(runQuotaMigration, /set search_path = ''/i);
+assert.match(runQuotaMigration, /return v_minute_count <= 10 and v_day_count <= 100/i);
+assert.match(runQuotaMigration, /revoke all on function public\.ops_pilot_consume_run_quota\(\) from public, anon, authenticated/i);
+assert.match(runQuotaMigration, /grant execute on function public\.ops_pilot_consume_run_quota\(\) to authenticated/i);
+assert.match(gmailConnectionMigration, /alter table public\.ops_pilot_google_connections enable row level security/i);
+assert.match(gmailConnectionMigration, /using \(owner_id = \(select auth\.uid\(\)\)\)/i);
+assert.match(gmailConnectionMigration, /access_token_ciphertext text not null/i);
+assert.match(gmailConnectionMigration, /refresh_token_ciphertext text/i);
+assert.match(runsMigration, /alter table public\.ops_pilot_specialist_runs enable row level security/i);
+assert.match(runsMigration, /grant select, insert on public\.ops_pilot_specialist_runs to authenticated/i);
+assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/i);
+assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
+assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
+
+process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
