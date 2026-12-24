@@ -86,3 +86,35 @@ The shared approval/audit foundation also adds:
 - `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
 
 These routes record approval state only. They do not execute the requested email, marketing, or CRM action. The migration has been committed but has **not** been applied to any database.
+
+
+## Ops Pilot Official specialist implementation
+
+The feature branch now includes three isolated prompt runtimes:
+
+- `agents/opspilot/runtime.js` — operations triage, supplied-email summarization, follow-up detection, and reply drafts.
+- `agents/marketing/runtime.js` — campaign briefs, content variants, audience hypotheses, and measurement plans.
+- `agents/revops/runtime.js` — lead prioritization, pipeline risk analysis, forecast explanations, and follow-up drafts.
+- `api/specialist-run.js` and `api/specialist-runs.js` — authenticated specialist execution and owner-scoped history.
+- `ops-pilot.html` — shared account workspace with three distinct specialist selections, recent runs, approval list, and audit history.
+
+The specialist run route only accepts user-supplied context and returns drafts/analysis. It does not connect to Gmail, Outlook, advertising platforms, or CRM systems. It cannot send email, publish campaigns, or modify deals.
+
+Shared governance foundations:
+
+- `api/approvals.js` — owner-scoped request and decision records; payloads are represented by SHA-256 hashes and decisions expire after one hour.
+- `api/audit-events.js` — owner-scoped audit history.
+- `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
+- `supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql` — RLS-protected specialist run history.
+
+Both new migrations are committed but **not applied** to a database. The unified workspace is not a live production service until the dedicated Supabase project and model credentials are configured and the full integration tests pass.
+
+Run local source tests with:
+
+```bash
+node tests/api-smoke.cjs
+node tests/ops-pilot-official-smoke.cjs
+node tests/specialist-runtime-smoke.cjs
+```
+
+The feature branch GitHub Actions workflow also checks the new routes, specialist runtime files, migrations, workspace HTML, and browser suite.
