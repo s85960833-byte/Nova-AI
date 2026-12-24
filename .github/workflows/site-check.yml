@@ -141,13 +141,13 @@ jobs:
               failures.append("ops-pilot.html:doctype")
           if 'name="robots" content="noindex,nofollow"' not in ops_source:
               failures.append("ops-pilot.html:noindex")
-          if not re.search(r"max-width:\\s*(760|680)px", ops_source):
+          if not re.search(r"max-width:\s*(760|680)px", ops_source):
               failures.append("ops-pilot.html:mobile_layout")
           if "OpsPilot" not in ops_source or "Marketing Agent" not in ops_source or "RevOps AI Studio" not in ops_source:
               failures.append("ops-pilot.html:three_specialists")
           if "external actions remain disabled" not in ops_source.lower() and "external actions" not in ops_source.lower():
               failures.append("ops-pilot.html:external_action_disclosure")
-          ops_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", ops_source, re.I | re.S)
+          ops_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", ops_source, re.I | re.S)
           if not ops_scripts:
               failures.append("ops-pilot.html:inline_script_present")
           for number, script in enumerate(ops_scripts, 1):
