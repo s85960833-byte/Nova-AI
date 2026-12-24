@@ -4,7 +4,6 @@ const crypto = require('node:crypto');
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
 const { getAgentContract } = require('./core/agent-contracts');
-const { buildAuditEvent } = require('./core/audit');
 
 function headers(config, token, extra) {
   return Object.assign({
@@ -12,16 +11,6 @@ function headers(config, token, extra) {
     Authorization: 'Bearer ' + token,
     'Content-Type': 'application/json'
   }, extra || {});
-}
-
-async function writeAudit(config, token, event) {
-  const response = await fetch(config.url + '/rest/v1/ops_pilot_audit_events', {
-    method: 'POST',
-    headers: headers(config, token, { Prefer: 'return=minimal' }),
-    body: JSON.stringify(event),
-    signal: AbortSignal.timeout(10000)
-  });
-  return response.ok;
 }
 
 module.exports = async function approvals(req, res) {
@@ -64,10 +53,7 @@ module.exports = async function approvals(req, res) {
       const rows = await response.json();
       const approval = rows[0];
       if (!approval) return sendJson(res, 502, { error: 'approval_create_failed' });
-      const event = buildAuditEvent({ agentId: body.agent_id, eventType: 'approval.requested', approvalId: approval.id, action: body.action });
-      if (event.error || !(await writeAudit(config, state.session.access_token, event.value))) {
-        return sendJson(res, 502, { error: 'approval_audit_write_failed', approvalRecorded: true });
-      }
+      // The database trigger records approval.requested atomically with the insert.
       return sendJson(res, 201, { approval, externalActionPerformed: false });
     }
 
@@ -84,11 +70,7 @@ module.exports = async function approvals(req, res) {
     const rows = await response.json();
     const approval = rows[0];
     if (!approval) return sendJson(res, 409, { error: 'approval_not_pending_or_expired' });
-    const eventType = 'approval.' + body.decision;
-    const event = buildAuditEvent({ agentId: approval.agent_id, eventType, approvalId: approval.id, action: approval.action });
-    if (event.error || !(await writeAudit(config, state.session.access_token, event.value))) {
-      return sendJson(res, 502, { error: 'approval_audit_write_failed', approvalRecorded: true });
-    }
+    // The database trigger records the decision event atomically with the status update.
     return sendJson(res, 200, { approval, externalActionPerformed: false });
   } catch (error) {
     return sendJson(res, error.statusCode || 502, { error: error.statusCode === 413 ? 'payload_too_large' : 'approval_request_failed' });
