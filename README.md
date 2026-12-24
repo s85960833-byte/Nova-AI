@@ -133,3 +133,6 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 - A transactional smoke check confirmed the approval trigger writes an audit event and another authenticated owner sees zero rows. Test records were rolled back.
 - Supabase security and health advisors returned no findings. Performance advisor reports unused indexes on this new, empty database (informational; expected before workload exists).
 - This is a development database only. It is not connected to production or a customer deployment.
+
+
+Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
