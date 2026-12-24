@@ -27,13 +27,20 @@ function safeEqual(a, b) {
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
+function appendSetCookie(res, cookie) {
+  const current = res.getHeader ? res.getHeader('Set-Cookie') : null;
+  const values = current ? (Array.isArray(current) ? current.slice() : [current]) : [];
+  values.push(cookie);
+  res.setHeader('Set-Cookie', values);
+}
+
 function setOAuthCookie(res, value) {
-  res.setHeader('Set-Cookie', STATE_COOKIE + '=' + encodeURIComponent(value) +
+  appendSetCookie(res, STATE_COOKIE + '=' + encodeURIComponent(value) +
     '; Path=/api/google-oauth-callback; HttpOnly; Secure; SameSite=Lax; Max-Age=600');
 }
 
 function clearOAuthCookie(res) {
-  res.setHeader('Set-Cookie', STATE_COOKIE + '=; Path=/api/google-oauth-callback; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
+  appendSetCookie(res, STATE_COOKIE + '=; Path=/api/google-oauth-callback; HttpOnly; Secure; SameSite=Lax; Max-Age=0');
 }
 
 function getCookie(req, name) {
