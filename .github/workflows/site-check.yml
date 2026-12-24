@@ -192,7 +192,7 @@ jobs:
               failures.append("ops-pilot-demo.html:premature_pricing")
           if not re.search(r"<script\b[^>]*>(.*?)</script\s*>", demo_source, re.I | re.S):
               failures.append("ops-pilot-demo.html:inline_script_present")
-          if re.search(r'<script\\b[^>]*\bsrc=', demo_source, re.I):
+          if re.search(r'<script\b[^>]*\bsrc=', demo_source, re.I):
               failures.append("ops-pilot-demo.html:remote_script_dependency")
           print(f"PASS structural parse: ops-pilot-demo.html; {len(demo_parser.ids)} IDs")
 
