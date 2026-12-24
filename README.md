@@ -152,3 +152,5 @@ In Google Cloud, enable Gmail API, configure the OAuth consent screen as Externa
 Apply migration `20261224200000_ops_pilot_google_gmail_connections.sql` to the OpsPilot development database before testing. The migration is owner-scoped with RLS; OAuth access and refresh tokens are encrypted with the existing AES-256-GCM application key before persistence. Configure OAuth secrets only in server-side deployment settings. The redirect URL must match exactly in Google Cloud and the deployment environment.
 
 After deploying this feature branch to a non-production preview, sign in to the workspace, choose **Connect Gmail**, approve read-only access on Google's own consent screen, then choose **Preview inbox**. This flow has not been connected to a real Google account until an authorized test user completes that consent flow. Do not send passwords, OTPs, recovery codes, client secrets, or tokens in chat.
+
+The OAuth flow is a preview integration until a real Google test account completes consent and a live inbox read succeeds.
