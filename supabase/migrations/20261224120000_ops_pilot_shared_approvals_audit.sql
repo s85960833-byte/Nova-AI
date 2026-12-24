@@ -69,7 +69,7 @@ create policy ops_pilot_audit_owner_insert on public.ops_pilot_audit_events
 for insert to authenticated with check (
   (select auth.uid()) = owner_id and exists (
     select 1 from public.ops_pilot_approvals a
-    where a.id = approval_id and a.owner_id = (select auth.uid())
+    where a.id = ops_pilot_audit_events.approval_id and a.owner_id = (select auth.uid())
       and a.agent_id = ops_pilot_audit_events.agent_id and a.action = ops_pilot_audit_events.action
   )
 );
