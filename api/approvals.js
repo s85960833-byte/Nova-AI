@@ -16,9 +16,16 @@ function headers(config, token, extra) {
 
 function presentApproval(row) {
   if (!row) return row;
-  return Object.assign({}, row, {
-    payload: typeof row.payload_ciphertext === 'string' ? decryptText(row.payload_ciphertext) : null
-  });
+  let payload = null;
+  if (typeof row.payload_ciphertext === 'string') {
+    payload = decryptText(row.payload_ciphertext);
+    const actualHash = crypto.createHash('sha256').update(payload, 'utf8').digest();
+    const expectedHash = Buffer.from(String(row.payload_sha256 || ''), 'hex');
+    if (expectedHash.length !== actualHash.length || !crypto.timingSafeEqual(actualHash, expectedHash)) {
+      throw new Error('approval_payload_integrity_failed');
+    }
+  }
+  return Object.assign({}, row, { payload });
 }
 
 module.exports = async function approvals(req, res) {
