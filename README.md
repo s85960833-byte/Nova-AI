@@ -76,7 +76,7 @@ The isolated feature branch `feature/ops-pilot-official-platform` adds the first
 - Shared contract registry and fail-closed approval policy under `api/core/`.
 - Dedicated smoke tests in `tests/ops-pilot-official-smoke.cjs`, included in the branch's GitHub Actions workflow.
 
-These are implementation foundations, not completed specialist runtimes. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. No database migration, production merge, or deployment is part of this change.
+The three isolated specialist runtimes, authenticated run/history APIs, shared approval/audit APIs, and mobile workspace are implemented on this feature branch. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. Database migrations are committed but not applied. No production merge or deployment is part of this change.
 
 
 The shared approval/audit foundation also adds:
@@ -84,6 +84,7 @@ The shared approval/audit foundation also adds:
 - `POST/GET/PATCH /api/approvals` — owner-scoped approval requests and decisions, bound to a SHA-256 hash of the proposed payload; decisions expire after one hour.
 - `GET /api/audit-events` — owner-scoped audit history.
 - `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
+- `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — limits authenticated approval updates to `status` and `decided_at`.
 
 These routes record approval state only. They do not execute the requested email, marketing, or CRM action. The migration has been committed but has **not** been applied to any database.
 
@@ -106,6 +107,7 @@ Shared governance foundations:
 - `api/audit-events.js` — owner-scoped audit history.
 - `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
 - `supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql` — RLS-protected specialist run history.
+- `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — restricts authenticated approval updates to decision fields only.
 
 Both new migrations are committed but **not applied** to a database. The unified workspace is not a live production service until the dedicated Supabase project and model credentials are configured and the full integration tests pass.
 
