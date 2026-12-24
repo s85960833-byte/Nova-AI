@@ -2,9 +2,9 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated]
   pull_request:
-    branches: [main, feature/nova-agent-engine]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,12 @@ jobs:
           test -s api/agents.js
           test -s api/agent-run.js
           test -s api/specialist-run.js
+          test -s api/google-oauth.js
+          test -s api/google-oauth-callback.js
+          test -s api/gmail-messages.js
+          test -s api/core/google-oauth.js
+          test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
+          test -s tests/google-oauth-smoke.cjs
           test -s api/specialist-runs.js
           test -s api/core/specialist-runtime.js
           test -s agents/opspilot/runtime.js
@@ -258,6 +264,7 @@ jobs:
           node tests/api-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/ops-pilot-api-smoke.cjs
+          node tests/google-oauth-smoke.cjs
           node tests/data-encryption-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
 

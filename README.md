@@ -137,3 +137,20 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 
 
 Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
+
+## OpsPilot Gmail read-only OAuth (preview)
+
+Gmail access is opt-in and read-only. The workspace never sends, deletes, labels, or modifies email. Configure these server-side environment variables in the deployment provider; never put secrets in browser code or commit them:
+
+- `GOOGLE_OAUTH_CLIENT_ID`
+- `GOOGLE_OAUTH_CLIENT_SECRET`
+- `GOOGLE_OAUTH_REDIRECT_URI` — exact HTTPS URL ending in `/api/google-oauth-callback`
+- Existing `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, and `OPS_PILOT_DATA_ENCRYPTION_KEY`
+
+In Google Cloud, enable Gmail API, configure the OAuth consent screen as External / Testing where eligible, add only the intended test account, and create a Web application OAuth client. Add the exact callback URL above as an authorized redirect URI. Request only `openid`, `email`, and `https://www.googleapis.com/auth/gmail.readonly`. The Gmail read-only scope is restricted; public production use may require Google's verification and security assessment. Testing mode is for selected test users and is not a public production approval.
+
+Apply migration `20261224200000_ops_pilot_google_gmail_connections.sql` to the OpsPilot development database before testing. The migration is owner-scoped with RLS; OAuth access and refresh tokens are encrypted with the existing AES-256-GCM application key before persistence. Configure OAuth secrets only in server-side deployment settings. The redirect URL must match exactly in Google Cloud and the deployment environment.
+
+After deploying this feature branch to a non-production preview, sign in to the workspace, choose **Connect Gmail**, approve read-only access on Google's own consent screen, then choose **Preview inbox**. This flow has not been connected to a real Google account until an authorized test user completes that consent flow. Do not send passwords, OTPs, recovery codes, client secrets, or tokens in chat.
+
+The OAuth flow is a preview integration until a real Google test account completes consent and a live inbox read succeeds.
