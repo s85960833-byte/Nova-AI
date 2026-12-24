@@ -50,7 +50,7 @@ assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable 
 assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
 assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
 assert.match(approvalMigration, /grant select, insert on public\.ops_pilot_audit_events to authenticated/i);
-assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, public/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, authenticated, public/i);
 assert.doesNotMatch(approvalMigration, /grant [^;]*delete[^;]*ops_pilot_audit_events/i);
 assert.match(approvalMigration, /revoke all on public\.ops_pilot_approvals from anon, authenticated, public/i);
 assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, authenticated, public/i);
