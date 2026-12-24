@@ -108,6 +108,22 @@ async function main() {
   assert.equal(decryptText(saved.access_token_ciphertext), 'google-access-token');
   assert.equal(decryptText(saved.refresh_token_ciphertext), 'google-refresh-token');
 
+  // Reconnecting without a newly issued refresh token must preserve the existing encrypted token.
+  const reconnectRes = makeRes();
+  let reconnectPayload;
+  global.fetch = async (url, options = {}) => {
+    if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1' });
+    if (url === 'https://oauth2.googleapis.com/token') return response(200, { access_token: 'google-access-token-2', expires_in: 3600, scope: oauth.SCOPES.join(' ') });
+    if (url === 'https://openidconnect.googleapis.com/v1/userinfo') return response(200, { email: 'owner@gmail.test', email_verified: true });
+    if (url.includes('/rest/v1/ops_pilot_google_connections?select=')) return response(200, [{ refresh_token_ciphertext: saved.refresh_token_ciphertext }]);
+    if (url.includes('/rest/v1/ops_pilot_google_connections?on_conflict=')) { reconnectPayload = JSON.parse(options.body); return response(201, []); }
+    throw new Error('Unexpected reconnect fetch URL: ' + url);
+  };
+  await callback(request('GET', '/api/google-oauth-callback?code=auth-code-2&state=' + nonce,
+    'OPS_PILOT_GOOGLE_OAUTH=' + encodeURIComponent(stateCookie)), reconnectRes);
+  assert.equal(reconnectRes.headers.location, '/ops-pilot.html?gmail=connected');
+  assert.equal(Object.hasOwn(reconnectPayload, 'refresh_token_ciphertext'), false);
+
   const invalidRes = makeRes();
   global.fetch = async (url) => {
     if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1' });

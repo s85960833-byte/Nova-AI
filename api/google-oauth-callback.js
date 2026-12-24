@@ -47,7 +47,7 @@ module.exports = async function googleOAuthCallback(req, res) {
     });
     if (!existingResponse.ok) return redirect(res, 302, '/ops-pilot.html?gmail=storage_unavailable');
     const existing = await existingResponse.json();
-    const refreshToken = tokens.refresh_token || (existing[0] && existing[0].refresh_token_ciphertext ? null : null);
+    const refreshToken = tokens.refresh_token || null;
     const payload = {
       owner_id: session.user.id,
       google_email: profile.email.toLowerCase(),
