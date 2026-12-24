@@ -140,6 +140,17 @@ async function main() {
     assert.equal(await page.locator('#auth-panel').isVisible(), false, 'auth must stay disabled before backend setup');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'agent execution must stay disabled before backend setup');
 
+    // Ops Pilot Official must remain closed when only the model/database are configured but encryption is missing.
+    await page.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
+    }));
+    const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed without encryption key');
+    assert.equal(await page.locator('#auth').isVisible(), false, 'sign-in must stay closed until specialist services are ready');
+    assert.match(await page.locator('#notice').innerText(), /Setup required/);
+
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
     await page.route('**/api/health', route => route.fulfill({
