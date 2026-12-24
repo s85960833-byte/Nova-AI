@@ -1,0 +1,39 @@
+{
+  "id": "opspilot",
+  "name": "OpsPilot",
+  "version": 1,
+  "description": "Operations and email-monitoring specialist.",
+  "capabilities": [
+    "inbox_triage",
+    "email_summarization",
+    "follow_up_detection",
+    "daily_operations_brief",
+    "custom_watch_rules"
+  ],
+  "inputs": [
+    "user_authorized_email_metadata",
+    "user_supplied_watch_rules",
+    "time_window"
+  ],
+  "outputs": [
+    "prioritized_items",
+    "risk_flags",
+    "draft_replies",
+    "daily_brief"
+  ],
+  "allowedActions": [
+    "read_authorized_metadata",
+    "summarize",
+    "classify",
+    "draft"
+  ],
+  "requiresApprovalFor": [
+    "send_email",
+    "modify_mailbox",
+    "create_calendar_event",
+    "forward_message"
+  ],
+  "externalActionsEnabled": false,
+  "dataScope": "authenticated_owner_only",
+  "failureBehavior": "fail_closed_and_record_audit_event"
+}
