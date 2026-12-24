@@ -144,7 +144,7 @@ async function main() {
     let specialistRuns = [];
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
-      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true})
+      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
     await page.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
@@ -230,7 +230,7 @@ async function main() {
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
     await mobile.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true})
+      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
     await mobile.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
