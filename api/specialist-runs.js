@@ -2,11 +2,12 @@
 
 const { methodNotAllowed, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
+const { decryptText, getEncryptionKey } = require('./core/data-encryption');
 
 module.exports = async function specialistRuns(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
   const config = getSupabaseConfig();
-  if (!config) return sendJson(res, 503, { error: 'service_not_configured' });
+  if (!config || !getEncryptionKey()) return sendJson(res, 503, { error: 'service_not_configured' });
   const state = await getUserSession(req, res);
   if (!state.user) return sendJson(res, state.configured ? 401 : 503, { error: state.configured ? 'authentication_required' : 'service_not_configured' });
   try {
@@ -15,7 +16,12 @@ module.exports = async function specialistRuns(req, res) {
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) return sendJson(res, 502, { error: 'specialist_history_unavailable' });
-    return sendJson(res, 200, { runs: await response.json() });
+    const rows = await response.json();
+    const runs = rows.map((run) => Object.assign({}, run, {
+      input: decryptText(run.input),
+      output: decryptText(run.output)
+    }));
+    return sendJson(res, 200, { runs });
   } catch {
     return sendJson(res, 502, { error: 'specialist_history_unavailable' });
   }
