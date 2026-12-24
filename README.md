@@ -6,6 +6,7 @@ OpsPilot is an India-first, mobile-first no-code workspace concept with a premiu
 
 - \`index.html\` — responsive bilingual product landing page.
 - \`builder.html\` — browser-local workflow specification preview with six templates. This page remains a local draft tool and does not run an AI model.
+- \`ops-pilot-demo.html\` — bilingual, mobile-first customer walkthrough using fictional real-estate examples. It has a local-only follow-up draft generator, no live Gmail/Outlook/CRM connection, no message sending, and no price or delivery commitment.
 - \`studio.html\` — bilingual workspace UI for account access, agent creation, model runs, and run history. It remains gated until the backend configuration is completed.
 - \`vercel.json\` — baseline response security headers.
 
