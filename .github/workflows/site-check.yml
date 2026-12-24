@@ -193,6 +193,7 @@ jobs:
           done < <(find api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
+          node tests/specialist-runtime-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
