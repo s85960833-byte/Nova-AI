@@ -43,16 +43,16 @@ assert.match(permissionMigration, /grant update \(status, decided_at\) on public
 
 const approvalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql'), 'utf8');
 const runsMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql'), 'utf8');
-assert.match(approvalMigration, /alter table public\\.ops_pilot_approvals enable row level security/i);
-assert.match(approvalMigration, /alter table public\\.ops_pilot_audit_events enable row level security/i);
-assert.match(approvalMigration, /using \\(\\(select auth\\.uid\\(\\)\\) = owner_id\\)/i);
-assert.match(approvalMigration, /grant select, insert on public\\.ops_pilot_audit_events to authenticated/i);
-assert.match(approvalMigration, /revoke all on public\\.ops_pilot_audit_events from anon, public/i);
+assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
+assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
+assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
+assert.match(approvalMigration, /grant select, insert on public\.ops_pilot_audit_events to authenticated/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, public/i);
 assert.doesNotMatch(approvalMigration, /grant [^;]*delete[^;]*ops_pilot_audit_events/i);
-assert.match(runsMigration, /alter table public\\.ops_pilot_specialist_runs enable row level security/i);
-assert.match(runsMigration, /grant select, insert on public\\.ops_pilot_specialist_runs to authenticated/i);
-assert.match(runsMigration, /with check \\(\\(select auth\\.uid\\(\\)\\) = owner_id\\)/i);
-assert.match(runsMigration, /check \\(char_length\\(input\\) between 2 and 8000\\)/i);
-assert.match(runsMigration, /check \\(char_length\\(output\\) between 1 and 12000\\)/i);
+assert.match(runsMigration, /alter table public\.ops_pilot_specialist_runs enable row level security/i);
+assert.match(runsMigration, /grant select, insert on public\.ops_pilot_specialist_runs to authenticated/i);
+assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/i);
+assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
+assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
 
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
