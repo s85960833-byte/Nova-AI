@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
   pull_request:
-    branches: [main, feature/nova-agent-engine]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
   workflow_dispatch:
 
 permissions:
