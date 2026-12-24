@@ -29,6 +29,10 @@ jobs:
           test -s api/auth.js
           test -s api/agents.js
           test -s api/agent-run.js
+          test -s api/approvals.js
+          test -s api/audit-events.js
+          test -s api/core/audit.js
+          test -s supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql
           test -s api/runs.js
           test -s api/lib/http.js
           test -s api/lib/auth.js
