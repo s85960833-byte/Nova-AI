@@ -175,19 +175,19 @@ jobs:
               failures.append("ops-pilot-demo.html:doctype")
           if 'name="viewport"' not in demo_source:
               failures.append("ops-pilot-demo.html:viewport")
-          if not re.search(r"max-width:\\s*(700|760)px", demo_source):
+          if not re.search(r"max-width:\s*(700|760)px", demo_source):
               failures.append("ops-pilot-demo.html:mobile_layout")
           if "prefers-reduced-motion:reduce" not in demo_source:
               failures.append("ops-pilot-demo.html:reduced_motion")
           if "fictional sample data only" not in demo_source:
               failures.append("ops-pilot-demo.html:sample_data_disclosure")
-          if "does not connect to Gmail" not in demo_source:
+          if "not connected to Gmail" not in demo_source:
               failures.append("ops-pilot-demo.html:no_live_integration_disclosure")
           if "Nothing was sent." not in demo_source:
               failures.append("ops-pilot-demo.html:no_send_disclosure")
           if "location.reload()" in demo_source:
               failures.append("ops-pilot-demo.html:language_toggle_reload")
-          demo_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", demo_source, re.I | re.S)
+          demo_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", demo_source, re.I | re.S)
           if not demo_scripts:
               failures.append("ops-pilot-demo.html:inline_script_present")
           for number, script in enumerate(demo_scripts, 1):
