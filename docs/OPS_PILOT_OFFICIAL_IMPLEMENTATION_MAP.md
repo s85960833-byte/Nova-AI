@@ -70,10 +70,14 @@ Before adding runtime code, each module must have an explicit contract for input
 - Two additive Supabase migrations define owner-scoped approval/audit records and specialist run history. They are committed but not applied.
 - `ops-pilot.html` provides the combined three-specialist workspace and shared controls.
 - CI now includes specialist runtime tests and workspace source checks.
+- Specialist run inputs and outputs are encrypted at rest with AES-256-GCM; the key is server-only and the API fails closed when it is absent or malformed.
+- The audit trigger is isolated in a non-exposed `private` schema, and audit rows cascade with approval/account deletion.
+- CI includes encryption round-trip/tamper tests and source assertions for the new migrations.
 
 ## Not yet verified / not implemented
 
 - Live Supabase migration application, RLS verification, auth lifecycle, and tenant-isolation E2E tests.
+- Configure and securely back up `OPS_PILOT_DATA_ENCRYPTION_KEY` in the deployment environment; verify encryption/decryption against the actual database.
 - Live OpenAI provider run and cost/usage limits.
 - Real Gmail/Outlook, ads-platform, or CRM connectors. The current specialists work only on user-supplied context.
 - Browser E2E pass for the new workspace and full approval/audit lifecycle integration tests.
