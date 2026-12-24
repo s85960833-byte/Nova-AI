@@ -52,6 +52,9 @@ assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i
 assert.match(approvalMigration, /grant select, insert on public\.ops_pilot_audit_events to authenticated/i);
 assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, public/i);
 assert.doesNotMatch(approvalMigration, /grant [^;]*delete[^;]*ops_pilot_audit_events/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_approvals from anon, authenticated, public/i);
+assert.match(approvalMigration, /revoke all on public\.ops_pilot_audit_events from anon, authenticated, public/i);
+assert.match(runsMigration, /revoke all on public\.ops_pilot_specialist_runs from anon, authenticated, public/i);
 assert.match(auditHardeningMigration, /security definer/i);
 assert.match(auditHardeningMigration, /after insert or update of status on public\.ops_pilot_approvals/i);
 assert.match(auditHardeningMigration, /approval\.requested/i);
