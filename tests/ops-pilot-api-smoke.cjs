@@ -227,7 +227,7 @@ async function main() {
     throw new Error('Audit must not be written for an expired or non-pending approval');
   });
   assert.equal(result.status, 409);
-  assert.equal(result.body.error, 'approval_not_pending_or_expired');
+  assert.equal(result.body.error, 'approval_not_pending_or_expired_or_out_of_scope');
 
   process.stdout.write('PASS specialist execution, fail-closed model errors, approval hashing, decision updates, and audit API smoke tests.\\n');
 }
