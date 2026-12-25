@@ -44,15 +44,15 @@ assert.equal(resolved.value.status, 'resolved');
 assert.equal(transitionIncident(resolved.value, 'closed').value.status, 'closed');
 
 assert.equal(transitionIncident(safety.value, 'resolved', {
-  independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z'
 }).error, 'human_confirmation_required');
 
 const p0 = transitionIncident(safety.value, 'escalated').value;
 assert.equal(transitionIncident(p0, 'resolved', {
-  independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z'
 }).error, 'human_confirmation_required');
 assert.equal(transitionIncident(p0, 'resolved', {
-  independentVerification: true, humanConfirmed: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+  evidenceReviewed: true, humanConfirmed: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'technician-review-2'
 }).value.status, 'resolved');
 
 const brief = buildEscalationBrief(safety.value, [
