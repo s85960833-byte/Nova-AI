@@ -198,7 +198,7 @@ jobs:
               failures.append("ops-pilot-factory-demo.html:noindex")
           if "SYNTHETIC DATA" not in factory_source or "Nothing was sent" not in factory_source:
               failures.append("ops-pilot-factory-demo.html:simulation_disclosure")
-          factory_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", factory_source, re.I | re.S)
+          factory_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", factory_source, re.I | re.S)
           if not factory_scripts:
               failures.append("ops-pilot-factory-demo.html:inline_script_present")
           for number, script in enumerate(factory_scripts, 1):
