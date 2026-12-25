@@ -63,6 +63,8 @@ const brief = buildEscalationBrief(safety.value, [
 assert.equal(brief.automationStopped, true);
 assert.equal(brief.secretsIncluded, false);
 assert.equal(JSON.stringify(brief).includes('must-not-leak'), false);
-assert.equal(brief.attemptedActions[0].executed, true);
+// A caller cannot make the escalation brief claim that an action executed.
+assert.equal(brief.attemptedActions[0].executed, false);
+assert.equal(brief.attemptedActions[0].executionStatus, 'not_executed_by_this_release');
 
-process.stdout.write('PASS incident lifecycle, consent, escalation, and resolution guardrails.\n');
+process.stdout.write('PASS incident lifecycle, consent, escalation, and resolution guardrails.\\n');
