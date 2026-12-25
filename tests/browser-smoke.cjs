@@ -251,6 +251,11 @@ async function main() {
     await page.getByText('marketing · approval.requested').waitFor();
     const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(opsDesktopOverflow, false, 'Ops Pilot desktop workspace must not overflow');
+    await page.setViewportSize({width:390,height:844});
+    const opsMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(opsMobileOverflow, false, 'Ops Pilot incident console must not overflow on mobile');
+    assert.equal(await page.locator('#incident-console').isVisible(), true, 'incident console must remain visible on mobile');
+    await page.setViewportSize({width:1365,height:900});
     const opsErrors = [...pageErrors, ...consoleErrors];
     assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors');
 
