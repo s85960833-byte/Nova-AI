@@ -32,6 +32,7 @@ jobs:
           test -s api/agents.js
           test -s api/agent-run.js
           test -s api/specialist-run.js
+          test -s api/tenants.js
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
           test -s api/gmail-messages.js
@@ -74,6 +75,7 @@ jobs:
           test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
           test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
           test -s tests/tenant-registry-foundation-smoke.cjs
+          test -s tests/tenant-api-smoke.cjs
           test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
           from html.parser import HTMLParser
@@ -277,6 +279,7 @@ jobs:
           node tests/specialist-runtime-smoke.cjs
           node tests/enterprise-ops-security-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
+          node tests/tenant-api-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
