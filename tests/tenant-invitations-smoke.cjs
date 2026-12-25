@@ -22,7 +22,9 @@ for (const value of [
   'ops_pilot_change_tenant_member_role',
   'ops_pilot_remove_tenant_member',
   'ops_pilot_list_tenant_members',
-  'manual_share_required',\n  'invitationUrl',\n  '/tenant-admin.html#invite=',
+  'manual_share_required',
+  'invitationUrl',
+  '/tenant-admin.html#invite=',
   'view === \'audit\''
 ]) assert.ok(api.includes(value), 'missing invitation API control: ' + value);
 
