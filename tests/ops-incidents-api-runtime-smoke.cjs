@@ -1,0 +1,99 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const opsIncidents = require('../api/ops-incidents');
+
+const tenantId = '00000000-0000-4000-8000-000000000001';
+const userId = '00000000-0000-4000-8000-000000000002';
+const incidentId = '00000000-0000-4000-8000-000000000003';
+const token = Buffer.from(JSON.stringify({access_token:'qa-access-token',refresh_token:'qa-refresh-token'})).toString('base64url');
+process.env.NOVA_SUPABASE_URL = 'https://qa-project.supabase.co';
+process.env.NOVA_SUPABASE_ANON_KEY = 'qa-anon-key';
+
+function response(status, data) {
+  return {ok:status>=200&&status<300,status,json:async()=>data};
+}
+function invoke(method, body, url='/api/ops-incidents') {
+  const req = {
+    method, url, body,
+    headers: {
+      host:'localhost:3000',
+      origin:method==='GET' ? undefined : 'http://localhost:3000',
+      cookie:'NOVA_SESSION='+token
+    }
+  };
+  const res = {
+    statusCode:200, headers:{}, payload:null,
+    setHeader(name,value){this.headers[name]=value;},
+    end(value){this.payload=value;}
+  };
+  return opsIncidents(req,res).then(()=>({status:res.statusCode,headers:res.headers,body:JSON.parse(res.payload)}));
+}
+
+async function main() {
+  const calls=[];
+  let incidentRow=null;
+  global.fetch=async (url,options={})=>{
+    calls.push({url:String(url),method:options.method||'GET',body:options.body?JSON.parse(options.body):null});
+    const target=String(url);
+    if(target.includes('/auth/v1/user')) return response(200,{id:userId});
+    if(target.includes('/ops_pilot_tenants?')) return response(200,[{id:tenantId,status:'active'}]);
+    if(target.includes('/ops_pilot_tenant_memberships?')) return response(200,[{role:'operator'}]);
+    if(target.includes('/ops_pilot_incidents?') && options.method==='POST') {
+      incidentRow={id:incidentId,tenant_id:tenantId,severity:'P0',status:'awaiting_human'};
+      return response(201,[incidentRow]);
+    }
+    if(target.includes('/ops_pilot_incidents?') && options.method==='PATCH') {
+      incidentRow={...incidentRow,...JSON.parse(options.body)};
+      return response(200,[{id:incidentId,status:incidentRow.status,severity:'P0',
+        human_confirmation_at:incidentRow.human_confirmation_at,
+        human_confirmed_by:incidentRow.human_confirmed_by}]);
+    }
+    if(target.includes('/ops_pilot_incidents?')) return response(200,[incidentRow]);
+    throw new Error('Unexpected Supabase request: '+target);
+  };
+
+  const created=await invoke('POST',{
+    tenant_id:tenantId,assetId:'QA-ASSET-01',title:'Safety alert',
+    summary:'Operator reports a safety-critical asset alert.',
+    idempotencyKey:'qa-p0-incident-1',source:'customer_operator',
+    occurredAt:'2026-12-25T15:00:00.000Z',severity:'P0',customerConsent:true
+  });
+  assert.equal(created.status,201);
+  assert.equal(created.body.incident.status,'awaiting_human');
+  assert.equal(created.body.externalActionsPerformed,false);
+
+  const spoofed=await invoke('POST',{
+    tenant_id:tenantId,assetId:'QA-ASSET-02',title:'Spoofed source',
+    summary:'Client attempts to claim gateway provenance.',
+    idempotencyKey:'qa-spoof-1',source:'approved_gateway',
+    occurredAt:'2026-12-25T15:00:00.000Z',severity:'P2',customerConsent:true
+  });
+  assert.equal(spoofed.status,400);
+  assert.equal(spoofed.body.error,'connector_source_not_verified');
+
+  const resolved=await invoke('PATCH',{
+    tenant_id:tenantId,id:incidentId,status:'resolved',
+    evidenceReviewed:true,humanConfirmed:true,
+    verifiedAt:'2026-12-25T15:10:00.000Z',evidenceRef:'qa-technician-review'
+  });
+  assert.equal(resolved.status,200);
+  assert.equal(resolved.body.incident.human_confirmed_by,userId);
+  assert.ok(resolved.body.incident.human_confirmation_at);
+  const patchCall=calls.find(call=>call.method==='PATCH');
+  assert.equal(patchCall.body.human_confirmed_by,userId);
+  assert.ok(patchCall.body.human_confirmation_at);
+  assert.equal(patchCall.body.resolved_by,userId);
+
+  const withoutConfirmation=await invoke('PATCH',{
+    tenant_id:tenantId,id:incidentId,status:'resolved',
+    evidenceReviewed:true,humanConfirmed:false,
+    verifiedAt:'2026-12-25T15:10:00.000Z',evidenceRef:'qa-technician-review'
+  });
+  assert.equal(withoutConfirmation.status,409);
+  assert.equal(withoutConfirmation.body.error,'human_confirmation_required');
+
+  process.stdout.write('PASS incident API runtime: authenticated tenant scope, P0 human confirmation persistence, and connector-source anti-spoofing.\\n');
+}
+
+main().catch(error=>{process.stderr.write(String(error.stack||error)+'\\n');process.exitCode=1;});
