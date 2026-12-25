@@ -13,7 +13,12 @@ assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
 for (const id of expected) {
   const contract = getAgentContract(id);
   assert.ok(contract, id + ' contract exists');
-  if (id === 'opspilot') {\n    assert.equal(contract.dataScope, 'tenant_membership_with_owner_scoped_legacy_records');\n    assert.equal(contract.enterpriseTenantIsolation, 'tenant_membership_rls_v1');\n  } else {\n    assert.equal(contract.dataScope, 'authenticated_owner_only');\n  }
+  if (id === 'opspilot') {
+    assert.equal(contract.dataScope, 'tenant_membership_with_owner_scoped_legacy_records');
+    assert.equal(contract.enterpriseTenantIsolation, 'tenant_membership_rls_v1');
+  } else {
+    assert.equal(contract.dataScope, 'authenticated_owner_only');
+  }
   assert.equal(contract.externalActionsEnabled, false);
   assert.ok(contract.capabilities.length > 0);
   assert.ok(contract.requiresApprovalFor.length > 0);
@@ -94,4 +99,5 @@ assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/
 assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
 assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
 
-process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
+process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.
+');
