@@ -12,6 +12,7 @@ const auditApi = read('api/ops-incident-events.js');
 const migration = read('supabase/migrations/20261226001000_ops_pilot_incident_registry.sql');
 const auditMigration = read('supabase/migrations/20261226002000_ops_pilot_incident_audit.sql');
 const fkIndexes = read('supabase/migrations/20261226003000_ops_pilot_incident_fk_indexes.sql');
+const confirmationMigration = read('supabase/migrations/20261226004000_ops_pilot_human_confirmation_and_audit_retention.sql');
 
 const base = {
   tenantId: '00000000-0000-4000-8000-000000000001',
@@ -64,6 +65,13 @@ for (const expected of [
 assert.ok(auditApi.includes('ops_pilot_incident_events'));
 assert.ok(auditApi.includes('getTenantScope(req)'));
 assert.ok(auditApi.includes('tenant_id_required'));
+assert.ok(api.includes('patch.human_confirmation_at'));
+assert.ok(api.includes('patch.human_confirmed_by'));
+assert.ok(confirmationMigration.includes('human_confirmation_at'));
+assert.ok(confirmationMigration.includes('human_confirmed_by'));
+assert.ok(confirmationMigration.includes('on delete restrict'));
+assert.ok(confirmationMigration.includes('ops_pilot_incident_events_incident_id_fkey'));
+assert.ok(confirmationMigration.includes('ops_pilot_incidents_p0_p1_human_confirmation_check'));
 assert.ok(!/delete from public\.ops_pilot_incidents/i.test(migration));
 assert.ok(!/machine_control_enabled\s*=\s*true/i.test(api + migration));
 process.stdout.write('PASS tenant-scoped incident API, consent, idempotency, and RLS source checks.\n');
