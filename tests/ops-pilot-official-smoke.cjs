@@ -104,6 +104,8 @@ process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval
 const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
 assert.ok(opsWorkspace.includes('id="incident-console"'));
 assert.ok(opsWorkspace.includes('/api/ops-incidents'));
+assert.ok(opsWorkspace.includes('/api/ops-incident-events'));
+assert.ok(opsWorkspace.includes('Incident audit trail'));
 assert.ok(opsWorkspace.includes('customerConsent:true'));
 assert.ok(opsWorkspace.includes('humanConfirmed=true'));
 assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));
