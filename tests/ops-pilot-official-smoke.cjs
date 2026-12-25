@@ -13,7 +13,7 @@ assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
 for (const id of expected) {
   const contract = getAgentContract(id);
   assert.ok(contract, id + ' contract exists');
-  assert.equal(contract.dataScope, 'authenticated_owner_only');
+  if (id === 'opspilot') {\n    assert.equal(contract.dataScope, 'tenant_membership_with_owner_scoped_legacy_records');\n    assert.equal(contract.enterpriseTenantIsolation, 'tenant_membership_rls_v1');\n  } else {\n    assert.equal(contract.dataScope, 'authenticated_owner_only');\n  }
   assert.equal(contract.externalActionsEnabled, false);
   assert.ok(contract.capabilities.length > 0);
   assert.ok(contract.requiresApprovalFor.length > 0);
