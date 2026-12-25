@@ -154,3 +154,16 @@ Apply migration `20261224200000_ops_pilot_google_gmail_connections.sql` to the O
 After deploying this feature branch to a non-production preview, sign in to the workspace, choose **Connect Gmail**, approve read-only access on Google's own consent screen, then choose **Preview inbox**. This flow has not been connected to a real Google account until an authorized test user completes that consent flow. Do not send passwords, OTPs, recovery codes, client secrets, or tokens in chat.
 
 The OAuth flow is a preview integration until a real Google test account completes consent and a live inbox read succeeds.
+
+
+## Enterprise OpsPilot — current development scope
+
+The enterprise OpsPilot direction is asset and service operations, not inbox monitoring. The workspace does not require Gmail, Outlook, or mail permissions. The OpsPilot contract now focuses on customer-authorized asset inventory, verified read-only telemetry, incident history, approved runbooks, security-control evidence, and technician escalation.
+
+The first enterprise security-core increment adds:
+- Deterministic incident classification that stops automation for P0/P1, unknown context, safety-critical assets, and OT/control assets.
+- An explicit action allowlist. This release has no machine-control executor; even approved actions return recommendation-only until a separately reviewed execution adapter exists.
+- Evidence-based security posture evaluation across identity/MFA, least privilege, tenant isolation, encryption, transport, audit integrity, vulnerability management, network segmentation, backup/recovery, monitoring, and incident response. Stale or non-connector evidence remains unknown.
+- A dedicated smoke test wired into GitHub Actions.
+
+These are source-level foundations, not live customer connectors or a verified security scan of any customer environment. No customer network is accessed and no remediation is executed by this increment.
