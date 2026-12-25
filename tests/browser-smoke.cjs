@@ -281,6 +281,11 @@ async function main() {
     const adminDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(adminDesktopOverflow, false, 'tenant admin desktop page must not overflow');
 
+    await page.setViewportSize({width:375,height:812});
+    const adminMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(adminMobileOverflow, false, 'tenant admin mobile page must not overflow at 375px');
+    await page.setViewportSize({width:1365,height:900});
+
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
     await mobile.setViewportSize({width:375,height:812});
