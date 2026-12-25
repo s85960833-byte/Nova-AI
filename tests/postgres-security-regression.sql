@@ -150,10 +150,25 @@ begin
     failures := array_append(failures, 'Tenant-scoped operational RLS policies do not all require active tenant status');
   end if;
 
+  -- 13. Extended tenant-owned tables must all fail closed when a tenant is inactive.
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public'
+    and tablename in (
+      'ops_pilot_connectors',
+      'ops_pilot_incidents',
+      'ops_pilot_incident_events',
+      'ops_pilot_tenant_invitations',
+      'ops_pilot_tenant_membership_audit'
+    )
+    and (coalesce(qual, '') || coalesce(with_check, '')) like '%active%';
+  if v_count <> 12 then
+    failures := array_append(failures, 'Extended tenant-owned RLS policies do not all require active tenant status');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 12 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 13 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
