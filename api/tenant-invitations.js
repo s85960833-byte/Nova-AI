@@ -37,6 +37,21 @@ module.exports = async function tenantInvitations(req, res) {
       const url = new URL(req.url || '/', 'https://' + String(req.headers.host || 'localhost'));
       const tenantId = url.searchParams.get('tenant_id');
       if (!validUuid(tenantId)) return sendJson(res, 400, { error: 'invalid_tenant_id' });
+      const view = url.searchParams.get('view') || 'invitations';
+      if (view === 'members') {
+        const response = await rpc('ops_pilot_list_tenant_members', { p_tenant_id: tenantId });
+        if (!response.ok) return sendJson(res, response.status === 401 || response.status === 403 ? 403 : 502, { error: 'member_list_unavailable' });
+        return sendJson(res, 200, { members: await response.json() });
+      }
+      if (view === 'audit') {
+        const response = await fetch(config.url + '/rest/v1/ops_pilot_tenant_membership_audit?select=id,tenant_id,actor_id,subject_user_id,subject_email,invitation_id,action,previous_role,new_role,created_at&tenant_id=eq.' + encodeURIComponent(tenantId) + '&order=created_at.desc&limit=100', {
+          headers,
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!response.ok) return sendJson(res, response.status === 401 || response.status === 403 ? 403 : 502, { error: 'membership_audit_unavailable' });
+        return sendJson(res, 200, { events: await response.json() });
+      }
+      if (view !== 'invitations') return sendJson(res, 400, { error: 'unsupported_tenant_admin_view' });
       const response = await fetch(config.url + '/rest/v1/ops_pilot_tenant_invitations?select=id,tenant_id,email,role,invited_by,created_at,expires_at,accepted_at,accepted_by,revoked_at&tenant_id=eq.' + encodeURIComponent(tenantId) + '&order=created_at.desc&limit=100', {
         headers,
         signal: AbortSignal.timeout(10000)
