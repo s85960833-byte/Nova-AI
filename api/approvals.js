@@ -4,6 +4,7 @@ const crypto = require('node:crypto');
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
 const { getTenantScope } = require('./lib/tenant-scope');
+const { checkTenantAccess } = require('./lib/tenant-access');
 const { getAgentContract } = require('./core/agent-contracts');
 const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
 
@@ -41,6 +42,10 @@ module.exports = async function approvals(req, res) {
   try {
     if (req.method === 'GET') {
       const scope = getTenantScope(req);
+      if (scope.id) {
+        const access = await checkTenantAccess(config, state.session.access_token, state.user.id, scope.id);
+        if (!access.ok) return sendJson(res, access.status, { error: access.error });
+      }
       const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?select=id,tenant_id,agent_id,action,payload_sha256,payload_ciphertext,status,expires_at,decided_at,created_at&' + scope.filter + '&order=created_at.desc&limit=50', {
         headers: headers(config, state.session.access_token),
         signal: AbortSignal.timeout(10000)
@@ -52,6 +57,11 @@ module.exports = async function approvals(req, res) {
 
     const body = await readJson(req);
     const scope = getTenantScope(req, body);
+    if (scope.id) {
+      const access = await checkTenantAccess(config, state.session.access_token, state.user.id, scope.id,
+        ['owner', 'admin', 'operator']);
+      if (!access.ok) return sendJson(res, access.status, { error: access.error });
+    }
     if (req.method === 'POST') {
       const contract = getAgentContract(body.agent_id);
       if (!contract || typeof body.action !== 'string' || !contract.requiresApprovalFor.includes(body.action)) {
