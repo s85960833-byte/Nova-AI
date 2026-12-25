@@ -33,6 +33,8 @@ jobs:
           test -s api/agent-run.js
           test -s api/specialist-run.js
           test -s api/tenants.js
+          test -s api/tenant-invitations.js
+          test -s tenant-admin.html
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
           test -s api/gmail-messages.js
@@ -74,6 +76,9 @@ jobs:
           test -s tests/postgres-security-regression.sql
           test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
           test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
+          test -s supabase/migrations/20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql
+          test -s supabase/migrations/20261225233000_ops_pilot_tenant_rpc_invoker_rls.sql
+          test -s supabase/migrations/20261225234000_ops_pilot_invitation_verified_email_invoker_fix.sql
           test -s tests/tenant-registry-foundation-smoke.cjs
           test -s tests/tenant-api-smoke.cjs
           test -s api/tenant-invitations.js
@@ -180,6 +185,29 @@ jobs:
               failures.append("ops-pilot.html:inline_script_present")
           for number, script in enumerate(ops_scripts, 1):
               Path(f"/tmp/nova-ops-pilot-{number}.js").write_text(script, encoding="utf-8")
+
+          tenant_admin_source = Path("tenant-admin.html").read_text(encoding="utf-8")
+          tenant_admin_parser = Validator()
+          tenant_admin_parser.feed(tenant_admin_source)
+          tenant_admin_parser.close()
+          if len(tenant_admin_parser.ids) != len(set(tenant_admin_parser.ids)):
+              failures.append("tenant-admin.html:duplicate_ids")
+          if not re.search(r"<!doctype html>", tenant_admin_source, re.I):
+              failures.append("tenant-admin.html:doctype")
+          if 'name="viewport"' not in tenant_admin_source or 'name="robots" content="noindex,nofollow"' not in tenant_admin_source:
+              failures.append("tenant-admin.html:viewport_or_noindex")
+          if "max-width:700px" not in tenant_admin_source and "max-width:700px" not in tenant_admin_source.replace(" ", ""):
+              failures.append("tenant-admin.html:mobile_layout")
+          if "textContent" not in tenant_admin_source or "innerHTML" in tenant_admin_source:
+              failures.append("tenant-admin.html:safe_dom_rendering")
+          if "credentials:'same-origin'" not in tenant_admin_source or "ops_pilot" in tenant_admin_source:
+              failures.append("tenant-admin.html:client_security_boundary")
+          tenant_admin_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", tenant_admin_source, re.I | re.S)
+          if not tenant_admin_scripts:
+              failures.append("tenant-admin.html:inline_script_present")
+          for number, script in enumerate(tenant_admin_scripts, 1):
+              Path(f"/tmp/nova-tenant-admin-{number}.js").write_text(script, encoding="utf-8")
+          print(f"PASS structural parse: tenant-admin.html; {len(tenant_admin_parser.ids)} IDs; {len(tenant_admin_scripts)} inline script(s)")
 
           demo_source = Path("ops-pilot-demo.html").read_text(encoding="utf-8")
           demo_parser = Validator()
