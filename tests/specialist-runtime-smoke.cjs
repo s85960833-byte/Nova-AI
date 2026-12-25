@@ -32,4 +32,4 @@ assert.equal(ops.enterpriseTenantIsolation, 'not_implemented');
 assert.equal(buildSpecialistMessages('unknown', 'hello', {}), null);
 assert.equal(buildSpecialistMessages('opspilot', '', {}), null);
 
-process.stdout.write('PASS isolated specialist runtime prompt contracts.\\n');
+process.stdout.write('PASS isolated specialist runtime prompt contracts.\n');
