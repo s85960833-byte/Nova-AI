@@ -121,3 +121,9 @@ The branch is still draft-only. Do not merge or deploy until all release gates a
 - Added `api/core/incident-lifecycle.js` for validated incident states, safety escalation, and customer-attested resolution evidence. P0/P1 incidents require human confirmation; machine and external actions remain disabled.
 - Added smoke coverage in `tests/ops-incidents-api-smoke.cjs` and included it in the website CI workflow.
 - The migration is committed but has not been applied to any database in this work. Runtime, authenticated multi-user, and end-to-end checks remain required before claiming completion.
+
+
+## Incident Lifecycle hardening
+- Added persisted P0/P1 human acknowledgement (timestamp and authenticated confirmer) with a database CHECK constraint; audit-event foreign keys now use RESTRICT so incident/audit history cannot be deleted through tenant or incident cascades.
+- Verified the fourth incident migration against the development database: confirmation columns, P0/P1 resolution constraint, audit-retention foreign keys, and narrow authenticated update grants. No pre-existing P0/P1 resolved/closed rows needed backfill.
+- Latest GitHub Actions push and pull-request runs both passed, including static validation, JavaScript syntax, and desktop/mobile Playwright tests.
