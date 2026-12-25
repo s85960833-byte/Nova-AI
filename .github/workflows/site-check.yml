@@ -76,6 +76,9 @@ jobs:
           test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
           test -s tests/tenant-registry-foundation-smoke.cjs
           test -s tests/tenant-api-smoke.cjs
+          test -s api/tenant-invitations.js
+          test -s tests/tenant-invitations-smoke.cjs
+          test -s supabase/migrations/20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql
           test -s tests/operational-tenant-isolation-smoke.cjs
           test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
@@ -281,6 +284,7 @@ jobs:
           node tests/enterprise-ops-security-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
+          node tests/tenant-invitations-smoke.cjs
           node tests/operational-tenant-isolation-smoke.cjs
 
       - name: Install Playwright and Chromium
