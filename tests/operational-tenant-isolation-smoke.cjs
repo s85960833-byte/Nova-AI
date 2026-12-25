@@ -20,10 +20,11 @@ assert.throws(() => getTenantScope({}, { tenant_id: 'not-a-uuid' }), { statusCod
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-for (const file of ['api/approvals.js', 'api/audit-events.js', 'api/specialist-runs.js']) {
+for (const file of ['api/approvals.js', 'api/audit-events.js', 'api/specialist-runs.js', 'api/specialist-run.js', 'api/ops-incident-events.js']) {
   const source = read(file);
   assert.ok(source.includes('getTenantScope(req)'), file + ' must parse explicit tenant scope');
-  assert.ok(source.includes('scope.filter'), file + ' must apply tenant filter to database query');
+  if (file !== 'api/specialist-run.js' && file !== 'api/ops-incident-events.js') assert.ok(source.includes('scope.filter'), file + ' must apply tenant filter to database query');
+  assert.ok(source.includes('checkTenantAccess'), file + ' must preflight active tenant membership');
 }
 for (const file of ['api/approvals.js', 'api/specialist-run.js']) {
   const source = read(file);
@@ -43,6 +44,12 @@ assert.ok(migration.includes('new.tenant_id'));
 assert.ok(migration.includes('ops_pilot_approvals_scope_select'));
 assert.ok(migration.includes('ops_pilot_audit_scope_select'));
 assert.ok(migration.includes('ops_pilot_specialist_runs_scope_select'));
+
+const activeGuard = read('supabase/migrations/20261226010000_ops_pilot_active_tenant_rls_guard.sql');
+for (const table of ['ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot_specialist_runs']) {
+  assert.ok(activeGuard.includes('public.' + table), table + ' must have active-tenant RLS');
+}
+assert.ok((activeGuard.match(/t.status = 'active'/g) || []).length >= 8, 'all tenant RLS policies must require active status');
 
 const bootstrap = read('supabase/migrations/20261225231000_ops_pilot_tenant_bootstrap_rls_fix.sql');
 assert.ok(bootstrap.includes('created_by = (select auth.uid())'));
