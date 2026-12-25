@@ -52,7 +52,7 @@
   "externalActionsEnabled": false,
   "machineControlEnabled": false,
   "emailConnectorRequired": false,
-  "dataScope": "authenticated_owner_only",
-  "enterpriseTenantIsolation": "not_implemented",
+  "dataScope": "tenant_membership_with_owner_scoped_legacy_records",
+  "enterpriseTenantIsolation": "tenant_membership_rls_v1",
   "failureBehavior": "fail_closed_stop_and_escalate"
 }
