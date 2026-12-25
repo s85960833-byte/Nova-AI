@@ -141,9 +141,16 @@ async function main() {
   let approvalPayload;
   let auditEndpointCalled = false;
   result = await invoke(approvals, 'POST', {
+    agent_id: 'opspilot', action: 'send_email', payload: 'Email action is not part of OpsPilot.'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 400);
+  result = await invoke(approvals, 'POST', {
     agent_id: 'opspilot',
-    action: 'send_email',
-    payload: 'Draft email body for approval.'
+    action: 'restart_service',
+    payload: 'Restart request for approval.'
   }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/ops_pilot_approvals')) {
@@ -158,16 +165,16 @@ async function main() {
   });
   assert.equal(result.status, 201);
   assert.equal(result.body.externalActionPerformed, false);
-  assert.equal(approvalPayload.payload_sha256, crypto.createHash('sha256').update('Draft email body for approval.').digest('hex'));
-  assert.equal(decryptText(approvalPayload.payload_ciphertext), 'Draft email body for approval.');
-  assert.equal(result.body.approval.payload, 'Draft email body for approval.');
+  assert.equal(approvalPayload.payload_sha256, crypto.createHash('sha256').update('Restart request for approval.').digest('hex'));
+  assert.equal(decryptText(approvalPayload.payload_ciphertext), 'Restart request for approval.');
+  assert.equal(result.body.approval.payload, 'Restart request for approval.');
   assert.equal(Object.hasOwn(approvalPayload, 'payload'), false);
   assert.equal(auditEndpointCalled, false);
 
   result = await invoke(approvals, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, [{
-      id: approvalId, agent_id: 'opspilot', action: 'send_email',
+      id: approvalId, agent_id: 'opspilot', action: 'restart_service',
       payload_sha256: approvalPayload.payload_sha256,
       payload_ciphertext: approvalPayload.payload_ciphertext,
       status: 'pending', expires_at: approvalPayload.expires_at,
@@ -176,12 +183,12 @@ async function main() {
     throw new Error('Unexpected fetch URL: ' + url);
   });
   assert.equal(result.status, 200);
-  assert.equal(result.body.approvals[0].payload, 'Draft email body for approval.');
+  assert.equal(result.body.approvals[0].payload, 'Restart request for approval.');
 
   result = await invoke(approvals, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, [{
-      id: approvalId, agent_id: 'opspilot', action: 'send_email',
+      id: approvalId, agent_id: 'opspilot', action: 'restart_service',
       payload_sha256: crypto.createHash('sha256').update('different payload').digest('hex'),
       payload_ciphertext: approvalPayload.payload_ciphertext,
       status: 'pending', expires_at: approvalPayload.expires_at,
@@ -198,7 +205,7 @@ async function main() {
     if (url.includes('/rest/v1/ops_pilot_approvals')) {
       patchBody = JSON.parse(options.body);
       return response(200, [{
-        id: approvalId, agent_id: 'opspilot', action: 'send_email',
+        id: approvalId, agent_id: 'opspilot', action: 'restart_service',
         status: 'approved', expires_at: new Date(Date.now() + 60000).toISOString(),
         decided_at: patchBody.decided_at
       }]);
