@@ -7,15 +7,21 @@ const path = require('node:path');
 const api = fs.readFileSync(path.join(__dirname, '..', 'api', 'tenants.js'), 'utf8');
 const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrations', '20261225223000_ops_pilot_create_tenant_rpc.sql'), 'utf8');
 
-assert.match(api, /getUserSession\\(req, res\\)/);
-assert.match(api, /isSameOrigin\\(req\\)/);
-assert.match(api, /ops_pilot_tenants\\?select=id,name,status,created_at/);
-assert.ok(api.includes('/rpc/ops_pilot_create_tenant'));
-assert.match(api, /p_name: body\\.name\\.trim\\(\\)/);
-assert.match(api, /tenant_creation_not_authorized/);
-assert.match(migration, /security invoker/i);
-assert.match(migration, /set search_path = ''/i);
-assert.match(migration, /auth\\.uid\\(\\)/);
-assert.match(migration, /ops_pilot_tenant_memberships/);
-assert.match(migration, /grant execute on function public\\.ops_pilot_create_tenant\\(text\\) to authenticated/i);
+for (const value of [
+  'getUserSession(req, res)',
+  'isSameOrigin(req)',
+  '/rest/v1/ops_pilot_tenants?select=id,name,status,created_at',
+  '/rest/v1/rpc/ops_pilot_create_tenant',
+  'p_name: body.name.trim()',
+  'tenant_creation_not_authorized'
+]) assert.ok(api.includes(value), 'missing API contract: ' + value);
+
+for (const value of [
+  'security invoker',
+  "set search_path = ''",
+  'auth.uid()',
+  'ops_pilot_tenant_memberships',
+  'grant execute on function public.ops_pilot_create_tenant(text) to authenticated'
+]) assert.ok(migration.includes(value), 'missing migration guard: ' + value);
+
 console.log('PASS: OpsPilot authenticated tenant create/list API contract checks');
