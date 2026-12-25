@@ -33,12 +33,14 @@ function invoke(method, body, url='/api/ops-incidents') {
 async function main() {
   const calls=[];
   let incidentRow=null;
+  let activeTenantId=tenantId;
+  let memberRole='operator';
   global.fetch=async (url,options={})=>{
     calls.push({url:String(url),method:options.method||'GET',body:options.body?JSON.parse(options.body):null});
     const target=String(url);
     if(target.includes('/auth/v1/user')) return response(200,{id:userId});
-    if(target.includes('/ops_pilot_tenants?')) return response(200,[{id:tenantId,status:'active'}]);
-    if(target.includes('/ops_pilot_tenant_memberships?')) return response(200,[{role:'operator'}]);
+    if(target.includes('/ops_pilot_tenants?')) return response(200, target.includes('id=eq.'+activeTenantId) ? [{id:activeTenantId,status:'active'}] : []);
+    if(target.includes('/ops_pilot_tenant_memberships?')) return response(200,memberRole ? [{role:memberRole}] : []);
     if(target.includes('/ops_pilot_incidents?') && options.method==='POST') {
       incidentRow={id:incidentId,tenant_id:tenantId,severity:'P0',status:'awaiting_human'};
       return response(201,[incidentRow]);
@@ -72,6 +74,37 @@ async function main() {
   assert.equal(spoofed.status,400);
   assert.equal(spoofed.body.error,'connector_source_not_verified');
 
+  const otherTenantId='00000000-0000-4000-8000-000000000099';
+  activeTenantId=otherTenantId;
+  const crossTenant=await invoke('POST',{
+    tenant_id:tenantId,assetId:'QA-ASSET-X',title:'Cross-tenant attempt',
+    summary:'Attempt against another tenant.',
+    idempotencyKey:'qa-cross-tenant',source:'customer_operator',
+    occurredAt:'2026-12-25T15:00:00.000Z',severity:'P2',customerConsent:true
+  });
+  assert.equal(crossTenant.status,403);
+  assert.equal(crossTenant.body.error,'tenant_not_active_or_not_authorized');
+  activeTenantId=tenantId;
+  memberRole=null;
+  const noMembership=await invoke('POST',{
+    tenant_id:tenantId,assetId:'QA-ASSET-N',title:'No membership',
+    summary:'Attempt without tenant membership.',
+    idempotencyKey:'qa-no-membership',source:'customer_operator',
+    occurredAt:'2026-12-25T15:00:00.000Z',severity:'P2',customerConsent:true
+  });
+  assert.equal(noMembership.status,403);
+  assert.equal(noMembership.body.error,'tenant_membership_required');
+  memberRole='viewer';
+  const viewerWrite=await invoke('POST',{
+    tenant_id:tenantId,assetId:'QA-ASSET-V',title:'Viewer write',
+    summary:'Read-only member must not create incidents.',
+    idempotencyKey:'qa-viewer-write',source:'customer_operator',
+    occurredAt:'2026-12-25T15:00:00.000Z',severity:'P2',customerConsent:true
+  });
+  assert.equal(viewerWrite.status,403);
+  assert.equal(viewerWrite.body.error,'tenant_operator_role_required');
+  memberRole='operator';
+
   const withoutConfirmation=await invoke('PATCH',{
     tenant_id:tenantId,id:incidentId,status:'resolved',
     evidenceReviewed:true,humanConfirmed:false,
@@ -93,7 +126,7 @@ async function main() {
   assert.ok(patchCall.body.human_confirmation_at);
   assert.equal(patchCall.body.resolved_by,userId);
 
-  process.stdout.write('PASS incident API runtime: authenticated tenant scope, P0 human confirmation persistence, and connector-source anti-spoofing.\\n');
+  process.stdout.write('PASS incident API runtime: tenant isolation, role-gated writes, P0 human confirmation persistence, and connector-source anti-spoofing.\\n');
 }
 
 main().catch(error=>{process.stderr.write(String(error.stack||error)+'\\n');process.exitCode=1;});
