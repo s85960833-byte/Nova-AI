@@ -36,9 +36,9 @@ assert.equal(transitionIncident(created.value, 'resolved').error, 'invalid_state
 const triaged = transitionIncident(created.value, 'triaged').value;
 const diagnosing = transitionIncident(triaged, 'diagnosing').value;
 const monitoring = transitionIncident(diagnosing, 'monitoring').value;
-assert.equal(transitionIncident(monitoring, 'resolved').error, 'independent_verification_required');
+assert.equal(transitionIncident(monitoring, 'resolved').error, 'reviewed_resolution_evidence_required');
 const resolved = transitionIncident(monitoring, 'resolved', {
-  independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'telemetry-snapshot-9'
+  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'telemetry-snapshot-9'
 });
 assert.equal(resolved.value.status, 'resolved');
 assert.equal(transitionIncident(resolved.value, 'closed').value.status, 'closed');
