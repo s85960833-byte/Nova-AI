@@ -72,6 +72,8 @@ jobs:
           test -s tests/enterprise-ops-security-smoke.cjs
           test -s tests/postgres-security-regression.sql
           test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
+          test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
+          test -s tests/tenant-registry-foundation-smoke.cjs
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -273,6 +275,7 @@ jobs:
           node tests/data-encryption-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
           node tests/enterprise-ops-security-smoke.cjs
+          node tests/tenant-registry-foundation-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
