@@ -19,9 +19,10 @@ assert.equal(evaluateIncidentAction({ severity: 'P0', assetType: 'standard_it', 
 assert.equal(evaluateIncidentAction({ severity: 'P2', assetType: 'standard_it', action: 'arbitrary_command', customerConsent: true, scopeGranted: true }).reason, 'action_not_allowlisted');
 
 const controls = Object.fromEntries(CONTROL_IDS.map((control) => [control, {
-  verified: true, sourceType: 'trusted_connector', status: 'pass', checkedAt: new Date(now - 1000).toISOString()
+  verified: true, signatureValid: true, sourceType: 'trusted_connector', status: 'pass', checkedAt: new Date(now - 1000).toISOString()
 }]));
-const good = assessSecurityPosture({ controls }, now);
+const verifier = (item) => item.signatureValid === true && item.sourceType === 'trusted_connector';
+const good = assessSecurityPosture({ controls }, now, verifier);
 assert.equal(good.overall, 'verified');
 assert.equal(good.score, 100);
 assert.equal(good.passed, CONTROL_IDS.length);
@@ -34,14 +35,15 @@ assert.equal(untrusted.score, 0);
 assert.equal(untrusted.unknown, CONTROL_IDS.length);
 
 const stale = assessSecurityPosture({ controls: Object.fromEntries(CONTROL_IDS.map((control) => [control, {
-  verified: true, sourceType: 'trusted_connector', status: 'pass', checkedAt: new Date(now - 25 * 60 * 60 * 1000).toISOString()
-}])) }, now);
+  verified: true, signatureValid: true, sourceType: 'trusted_connector', status: 'pass', checkedAt: new Date(now - 25 * 60 * 60 * 1000).toISOString()
+}])) }, now, verifier);
 assert.equal(stale.overall, 'incomplete');
 assert.equal(stale.unknown, CONTROL_IDS.length);
 
 const failing = structuredClone(controls);
 failing.identity_and_mfa.status = 'fail';
-assert.equal(assessSecurityPosture({ controls: failing }, now).overall, 'at_risk');
+assert.equal(assessSecurityPosture({ controls: failing }, now, verifier).overall, 'at_risk');
+assert.equal(assessSecurityPosture({ controls }, now).overall, 'incomplete');
 assert.equal(assessSecurityPosture(null, now).overall, 'unknown');
 
 process.stdout.write('PASS enterprise incident guardrails and evidence-based security posture checks.\\n');
