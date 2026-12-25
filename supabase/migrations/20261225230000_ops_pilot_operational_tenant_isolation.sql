@@ -69,15 +69,14 @@ using (
 )
 with check (
   status in ('approved', 'rejected', 'cancelled')
-  and owner_id = (select auth.uid())
   and (
-    tenant_id is null
-    or exists (
+    (tenant_id is null and owner_id = (select auth.uid()))
+    or (tenant_id is not null and exists (
       select 1 from public.ops_pilot_tenant_memberships m
       where m.tenant_id = ops_pilot_approvals.tenant_id
         and m.user_id = (select auth.uid())
         and m.role in ('owner', 'admin', 'operator')
-    )
+    ))
   )
 );
 
