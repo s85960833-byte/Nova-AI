@@ -90,7 +90,9 @@ function buildEscalationBrief(incident, observations = [], attemptedActions = []
   const safeAttempt = (item) => ({
     action: typeof (item && item.action) === 'string' ? item.action.slice(0, 120) : 'unspecified',
     outcome: typeof (item && item.outcome) === 'string' ? item.outcome.slice(0, 300) : 'unknown',
-    executed: item && item.executed === true
+    // Caller-supplied execution claims are untrusted. This release has no action executor.
+    executed: false,
+    executionStatus: 'not_executed_by_this_release'
   });
   return {
     incident: {
