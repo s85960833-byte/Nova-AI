@@ -118,8 +118,8 @@ using (exists (
     and m.user_id = (select auth.uid())
 ));
 
-drop policy if exists ops_pilot_tenant_invitations_select on public.ops_pilot_tenant_invitations;
-create policy ops_pilot_tenant_invitations_select on public.ops_pilot_tenant_invitations
+drop policy if exists ops_pilot_invites_select on public.ops_pilot_tenant_invitations;
+create policy ops_pilot_invites_select on public.ops_pilot_tenant_invitations
 for select to authenticated
 using (
   exists (
