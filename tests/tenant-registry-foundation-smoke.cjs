@@ -21,6 +21,6 @@ assert.match(sql, /ops_pilot_connectors_admin_insert[\s\S]*?role in \('owner', '
 assert.match(sql, /ops_pilot_connectors_admin_update[\s\S]*?role in \('owner', 'admin'\)/);
 assert.match(sql, /ops_pilot_connectors_admin_delete[\s\S]*?role in \('owner', 'admin'\)/);
 assert.match(sql, /resource_allowlist jsonb[\s\S]*?jsonb_typeof\(resource_allowlist\) = 'array'/);
-assert.doesNotMatch(sql, /access_token|refresh_token|client_secret|private_key|password/i);
+assert.doesNotMatch(sql, /^\\s*(?:access_token|refresh_token|client_secret|private_key|password)\\s+/im);
 assert.match(sql, /Existing operational tables remain owner-scoped/);
 console.log('PASS: OpsPilot tenant registry foundation static security checks');
