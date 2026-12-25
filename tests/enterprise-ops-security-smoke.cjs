@@ -46,4 +46,4 @@ assert.equal(assessSecurityPosture({ controls: failing }, now, verifier).overall
 assert.equal(assessSecurityPosture({ controls }, now).overall, 'incomplete');
 assert.equal(assessSecurityPosture(null, now).overall, 'unknown');
 
-process.stdout.write('PASS enterprise incident guardrails and evidence-based security posture checks.\\n');
+process.stdout.write('PASS enterprise incident guardrails and evidence-based security posture checks.\n');
