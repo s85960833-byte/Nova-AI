@@ -4,7 +4,7 @@
 
 Ops Pilot Official is one platform with three separate specialist agents:
 
-1. **OpsPilot** — operations and email monitoring.
+1. **OpsPilot** — enterprise operations intelligence and incident coordination; no Gmail/Outlook connection is required.
 2. **Marketing Agent** — marketing and campaigns.
 3. **RevOps AI Studio** — sales and revenue operations.
 
@@ -67,16 +67,19 @@ Before adding runtime code, each module must have an explicit contract for input
 - Shared registry and fail-closed approval policy live under `api/core/`.
 - Authenticated specialist run and owner-scoped run-history endpoints are implemented.
 - Approval request/decision and audit-history endpoints are implemented. They record approvals but do not execute external actions.
-- Seven ordered Supabase migrations define owner-scoped approval/audit records, specialist run history, narrow approval updates, database-generated audit events, private trigger hardening, encrypted payload columns, and storage bounds. They are applied to the dedicated development project only.
+- Sixteen ordered Supabase migrations define approval/audit records, specialist run history, narrow approval updates, database-generated audit events, private trigger hardening, encrypted payload columns, quota limits, tenant registry and membership, secret-free connector metadata, and tenant-aware RLS for approvals, audit events, and specialist run history. They are applied to the dedicated development project only.
 - `ops-pilot.html` provides the combined three-specialist workspace and shared controls.
 - CI now includes specialist runtime tests and workspace source checks.
 - Specialist run inputs and outputs are encrypted at rest with AES-256-GCM; the key is server-only and the API fails closed when it is absent or malformed.
 - The audit trigger is isolated in a non-exposed `private` schema, and audit rows cascade with approval/account deletion.
 - CI includes encryption round-trip/tamper tests and source assertions for the new migrations.
+- Tenant create/list API and strict tenant-scope parsing are implemented. Tenant-scoped approvals, audit history, and specialist runs use explicit tenant filters; legacy records default to personal owner-only scope.
+- Specialist execution checks membership role before consuming quota or calling the model; viewers cannot start runs.
+- Tenant creator bootstrap stays SECURITY INVOKER: the creator can read the just-created tenant row long enough to create the initial owner membership.
 
 ## Not yet verified / not implemented
 
-- Live Supabase migration application and structural security verification are complete on the dedicated development project. Full Auth lifecycle tests and application-level tenant-isolation E2E tests remain outstanding.
+- Live Supabase migration application and structural security verification are complete on the dedicated development project. Full Auth lifecycle tests and application-level tenant-isolation E2E tests remain outstanding. Authenticated multi-account runtime verification has not yet been completed.
 - Configure and securely back up `OPS_PILOT_DATA_ENCRYPTION_KEY` in the deployment environment; verify encryption/decryption against the actual database.
 - Live OpenAI provider run and cost/usage limits.
 - Real Gmail/Outlook, ads-platform, or CRM connectors. The current specialists work only on user-supplied context.
@@ -97,10 +100,10 @@ The branch is still draft-only. Do not merge or deploy until all release gates a
 ## Dedicated development database verification
 
 - Project `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai (`ap-south-1`); created on the zero-cost project quote.
-- All seven Ops Pilot migrations are recorded as applied.
-- The three `ops_pilot_*` public tables all have RLS enabled and owner-scoped policies.
+- All sixteen OpsPilot migrations are recorded as applied.
+- Tenant and operational tables have RLS and FORCE RLS enabled. Legacy rows remain owner-only; non-null tenant rows use membership-based policies. Connector records contain metadata only, not secrets.
 - `anon` has no table privileges. Authenticated users can update only the approval decision columns; owner and payload-hash columns are not updateable. Audit rows cannot be inserted, updated, deleted, or truncated by authenticated users.
 - The audit trigger is in the non-exposed `private` schema and cannot be executed directly by `anon` or `authenticated`.
 - Transactional SQL smoke test confirmed an approval creates an audit event and a second owner sees zero approval/audit rows; test rows were rolled back.
 - Supabase security and health advisors returned no findings. Performance advisor's unused-index notices are informational on a fresh database with no workload.
-- GitHub Actions push and pull-request workflows passed, including desktop/mobile browser tests. PR #6 remains Draft and targets `feature/nova-agent-engine`; no merge or production deployment occurred.
+- GitHub Actions push and pull-request workflows passed, including desktop/mobile browser tests. PR #10 remains Draft and targets `feature/ops-pilot-integrated`; no merge to `main` or production deployment occurred.
