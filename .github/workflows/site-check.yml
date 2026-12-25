@@ -71,6 +71,7 @@ jobs:
           test -s api/core/security-posture.js
           test -s tests/enterprise-ops-security-smoke.cjs
           test -s tests/postgres-security-regression.sql
+          test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
