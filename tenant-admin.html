@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#101827">
 <title>OpsPilot Enterprise — Company Access</title>
 <style>
@@ -60,7 +61,7 @@ footer{max-width:1080px;margin:auto;padding:0 18px 28px;color:var(--muted);font-
           <label for="inviteRole">Access role</label><select id="inviteRole"><option value="viewer">Viewer — read only</option><option value="operator">Operator — run permitted workflows</option><option value="admin">Admin — manage team</option></select>
           <button class="primary" type="submit" style="margin-top:14px">Create invitation</button>
         </form>
-        <div id="inviteTokenPane" class="hidden"><p class="small">One-time invitation token. Share it privately with the invited employee; it will not be shown again.</p><div id="inviteToken" class="token"></div></div>
+        <div id="inviteTokenPane" class="hidden"><p class="small">One-time invitation token. Share it privately with the invited employee; it will not be shown again.</p><div id="inviteToken" class="token"></div><button id="copyInvite" type="button" style="margin-top:10px">Copy invitation link</button></div>
       </div>
       <div class="panel">
         <h2>Team members</h2><div id="membersList" class="list"></div>
@@ -98,7 +99,7 @@ async function authCheck() {
 async function enterApp() {
   $('loginPane').classList.add('hidden');$('appPane').classList.remove('hidden');
   $('userLabel').textContent=state.user.email || 'Signed in';
-  const pending=new URLSearchParams(location.search).get('invite');
+  const pending=new URLSearchParams(location.hash.slice(1)).get('invite');
   if(pending){
     try {
       const result=await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'accept',token:pending})});
@@ -165,7 +166,8 @@ $('signupButton').addEventListener('click',async()=>{try{const data=await reques
 $('logoutButton').addEventListener('click',async()=>{try{await request('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});location.reload();}catch(error){showStatus('tenantStatus','Sign-out failed.',true);}});
 $('tenantSelect').addEventListener('change',async()=>{try{await chooseTenant($('tenantSelect').value);}catch(e){showStatus('tenantStatus',e.message,true);}});
 $('tenantForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenants',{method:'POST',body:JSON.stringify({name:$('tenantName').value})});$('tenantName').value='';state.tenant={id:data.tenant.id};await loadTenants();showStatus('tenantStatus','Company workspace created.');}catch(error){showStatus('tenantStatus','Could not create workspace: '+error.message,true);}});
-$('inviteForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'create',tenant_id:state.tenant.id,email:$('inviteEmail').value,role:$('inviteRole').value})});$('inviteToken').textContent=data.invitationToken;$('inviteTokenPane').classList.remove('hidden');$('inviteEmail').value='';await loadInvitations();await loadAudit();}catch(error){showStatus('tenantStatus','Invitation could not be created: '+error.message,true);}});
+$('copyInvite').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('inviteToken').textContent);showStatus('tenantStatus','Invitation link copied. Share it privately with the invited employee.');}catch(error){showStatus('tenantStatus','Select and copy the invitation link manually.',true);}});
+$('inviteForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'create',tenant_id:state.tenant.id,email:$('inviteEmail').value,role:$('inviteRole').value})});$('inviteToken').textContent=data.invitationUrl;$('inviteTokenPane').classList.remove('hidden');$('inviteEmail').value='';await loadInvitations();await loadAudit();}catch(error){showStatus('tenantStatus','Invitation could not be created: '+error.message,true);}});
 authCheck().catch(()=>showStatus('authStatus','Unable to load company access.',true));
 </script>
 </body>
