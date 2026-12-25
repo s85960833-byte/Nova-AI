@@ -39,6 +39,7 @@ jobs:
           test -s supabase/migrations/20261226001000_ops_pilot_incident_registry.sql
           test -s supabase/migrations/20261226002000_ops_pilot_incident_audit.sql
           test -s api/ops-incidents.js
+          test -s api/ops-incident-events.js
           test -s tenant-admin.html
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
