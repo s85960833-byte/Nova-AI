@@ -10,7 +10,7 @@ const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase', 'migrat
 assert.match(api, /getUserSession\\(req, res\\)/);
 assert.match(api, /isSameOrigin\\(req\\)/);
 assert.match(api, /ops_pilot_tenants\\?select=id,name,status,created_at/);
-assert.match(api, /rpc\\/ops_pilot_create_tenant/);
+assert.ok(api.includes('/rpc/ops_pilot_create_tenant'));
 assert.match(api, /p_name: body\\.name\\.trim\\(\\)/);
 assert.match(api, /tenant_creation_not_authorized/);
 assert.match(migration, /security invoker/i);
