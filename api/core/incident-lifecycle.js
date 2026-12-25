@@ -64,8 +64,8 @@ function transitionIncident(current, nextStatus, evidence = {}) {
   if (!TRANSITIONS[current.status].has(nextStatus)) return { error: 'invalid_state_transition' };
   const value = evidence && typeof evidence === 'object' && !Array.isArray(evidence) ? evidence : {};
   if (nextStatus === 'resolved') {
-    if (value.independentVerification !== true || !isIsoDate(value.verifiedAt)) {
-      return { error: 'independent_verification_required' };
+    if (value.evidenceReviewed !== true || !isIsoDate(value.verifiedAt) || typeof value.evidenceRef !== 'string' || !value.evidenceRef.trim()) {
+      return { error: 'reviewed_resolution_evidence_required' };
     }
     if ((current.severity === 'P0' || current.severity === 'P1') && value.humanConfirmed !== true) {
       return { error: 'human_confirmation_required' };
