@@ -156,4 +156,12 @@ Every answer includes:
 - Production pilot is blocked until customer consent, security review, monitoring, backup/recovery, and named human escalation contacts are verified.
 
 ## Current implementation boundary
-This change adds the architecture and acceptance specification only. Existing OpsPilot specialist runs, draft PR checks, and development database checks do not implement or prove these enterprise connectors, gateway, incident response, or safe remediation capabilities. Do not market this specification as a working enterprise product.
+
+The enterprise feature branch now includes a first source-level increment:
+- OpsPilot's specialist contract and runtime focus on asset/service operations, incident triage, verified evidence, security posture, and technician escalation; no Gmail/Outlook permission is required.
+- Deterministic incident classification fails closed for P0/P1, unknown context, safety-critical assets, and OT/control assets.
+- A narrow read-only diagnostic allowlist exists, but no action executor or customer connector exists. All actions remain recommendation-only.
+- A security-posture evaluator checks eleven control families and refuses to mark stale, user-asserted, or non-trusted-connector evidence as verified.
+- A dedicated smoke test is included in GitHub Actions.
+
+Still not implemented: customer OAuth/identity-provider consent for enterprise connectors, connector registry, signed customer edge gateway, real asset/telemetry adapters, incident persistence and notifications, manager/technician assignment, security scan integration, and independent penetration testing. The current code cannot access customer networks or repair their systems. This branch is a development increment, not a production-ready enterprise product.
