@@ -44,7 +44,11 @@ assert.ok(migration.includes('ops_pilot_approvals_scope_select'));
 assert.ok(migration.includes('ops_pilot_audit_scope_select'));
 assert.ok(migration.includes('ops_pilot_specialist_runs_scope_select'));
 
-const bootstrap = read('supabase/migrations/20261225231000_ops_pilot_tenant_bootstrap_rls_fix.sql');\nassert.ok(bootstrap.includes('created_by = (select auth.uid())'));\nassert.ok(bootstrap.includes('ops_pilot_tenant_memberships'));\n\nconst contract = JSON.parse(read('agents/opspilot/contract.json'));
+const bootstrap = read('supabase/migrations/20261225231000_ops_pilot_tenant_bootstrap_rls_fix.sql');
+assert.ok(bootstrap.includes('created_by = (select auth.uid())'));
+assert.ok(bootstrap.includes('ops_pilot_tenant_memberships'));
+
+const contract = JSON.parse(read('agents/opspilot/contract.json'));
 assert.equal(contract.enterpriseTenantIsolation, 'tenant_membership_rls_v1');
 assert.equal(contract.dataScope, 'tenant_membership_with_owner_scoped_legacy_records');
 
