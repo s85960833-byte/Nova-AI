@@ -20,13 +20,20 @@ module.exports = async function tenants(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const response = await fetch(config.url + '/rest/v1/ops_pilot_tenants?select=id,name,status,created_at&order=created_at.desc&limit=100', {
-        headers,
-        signal: AbortSignal.timeout(10000)
+      const [tenantResponse, membershipResponse] = await Promise.all([
+        fetch(config.url + '/rest/v1/ops_pilot_tenants?select=id,name,status,created_at&order=created_at.desc&limit=100', {
+          headers, signal: AbortSignal.timeout(10000)
+        }),
+        fetch(config.url + '/rest/v1/ops_pilot_tenant_memberships?select=tenant_id,role&user_id=eq.' + encodeURIComponent(state.user.id), {
+          headers, signal: AbortSignal.timeout(10000)
+        })
+      ]);
+      if (!tenantResponse.ok || !membershipResponse.ok) return sendJson(res, 502, { error: 'tenant_list_unavailable' });
+      const [tenants, memberships] = await Promise.all([tenantResponse.json(), membershipResponse.json()]);
+      const roleByTenant = new Map(memberships.map((membership) => [membership.tenant_id, membership.role]));
+      return sendJson(res, 200, {
+        tenants: tenants.map((tenant) => Object.assign({}, tenant, { role: roleByTenant.get(tenant.id) || 'member' }))
       });
-      if (!response.ok) return sendJson(res, 502, { error: 'tenant_list_unavailable' });
-      const rows = await response.json();
-      return sendJson(res, 200, { tenants: rows });
     }
 
     const body = await readJson(req);
