@@ -75,11 +75,14 @@ Before adding runtime code, each module must have an explicit contract for input
 - CI includes encryption round-trip/tamper tests and source assertions for the new migrations.
 - Tenant create/list API and strict tenant-scope parsing are implemented. Tenant-scoped approvals, audit history, and specialist runs use explicit tenant filters; legacy records default to personal owner-only scope.
 - Specialist execution checks membership role before consuming quota or calling the model; viewers cannot start runs.
+- Owner/admin invitation, acceptance, revocation, role-change, and member-removal RPCs now use SECURITY INVOKER and RLS. Private-schema helpers expose only the caller's own tenant role and verified-email boolean.
+- Invitations use 256-bit random tokens; only SHA-256 hashes are stored. Acceptance requires a verified email match, and invitation/member changes create database-triggered audit events.
+- `tenant-admin.html` is a mobile-first company access console. It supports workspace creation, private invite-link sharing, team roles, revocation, and audit viewing. Email delivery is not yet integrated; admins share the one-time link manually.
 - Tenant creator bootstrap stays SECURITY INVOKER: the creator can read the just-created tenant row long enough to create the initial owner membership.
 
 ## Not yet verified / not implemented
 
-- Live Supabase migration application and structural security verification are complete on the dedicated development project. Full Auth lifecycle tests and application-level tenant-isolation E2E tests remain outstanding. Authenticated multi-account runtime verification has not yet been completed.
+- Live Supabase migration application and structural security verification are complete on the dedicated development project. Full Auth lifecycle tests and application-level tenant-isolation E2E tests remain outstanding. Authenticated multi-account runtime verification has not yet been completed; invitation flow has source/CI and database-policy verification but has not yet been exercised with real separate employee accounts.
 - Configure and securely back up `OPS_PILOT_DATA_ENCRYPTION_KEY` in the deployment environment; verify encryption/decryption against the actual database.
 - Live OpenAI provider run and cost/usage limits.
 - Real Gmail/Outlook, ads-platform, or CRM connectors. The current specialists work only on user-supplied context.
