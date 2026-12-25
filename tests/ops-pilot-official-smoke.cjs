@@ -24,6 +24,8 @@ assert.equal(requiresApproval(getAgentContract('opspilot'), 'send_email'), true)
 assert.equal(requiresApproval(getAgentContract('marketing'), 'publish_campaign'), true);
 assert.equal(requiresApproval(getAgentContract('revops'), 'update_crm_record'), true);
 assert.equal(requiresApproval(null, 'anything'), true);
+assert.equal(requiresApproval(getAgentContract('opspilot'), 'read_health_snapshot'), false);
+assert.equal(requiresApproval(getAgentContract('opspilot'), 'unknown_future_action'), true);
 assert.equal(canExecuteExternalAction(getAgentContract('opspilot'), 'send_email', {
   status: 'approved', action: 'send_email', owner_id: 'owner-1',
   expires_at: new Date(Date.now() + 60000).toISOString()
