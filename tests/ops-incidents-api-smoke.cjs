@@ -41,6 +41,7 @@ assert.equal(transitionIncident(p0, 'resolved', {
 for (const expected of [
   "getTenantScope(req, body || undefined)",
   "connector_source_not_verified",
+  "tenant_not_active_or_not_authorized",
   "source: 'customer_operator'",
   "ops_pilot_tenant_memberships",
   "tenant_operator_role_required",
@@ -65,4 +66,4 @@ assert.ok(auditApi.includes('getTenantScope(req)'));
 assert.ok(auditApi.includes('tenant_id_required'));
 assert.ok(!/delete from public\.ops_pilot_incidents/i.test(migration));
 assert.ok(!/machine_control_enabled\s*=\s*true/i.test(api + migration));
-process.stdout.write('PASS tenant-scoped incident API, consent, idempotency, and RLS source checks.\\n');
+process.stdout.write('PASS tenant-scoped incident API, consent, idempotency, and RLS source checks.\n');
