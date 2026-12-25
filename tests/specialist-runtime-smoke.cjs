@@ -31,8 +31,8 @@ assert.equal(opsPrompt[1].content.includes('\\n'), false);
 const ops = getAgentContract('opspilot');
 assert.equal(ops.emailConnectorRequired, false);
 assert.equal(ops.machineControlEnabled, false);
-assert.equal(ops.dataScope, 'authenticated_owner_only');
-assert.equal(ops.enterpriseTenantIsolation, 'not_implemented');
+assert.equal(ops.dataScope, 'tenant_membership_with_owner_scoped_legacy_records');
+assert.equal(ops.enterpriseTenantIsolation, 'tenant_membership_rls_v1');
 assert.equal(buildSpecialistMessages('unknown', 'hello', {}), null);
 assert.equal(buildSpecialistMessages('opspilot', '', {}), null);
 
