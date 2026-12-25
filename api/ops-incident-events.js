@@ -3,6 +3,7 @@
 const { methodNotAllowed, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
 const { getTenantScope } = require('./lib/tenant-scope');
+const { checkTenantAccess } = require('./lib/tenant-access');
 
 module.exports = async function opsIncidentEvents(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
@@ -13,14 +14,8 @@ module.exports = async function opsIncidentEvents(req, res) {
   try {
     const scope = getTenantScope(req);
     if (!scope.id) return sendJson(res, 400, { error: 'tenant_id_required' });
-    const tenantState = await fetch(config.url + '/rest/v1/ops_pilot_tenants?select=id,status&id=eq.' +
-      encodeURIComponent(scope.id) + '&status=eq.active&limit=1', {
-      headers: { apikey: config.key, Authorization: 'Bearer ' + state.session.access_token },
-      signal: AbortSignal.timeout(10000)
-    });
-    if (!tenantState.ok) return sendJson(res, 502, { error: 'tenant_status_unavailable' });
-    const activeTenants = await tenantState.json();
-    if (!Array.isArray(activeTenants) || !activeTenants.length) return sendJson(res, 403, { error: 'tenant_not_active_or_not_authorized' });
+    const access = await checkTenantAccess(config, state.session.access_token, state.user.id, scope.id);
+    if (!access.ok) return sendJson(res, access.status, { error: access.error });
 
     const response = await fetch(config.url + '/rest/v1/ops_pilot_incident_events?select=id,tenant_id,incident_id,actor_id,event_type,metadata,created_at&' +
       scope.filter + '&order=created_at.desc&limit=100', {
