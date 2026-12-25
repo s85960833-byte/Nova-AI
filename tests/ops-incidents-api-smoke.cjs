@@ -30,7 +30,7 @@ assert.equal(normalizeIncident({ ...base, peopleAtRisk: true }).value.severity, 
 const p0 = normalizeIncident({ ...base, safetyCriticalAsset: true }).value;
 assert.equal(p0.status, 'awaiting_human');
 assert.equal(transitionIncident(p0, 'resolved', {
-  independentVerification: true,
+  evidenceReviewed: true,
   verifiedAt: '2026-12-25T15:10:00.000Z'
 }).error, 'human_confirmation_required');
 
