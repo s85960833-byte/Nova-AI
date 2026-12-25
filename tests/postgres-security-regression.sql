@@ -140,10 +140,20 @@ begin
     failures := array_append(failures, 'Quota counters are not saturated or private to the server');
   end if;
 
+  -- 12. Tenant-scoped operational policies must also require an active tenant.
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public'
+    and tablename in ('ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot_specialist_runs')
+    and cmd in ('SELECT', 'INSERT', 'UPDATE')
+    and (coalesce(qual, '') || coalesce(with_check, '')) like '%active%';
+  if v_count <> 6 then
+    failures := array_append(failures, 'Tenant-scoped operational RLS policies do not all require active tenant status');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 11 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 12 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
