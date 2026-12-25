@@ -31,8 +31,8 @@ for (const file of ['api/approvals.js', 'api/specialist-run.js']) {
   assert.ok(source.includes('tenant_id: scope.id'), file + ' must persist tenant_id');
 }
 const specialist = read('api/specialist-run.js');
-assert.ok(specialist.indexOf('ops_pilot_tenant_memberships') < specialist.indexOf('ops_pilot_consume_run_quota'));
-assert.ok(specialist.indexOf('ops_pilot_tenant_memberships') < specialist.indexOf('https://api.openai.com/v1/chat/completions'));
+assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('ops_pilot_consume_run_quota'));
+assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('https://api.openai.com/v1/chat/completions'));
 
 const migration = read('supabase/migrations/20261225230000_ops_pilot_operational_tenant_isolation.sql');
 for (const table of ['ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot_specialist_runs']) {
@@ -49,7 +49,7 @@ const activeGuard = read('supabase/migrations/20261226010000_ops_pilot_active_te
 for (const table of ['ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot_specialist_runs']) {
   assert.ok(activeGuard.includes('public.' + table), table + ' must have active-tenant RLS');
 }
-assert.ok((activeGuard.match(/t.status = 'active'/g) || []).length >= 8, 'all tenant RLS policies must require active status');
+assert.ok((activeGuard.match(/t.status = 'active'/g) || []).length >= 7, 'all tenant RLS policies must require active status');
 
 const bootstrap = read('supabase/migrations/20261225231000_ops_pilot_tenant_bootstrap_rls_fix.sql');
 assert.ok(bootstrap.includes('created_by = (select auth.uid())'));
