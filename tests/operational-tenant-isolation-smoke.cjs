@@ -67,6 +67,11 @@ assert.ok((extendedGuard.match(/t.status = 'active'/g) || []).length >= 12,
 assert.ok(extendedGuard.includes('drop policy if exists ops_pilot_invites_select'),
   'replace the existing permissive invitation SELECT policy');
 
+const privateUsage = read('supabase/migrations/20261226012000_ops_pilot_private_schema_usage_restore.sql');
+assert.ok(privateUsage.includes('grant usage on schema private to authenticated'));
+assert.ok(privateUsage.includes('revoke all on function private.ops_pilot_record_approval_audit() from public, anon, authenticated'));
+assert.ok(privateUsage.includes('revoke all on function private.ops_pilot_record_incident_event() from public, anon, authenticated'));
+
 const bootstrap = read('supabase/migrations/20261225231000_ops_pilot_tenant_bootstrap_rls_fix.sql');
 assert.ok(bootstrap.includes('created_by = (select auth.uid())'));
 assert.ok(bootstrap.includes('ops_pilot_tenant_memberships'));
