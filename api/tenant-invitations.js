@@ -78,9 +78,12 @@ module.exports = async function tenantInvitations(req, res) {
       });
       if (!response.ok) return sendJson(res, response.status === 401 || response.status === 403 ? 403 : 409, { error: 'invitation_create_not_permitted_or_conflict' });
       const invitationId = await response.json();
+      const invitationOrigin = new URL(req.headers.origin).origin;
+      const invitationUrl = invitationOrigin + '/tenant-admin.html#invite=' + token;
       return sendJson(res, 201, {
         invitation: { id: invitationId, email: body.email.trim().toLowerCase(), role: body.role, expires_at: expiresAt },
         invitationToken: token,
+        invitationUrl,
         delivery: 'manual_share_required',
         note: 'Share this token only with the invited person. It is shown once and is not stored in plaintext.'
       });
