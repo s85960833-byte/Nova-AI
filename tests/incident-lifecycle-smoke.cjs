@@ -6,7 +6,7 @@ const { getAgentContract } = require('../api/core/agent-contracts');
 
 const contract = getAgentContract('opspilot');
 assert.ok(contract.capabilities.includes('incident_lifecycle_tracking'));
-assert.ok(contract.capabilities.includes('evidence_based_resolution_verification'));
+assert.ok(contract.capabilities.includes('human_reviewed_resolution_evidence'));
 assert.equal(contract.machineControlEnabled, false);
 assert.equal(contract.externalActionsEnabled, false);
 
@@ -44,12 +44,12 @@ assert.equal(resolved.value.status, 'resolved');
 assert.equal(transitionIncident(resolved.value, 'closed').value.status, 'closed');
 
 assert.equal(transitionIncident(safety.value, 'resolved', {
-  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'technician-review-1'
 }).error, 'human_confirmation_required');
 
 const p0 = transitionIncident(safety.value, 'escalated').value;
 assert.equal(transitionIncident(p0, 'resolved', {
-  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+  evidenceReviewed: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'technician-review-1'
 }).error, 'human_confirmation_required');
 assert.equal(transitionIncident(p0, 'resolved', {
   evidenceReviewed: true, humanConfirmed: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'technician-review-2'
