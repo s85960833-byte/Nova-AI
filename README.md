@@ -136,7 +136,7 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 - This is a development database only. It is not connected to production or a customer deployment.
 
 
-Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
+Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per fixed 60-second window and 100 per fixed 24-hour window). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
 
 ## Legacy Gmail OAuth code (not part of Enterprise OpsPilot)\n\nThe repository retains Gmail OAuth preview routes and a migration for an earlier product direction. They are not used by the Enterprise OpsPilot contract, workspace, or runtime. Do not configure or request Gmail/Outlook permissions for Enterprise OpsPilot. The legacy integration has not been represented as a live or production-verified connection.\n\n\n## Enterprise OpsPilot — current development scope
 
