@@ -98,6 +98,7 @@ jobs:
           test -s api/lib/tenant-access.js
           test -s supabase/migrations/20261226010000_ops_pilot_active_tenant_rls_guard.sql
           test -s supabase/migrations/20261226011000_ops_pilot_active_tenant_rls_extended.sql
+          test -s supabase/migrations/20261226012000_ops_pilot_private_schema_usage_restore.sql
           test -s tests/tenant-active-access-smoke.cjs
           test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
