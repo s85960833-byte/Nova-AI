@@ -43,7 +43,7 @@
 <label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6"><input id="incident-evidence-reviewed" type="checkbox"> I reviewed the referenced resolution evidence and confirm it is accurate.</label>
 <label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6;margin-top:8px"><input id="incident-human-confirmed" type="checkbox"> Qualified human responder confirms the P0/P1 incident resolution.</label>
 <div id="incident-status" class="status" role="status" aria-live="polite"></div>
-<div id="incident-list" class="history"><p style="color:var(--muted)">Choose a company workspace to load incidents.</p></div>
+<div id="incident-list" class="history"><p style="color:var(--muted)">Choose a company workspace to load incidents.</p></div><h3 style="font:20px Georgia;margin-top:22px">Incident audit trail</h3><div id="incident-events" class="history"><p style="color:var(--muted)">No events loaded.</p></div>
 </div></section>
 </section>
 <p class="footer">Ops Pilot Official is in feature-preview stage. Specialist runs require a configured Supabase project and server-side model credentials. Approval records document decisions only and do not trigger external actions.</p>
@@ -76,7 +76,19 @@ async function loadIncidents(){
  if(!tenant){root.textContent='Choose a company workspace to load incidents.';return;}
  message('incident-status','Loading incidents…');
  try{
-  const d=await api('/api/ops-incidents?tenant_id='+encodeURIComponent(tenant));
+  const [d,audit]=await Promise.all([
+   api('/api/ops-incidents?tenant_id='+encodeURIComponent(tenant)),
+   api('/api/ops-incident-events?tenant_id='+encodeURIComponent(tenant))
+  ]);
+  const eventRoot=$('incident-events');eventRoot.replaceChildren();
+  const events=audit.events||[];
+  if(!events.length){eventRoot.textContent='No incident audit events yet.';}
+  events.slice(0,15).forEach(event=>{
+   const el=document.createElement('div');el.className='history-item';
+   const title=document.createElement('b');title.textContent=event.event_type==='incident.created'?'Incident created':'Incident status changed';
+   const detail=document.createElement('small');detail.textContent=String(event.metadata&&event.metadata.from||'')+(event.metadata&&event.metadata.to?' → '+event.metadata.to:'')+' · '+new Date(event.created_at).toLocaleString();
+   el.append(title,detail);eventRoot.append(el);
+  });
   const rows=d.incidents||[];
   if(!rows.length){root.textContent='No incidents recorded for this workspace.';message('incident-status','');return;}
   rows.forEach(item=>{
