@@ -96,7 +96,7 @@ module.exports = async function opsIncidents(req, res) {
     const current = rows[0];
     if (!current) return sendJson(res, 404, { error: 'incident_not_found' });
     const transition = transitionIncident(current, body.status, {
-      independentVerification: body.independentVerification === true,
+      evidenceReviewed: body.evidenceReviewed === true,
       humanConfirmed: body.humanConfirmed === true,
       verifiedAt: body.verifiedAt,
       evidenceRef: body.evidenceRef
