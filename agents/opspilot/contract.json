@@ -52,6 +52,7 @@
   "externalActionsEnabled": false,
   "machineControlEnabled": false,
   "emailConnectorRequired": false,
-  "dataScope": "authenticated_tenant_only",
+  "dataScope": "authenticated_owner_only",
+  "enterpriseTenantIsolation": "not_implemented",
   "failureBehavior": "fail_closed_stop_and_escalate"
 }
