@@ -116,6 +116,6 @@ The branch is still draft-only. Do not merge or deploy until all release gates a
 
 - Added a tenant-scoped incident registry migration at `20261226001000_ops_pilot_incident_registry.sql`. It applies FORCE RLS, member read access, operator/admin/owner write access, and a tenant-scoped idempotency key.
 - Added `api/ops-incidents.js` for authenticated tenant-scoped listing, creation, and optimistic status transitions. Creation requires explicit customer consent; membership and operator role are checked server-side.
-- Added `api/core/incident-lifecycle.js` for validated incident states, safety escalation, and independent resolution evidence. P0/P1 incidents require human confirmation; machine and external actions remain disabled.
+- Added `api/core/incident-lifecycle.js` for validated incident states, safety escalation, and customer-attested resolution evidence. P0/P1 incidents require human confirmation; machine and external actions remain disabled.
 - Added smoke coverage in `tests/ops-incidents-api-smoke.cjs` and included it in the website CI workflow.
 - The migration is committed but has not been applied to any database in this work. Runtime, authenticated multi-user, and end-to-end checks remain required before claiming completion.
