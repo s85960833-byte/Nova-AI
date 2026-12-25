@@ -24,7 +24,7 @@ async function run() {
   assert.equal(calls.length, 2);
   assert.ok(calls[1].includes('user_id=eq.' + userId), 'membership lookup must be bound to the authenticated user');
 
-  tenantRows = [{ id: tenantId, status: 'suspended' }];
+  tenantRows = []; // status=eq.active query returns no rows for a suspended tenant
   result = await checkTenantAccess(config, 'token', userId, tenantId);
   assert.equal(result.ok, false);
   assert.equal(result.status, 403);
