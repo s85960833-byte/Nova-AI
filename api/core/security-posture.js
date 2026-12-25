@@ -15,7 +15,7 @@ const CONTROL_IDS = Object.freeze([
 ]);
 const MAX_EVIDENCE_AGE_MS = 24 * 60 * 60 * 1000;
 
-function assessSecurityPosture(snapshot, now = Date.now()) {
+function assessSecurityPosture(snapshot, now = Date.now(), verifyEvidence) {
   if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot) || !Number.isFinite(now)) {
     return { overall: 'unknown', score: null, findings: CONTROL_IDS.map((control) => ({ control, status: 'unknown', reason: 'invalid_snapshot' })) };
   }
@@ -23,7 +23,7 @@ function assessSecurityPosture(snapshot, now = Date.now()) {
   const findings = CONTROL_IDS.map((control) => {
     const item = controls[control];
     if (!item || typeof item !== 'object' || Array.isArray(item)) return { control, status: 'unknown', reason: 'no_evidence' };
-    if (item.verified !== true || item.sourceType !== 'trusted_connector') return { control, status: 'unknown', reason: 'evidence_not_verified_by_trusted_connector' };
+    if (typeof verifyEvidence !== 'function' || verifyEvidence(item, control) !== true) return { control, status: 'unknown', reason: 'evidence_not_verified_by_trusted_connector' };
     const checkedAt = Date.parse(item.checkedAt || '');
     if (!Number.isFinite(checkedAt) || checkedAt > now || now - checkedAt > MAX_EVIDENCE_AGE_MS) {
       return { control, status: 'unknown', reason: 'evidence_missing_or_stale' };
