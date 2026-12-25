@@ -59,7 +59,8 @@ module.exports = async function opsIncidents(req, res) {
     if (!['owner', 'admin', 'operator'].includes(role)) return sendJson(res, 403, { error: 'tenant_operator_role_required' });
 
     if (req.method === 'POST') {
-      const normalized = normalizeIncident(Object.assign({}, body, {
+      if (body.source !== undefined && body.source !== 'customer_operator') return sendJson(res, 400, { error: 'connector_source_not_verified' });
+      const normalized = normalizeIncident(Object.assign({}, body, { source: 'customer_operator',
         tenantId: scope.id,
         customerConsent: body.customerConsent === true,
         scopeVerified: true
