@@ -1,0 +1,61 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const { normalizeIncident, transitionIncident, buildEscalationBrief } = require('../api/core/incident-lifecycle');
+
+const base = {
+  tenantId: 'tenant-1', assetId: 'asset-7', title: 'Conveyor vibration alert',
+  summary: 'Vibration exceeded the configured read-only alert threshold.',
+  idempotencyKey: 'evt-0001', source: 'authorized_connector',
+  occurredAt: '2026-12-25T15:00:00.000Z',
+  severity: 'P2', customerConsent: true, scopeVerified: true
+};
+
+const created = normalizeIncident(base);
+assert.ok(created.value);
+assert.equal(created.value.status, 'detected');
+assert.equal(created.value.automation, 'read_only_diagnostics');
+assert.equal(normalizeIncident({ ...base, customerConsent: false }).error, 'customer_consent_and_scope_required');
+assert.equal(normalizeIncident({ ...base, source: 'unknown' }).error, 'invalid_source');
+assert.equal(normalizeIncident({ ...base, severity: 'P9' }).error, 'invalid_severity');
+
+const safety = normalizeIncident({ ...base, peopleAtRisk: true });
+assert.equal(safety.value.severity, 'P0');
+assert.equal(safety.value.status, 'awaiting_human');
+assert.equal(safety.value.automation, 'stop_and_escalate');
+assert.equal(safety.value.humanAcknowledgementRequired, true);
+
+assert.equal(transitionIncident(created.value, 'resolved').error, 'invalid_state_transition');
+const triaged = transitionIncident(created.value, 'triaged').value;
+const diagnosing = transitionIncident(triaged, 'diagnosing').value;
+const monitoring = transitionIncident(diagnosing, 'monitoring').value;
+assert.equal(transitionIncident(monitoring, 'resolved').error, 'independent_verification_required');
+const resolved = transitionIncident(monitoring, 'resolved', {
+  independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z', evidenceRef: 'telemetry-snapshot-9'
+});
+assert.equal(resolved.value.status, 'resolved');
+assert.equal(transitionIncident(resolved.value, 'closed').value.status, 'closed');
+
+assert.equal(transitionIncident(safety.value, 'resolved', {
+  independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+}).error, 'invalid_state_transition');
+
+const p0 = transitionIncident(safety.value, 'escalated').value;
+assert.equal(transitionIncident(p0, 'resolved', {
+  independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+}).error, 'human_confirmation_required');
+assert.equal(transitionIncident(p0, 'resolved', {
+  independentVerification: true, humanConfirmed: true, verifiedAt: '2026-12-25T15:05:00.000Z'
+}).value.status, 'resolved');
+
+const brief = buildEscalationBrief(safety.value, [
+  { at: '2026-12-25T15:00:00.000Z', source: 'authorized_connector', finding: 'Safety signal observed' }
+], [
+  { action: 'read_health_snapshot', outcome: 'No safe resolution confirmed', executed: true, secret: 'must-not-leak' }
+]);
+assert.equal(brief.automationStopped, true);
+assert.equal(brief.secretsIncluded, false);
+assert.equal(JSON.stringify(brief).includes('must-not-leak'), false);
+assert.equal(brief.attemptedActions[0].executed, true);
+
+process.stdout.write('PASS incident lifecycle, consent, escalation, and resolution guardrails.\n');
