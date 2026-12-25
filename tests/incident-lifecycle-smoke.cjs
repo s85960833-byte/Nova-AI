@@ -45,7 +45,7 @@ assert.equal(transitionIncident(resolved.value, 'closed').value.status, 'closed'
 
 assert.equal(transitionIncident(safety.value, 'resolved', {
   independentVerification: true, verifiedAt: '2026-12-25T15:05:00.000Z'
-}).error, 'invalid_state_transition');
+}).error, 'human_confirmation_required');
 
 const p0 = transitionIncident(safety.value, 'escalated').value;
 assert.equal(transitionIncident(p0, 'resolved', {
