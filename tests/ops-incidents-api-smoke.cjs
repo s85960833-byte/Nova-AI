@@ -31,7 +31,8 @@ const p0 = normalizeIncident({ ...base, safetyCriticalAsset: true }).value;
 assert.equal(p0.status, 'awaiting_human');
 assert.equal(transitionIncident(p0, 'resolved', {
   evidenceReviewed: true,
-  verifiedAt: '2026-12-25T15:10:00.000Z'
+  verifiedAt: '2026-12-25T15:10:00.000Z',
+  evidenceRef: 'technician-review-3'
 }).error, 'human_confirmation_required');
 
 for (const expected of [
