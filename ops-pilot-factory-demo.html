@@ -73,7 +73,7 @@ incidents.push(incident);events.push({asset:def.asset,title:def.title,detail:def
 if(def.severity==='P0'||def.severity==='P1'){escalations++;$('incident-status').textContent='Human escalation required. No machine action was attempted.';}else $('incident-status').textContent='Read-only diagnostic recommendations only. No remediation executed.';
 render();
 }
-function runScenario(){reset();const list=scenarios[$('scenario').value]||scenarios.mixed;list.forEach(addEvent);}
+function runScenario(){reset();$('incident-status').textContent='Scenario selected. Simulate the next event to advance the sample timeline.';}
 function ask(){const q=$('question').value.trim().toLowerCase();if(!q){$('answer').textContent='Enter a question first.';return;}
 const line4=assets.find(a=>a.line.toLowerCase().includes('line 4')||a.name.toLowerCase().includes('line 4'));
 const target=assets.find(a=>q.includes(a.id.toLowerCase())||q.includes(a.line.toLowerCase())||q.includes(a.name.toLowerCase()))||line4;
