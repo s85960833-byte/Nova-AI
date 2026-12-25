@@ -1,7 +1,7 @@
 {
   "id": "opspilot",
   "name": "OpsPilot Enterprise",
-  "version": 2,
+  "version": 3,
   "description": "Enterprise operations intelligence, incident triage, security posture review, and technician escalation. No email connector required.",
   "capabilities": [
     "asset_health_summarization",
@@ -11,7 +11,10 @@
     "security_posture_review",
     "technician_escalation_briefs",
     "work_order_drafts",
-    "operations_status_answers"
+    "operations_status_answers",
+    "incident_lifecycle_tracking",
+    "evidence_based_resolution_verification",
+    "human_escalation_briefs"
   ],
   "inputs": [
     "customer_authorized_asset_inventory",
