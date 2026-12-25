@@ -2,6 +2,7 @@
 
 const { methodNotAllowed, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
+const { getTenantScope } = require('./lib/tenant-scope');
 
 module.exports = async function auditEvents(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
@@ -11,13 +12,14 @@ module.exports = async function auditEvents(req, res) {
   if (!state.user) return sendJson(res, state.configured ? 401 : 503, { error: state.configured ? 'authentication_required' : 'service_not_configured' });
 
   try {
-    const response = await fetch(config.url + '/rest/v1/ops_pilot_audit_events?select=id,agent_id,event_type,approval_id,action,metadata,created_at&order=created_at.desc&limit=100', {
+    const scope = getTenantScope(req);
+    const response = await fetch(config.url + '/rest/v1/ops_pilot_audit_events?select=id,tenant_id,agent_id,event_type,approval_id,action,metadata,created_at&' + scope.filter + '&order=created_at.desc&limit=100', {
       headers: { apikey: config.key, Authorization: 'Bearer ' + state.session.access_token },
       signal: AbortSignal.timeout(10000)
     });
     if (!response.ok) return sendJson(res, 502, { error: 'audit_store_unavailable' });
     return sendJson(res, 200, { events: await response.json() });
-  } catch {
-    return sendJson(res, 502, { error: 'audit_store_unavailable' });
+  } catch (error) {
+    return sendJson(res, error.statusCode || 502, { error: error.statusCode === 400 ? 'invalid_tenant_id' : 'audit_store_unavailable' });
   }
 };
