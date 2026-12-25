@@ -41,6 +41,9 @@ security definer
 set search_path = ''
 as $$
 begin
+  if auth.uid() is null then
+    raise exception 'authenticated_actor_required';
+  end if;
   if tg_op = 'INSERT' then
     insert into public.ops_pilot_incident_events
       (tenant_id, incident_id, actor_id, event_type, metadata)
