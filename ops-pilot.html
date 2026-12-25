@@ -60,10 +60,85 @@ revops:{name:'RevOps AI Studio',kicker:'REVENUE OPERATIONS SPECIALIST',descripti
 let active='opspilot',authenticated=false;
 async function api(path,options){const r=await fetch(path,Object.assign({credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'}},options||{}));const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'request_failed');return d;}
 function message(id,text){$(id).textContent=text;}
-function selectAgent(id){if(!specialists[id])return;active=id;document.querySelectorAll('.agent').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.agent===id)));$('agent-title').textContent=specialists[id].name;$('agent-kicker').textContent=specialists[id].kicker;$('agent-description').textContent=specialists[id].description;$('output').classList.add('hidden');loadHistory();}
+function selectAgent(id){if(!specialists[id])return;active=id;$('incident-console').classList.toggle('hidden',id!=='opspilot');document.querySelectorAll('.agent').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.agent===id)));$('agent-title').textContent=specialists[id].name;$('agent-kicker').textContent=specialists[id].kicker;$('agent-description').textContent=specialists[id].description;$('output').classList.add('hidden');loadHistory();}
 async function loadHistory(){try{const d=await api('/api/specialist-runs');const root=$('history');root.replaceChildren();const rows=(d.runs||[]).filter(x=>x.agent_id===active);if(!rows.length){root.textContent='No runs yet.';return;}rows.slice(0,10).forEach(run=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=String(run.input||'').slice(0,100);const date=document.createElement('small');date.textContent=new Date(run.created_at).toLocaleString();const summary=document.createElement('small');summary.textContent=String(run.output||'').slice(0,180);el.append(title,date,summary);root.append(el);});}catch{message('run-status','Run history unavailable. Check database migration and account access.');}}
+async function loadIncidentTenants(){
+ const select=$('incident-tenant');select.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a company workspace';select.append(placeholder);
+ try{
+  const d=await api('/api/tenants');
+  (d.tenants||[]).forEach(t=>{const option=document.createElement('option');option.value=t.id;option.textContent=String(t.name||'Company')+' · '+String(t.role||'member');select.append(option);});
+  message('incident-status',(d.tenants||[]).length?'Select a company workspace to view its incidents.':'No company workspace is available. Create one in tenant administration first.');
+ }catch{message('incident-status','Company workspaces could not be loaded. Check account access and database setup.');}
+}
+async function loadIncidents(){
+ const tenant=$('incident-tenant').value;const root=$('incident-list');root.replaceChildren();
+ if(!tenant){root.textContent='Choose a company workspace to load incidents.';return;}
+ message('incident-status','Loading incidents…');
+ try{
+  const d=await api('/api/ops-incidents?tenant_id='+encodeURIComponent(tenant));
+  const rows=d.incidents||[];
+  if(!rows.length){root.textContent='No incidents recorded for this workspace.';message('incident-status','');return;}
+  rows.forEach(item=>{
+   const card=document.createElement('article');card.className='incident-card';
+   const title=document.createElement('strong');title.textContent='['+item.severity+'] '+item.title;
+   const meta=document.createElement('div');meta.className='incident-meta';meta.textContent=String(item.asset_id)+' · '+String(item.status)+' · '+new Date(item.occurred_at).toLocaleString();
+   const summary=document.createElement('p');summary.textContent=item.summary;summary.style.color='var(--muted)';summary.style.fontSize='12px';
+   card.append(title,meta,summary);
+   const next={detected:['triaged','escalated'],triaged:['diagnosing','awaiting_human','escalated'],diagnosing:['monitoring','awaiting_human','escalated'],monitoring:['awaiting_human','escalated','resolved'],awaiting_human:['diagnosing','escalated','resolved'],escalated:['diagnosing','resolved'],resolved:['closed'],closed:[]}[item.status]||[];
+   if(next.length){
+    const actions=document.createElement('div');actions.className='incident-actions';
+    next.forEach(status=>{
+     const button=document.createElement('button');button.type='button';button.className='btn';button.textContent='Move to '+status.replaceAll('_',' ');
+     button.addEventListener('click',()=>updateIncident(item,status,button));actions.append(button);
+    });card.append(actions);
+   }
+   root.append(card);
+  });
+  message('incident-status',rows.length+' incident(s) loaded. No machine or external action was performed.');
+ }catch{message('incident-status','Incident list unavailable. The incident database migration may not yet be applied.');}
+}
+async function updateIncident(item,status,button){
+ const tenant=$('incident-tenant').value;
+ const body={tenant_id:tenant,id:item.id,status};
+ if(status==='resolved'){
+  if(!$('incident-evidence-reviewed').checked||!$('incident-evidence').value.trim()){
+   message('incident-status','Add an evidence reference and confirm that you reviewed it before resolving.');return;
+  }
+  body.evidenceReviewed=true;body.verifiedAt=new Date().toISOString();body.evidenceRef=$('incident-evidence').value.trim();
+  if(['P0','P1'].includes(item.severity)){
+   if(!$('incident-human-confirmed').checked){message('incident-status','P0/P1 resolution also requires qualified human confirmation.');return;}
+   body.humanConfirmed=true;
+  }
+ }
+ button.disabled=true;
+ try{await api('/api/ops-incidents',{method:'PATCH',body:JSON.stringify(body)});message('incident-status','Incident status updated.');await loadIncidents();}
+ catch{message('incident-status','Status update blocked. Check your role, evidence, and current incident state.');}
+ finally{button.disabled=false;}
+}
+$('incident-form').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const tenant=$('incident-tenant').value;
+ if(!tenant){message('incident-status','Choose a company workspace first.');return;}
+ if(!$('incident-consent').checked){message('incident-status','Explicit customer authorization is required.');return;}
+ $('incident-create').disabled=true;message('incident-status','Creating incident…');
+ try{
+  await api('/api/ops-incidents',{method:'POST',body:JSON.stringify({
+   tenant_id:tenant,assetId:$('incident-asset').value.trim(),title:$('incident-title').value.trim(),
+   summary:$('incident-summary').value.trim(),source:$('incident-source').value,
+   occurredAt:new Date().toISOString(),severity:$('incident-severity').value,
+   idempotencyKey:crypto.randomUUID(),customerConsent:true
+  })});
+  $('incident-form').reset();message('incident-status','Incident recorded. Safety-critical incidents require human response.');
+  await loadIncidents();
+ }catch{message('incident-status','Incident could not be created. Confirm your workspace role and that the incident migration is applied.');}
+ finally{$('incident-create').disabled=false;}
+});
+$('incident-tenant').addEventListener('change',loadIncidents);
+$('incident-refresh').addEventListener('click',loadIncidents);
+
 async function loadControls(path){const root=$('controls-output');root.replaceChildren();message('control-status','Loading…');try{const d=await api(path);const rows=path.includes('approvals')?d.approvals:d.events;if(!rows||!rows.length){root.textContent='No records yet.';message('control-status','');return;}rows.slice(0,12).forEach(item=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=(item.agent_id||'')+' · '+(item.status||item.event_type||'record');const detail=document.createElement('small');detail.textContent=(item.action||'')+' · '+new Date(item.created_at).toLocaleString();el.append(title,detail);root.append(el);});message('control-status','Loaded '+rows.length+' record(s).');}catch{message('control-status','Control records unavailable. Apply the approved migration first.');}}
-async function enter(){const health=await api('/api/health');if(!health.readyForSpecialistRuns){$('notice').textContent='Setup required: configure the dedicated Supabase project, apply the reviewed migrations, and set server-side model credentials. No agent runs are enabled.';return;}try{const auth=await api('/api/auth');if(!auth.authenticated)throw new Error('not_signed_in');authenticated=true;$('notice').classList.add('hidden');$('auth').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');loadHistory();}catch{$('auth').classList.remove('hidden');}}
+async function enter(){const health=await api('/api/health');if(!health.readyForSpecialistRuns){$('notice').textContent='Setup required: configure the dedicated Supabase project, apply the reviewed migrations, and set server-side model credentials. No agent runs are enabled.';return;}try{const auth=await api('/api/auth');if(!auth.authenticated)throw new Error('not_signed_in');authenticated=true;$('notice').classList.add('hidden');$('auth').classList.add('hidden');$('workspace').classList.remove('hidden');$('logout').classList.remove('hidden');loadHistory();loadIncidentTenants();}catch{$('auth').classList.remove('hidden');}}
 $('auth-form').addEventListener('submit',async e=>{e.preventDefault();message('auth-status','Signing in…');try{await api('/api/auth',{method:'POST',body:JSON.stringify({action:'login',email:$('email').value,password:$('password').value})});await enter();}catch{message('auth-status','Sign-in failed. Check account details and setup.');}});
 $('signup').addEventListener('click',async()=>{message('auth-status','Creating account…');try{const d=await api('/api/auth',{method:'POST',body:JSON.stringify({action:'signup',email:$('email').value,password:$('password').value})});message('auth-status',d.authenticated?'Account created.':'Check your email for confirmation.');if(d.authenticated)await enter();}catch{message('auth-status','Account could not be created. Check details and Supabase email settings.');}});
 $('logout').addEventListener('click',async()=>{try{await api('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});}catch{}location.reload();});
