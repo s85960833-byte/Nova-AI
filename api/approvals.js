@@ -3,6 +3,7 @@
 const crypto = require('node:crypto');
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
+const { getTenantScope } = require('./lib/tenant-scope');
 const { getAgentContract } = require('./core/agent-contracts');
 const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
 
@@ -39,7 +40,8 @@ module.exports = async function approvals(req, res) {
 
   try {
     if (req.method === 'GET') {
-      const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?select=id,agent_id,action,payload_sha256,payload_ciphertext,status,expires_at,decided_at,created_at&order=created_at.desc&limit=50', {
+      const scope = getTenantScope(req);
+      const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?select=id,tenant_id,agent_id,action,payload_sha256,payload_ciphertext,status,expires_at,decided_at,created_at&' + scope.filter + '&order=created_at.desc&limit=50', {
         headers: headers(config, state.session.access_token),
         signal: AbortSignal.timeout(10000)
       });
@@ -49,6 +51,7 @@ module.exports = async function approvals(req, res) {
     }
 
     const body = await readJson(req);
+    const scope = getTenantScope(req, body);
     if (req.method === 'POST') {
       const contract = getAgentContract(body.agent_id);
       if (!contract || typeof body.action !== 'string' || !contract.requiresApprovalFor.includes(body.action)) {
@@ -60,10 +63,11 @@ module.exports = async function approvals(req, res) {
       const payloadHash = crypto.createHash('sha256').update(body.payload, 'utf8').digest('hex');
       const payloadCiphertext = encryptText(body.payload);
       const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString();
-      const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?select=id,agent_id,action,payload_sha256,payload_ciphertext,status,expires_at,created_at', {
+      const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?select=id,tenant_id,agent_id,action,payload_sha256,payload_ciphertext,status,expires_at,created_at', {
         method: 'POST',
         headers: headers(config, state.session.access_token, { Prefer: 'return=representation' }),
         body: JSON.stringify({
+          tenant_id: scope.id,
           agent_id: body.agent_id,
           action: body.action,
           payload_sha256: payloadHash,
@@ -72,7 +76,7 @@ module.exports = async function approvals(req, res) {
         }),
         signal: AbortSignal.timeout(10000)
       });
-      if (!response.ok) return sendJson(res, 502, { error: 'approval_create_failed' });
+      if (!response.ok) return sendJson(res, response.status === 401 || response.status === 403 ? 403 : 502, { error: response.status === 401 || response.status === 403 ? 'tenant_scope_not_authorized' : 'approval_create_failed' });
       const rows = await response.json();
       const approval = rows[0];
       if (!approval) return sendJson(res, 502, { error: 'approval_create_failed' });
@@ -82,7 +86,7 @@ module.exports = async function approvals(req, res) {
     if (typeof body.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.id)) return sendJson(res, 400, { error: 'invalid_approval_id' });
     if (!['approved', 'rejected', 'cancelled'].includes(body.decision)) return sendJson(res, 400, { error: 'invalid_approval_decision' });
 
-    const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?id=eq.' + encodeURIComponent(body.id) + '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=id,agent_id,action,status,expires_at,decided_at', {
+    const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?id=eq.' + encodeURIComponent(body.id) + '&' + scope.filter + '&status=eq.pending&expires_at=gt.' + encodeURIComponent(new Date().toISOString()) + '&select=id,tenant_id,agent_id,action,status,expires_at,decided_at', {
       method: 'PATCH',
       headers: headers(config, state.session.access_token, { Prefer: 'return=representation' }),
       body: JSON.stringify({ status: body.decision, decided_at: new Date().toISOString() }),
@@ -91,9 +95,9 @@ module.exports = async function approvals(req, res) {
     if (!response.ok) return sendJson(res, 502, { error: 'approval_decision_failed' });
     const rows = await response.json();
     const approval = rows[0];
-    if (!approval) return sendJson(res, 409, { error: 'approval_not_pending_or_expired' });
+    if (!approval) return sendJson(res, 409, { error: 'approval_not_pending_or_expired_or_out_of_scope' });
     return sendJson(res, 200, { approval, externalActionPerformed: false });
   } catch (error) {
-    return sendJson(res, error.statusCode || 502, { error: error.statusCode === 413 ? 'payload_too_large' : 'approval_request_failed' });
+    return sendJson(res, error.statusCode || 502, { error: error.statusCode === 400 ? 'invalid_tenant_id' : error.statusCode === 413 ? 'payload_too_large' : 'approval_request_failed' });
   }
 };
