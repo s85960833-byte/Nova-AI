@@ -90,12 +90,12 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
+as $role$
   select m.role
   from public.ops_pilot_tenant_memberships m
   where m.tenant_id = p_tenant_id and m.user_id = auth.uid()
   limit 1
-$;
+$role$;
 revoke all on function private.ops_pilot_current_tenant_role(uuid) from public, anon, authenticated;
 grant usage on schema private to authenticated;
 grant execute on function private.ops_pilot_current_tenant_role(uuid) to authenticated;
