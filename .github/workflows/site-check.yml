@@ -26,6 +26,8 @@ jobs:
           test -s vercel.json
           test -s studio.html
           test -s ops-pilot.html
+          test -s ops-pilot-factory-demo.html
+          test -s tests/ops-pilot-factory-demo-smoke.cjs
           test -s ops-pilot-demo.html
           test -s api/health.js
           test -s api/auth.js
@@ -186,6 +188,23 @@ jobs:
           for number, script in enumerate(ops_scripts, 1):
               Path(f"/tmp/nova-ops-pilot-{number}.js").write_text(script, encoding="utf-8")
 
+          factory_source = Path("ops-pilot-factory-demo.html").read_text(encoding="utf-8")
+          factory_parser = Validator()
+          factory_parser.feed(factory_source)
+          factory_parser.close()
+          if len(factory_parser.ids) != len(set(factory_parser.ids)):
+              failures.append("ops-pilot-factory-demo.html:duplicate_ids")
+          if 'name="robots" content="noindex,nofollow"' not in factory_source:
+              failures.append("ops-pilot-factory-demo.html:noindex")
+          if "SYNTHETIC DATA" not in factory_source or "Nothing was sent" not in factory_source:
+              failures.append("ops-pilot-factory-demo.html:simulation_disclosure")
+          factory_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", factory_source, re.I | re.S)
+          if not factory_scripts:
+              failures.append("ops-pilot-factory-demo.html:inline_script_present")
+          for number, script in enumerate(factory_scripts, 1):
+              Path(f"/tmp/nova-factory-demo-{number}.js").write_text(script, encoding="utf-8")
+          print(f"PASS structural parse: ops-pilot-factory-demo.html; {len(factory_parser.ids)} IDs; {len(factory_scripts)} inline script(s)")
+
           tenant_admin_source = Path("tenant-admin.html").read_text(encoding="utf-8")
           tenant_admin_parser = Validator()
           tenant_admin_parser.feed(tenant_admin_source)
@@ -314,6 +333,7 @@ jobs:
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
           node tests/operational-tenant-isolation-smoke.cjs
+          node tests/ops-pilot-factory-demo-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
