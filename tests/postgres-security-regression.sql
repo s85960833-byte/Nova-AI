@@ -51,17 +51,20 @@ begin
   select count(*) into v_count from pg_policies
   where schemaname = 'public' and tablename = 'ops_pilot_approvals'
     and roles @> array['authenticated']::name[]
-    and coalesce(qual, '') like '%auth.uid()%'
-    and coalesce(with_check, '') like '%auth.uid()%';
-  if v_count < 2 then failures := array_append(failures, 'Owner-scoped approval policies are missing or incomplete'); end if;
+    and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Approval owner-only SELECT policy is missing'); end if;
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public' and tablename = 'ops_pilot_approvals'
+    and roles @> array['authenticated']::name[]
+    and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Approval owner-only INSERT policy is missing'); end if;
 
   -- 6. Specialist run policies must enforce owner scope for SELECT and INSERT.
   select count(*) into v_count from pg_policies
   where schemaname = 'public' and tablename = 'ops_pilot_specialist_runs'
     and roles @> array['authenticated']::name[]
-    and coalesce(qual, '') like '%auth.uid()%'
-    and coalesce(with_check, '') like '%auth.uid()%';
-  if v_count < 1 then failures := array_append(failures, 'Specialist-run owner policy is missing or incomplete'); end if;
+    and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Specialist-run owner-only SELECT policy is missing'); end if;
   select count(*) into v_count from pg_policies
   where schemaname = 'public' and tablename = 'ops_pilot_specialist_runs'
     and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%';
@@ -100,7 +103,12 @@ begin
 
   -- 10. Quota RPC must be authenticated-only, SECURITY DEFINER, and fixed search_path.
   v_proc := to_regprocedure('public.ops_pilot_consume_run_quota()');
-  if v_proc is null
+  if not exists (
+       select 1 from pg_attribute a
+       where a.attrelid = 'public.ops_pilot_approvals'::regclass
+         and a.attname = 'payload_ciphertext' and not a.attisdropped
+     )
+     or v_proc is null
      or not (select prosecdef from pg_proc where oid = v_proc)
      or not has_function_privilege('authenticated', v_proc, 'EXECUTE')
      or has_function_privilege('anon', v_proc, 'EXECUTE')
@@ -109,7 +117,7 @@ begin
        select 1 from pg_proc p
        where p.oid = v_proc and p.proconfig @> array['search_path=""']
      ) then
-    failures := array_append(failures, 'Quota RPC missing or SECURITY DEFINER grants/search_path are unsafe');
+    failures := array_append(failures, 'Encrypted approval payload column or authenticated-only hardened quota RPC is missing/unsafe');
   end if;
 
   if cardinality(failures) > 0 then
