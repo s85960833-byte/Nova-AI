@@ -72,6 +72,14 @@ async function main() {
   assert.equal(spoofed.status,400);
   assert.equal(spoofed.body.error,'connector_source_not_verified');
 
+  const withoutConfirmation=await invoke('PATCH',{
+    tenant_id:tenantId,id:incidentId,status:'resolved',
+    evidenceReviewed:true,humanConfirmed:false,
+    verifiedAt:'2026-12-25T15:10:00.000Z',evidenceRef:'qa-technician-review'
+  });
+  assert.equal(withoutConfirmation.status,409);
+  assert.equal(withoutConfirmation.body.error,'human_confirmation_required');
+
   const resolved=await invoke('PATCH',{
     tenant_id:tenantId,id:incidentId,status:'resolved',
     evidenceReviewed:true,humanConfirmed:true,
@@ -84,14 +92,6 @@ async function main() {
   assert.equal(patchCall.body.human_confirmed_by,userId);
   assert.ok(patchCall.body.human_confirmation_at);
   assert.equal(patchCall.body.resolved_by,userId);
-
-  const withoutConfirmation=await invoke('PATCH',{
-    tenant_id:tenantId,id:incidentId,status:'resolved',
-    evidenceReviewed:true,humanConfirmed:false,
-    verifiedAt:'2026-12-25T15:10:00.000Z',evidenceRef:'qa-technician-review'
-  });
-  assert.equal(withoutConfirmation.status,409);
-  assert.equal(withoutConfirmation.body.error,'human_confirmation_required');
 
   process.stdout.write('PASS incident API runtime: authenticated tenant scope, P0 human confirmation persistence, and connector-source anti-spoofing.\\n');
 }
