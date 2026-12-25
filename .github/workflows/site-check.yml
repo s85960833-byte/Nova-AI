@@ -74,6 +74,7 @@ jobs:
           test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
           test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
           test -s tests/tenant-registry-foundation-smoke.cjs
+          test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
