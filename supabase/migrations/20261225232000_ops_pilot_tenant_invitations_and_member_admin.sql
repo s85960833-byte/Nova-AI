@@ -227,4 +227,147 @@ grant execute on function public.ops_pilot_remove_tenant_member(uuid,uuid) to au
 
 comment on table public.ops_pilot_tenant_invitations is
   'One-time tenant invitations. Raw invite tokens are never stored; only SHA-256 hashes are persisted.';
+
+-- Admin-only member directory; direct membership rows remain self-readable only.
+create or replace function public.ops_pilot_list_tenant_members(p_tenant_id uuid)
+returns table(user_id uuid, email text, role text, joined_at timestamptz)
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_actor_role text;
+begin
+  select m.role into v_actor_role from public.ops_pilot_tenant_memberships m
+  where m.tenant_id = p_tenant_id and m.user_id = auth.uid();
+  if coalesce(v_actor_role, '') not in ('owner', 'admin') then
+    raise exception 'tenant_admin_required' using errcode = '42501';
+  end if;
+  return query
+    select m.user_id, u.email::text, m.role, m.created_at
+    from public.ops_pilot_tenant_memberships m
+    join auth.users u on u.id = m.user_id
+    where m.tenant_id = p_tenant_id
+    order by m.created_at asc;
+end;
+$$;
+
+create table if not exists public.ops_pilot_tenant_membership_audit (
+  id uuid primary key default gen_random_uuid(),
+  tenant_id uuid not null references public.ops_pilot_tenants(id) on delete cascade,
+  actor_id uuid references auth.users(id) on delete set null,
+  subject_user_id uuid references auth.users(id) on delete set null,
+  subject_email text,
+  invitation_id uuid,
+  action text not null check (action in (
+    'member.added', 'member.role_changed', 'member.removed',
+    'invitation.created', 'invitation.accepted', 'invitation.revoked'
+  )),
+  previous_role text,
+  new_role text,
+  created_at timestamptz not null default now()
+);
+create index if not exists ops_pilot_tenant_membership_audit_tenant_created_idx
+  on public.ops_pilot_tenant_membership_audit (tenant_id, created_at desc);
+
+alter table public.ops_pilot_tenant_membership_audit enable row level security;
+alter table public.ops_pilot_tenant_membership_audit force row level security;
+revoke all on public.ops_pilot_tenant_membership_audit from public, anon, authenticated;
+grant select on public.ops_pilot_tenant_membership_audit to authenticated;
+drop policy if exists ops_pilot_tenant_membership_audit_admin_select on public.ops_pilot_tenant_membership_audit;
+create policy ops_pilot_tenant_membership_audit_admin_select on public.ops_pilot_tenant_membership_audit
+for select to authenticated
+using (exists (
+  select 1 from public.ops_pilot_tenant_memberships m
+  where m.tenant_id = ops_pilot_tenant_membership_audit.tenant_id
+    and m.user_id = (select auth.uid())
+    and m.role in ('owner', 'admin')
+));
+
+create or replace function private.ops_pilot_log_tenant_membership_change()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_tenant_id uuid;
+  v_actor_id uuid := auth.uid();
+  v_subject_id uuid;
+  v_email text;
+  v_action text;
+  v_old_role text;
+  v_new_role text;
+  v_invitation_id uuid;
+begin
+  if tg_table_name = 'ops_pilot_tenant_memberships' then
+    if tg_op = 'INSERT' then
+      v_tenant_id := new.tenant_id;
+      v_subject_id := new.user_id;
+      v_new_role := new.role;
+      v_action := 'member.added';
+    elsif tg_op = 'UPDATE' then
+      v_tenant_id := new.tenant_id;
+      v_subject_id := new.user_id;
+      v_old_role := old.role;
+      v_new_role := new.role;
+      v_action := 'member.role_changed';
+    else
+      v_tenant_id := old.tenant_id;
+      v_subject_id := old.user_id;
+      v_old_role := old.role;
+      v_action := 'member.removed';
+    end if;
+  else
+    if tg_op = 'INSERT' then
+      v_tenant_id := new.tenant_id;
+      v_email := new.email;
+      v_new_role := new.role;
+      v_invitation_id := new.id;
+      v_action := 'invitation.created';
+    elsif old.accepted_at is null and new.accepted_at is not null then
+      v_tenant_id := new.tenant_id;
+      v_subject_id := new.accepted_by;
+      v_email := new.email;
+      v_new_role := new.role;
+      v_invitation_id := new.id;
+      v_action := 'invitation.accepted';
+    elsif old.revoked_at is null and new.revoked_at is not null then
+      v_tenant_id := new.tenant_id;
+      v_email := new.email;
+      v_new_role := new.role;
+      v_invitation_id := new.id;
+      v_action := 'invitation.revoked';
+    else
+      return new;
+    end if;
+  end if;
+
+  insert into public.ops_pilot_tenant_membership_audit
+    (tenant_id, actor_id, subject_user_id, subject_email, invitation_id, action, previous_role, new_role)
+  values
+    (v_tenant_id, v_actor_id, v_subject_id, v_email, v_invitation_id, v_action, v_old_role, v_new_role);
+
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
+end;
+$$;
+revoke all on function private.ops_pilot_log_tenant_membership_change() from public, anon, authenticated;
+
+drop trigger if exists ops_pilot_membership_change_audit on public.ops_pilot_tenant_memberships;
+create trigger ops_pilot_membership_change_audit
+after insert or update of role or delete on public.ops_pilot_tenant_memberships
+for each row execute function private.ops_pilot_log_tenant_membership_change();
+
+drop trigger if exists ops_pilot_invitation_change_audit on public.ops_pilot_tenant_invitations;
+create trigger ops_pilot_invitation_change_audit
+after insert or update of accepted_at, revoked_at on public.ops_pilot_tenant_invitations
+for each row execute function private.ops_pilot_log_tenant_membership_change();
+
+revoke all on function public.ops_pilot_list_tenant_members(uuid) from public, anon, authenticated;
+grant execute on function public.ops_pilot_list_tenant_members(uuid) to authenticated;
+
+comment on table public.ops_pilot_tenant_membership_audit is
+  'Append-only trigger-generated audit trail for tenant invitation and membership changes; visible only to tenant owners/admins.';
+
 commit;
