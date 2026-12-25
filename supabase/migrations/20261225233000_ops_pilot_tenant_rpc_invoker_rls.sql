@@ -81,17 +81,28 @@ grant select (tenant_id, user_id, role, created_at) on public.ops_pilot_tenant_m
 grant update (role) on public.ops_pilot_tenant_memberships to authenticated;
 grant delete on public.ops_pilot_tenant_memberships to authenticated;
 
+-- Private helper prevents recursive membership-table RLS while returning only
+-- the current caller's role in the requested tenant.
+create or replace function private.ops_pilot_current_tenant_role(p_tenant_id uuid)
+returns text
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select m.role
+  from public.ops_pilot_tenant_memberships m
+  where m.tenant_id = p_tenant_id and m.user_id = auth.uid()
+  limit 1
+$;
+revoke all on function private.ops_pilot_current_tenant_role(uuid) from public, anon, authenticated;
+grant usage on schema private to authenticated;
+grant execute on function private.ops_pilot_current_tenant_role(uuid) to authenticated;
+
 drop policy if exists ops_pilot_memberships_admin_select on public.ops_pilot_tenant_memberships;
 create policy ops_pilot_memberships_admin_select on public.ops_pilot_tenant_memberships
 for select to authenticated
-using (
-  exists (
-    select 1 from public.ops_pilot_tenant_memberships actor
-    where actor.tenant_id = ops_pilot_tenant_memberships.tenant_id
-      and actor.user_id = (select auth.uid())
-      and actor.role in ('owner', 'admin')
-  )
-);
+using (private.ops_pilot_current_tenant_role(tenant_id) in ('owner', 'admin'));
 
 drop policy if exists ops_pilot_memberships_invitation_accept on public.ops_pilot_tenant_memberships;
 create policy ops_pilot_memberships_invitation_accept on public.ops_pilot_tenant_memberships
@@ -116,26 +127,16 @@ for update to authenticated
 using (
   user_id <> (select auth.uid())
   and role <> 'owner'
-  and exists (
-    select 1 from public.ops_pilot_tenant_memberships actor
-    where actor.tenant_id = ops_pilot_tenant_memberships.tenant_id
-      and actor.user_id = (select auth.uid())
-      and (
-        actor.role = 'owner'
-        or (actor.role = 'admin' and ops_pilot_tenant_memberships.role <> 'admin')
-      )
+  and (
+    private.ops_pilot_current_tenant_role(tenant_id) = 'owner'
+    or (private.ops_pilot_current_tenant_role(tenant_id) = 'admin' and role <> 'admin')
   )
 )
 with check (
   role in ('admin', 'operator', 'viewer')
-  and exists (
-    select 1 from public.ops_pilot_tenant_memberships actor
-    where actor.tenant_id = ops_pilot_tenant_memberships.tenant_id
-      and actor.user_id = (select auth.uid())
-      and (
-        actor.role = 'owner'
-        or (actor.role = 'admin' and ops_pilot_tenant_memberships.role <> 'admin')
-      )
+  and (
+    private.ops_pilot_current_tenant_role(tenant_id) = 'owner'
+    or (private.ops_pilot_current_tenant_role(tenant_id) = 'admin' and role <> 'admin')
   )
 );
 
@@ -145,14 +146,9 @@ for delete to authenticated
 using (
   user_id <> (select auth.uid())
   and role <> 'owner'
-  and exists (
-    select 1 from public.ops_pilot_tenant_memberships actor
-    where actor.tenant_id = ops_pilot_tenant_memberships.tenant_id
-      and actor.user_id = (select auth.uid())
-      and (
-        actor.role = 'owner'
-        or (actor.role = 'admin' and ops_pilot_tenant_memberships.role <> 'admin')
-      )
+  and (
+    private.ops_pilot_current_tenant_role(tenant_id) = 'owner'
+    or (private.ops_pilot_current_tenant_role(tenant_id) = 'admin' and role <> 'admin')
   )
 );
 
