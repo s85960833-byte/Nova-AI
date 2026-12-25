@@ -31,6 +31,22 @@ module.exports = async function specialistRun(req, res) {
     const messages = buildSpecialistMessages(body.agent_id, body.input, context);
     if (!messages) return sendJson(res, 400, { error: 'specialist_runtime_unavailable' });
 
+    // Verify tenant membership and write-capable role before consuming quota or calling the model.
+    if (scope.id) {
+      const membership = await fetch(config.url + '/rest/v1/ops_pilot_tenant_memberships?select=tenant_id,role&tenant_id=eq.' + encodeURIComponent(scope.id), {
+        headers: {
+          apikey: config.key,
+          Authorization: 'Bearer ' + state.session.access_token
+        },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!membership.ok) return sendJson(res, membership.status === 401 || membership.status === 403 ? 403 : 503, { error: membership.status === 401 || membership.status === 403 ? 'tenant_scope_not_authorized' : 'tenant_membership_unavailable' });
+      const memberships = await membership.json();
+      if (!Array.isArray(memberships) || !memberships.some((item) => item.tenant_id === scope.id && ['owner', 'admin', 'operator'].includes(item.role))) {
+        return sendJson(res, 403, { error: 'tenant_operator_role_required' });
+      }
+    }
+
     const quotaResponse = await fetch(config.url + '/rest/v1/rpc/ops_pilot_consume_run_quota', {
       method: 'POST',
       headers: {
