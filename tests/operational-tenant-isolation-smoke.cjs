@@ -22,8 +22,8 @@ const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 for (const file of ['api/approvals.js', 'api/audit-events.js', 'api/specialist-runs.js', 'api/specialist-run.js', 'api/ops-incident-events.js']) {
   const source = read(file);
-  assert.ok(source.includes('getTenantScope(req)'), file + ' must parse explicit tenant scope');
-  if (file !== 'api/specialist-run.js' && file !== 'api/ops-incident-events.js') assert.ok(source.includes('scope.filter'), file + ' must apply tenant filter to database query');
+  assert.ok(source.includes('getTenantScope(req)') || source.includes('getTenantScope(req, body)'), file + ' must parse explicit tenant scope');
+  if (file !== 'api/specialist-run.js') assert.ok(source.includes('scope.filter'), file + ' must apply tenant filter to database query');
   assert.ok(source.includes('checkTenantAccess'), file + ' must preflight active tenant membership');
 }
 for (const file of ['api/approvals.js', 'api/specialist-run.js']) {
