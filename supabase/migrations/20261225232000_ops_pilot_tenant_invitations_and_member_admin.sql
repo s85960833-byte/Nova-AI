@@ -61,7 +61,7 @@ begin
   from public.ops_pilot_tenant_memberships m
   join public.ops_pilot_tenants t on t.id = m.tenant_id
   where m.tenant_id = p_tenant_id and m.user_id = v_uid and t.status = 'active';
-  if v_actor_role not in ('owner', 'admin') then
+  if coalesce(v_actor_role, '') not in ('owner', 'admin') then
     raise exception 'tenant_admin_required' using errcode = '42501';
   end if;
   if p_role not in ('admin', 'operator', 'viewer')
@@ -146,7 +146,7 @@ begin
   if not found then return false; end if;
   select m.role into v_actor_role from public.ops_pilot_tenant_memberships m
   where m.tenant_id = v_invite.tenant_id and m.user_id = v_uid;
-  if v_actor_role not in ('owner', 'admin')
+  if coalesce(v_actor_role, '') not in ('owner', 'admin')
      or (v_invite.role = 'admin' and v_actor_role <> 'owner') then
     raise exception 'tenant_admin_required' using errcode = '42501';
   end if;
@@ -177,7 +177,7 @@ begin
   select role into v_target_role from public.ops_pilot_tenant_memberships
   where tenant_id = p_tenant_id and user_id = p_user_id;
   if v_target_role is null or v_target_role = 'owner'
-     or v_actor_role not in ('owner', 'admin')
+     or coalesce(v_actor_role, '') not in ('owner', 'admin')
      or (v_actor_role = 'admin' and (v_target_role = 'admin' or p_new_role = 'admin')) then
     raise exception 'role_change_not_permitted' using errcode = '42501';
   end if;
@@ -204,7 +204,7 @@ begin
   select role into v_target_role from public.ops_pilot_tenant_memberships
   where tenant_id = p_tenant_id and user_id = p_user_id;
   if p_user_id = v_uid or v_target_role is null or v_target_role = 'owner'
-     or v_actor_role not in ('owner', 'admin')
+     or coalesce(v_actor_role, '') not in ('owner', 'admin')
      or (v_actor_role = 'admin' and v_target_role = 'admin') then
     raise exception 'member_removal_not_permitted' using errcode = '42501';
   end if;
