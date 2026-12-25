@@ -349,3 +349,5 @@ jobs:
         env:
           NODE_PATH: /tmp/nova-playwright/node_modules
         run: node tests/browser-smoke.cjs
+
+# Incident lifecycle smoke test is part of the required API regression suite.
