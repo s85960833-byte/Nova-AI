@@ -1,0 +1,59 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { normalizeIncident, transitionIncident } = require('../api/core/incident-lifecycle');
+
+const root = path.join(__dirname, '..');
+const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
+const api = read('api/ops-incidents.js');
+const migration = read('supabase/migrations/20261226001000_ops_pilot_incident_registry.sql');
+
+const base = {
+  tenantId: '00000000-0000-4000-8000-000000000001',
+  assetId: 'asset-9',
+  title: 'Cooling system alert',
+  summary: 'Read-only monitoring reported an unusual temperature signal.',
+  idempotencyKey: 'event-2026-0009',
+  source: 'customer_operator',
+  occurredAt: '2026-12-25T15:00:00.000Z',
+  severity: 'P2',
+  customerConsent: true,
+  scopeVerified: true
+};
+assert.ok(normalizeIncident(base).value);
+assert.equal(normalizeIncident({ ...base, customerConsent: false }).error, 'customer_consent_and_scope_required');
+assert.equal(normalizeIncident({ ...base, scopeVerified: false }).error, 'customer_consent_and_scope_required');
+assert.equal(normalizeIncident({ ...base, peopleAtRisk: true }).value.severity, 'P0');
+
+const p0 = normalizeIncident({ ...base, safetyCriticalAsset: true }).value;
+assert.equal(p0.status, 'awaiting_human');
+assert.equal(transitionIncident(p0, 'resolved', {
+  independentVerification: true,
+  verifiedAt: '2026-12-25T15:10:00.000Z'
+}).error, 'human_confirmation_required');
+
+for (const expected of [
+  "getTenantScope(req, body || undefined)",
+  "ops_pilot_tenant_memberships",
+  "tenant_operator_role_required",
+  "externalActionsPerformed: false",
+  "status=eq.",
+  "same_origin_required"
+]) assert.ok(api.includes(expected), 'API must enforce ' + expected);
+
+for (const expected of [
+  "enable row level security",
+  "force row level security",
+  "ops_pilot_incidents_member_select",
+  "ops_pilot_incidents_operator_insert",
+  "ops_pilot_incidents_operator_update",
+  "unique (tenant_id, idempotency_key)",
+  "customer_consent_at",
+  "scope_verified_at"
+]) assert.ok(migration.includes(expected), 'Migration must include ' + expected);
+
+assert.ok(!/delete from public\.ops_pilot_incidents/i.test(migration));
+assert.ok(!/machine_control_enabled\s*=\s*true/i.test(api + migration));
+process.stdout.write('PASS tenant-scoped incident API, consent, idempotency, and RLS source checks.\\n');
