@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#101827">
+<title>OpsPilot Enterprise — Company Access</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--panel2:#17243a;--line:#2b3b54;--ink:#edf3fb;--muted:#9eb0c8;--accent:#78b7ff;--good:#83d6b0;--warn:#f4ca79;--bad:#ff9e9e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#172b48 0,transparent 38%),var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{max-width:1080px;margin:auto;padding:24px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:800;letter-spacing:.04em}.brand span{color:var(--accent)}main{max-width:1080px;margin:auto;padding:12px 18px 48px}
+h1{font-size:clamp(1.5rem,4vw,2.3rem);line-height:1.15;margin:8px 0}h2{font-size:1.12rem;margin:0 0 12px}p{color:var(--muted);margin:8px 0 16px}
+.panel{background:linear-gradient(160deg,var(--panel),#101a2b);border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 14px 36px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+label{display:block;color:var(--muted);font-size:.88rem;margin:10px 0 5px}
+input,select,button{font:inherit;border-radius:10px;border:1px solid var(--line);padding:11px 12px;background:#0c1627;color:var(--ink);max-width:100%}
+input,select{width:100%}button{cursor:pointer;background:#1c3453;border-color:#355a83;font-weight:650}button.primary{background:#1e5c91;border-color:#3f8dca}button.danger{background:#48242d;border-color:#82414d}button:disabled{opacity:.55;cursor:not-allowed}
+.small{font-size:.85rem;color:var(--muted)}.status{min-height:24px;color:var(--warn);margin:8px 0}.hidden{display:none!important}
+.list{display:grid;gap:9px}.item{border:1px solid var(--line);border-radius:12px;padding:12px;background:#0d1829}.item strong{display:block}.item small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.token{white-space:pre-wrap;overflow-wrap:anywhere;background:#08111e;border:1px dashed #55799e;border-radius:10px;padding:12px;color:var(--good);user-select:all}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:2px 9px;color:var(--muted);font-size:.78rem}
+footer{max-width:1080px;margin:auto;padding:0 18px 28px;color:var(--muted);font-size:.8rem}
+@media(max-width:700px){.grid{grid-template-columns:1fr}header{padding-top:16px}.panel{padding:15px;border-radius:14px}main{padding-left:12px;padding-right:12px}button{min-height:44px}}
+</style>
+</head>
+<body>
+<header><div class="brand">OPS<span>PILOT</span> ENTERPRISE</div><span class="pill">Company access</span></header>
+<main>
+<section id="loginPane" class="panel">
+  <h1>Company workspace access</h1>
+  <p>Sign in with the verified email address invited by your company administrator.</p>
+  <form id="authForm">
+    <label for="email">Work email</label><input id="email" type="email" autocomplete="username" required maxlength="254">
+    <label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required minlength="10" maxlength="128">
+    <div class="row" style="margin-top:14px"><button class="primary" type="submit">Sign in</button><button id="signupButton" type="button">Create account</button></div>
+  </form>
+  <div id="authStatus" class="status" role="status" aria-live="polite"></div>
+  <p class="small">Invitation acceptance requires a verified email matching the invitation. If you create an account, verify your email first, then return here.</p>
+</section>
+
+<section id="appPane" class="hidden">
+  <div class="panel">
+    <div class="row" style="justify-content:space-between"><div><h1>Tenant administration</h1><p id="userLabel" class="small"></p></div><button id="logoutButton">Sign out</button></div>
+    <label for="tenantSelect">Company workspace</label><select id="tenantSelect"></select>
+    <div id="tenantStatus" class="status" role="status" aria-live="polite"></div>
+    <form id="tenantForm" class="row">
+      <div style="flex:1;min-width:190px"><label for="tenantName">Create a company workspace</label><input id="tenantName" minlength="2" maxlength="120" placeholder="Company name"></div>
+      <button class="primary" type="submit">Create workspace</button>
+    </form>
+  </div>
+
+  <section id="adminPane" class="hidden">
+    <div class="grid">
+      <div class="panel">
+        <h2>Invite an employee</h2>
+        <form id="inviteForm">
+          <label for="inviteEmail">Employee verified email</label><input id="inviteEmail" type="email" required maxlength="254">
+          <label for="inviteRole">Access role</label><select id="inviteRole"><option value="viewer">Viewer — read only</option><option value="operator">Operator — run permitted workflows</option><option value="admin">Admin — manage team</option></select>
+          <button class="primary" type="submit" style="margin-top:14px">Create invitation</button>
+        </form>
+        <div id="inviteTokenPane" class="hidden"><p class="small">One-time invitation token. Share it privately with the invited employee; it will not be shown again.</p><div id="inviteToken" class="token"></div></div>
+      </div>
+      <div class="panel">
+        <h2>Team members</h2><div id="membersList" class="list"></div>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="panel"><h2>Invitations</h2><div id="invitationsList" class="list"></div></div>
+      <div class="panel"><h2>Membership audit</h2><div id="auditList" class="list"></div></div>
+    </div>
+  </section>
+  <section id="memberPane" class="panel hidden">
+    <h2>Workspace access</h2><p>Your current role does not include team administration. You can use the OpsPilot workspace according to the permissions granted by your company administrator.</p>
+  </section>
+</section>
+</main>
+<footer>Security note: this page manages company membership only. It does not connect to machines, change equipment settings, or grant access to external company systems. Connector permissions must be separately approved by the customer's authorized administrator.</footer>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const state = { user: null, tenants: [], tenant: null, role: null };
+function showStatus(id, message, bad) { const node=$(id); node.textContent=message || ''; node.style.color=bad?'var(--bad)':'var(--warn)'; }
+function el(tag, text) { const node=document.createElement(tag); if(text!==undefined) node.textContent=String(text); return node; }
+async function request(url, options) {
+  const response=await fetch(url,Object.assign({credentials:'same-origin',headers:{'Content-Type':'application/json'}},options||{}));
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.error || 'request_failed');
+  return data;
+}
+async function authCheck() {
+  try {
+    const data=await request('/api/auth',{method:'GET'});
+    if(data.authenticated){state.user=data.user;await enterApp();} else {$('loginPane').classList.remove('hidden');}
+  } catch(error) { showStatus('authStatus','Sign-in service is not configured yet.',true); }
+}
+async function enterApp() {
+  $('loginPane').classList.add('hidden');$('appPane').classList.remove('hidden');
+  $('userLabel').textContent=state.user.email || 'Signed in';
+  const pending=new URLSearchParams(location.search).get('invite');
+  if(pending){
+    try {
+      const result=await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'accept',token:pending})});
+      history.replaceState({},'',location.pathname);
+      showStatus('tenantStatus','Invitation accepted. Your company workspace is now available.');
+    } catch(error) { showStatus('tenantStatus','Invitation could not be accepted: '+error.message,true); }
+  }
+  await loadTenants();
+}
+async function loadTenants() {
+  const data=await request('/api/tenants',{method:'GET'});
+  state.tenants=data.tenants || [];
+  const select=$('tenantSelect');select.replaceChildren();
+  if(!state.tenants.length){select.append(el('option','No company workspaces yet'));state.tenant=null;return;}
+  for(const tenant of state.tenants){const option=el('option',tenant.name+' — '+tenant.role);option.value=tenant.id;select.append(option);}
+  select.value=state.tenant && state.tenants.some(t=>t.id===state.tenant.id)?state.tenant.id:state.tenants[0].id;
+  await chooseTenant(select.value);
+}
+async function chooseTenant(id) {
+  state.tenant=state.tenants.find(t=>t.id===id)||null;
+  state.role=state.tenant && state.tenant.role;
+  const admin=state.role==='owner'||state.role==='admin';
+  $('adminPane').classList.toggle('hidden',!admin);
+  $('memberPane').classList.toggle('hidden',!state.tenant||admin);
+  if(admin) await Promise.all([loadMembers(),loadInvitations(),loadAudit()]);
+}
+async function loadMembers() {
+  const data=await request('/api/tenant-invitations?view=members&tenant_id='+encodeURIComponent(state.tenant.id),{method:'GET'});
+  const root=$('membersList');root.replaceChildren();
+  for(const member of data.members||[]){
+    const item=el('div');item.className='item';
+    const title=el('strong',(member.email||member.user_id)+' · '+member.role);item.append(title);
+    if(member.role!=='owner' && member.user_id!==state.user.id){
+      const controls=el('div');controls.className='row';
+      const role=el('select');for(const r of ['viewer','operator','admin']){const o=el('option',r);o.value=r;o.selected=r===member.role;role.append(o);}
+      const save=el('button','Update role');save.addEventListener('click',async()=>{try{await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'change_role',tenant_id:state.tenant.id,user_id:member.user_id,role:role.value})});await chooseTenant(state.tenant.id);}catch(e){showStatus('tenantStatus',e.message,true);}});
+      const remove=el('button','Remove');remove.className='danger';remove.addEventListener('click',async()=>{if(!confirm('Remove this member from the workspace?'))return;try{await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'remove_member',tenant_id:state.tenant.id,user_id:member.user_id})});await chooseTenant(state.tenant.id);}catch(e){showStatus('tenantStatus',e.message,true);}});
+      controls.append(role,save,remove);item.append(controls);
+    }
+    root.append(item);
+  }
+  if(!root.children.length)root.append(el('p','No members found.'));
+}
+async function loadInvitations() {
+  const data=await request('/api/tenant-invitations?tenant_id='+encodeURIComponent(state.tenant.id),{method:'GET'});
+  const root=$('invitationsList');root.replaceChildren();
+  for(const inv of data.invitations||[]){
+    const item=el('div');item.className='item';item.append(el('strong',inv.email+' · '+inv.role));
+    const status=inv.accepted_at?'Accepted':inv.revoked_at?'Revoked':new Date(inv.expires_at)<=new Date()?'Expired':'Pending';
+    item.append(el('small',status+' · expires '+new Date(inv.expires_at).toLocaleString()));
+    if(status==='Pending'){const revoke=el('button','Revoke invitation');revoke.className='danger';revoke.addEventListener('click',async()=>{try{await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'revoke',invitation_id:inv.id})});await loadInvitations();await loadAudit();}catch(e){showStatus('tenantStatus',e.message,true);}});item.append(revoke);}
+    root.append(item);
+  }
+  if(!root.children.length)root.append(el('p','No invitations yet.'));
+}
+async function loadAudit() {
+  const data=await request('/api/tenant-invitations?view=audit&tenant_id='+encodeURIComponent(state.tenant.id),{method:'GET'});
+  const root=$('auditList');root.replaceChildren();
+  for(const event of data.events||[]){const item=el('div');item.className='item';item.append(el('strong',event.action));item.append(el('small',(event.subject_email||event.subject_user_id||'')+' · '+new Date(event.created_at).toLocaleString()));root.append(item);}
+  if(!root.children.length)root.append(el('p','No membership changes recorded yet.'));
+}
+$('authForm').addEventListener('submit',async(e)=>{e.preventDefault();try{await request('/api/auth',{method:'POST',body:JSON.stringify({action:'login',email:$('email').value,password:$('password').value})});const check=await request('/api/auth',{method:'GET'});state.user=check.user;await enterApp();}catch(error){showStatus('authStatus','Sign-in failed. Check your details and try again.',true);}});
+$('signupButton').addEventListener('click',async()=>{try{const data=await request('/api/auth',{method:'POST',body:JSON.stringify({action:'signup',email:$('email').value,password:$('password').value})});showStatus('authStatus',data.message==='email_confirmation_required'?'Account created. Verify your email, then sign in and accept the invitation.':'Account created.');}catch(error){showStatus('authStatus','Account creation failed. Check the details and service configuration.',true);}});
+$('logoutButton').addEventListener('click',async()=>{try{await request('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});location.reload();}catch(error){showStatus('tenantStatus','Sign-out failed.',true);}});
+$('tenantSelect').addEventListener('change',async()=>{try{await chooseTenant($('tenantSelect').value);}catch(e){showStatus('tenantStatus',e.message,true);}});
+$('tenantForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenants',{method:'POST',body:JSON.stringify({name:$('tenantName').value})});$('tenantName').value='';state.tenant={id:data.tenant.id};await loadTenants();showStatus('tenantStatus','Company workspace created.');}catch(error){showStatus('tenantStatus','Could not create workspace: '+error.message,true);}});
+$('inviteForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'create',tenant_id:state.tenant.id,email:$('inviteEmail').value,role:$('inviteRole').value})});$('inviteToken').textContent=data.invitationToken;$('inviteTokenPane').classList.remove('hidden');$('inviteEmail').value='';await loadInvitations();await loadAudit();}catch(error){showStatus('tenantStatus','Invitation could not be created: '+error.message,true);}});
+authCheck().catch(()=>showStatus('authStatus','Unable to load company access.',true));
+</script>
+</body>
+</html>
