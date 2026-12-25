@@ -338,6 +338,7 @@ jobs:
           node tests/enterprise-ops-security-smoke.cjs
           node tests/incident-lifecycle-smoke.cjs
           node tests/ops-incidents-api-smoke.cjs
+          node tests/ops-incidents-api-runtime-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
