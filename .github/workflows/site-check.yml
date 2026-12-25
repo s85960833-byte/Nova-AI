@@ -76,6 +76,7 @@ jobs:
           test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
           test -s tests/tenant-registry-foundation-smoke.cjs
           test -s tests/tenant-api-smoke.cjs
+          test -s tests/operational-tenant-isolation-smoke.cjs
           test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
           from html.parser import HTMLParser
@@ -280,6 +281,7 @@ jobs:
           node tests/enterprise-ops-security-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
+          node tests/operational-tenant-isolation-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
