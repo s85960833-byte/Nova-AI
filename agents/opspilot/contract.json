@@ -13,7 +13,7 @@
     "work_order_drafts",
     "operations_status_answers",
     "incident_lifecycle_tracking",
-    "evidence_based_resolution_verification",
+    "human_reviewed_resolution_evidence",
     "human_escalation_briefs"
   ],
   "inputs": [
