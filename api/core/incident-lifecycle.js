@@ -33,8 +33,13 @@ function normalizeIncident(input) {
   if (!SEVERITIES.has(value.severity)) return { error: 'invalid_severity' };
   if (!SOURCES.has(value.source)) return { error: 'invalid_source' };
   if (!isIsoDate(value.occurredAt)) return { error: 'invalid_occurred_at' };
-  if (value.customerConsent !== true || value.scopeVerified !== true) {
-    return { error: 'customer_consent_and_scope_required' };
+  if (value.customerConsent !== true) {
+    return { error: 'customer_consent_required' };
+  }
+  // Manual operator reports are consented but not independently scope-verified.
+  // Only trusted connector/gateway provenance may assert verified scope.
+  if (value.source !== 'customer_operator' && value.scopeVerified !== true) {
+    return { error: 'scope_verification_required' };
   }
   const safetyRisk = value.peopleAtRisk === true || value.environmentAtRisk === true ||
     value.safetyCriticalAsset === true;
