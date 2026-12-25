@@ -73,6 +73,7 @@ jobs:
           test -s api/core/agent-contracts.js
           test -s api/core/approval-policy.js
           test -s api/core/enterprise-incident-policy.js
+          test -s api/core/incident-lifecycle.js
           test -s api/core/security-posture.js
           test -s tests/enterprise-ops-security-smoke.cjs
           test -s tests/postgres-security-regression.sql
@@ -329,6 +330,7 @@ jobs:
           node tests/data-encryption-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
           node tests/enterprise-ops-security-smoke.cjs
+          node tests/incident-lifecycle-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
