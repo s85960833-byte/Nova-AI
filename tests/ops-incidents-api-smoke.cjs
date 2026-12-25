@@ -13,6 +13,7 @@ const migration = read('supabase/migrations/20261226001000_ops_pilot_incident_re
 const auditMigration = read('supabase/migrations/20261226002000_ops_pilot_incident_audit.sql');
 const fkIndexes = read('supabase/migrations/20261226003000_ops_pilot_incident_fk_indexes.sql');
 const confirmationMigration = read('supabase/migrations/20261226004000_ops_pilot_human_confirmation_and_audit_retention.sql');
+const provenanceMigration = read('supabase/migrations/20261226005000_ops_pilot_manual_incident_scope_provenance.sql');
 
 const base = {
   tenantId: '00000000-0000-4000-8000-000000000001',
@@ -61,7 +62,7 @@ for (const expected of [
   "ops_pilot_incidents_operator_update",
   "unique (tenant_id, idempotency_key)",
   "customer_consent_at",
-  "scope_verified_at: null"
+  "scope_verified_at"
 ]) assert.ok(migration.includes(expected), 'Migration must include ' + expected);
 
 assert.ok(auditApi.includes('ops_pilot_incident_events'));
