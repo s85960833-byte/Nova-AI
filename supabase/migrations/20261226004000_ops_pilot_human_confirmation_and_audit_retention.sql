@@ -8,6 +8,8 @@ alter table public.ops_pilot_incidents
   add column if not exists human_confirmation_at timestamptz,
   add column if not exists human_confirmed_by uuid references auth.users(id) on delete restrict;
 
+grant update (human_confirmation_at, human_confirmed_by) on public.ops_pilot_incidents to authenticated;
+
 alter table public.ops_pilot_incidents
   drop constraint if exists ops_pilot_incidents_p0_p1_human_confirmation_check;
 alter table public.ops_pilot_incidents
