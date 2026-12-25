@@ -27,7 +27,8 @@ for (const [id, identity, outputShape, guardrail] of cases) {
 const ops = getAgentContract('opspilot');
 assert.equal(ops.emailConnectorRequired, false);
 assert.equal(ops.machineControlEnabled, false);
-assert.equal(ops.dataScope, 'authenticated_tenant_only');
+assert.equal(ops.dataScope, 'authenticated_owner_only');
+assert.equal(ops.enterpriseTenantIsolation, 'not_implemented');
 assert.equal(buildSpecialistMessages('unknown', 'hello', {}), null);
 assert.equal(buildSpecialistMessages('opspilot', '', {}), null);
 
