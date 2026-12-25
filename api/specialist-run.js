@@ -2,6 +2,7 @@
 
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
 const { getSupabaseConfig, getUserSession } = require('./lib/auth');
+const { getTenantScope } = require('./lib/tenant-scope');
 const { getAgentContract } = require('./core/agent-contracts');
 const { buildSpecialistMessages } = require('./core/specialist-runtime');
 const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
@@ -19,6 +20,7 @@ module.exports = async function specialistRun(req, res) {
 
   try {
     const body = await readJson(req);
+    const scope = getTenantScope(req, body);
     const contract = getAgentContract(body.agent_id);
     if (!contract) return sendJson(res, 400, { error: 'invalid_agent_id' });
     if (typeof body.input !== 'string' || body.input.trim().length < 2 || body.input.length > 8000) {
@@ -29,7 +31,6 @@ module.exports = async function specialistRun(req, res) {
     const messages = buildSpecialistMessages(body.agent_id, body.input, context);
     if (!messages) return sendJson(res, 400, { error: 'specialist_runtime_unavailable' });
 
-    // Consume an atomic per-owner quota before any billable model request.
     const quotaResponse = await fetch(config.url + '/rest/v1/rpc/ops_pilot_consume_run_quota', {
       method: 'POST',
       headers: {
@@ -62,7 +63,7 @@ module.exports = async function specialistRun(req, res) {
     if (typeof output !== 'string' || !output.trim()) return sendJson(res, 502, { error: 'empty_model_response' });
 
     const usage = result.usage || {};
-    const save = await fetch(config.url + '/rest/v1/ops_pilot_specialist_runs?select=id,agent_id,output,model,prompt_tokens,completion_tokens,created_at', {
+    const save = await fetch(config.url + '/rest/v1/ops_pilot_specialist_runs?select=id,tenant_id,agent_id,output,model,prompt_tokens,completion_tokens,created_at', {
       method: 'POST',
       headers: {
         apikey: config.key,
@@ -71,6 +72,7 @@ module.exports = async function specialistRun(req, res) {
         Prefer: 'return=representation'
       },
       body: JSON.stringify({
+        tenant_id: scope.id,
         agent_id: body.agent_id,
         input: encryptText(body.input),
         output: encryptText(output.slice(0, 12000)),
@@ -80,7 +82,7 @@ module.exports = async function specialistRun(req, res) {
       }),
       signal: AbortSignal.timeout(10000)
     });
-    if (!save.ok) return sendJson(res, 502, { error: 'specialist_run_save_failed' });
+    if (!save.ok) return sendJson(res, save.status === 401 || save.status === 403 ? 403 : 502, { error: save.status === 401 || save.status === 403 ? 'tenant_scope_not_authorized' : 'specialist_run_save_failed' });
     const rows = await save.json();
     return sendJson(res, 200, {
       run: rows[0] ? Object.assign({}, rows[0], { output: decryptText(rows[0].output) }) : null,
@@ -89,6 +91,6 @@ module.exports = async function specialistRun(req, res) {
       externalActionsPerformed: false
     });
   } catch (error) {
-    return sendJson(res, error.statusCode || 502, { error: error.statusCode === 413 ? 'payload_too_large' : 'specialist_run_failed' });
+    return sendJson(res, error.statusCode || 502, { error: error.statusCode === 400 ? 'invalid_tenant_id' : error.statusCode === 413 ? 'payload_too_large' : 'specialist_run_failed' });
   }
 };
