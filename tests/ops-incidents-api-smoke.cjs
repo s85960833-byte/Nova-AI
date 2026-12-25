@@ -27,8 +27,10 @@ const base = {
   scopeVerified: true
 };
 assert.ok(normalizeIncident(base).value);
-assert.equal(normalizeIncident({ ...base, customerConsent: false }).error, 'customer_consent_and_scope_required');
-assert.equal(normalizeIncident({ ...base, scopeVerified: false }).error, 'customer_consent_and_scope_required');
+assert.equal(normalizeIncident({ ...base, customerConsent: false }).error, 'customer_consent_required');
+assert.ok(normalizeIncident({ ...base, scopeVerified: false }).value, 'manual customer reports must not claim connector scope verification');
+assert.equal(normalizeIncident({ ...base, source: 'authorized_connector', scopeVerified: false }).error, 'scope_verification_required');
+assert.ok(normalizeIncident({ ...base, source: 'authorized_connector', scopeVerified: true }).value);
 assert.equal(normalizeIncident({ ...base, peopleAtRisk: true }).value.severity, 'P0');
 
 const p0 = normalizeIncident({ ...base, safetyCriticalAsset: true }).value;
@@ -59,7 +61,7 @@ for (const expected of [
   "ops_pilot_incidents_operator_update",
   "unique (tenant_id, idempotency_key)",
   "customer_consent_at",
-  "scope_verified_at"
+  "scope_verified_at: null"
 ]) assert.ok(migration.includes(expected), 'Migration must include ' + expected);
 
 assert.ok(auditApi.includes('ops_pilot_incident_events'));
