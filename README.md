@@ -138,9 +138,9 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 
 Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
 
-## OpsPilot Gmail read-only OAuth (preview)
+## Legacy Gmail OAuth preview from the previous branch (not used by Enterprise OpsPilot)
 
-Gmail access is opt-in and read-only. The workspace never sends, deletes, labels, or modifies email. Configure these server-side environment variables in the deployment provider; never put secrets in browser code or commit them:
+This legacy preview code is retained only for compatibility with the parent branch. The Enterprise OpsPilot workspace and runtime do not use it, do not require Gmail/Outlook access, and must not ask customers for mail permissions. Configure these server-side environment variables in the deployment provider; never put secrets in browser code or commit them:
 
 - `GOOGLE_OAUTH_CLIENT_ID`
 - `GOOGLE_OAUTH_CLIENT_SECRET`
