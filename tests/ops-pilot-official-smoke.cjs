@@ -100,3 +100,11 @@ assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i
 assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
 
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\\n');
+
+const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
+assert.ok(opsWorkspace.includes('id="incident-console"'));
+assert.ok(opsWorkspace.includes('/api/ops-incidents'));
+assert.ok(opsWorkspace.includes('customerConsent:true'));
+assert.ok(opsWorkspace.includes('humanConfirmed=true'));
+assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));
+console.log('PASS OpsPilot tenant incident console and explicit human review controls');
