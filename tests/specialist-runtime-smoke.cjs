@@ -25,8 +25,8 @@ for (const [id, identity, outputShape, guardrail] of cases) {
 }
 
 const opsPrompt = buildSpecialistMessages('opspilot', 'Check prompt formatting.', { source: 'sample' });
-assert.match(opsPrompt[1].content, /:\\n\\nIncident question/);
-assert.doesNotMatch(opsPrompt[1].content, /\\\\n/);
+assert.ok(opsPrompt[1].content.includes('\n\nIncident question'));
+assert.equal(opsPrompt[1].content.includes('\\n'), false);
 
 const ops = getAgentContract('opspilot');
 assert.equal(ops.emailConnectorRequired, false);
