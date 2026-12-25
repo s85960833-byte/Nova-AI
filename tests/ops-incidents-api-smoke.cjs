@@ -11,6 +11,7 @@ const api = read('api/ops-incidents.js');
 const auditApi = read('api/ops-incident-events.js');
 const migration = read('supabase/migrations/20261226001000_ops_pilot_incident_registry.sql');
 const auditMigration = read('supabase/migrations/20261226002000_ops_pilot_incident_audit.sql');
+const fkIndexes = read('supabase/migrations/20261226003000_ops_pilot_incident_fk_indexes.sql');
 
 const base = {
   tenantId: '00000000-0000-4000-8000-000000000001',
@@ -40,7 +41,7 @@ assert.equal(transitionIncident(p0, 'resolved', {
 for (const expected of [
   "getTenantScope(req, body || undefined)",
   "connector_source_not_verified",
-  "source: 'customer_operator',
+  "source: 'customer_operator'",
   "ops_pilot_tenant_memberships",
   "tenant_operator_role_required",
   "externalActionsPerformed: false",
