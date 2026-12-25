@@ -77,7 +77,7 @@ The isolated feature branch `feature/ops-pilot-official-platform` adds the first
 - Shared contract registry and fail-closed approval policy under `api/core/`.
 - Dedicated smoke tests in `tests/ops-pilot-official-smoke.cjs`, included in the branch's GitHub Actions workflow.
 
-The three isolated specialist runtimes, authenticated run/history APIs, shared approval/audit APIs, and mobile workspace are implemented on this feature branch. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. The Ops Pilot migrations are applied to a separate development Supabase project (`ops-pilot-official`, Mumbai region). The unrelated NOVA Agent Studio core migration has not been applied to this Ops Pilot database. No production merge or deployment is part of this change.
+The three isolated specialist runtimes, authenticated run/history APIs, shared approval/audit APIs, and mobile workspace are implemented on this feature branch. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. The Ops Pilot migrations are applied to the separate development Supabase project `ops-pilot-official` in the Mumbai region. The unrelated NOVA Agent Studio core migration is not part of this project's schema. No production merge or deployment is part of this change.
 
 
 The shared approval/audit foundation also adds:
@@ -113,7 +113,7 @@ Shared governance foundations:
 
 Approval proposals are stored with an AES-256-GCM encrypted payload plus a SHA-256 integrity fingerprint. The owner-facing approval API decrypts the exact proposal for review; approval creation and review fail closed when the server-only encryption key is unavailable. Existing legacy approval rows without ciphertext are shown with an unavailable payload marker.
 
-The specialist data-encryption helper and tests are in \`api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. All seven Ops Pilot migrations are applied to the dedicated development database. RLS, owner isolation, restricted approval columns, private audit-trigger permissions, and security advisors have been checked. The production database remains untouched. The unified workspace is not a live production service until the dedicated Supabase project, model credentials, and encryption key are configured and live integration tests pass.
+The specialist data-encryption helper and tests are in \`api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. Nine Ops Pilot migrations are recorded on the dedicated development database, including the specialist-run, approval/audit, encryption, quota, and legacy Gmail-preview migrations. RLS, owner isolation, restricted approval columns, and private audit-trigger permissions have been checked. The production database remains untouched. The current Supabase Security Advisor reports one warning for the authenticated-only SECURITY DEFINER quota RPC; it is intentionally callable by authenticated users, checks the caller identity, and uses a fixed empty search_path. This warning remains visible for review. The unified workspace is not a live production service until the dedicated Supabase project, model credentials, and encryption key are configured and live integration tests pass.
 
 Run local source tests with:
 
@@ -138,25 +138,7 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 
 Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
 
-## Legacy Gmail OAuth preview from the previous branch (not used by Enterprise OpsPilot)
-
-This legacy preview code is retained only for compatibility with the parent branch. The Enterprise OpsPilot workspace and runtime do not use it, do not require Gmail/Outlook access, and must not ask customers for mail permissions. Configure these server-side environment variables in the deployment provider; never put secrets in browser code or commit them:
-
-- `GOOGLE_OAUTH_CLIENT_ID`
-- `GOOGLE_OAUTH_CLIENT_SECRET`
-- `GOOGLE_OAUTH_REDIRECT_URI` — exact HTTPS URL ending in `/api/google-oauth-callback`
-- Existing `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, and `OPS_PILOT_DATA_ENCRYPTION_KEY`
-
-In Google Cloud, enable Gmail API, configure the OAuth consent screen as External / Testing where eligible, add only the intended test account, and create a Web application OAuth client. Add the exact callback URL above as an authorized redirect URI. Request only `openid`, `email`, and `https://www.googleapis.com/auth/gmail.readonly`. The Gmail read-only scope is restricted; public production use may require Google's verification and security assessment. Testing mode is for selected test users and is not a public production approval.
-
-Apply migration `20261224200000_ops_pilot_google_gmail_connections.sql` to the OpsPilot development database before testing. The migration is owner-scoped with RLS; OAuth access and refresh tokens are encrypted with the existing AES-256-GCM application key before persistence. Configure OAuth secrets only in server-side deployment settings. The redirect URL must match exactly in Google Cloud and the deployment environment.
-
-After deploying this feature branch to a non-production preview, sign in to the workspace, choose **Connect Gmail**, approve read-only access on Google's own consent screen, then choose **Preview inbox**. This flow has not been connected to a real Google account until an authorized test user completes that consent flow. Do not send passwords, OTPs, recovery codes, client secrets, or tokens in chat.
-
-The OAuth flow is a preview integration until a real Google test account completes consent and a live inbox read succeeds.
-
-
-## Enterprise OpsPilot — current development scope
+## Legacy Gmail OAuth code (not part of Enterprise OpsPilot)\n\nThe repository retains Gmail OAuth preview routes and a migration for an earlier product direction. They are not used by the Enterprise OpsPilot contract, workspace, or runtime. Do not configure or request Gmail/Outlook permissions for Enterprise OpsPilot. The legacy integration has not been represented as a live or production-verified connection.\n\n\n## Enterprise OpsPilot — current development scope
 
 The enterprise OpsPilot direction is asset and service operations, not inbox monitoring. The workspace does not require Gmail, Outlook, or mail permissions. The OpsPilot contract now focuses on customer-authorized asset inventory, verified read-only telemetry, incident history, approved runbooks, security-control evidence, and technician escalation.
 
