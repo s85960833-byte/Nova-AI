@@ -51,6 +51,22 @@ for (const table of ['ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot
 }
 assert.ok((activeGuard.match(/t.status = 'active'/g) || []).length >= 7, 'all tenant RLS policies must require active status');
 
+
+const extendedGuard = read('supabase/migrations/20261226011000_ops_pilot_active_tenant_rls_extended.sql');
+for (const table of [
+  'ops_pilot_connectors',
+  'ops_pilot_incidents',
+  'ops_pilot_incident_events',
+  'ops_pilot_tenant_invitations',
+  'ops_pilot_tenant_membership_audit'
+]) {
+  assert.ok(extendedGuard.includes('public.' + table), table + ' must be guarded by active-tenant RLS');
+}
+assert.ok((extendedGuard.match(/t.status = 'active'/g) || []).length >= 12,
+  'extended operational policies must require active tenant status');
+assert.ok(extendedGuard.includes('drop policy if exists ops_pilot_invites_select'),
+  'replace the existing permissive invitation SELECT policy');
+
 const bootstrap = read('supabase/migrations/20261225231000_ops_pilot_tenant_bootstrap_rls_fix.sql');
 assert.ok(bootstrap.includes('created_by = (select auth.uid())'));
 assert.ok(bootstrap.includes('ops_pilot_tenant_memberships'));
