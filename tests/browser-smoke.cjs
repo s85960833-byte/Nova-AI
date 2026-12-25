@@ -56,12 +56,12 @@ async function main() {
     assert.equal(await page.locator('.op-intro-name').innerText(), 'opspilot.official', 'intro must show the exact OpsPilot brand');
     await page.locator('#op-intro-skip').click();
     await page.locator('#opspilot-intro').waitFor({state:'detached'});
-    assert.match(await page.locator('h1').innerText(), /Your Autonomous\\s*Operations Agent/);
+    assert.match(await page.locator('h1').innerText(), /Your Autonomous\s*Operations Agent/);
     assert.equal(await page.locator('.op-hero-copy a[href="ops-pilot-demo.html"]').count(), 1, 'primary hero CTA must open the OpsPilot demo');
     assert.match(await page.locator('.op-hero-copy a[href="ops-pilot-demo.html"]').innerText(), /Try Live Demo/);
     await page.locator('#lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'language toggle must switch to Hindi');
-    assert.match(await page.locator('h1').innerText(), /Your Autonomous\\s*Operations Agent/, 'OpsPilot hero title remains branded when language toggle changes');
+    assert.match(await page.locator('h1').innerText(), /Your Autonomous\s*Operations Agent/, 'OpsPilot hero title remains branded when language toggle changes');
     await page.locator('#lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'language toggle must switch back to English');
     await page.locator('.op-hero-copy a[href="ops-pilot-demo.html"]').click();
