@@ -22,7 +22,10 @@ const created = normalizeIncident(base);
 assert.ok(created.value);
 assert.equal(created.value.status, 'detected');
 assert.equal(created.value.automation, 'read_only_diagnostics');
-assert.equal(normalizeIncident({ ...base, customerConsent: false }).error, 'customer_consent_and_scope_required');
+assert.equal(normalizeIncident({ ...base, customerConsent: false }).error, 'customer_consent_required');
+const manualReport = normalizeIncident({ ...base, source: 'customer_operator', scopeVerified: false });
+assert.ok(manualReport.value, 'manual operator reports require consent but not false connector verification');
+assert.equal(normalizeIncident({ ...base, scopeVerified: false }).error, 'scope_verification_required');
 assert.equal(normalizeIncident({ ...base, source: 'unknown' }).error, 'invalid_source');
 assert.equal(normalizeIncident({ ...base, severity: 'P9' }).error, 'invalid_severity');
 
