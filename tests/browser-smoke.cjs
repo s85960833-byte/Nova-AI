@@ -153,6 +153,39 @@ async function main() {
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
+    const qaTenantId = '00000000-0000-4000-8000-000000000099';
+    const incidentRows = [];
+    const incidentEvents = [];
+    await page.route('**/api/tenants', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({tenants:[{id:qaTenantId,name:'QA Company',role:'owner',status:'active'}]})
+    }));
+    await page.route('**/api/ops-incidents**', async route => {
+      const request = route.request();
+      if (request.method() === 'GET') {
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({incidents:incidentRows})});
+      }
+      const body = request.postDataJSON();
+      if (request.method() === 'POST') {
+        const incident = {
+          id:'00000000-0000-4000-8000-000000000101',tenant_id:qaTenantId,
+          asset_id:body.assetId,title:body.title,summary:body.summary,source:'customer_operator',
+          occurred_at:body.occurredAt,severity:body.severity,status:body.severity==='P0'?'awaiting_human':'detected',
+          automation:body.severity==='P0'?'stop_and_escalate':'read_only_diagnostics',
+          human_acknowledgement_required:body.severity==='P0',created_at:new Date().toISOString()
+        };
+        incidentRows.unshift(incident);
+        incidentEvents.unshift({id:'event-created',tenant_id:qaTenantId,incident_id:incident.id,event_type:'incident.created',metadata:{severity:incident.severity,status:incident.status},created_at:new Date().toISOString()});
+        return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({incident,externalActionsPerformed:false})});
+      }
+      const incident = incidentRows.find(item=>item.id===body.id);
+      if (incident) incident.status=body.status;
+      incidentEvents.unshift({id:'event-status',tenant_id:qaTenantId,incident_id:body.id,event_type:'incident.status_changed',metadata:{from:'detected',to:body.status},created_at:new Date().toISOString()});
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({incident:{id:body.id,status:body.status,severity:incident&&incident.severity},externalActionsPerformed:false})});
+    });
+    await page.route('**/api/ops-incident-events**', route => route.fulfill({
+      status:200,contentType:'application/json',body:JSON.stringify({events:incidentEvents})
+    }));
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
@@ -192,6 +225,15 @@ async function main() {
     assert.match(await page.locator('h1').innerText(), /Operations/);
     assert.equal(await page.locator('.agent').count(), 3, 'workspace must show all three specialists');
     assert.equal(await page.locator('#agent-title').innerText(), 'OpsPilot');
+    await page.locator('#incident-tenant').selectOption(qaTenantId);
+    await page.locator('#incident-asset').fill('QA-ASSET-01');
+    await page.locator('#incident-title').fill('QA cooling alert');
+    await page.locator('#incident-summary').fill('A sample operator report for browser verification.');
+    await page.locator('#incident-consent').check();
+    await page.locator('#incident-create').click();
+    await page.getByText('QA cooling alert').waitFor();
+    await page.getByText('Incident created').waitFor();
+    assert.match(await page.locator('#incident-status').innerText(), /1 incident/);
     await page.locator('[data-agent="marketing"]').click();
     assert.equal(await page.locator('#agent-title').innerText(), 'Marketing Agent');
     await page.locator('[data-agent="revops"]').click();
