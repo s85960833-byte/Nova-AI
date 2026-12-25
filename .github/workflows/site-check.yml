@@ -344,6 +344,7 @@ jobs:
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
           node tests/operational-tenant-isolation-smoke.cjs
+          node tests/tenant-active-access-smoke.cjs
           node tests/ops-pilot-factory-demo-smoke.cjs
 
       - name: Install Playwright and Chromium
