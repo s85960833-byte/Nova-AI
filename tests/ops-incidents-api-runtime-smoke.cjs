@@ -64,6 +64,9 @@ async function main() {
   assert.equal(created.status,201);
   assert.equal(created.body.incident.status,'awaiting_human');
   assert.equal(created.body.externalActionsPerformed,false);
+  const incidentInsert=calls.find(call=>call.method==='POST' && call.url.includes('/ops_pilot_incidents?'));
+  assert.equal(incidentInsert.body.scope_verified_at,null,'manual operator reports must not be marked scope-verified');
+  assert.ok(incidentInsert.body.customer_consent_at,'explicit customer consent timestamp must be retained');
 
   const spoofed=await invoke('POST',{
     tenant_id:tenantId,assetId:'QA-ASSET-02',title:'Spoofed source',
