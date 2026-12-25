@@ -120,10 +120,24 @@ begin
     failures := array_append(failures, 'Encrypted approval payload column or authenticated-only hardened quota RPC is missing/unsafe');
   end if;
 
+  -- 11. Quota counters must saturate above the limit and remain private.
+  if v_proc is null
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = v_proc
+         and p.prosrc like '%auth.uid()%'
+         and p.prosrc like '%least(%'
+     )
+     or has_table_privilege('anon', 'private.ops_pilot_run_rate_limits', 'SELECT')
+     or has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'SELECT')
+     or has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'UPDATE') then
+    failures := array_append(failures, 'Quota counters are not saturated or private to the server');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 10 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 11 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
