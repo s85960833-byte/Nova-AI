@@ -96,7 +96,7 @@ module.exports = async function opsIncidents(req, res) {
     if (typeof body.id !== 'string' || !/^[0-9a-f-]{36}$/i.test(body.id) || typeof body.status !== 'string') {
       return sendJson(res, 400, { error: 'invalid_incident_transition' });
     }
-    const lookup = await fetch(config.url + '/rest/v1/ops_pilot_incidents?select=id,tenant_id,asset_id,title,severity,status,verified_at&' +
+    const lookup = await fetch(config.url + '/rest/v1/ops_pilot_incidents?select=id,tenant_id,asset_id,title,severity,status,verified_at,human_confirmation_at,human_confirmed_by&' +
       scope.filter + '&id=eq.' + encodeURIComponent(body.id) + '&limit=1', {
       headers: authHeaders(config, state.session.access_token),
       signal: AbortSignal.timeout(10000)
@@ -117,9 +117,13 @@ module.exports = async function opsIncidents(req, res) {
       patch.verified_at = transition.value.verifiedAt;
       patch.resolution_evidence_ref = transition.value.resolutionEvidenceRef;
       patch.resolved_by = state.user.id;
+      if (current.severity === 'P0' || current.severity === 'P1') {
+        patch.human_confirmation_at = new Date().toISOString();
+        patch.human_confirmed_by = state.user.id;
+      }
     }
     const updated = await fetch(config.url + '/rest/v1/ops_pilot_incidents?id=eq.' + encodeURIComponent(body.id) +
-      '&' + scope.filter + '&status=eq.' + encodeURIComponent(current.status) + '&select=id,status,severity,verified_at,updated_at', {
+      '&' + scope.filter + '&status=eq.' + encodeURIComponent(current.status) + '&select=id,status,severity,verified_at,human_confirmation_at,human_confirmed_by,updated_at', {
       method: 'PATCH',
       headers: authHeaders(config, state.session.access_token, { Prefer: 'return=representation' }),
       body: JSON.stringify(patch),
