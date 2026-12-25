@@ -95,6 +95,9 @@ jobs:
           test -s tests/tenant-invitations-smoke.cjs
           test -s supabase/migrations/20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql
           test -s tests/operational-tenant-isolation-smoke.cjs
+          test -s api/lib/tenant-access.js
+          test -s supabase/migrations/20261226010000_ops_pilot_active_tenant_rls_guard.sql
+          test -s tests/tenant-active-access-smoke.cjs
           test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
           from html.parser import HTMLParser
