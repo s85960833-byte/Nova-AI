@@ -36,6 +36,8 @@ jobs:
           test -s api/specialist-run.js
           test -s api/tenants.js
           test -s api/tenant-invitations.js
+          test -s supabase/migrations/20261226001000_ops_pilot_incident_registry.sql
+          test -s api/ops-incidents.js
           test -s tenant-admin.html
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
@@ -331,6 +333,7 @@ jobs:
           node tests/specialist-runtime-smoke.cjs
           node tests/enterprise-ops-security-smoke.cjs
           node tests/incident-lifecycle-smoke.cjs
+          node tests/ops-incidents-api-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
