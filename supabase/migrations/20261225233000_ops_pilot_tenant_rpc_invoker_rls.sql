@@ -32,7 +32,8 @@ create policy ops_pilot_invites_invitee_select on public.ops_pilot_tenant_invita
 for select to authenticated
 using (
   email = pg_catalog.lower(coalesce((select auth.jwt())->>'email', ''))
-  and accepted_at is null and revoked_at is null
+  and revoked_at is null
+  and (accepted_at is null or accepted_by = (select auth.uid()))
 );
 
 drop policy if exists ops_pilot_invites_admin_revoke on public.ops_pilot_tenant_invitations;
