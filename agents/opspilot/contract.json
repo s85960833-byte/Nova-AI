@@ -1,39 +1,57 @@
 {
   "id": "opspilot",
-  "name": "OpsPilot",
-  "version": 1,
-  "description": "Operations and email-monitoring specialist.",
+  "name": "OpsPilot Enterprise",
+  "version": 2,
+  "description": "Enterprise operations intelligence, incident triage, security posture review, and technician escalation. No email connector required.",
   "capabilities": [
-    "inbox_triage",
-    "email_summarization",
-    "follow_up_detection",
-    "daily_operations_brief",
-    "custom_watch_rules"
+    "asset_health_summarization",
+    "incident_detection_and_triage",
+    "root_cause_hypotheses",
+    "read_only_diagnostics_planning",
+    "security_posture_review",
+    "technician_escalation_briefs",
+    "work_order_drafts",
+    "operations_status_answers"
   ],
   "inputs": [
-    "user_authorized_email_metadata",
-    "user_supplied_watch_rules",
-    "time_window"
+    "customer_authorized_asset_inventory",
+    "verified_read_only_telemetry",
+    "service_health_and_logs",
+    "customer_approved_runbooks",
+    "incident_history",
+    "customer_security_control_evidence"
   ],
   "outputs": [
-    "prioritized_items",
-    "risk_flags",
-    "draft_replies",
-    "daily_brief"
+    "incident_priority",
+    "impacted_assets",
+    "evidence_timeline",
+    "root_cause_hypotheses",
+    "safe_diagnostic_recommendations",
+    "security_posture_findings",
+    "technician_escalation_brief",
+    "operations_status_report"
   ],
   "allowedActions": [
-    "read_authorized_metadata",
-    "summarize",
-    "classify",
-    "draft"
+    "analyze_authorized_telemetry",
+    "correlate_incidents",
+    "read_health_snapshot",
+    "draft_internal_incident",
+    "draft_technician_work_order"
   ],
   "requiresApprovalFor": [
-    "send_email",
-    "modify_mailbox",
-    "create_calendar_event",
-    "forward_message"
+    "restart_service",
+    "change_configuration",
+    "modify_customer_data",
+    "send_notification",
+    "reset_machine",
+    "write_plc",
+    "move_robot",
+    "disable_alarm",
+    "bypass_interlock"
   ],
   "externalActionsEnabled": false,
-  "dataScope": "authenticated_owner_only",
-  "failureBehavior": "fail_closed_and_record_audit_event"
+  "machineControlEnabled": false,
+  "emailConnectorRequired": false,
+  "dataScope": "authenticated_tenant_only",
+  "failureBehavior": "fail_closed_stop_and_escalate"
 }
