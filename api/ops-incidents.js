@@ -63,7 +63,7 @@ module.exports = async function opsIncidents(req, res) {
       const normalized = normalizeIncident(Object.assign({}, body, { source: 'customer_operator',
         tenantId: scope.id,
         customerConsent: body.customerConsent === true,
-        scopeVerified: true
+        scopeVerified: false
       }));
       if (!normalized.value) return sendJson(res, 400, { error: normalized.error });
       const incident = normalized.value;
@@ -84,7 +84,7 @@ module.exports = async function opsIncidents(req, res) {
           automation: incident.automation,
           human_acknowledgement_required: incident.humanAcknowledgementRequired,
           customer_consent_at: new Date().toISOString(),
-          scope_verified_at: new Date().toISOString()
+          scope_verified_at: null
         }),
         signal: AbortSignal.timeout(10000)
       });
