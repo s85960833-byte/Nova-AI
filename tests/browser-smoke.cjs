@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -233,6 +233,53 @@ async function main() {
     assert.match(await page.locator('h1').innerText(), /A clearer view/);
     const demoDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(demoDesktopOverflow, false, 'demo must not overflow on desktop');
+
+    // Tenant administration: authenticated mobile-first team and invitation workflow.
+    await page.route('**/api/auth', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({authenticated:true,user:{id:'00000000-0000-4000-8000-000000000001',email:'owner@example.test'}})
+    }));
+    await page.route('**/api/tenants', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
+    }));
+    await page.route('**/api/tenant-invitations**', async route => {
+      const request = route.request();
+      if (request.method() === 'GET') {
+        const url = new URL(request.url());
+        const view = url.searchParams.get('view') || 'invitations';
+        const payload = view === 'members'
+          ? {members:[
+              {user_id:'00000000-0000-4000-8000-000000000001',email:'owner@example.test',role:'owner'},
+              {user_id:'00000000-0000-4000-8000-000000000002',email:null,role:'operator'}
+            ]}
+          : view === 'audit' ? {events:[]} : {invitations:[]};
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
+      }
+      const body = request.postDataJSON();
+      if (body.action === 'create') {
+        return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({
+          invitation:{id:'invite-1',email:body.email,role:body.role,expires_at:new Date(Date.now()+86400000).toISOString()},
+          invitationToken:'qa-token',invitationUrl:'https://company.example/tenant-admin.html#invite=qa-token',
+          delivery:'manual_share_required'
+        })});
+      }
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({changed:true,revoked:true,removed:true})});
+    });
+    const adminResponse = await page.goto(baseUrl + '/tenant-admin.html', {waitUntil:'networkidle'});
+    assert.equal(adminResponse.status(), 200, 'tenant administration page must return HTTP 200');
+    await page.locator('#appPane:not(.hidden)').waitFor();
+    assert.match(await page.locator('#tenantSelect').innerText(), /QA Company/);
+    assert.equal(await page.locator('#adminPane').isVisible(), true);
+    assert.equal(await page.locator('#membersList .item').count(), 2);
+    await page.locator('#inviteEmail').fill('employee@example.test');
+    await page.locator('#inviteForm button[type="submit"]').click();
+    await page.locator('#inviteTokenPane:not(.hidden)').waitFor();
+    assert.match(await page.locator('#inviteToken').innerText(), /#invite=qa-token/);
+    await page.locator('#copyInvite').click();
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#invite=qa-token/);
+    const adminDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(adminDesktopOverflow, false, 'tenant admin desktop page must not overflow');
 
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
