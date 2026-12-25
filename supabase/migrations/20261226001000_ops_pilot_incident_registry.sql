@@ -35,7 +35,9 @@ create index if not exists ops_pilot_incidents_tenant_status_idx
 alter table public.ops_pilot_incidents enable row level security;
 alter table public.ops_pilot_incidents force row level security;
 revoke all on public.ops_pilot_incidents from public, anon, authenticated;
-grant select, insert, update on public.ops_pilot_incidents to authenticated;
+grant select, insert on public.ops_pilot_incidents to authenticated;
+grant update (status, observations, updated_at, verified_at, resolution_evidence_ref, resolved_by)
+  on public.ops_pilot_incidents to authenticated;
 
 drop policy if exists ops_pilot_incidents_member_select on public.ops_pilot_incidents;
 create policy ops_pilot_incidents_member_select on public.ops_pilot_incidents
