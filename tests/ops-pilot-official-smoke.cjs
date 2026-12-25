@@ -99,5 +99,4 @@ assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/
 assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
 assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
 
-process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.
-');
+process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\\n');
