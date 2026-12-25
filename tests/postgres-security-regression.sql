@@ -101,7 +101,7 @@ begin
     failures := array_append(failures, 'Private audit trigger function is executable by a client role');
   end if;
 
-  -- 10. Quota RPC must be authenticated-only, SECURITY DEFINER, and fixed search_path.
+  -- 10. Quota RPC must be authenticated-only, SECURITY INVOKER, and fixed search_path.
   v_proc := to_regprocedure('public.ops_pilot_consume_run_quota()');
   if not exists (
        select 1 from pg_attribute a
@@ -109,7 +109,7 @@ begin
          and a.attname = 'payload_ciphertext' and not a.attisdropped
      )
      or v_proc is null
-     or not (select prosecdef from pg_proc where oid = v_proc)
+     or (select prosecdef from pg_proc where oid = v_proc)
      or not has_function_privilege('authenticated', v_proc, 'EXECUTE')
      or has_function_privilege('anon', v_proc, 'EXECUTE')
      or has_function_privilege('public', v_proc, 'EXECUTE')
@@ -129,8 +129,14 @@ begin
          and p.prosrc like '%least(%'
      )
      or has_table_privilege('anon', 'private.ops_pilot_run_rate_limits', 'SELECT')
-     or has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'SELECT')
-     or has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'UPDATE') then
+     or not (select relrowsecurity and relforcerowsecurity from pg_class where oid = 'private.ops_pilot_run_rate_limits'::regclass)
+     or not has_schema_privilege('authenticated', 'private', 'USAGE')
+     or not has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'SELECT')
+     or not has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'INSERT')
+     or not has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'UPDATE')
+     or not exists (select 1 from pg_policies where schemaname = 'private' and tablename = 'ops_pilot_run_rate_limits' and policyname = 'ops_pilot_quota_owner_select' and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%')
+     or not exists (select 1 from pg_policies where schemaname = 'private' and tablename = 'ops_pilot_run_rate_limits' and policyname = 'ops_pilot_quota_owner_insert' and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%')
+     or not exists (select 1 from pg_policies where schemaname = 'private' and tablename = 'ops_pilot_run_rate_limits' and policyname = 'ops_pilot_quota_owner_update' and cmd = 'UPDATE' and coalesce(qual, '') like '%auth.uid()%' and coalesce(with_check, '') like '%auth.uid()%') then
     failures := array_append(failures, 'Quota counters are not saturated or private to the server');
   end if;
 
