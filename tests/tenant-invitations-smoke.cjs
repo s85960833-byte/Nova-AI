@@ -66,7 +66,7 @@ for (const value of [
   '/api/tenant-invitations',
   'credentials:\'same-origin\'',
   'textContent',
-  'invite=',
+  'location.hash.slice(1)',\n  ".get('invite')",
   'copyInvite'
 ]) assert.ok(tenantAdminPage.includes(value), 'missing mobile admin UI contract: ' + value);
 
