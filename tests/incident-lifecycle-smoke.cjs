@@ -2,6 +2,13 @@
 
 const assert = require('node:assert/strict');
 const { normalizeIncident, transitionIncident, buildEscalationBrief } = require('../api/core/incident-lifecycle');
+const { getAgentContract } = require('../api/core/agent-contracts');
+
+const contract = getAgentContract('opspilot');
+assert.ok(contract.capabilities.includes('incident_lifecycle_tracking'));
+assert.ok(contract.capabilities.includes('evidence_based_resolution_verification'));
+assert.equal(contract.machineControlEnabled, false);
+assert.equal(contract.externalActionsEnabled, false);
 
 const base = {
   tenantId: 'tenant-1', assetId: 'asset-7', title: 'Conveyor vibration alert',
