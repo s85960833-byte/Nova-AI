@@ -202,7 +202,7 @@ jobs:
               failures.append("tenant-admin.html:safe_dom_rendering")
           if "credentials:'same-origin'" not in tenant_admin_source or "ops_pilot" in tenant_admin_source:
               failures.append("tenant-admin.html:client_security_boundary")
-          tenant_admin_scripts = re.findall(r"<script\\b[^>]*>(.*?)</script\\s*>", tenant_admin_source, re.I | re.S)
+          tenant_admin_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", tenant_admin_source, re.I | re.S)
           if not tenant_admin_scripts:
               failures.append("tenant-admin.html:inline_script_present")
           for number, script in enumerate(tenant_admin_scripts, 1):
