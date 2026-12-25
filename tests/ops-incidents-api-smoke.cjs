@@ -39,6 +39,8 @@ assert.equal(transitionIncident(p0, 'resolved', {
 
 for (const expected of [
   "getTenantScope(req, body || undefined)",
+  "connector_source_not_verified",
+  "source: 'customer_operator',
   "ops_pilot_tenant_memberships",
   "tenant_operator_role_required",
   "externalActionsPerformed: false",
