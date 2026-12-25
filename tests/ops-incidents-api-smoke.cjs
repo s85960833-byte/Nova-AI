@@ -9,6 +9,7 @@ const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const api = read('api/ops-incidents.js');
 const migration = read('supabase/migrations/20261226001000_ops_pilot_incident_registry.sql');
+const auditMigration = read('supabase/migrations/20261226002000_ops_pilot_incident_audit.sql');
 
 const base = {
   tenantId: '00000000-0000-4000-8000-000000000001',
