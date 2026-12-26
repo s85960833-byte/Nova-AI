@@ -8,7 +8,7 @@ const { normalizeIncident, transitionIncident } = require('../api/core/incident-
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
 const api = read('api/ops-incidents.js');
-const auditApi = read('api/ops-incident-events.js');
+const vercelConfig = JSON.parse(read('vercel.json'));
 const migration = read('supabase/migrations/20261226001000_ops_pilot_incident_registry.sql');
 const auditMigration = read('supabase/migrations/20261226002000_ops_pilot_incident_audit.sql');
 const fkIndexes = read('supabase/migrations/20261226003000_ops_pilot_incident_fk_indexes.sql');
@@ -65,9 +65,10 @@ for (const expected of [
   "scope_verified_at"
 ]) assert.ok(migration.includes(expected), 'Migration must include ' + expected);
 
-assert.ok(auditApi.includes('ops_pilot_incident_events'));
-assert.ok(auditApi.includes('getTenantScope(req)'));
-assert.ok(auditApi.includes('tenant_id_required'));
+assert.ok(api.includes("requestUrl.searchParams.get('view') === 'events'"));
+assert.ok(api.includes('ops_pilot_incident_events'));
+assert.ok(api.includes('incident_audit_unavailable'));
+assert.ok(vercelConfig.rewrites.some((item) => item.source === '/api/ops-incident-events' && item.destination === '/api/ops-incidents?view=events'));
 assert.ok(api.includes('patch.human_confirmation_at'));
 assert.ok(api.includes('patch.human_confirmed_by'));
 assert.ok(confirmationMigration.includes('human_confirmation_at'));
