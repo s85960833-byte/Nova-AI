@@ -1,8 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { classifyIncident, evaluateIncidentAction } = require('../server/server/api/core/enterprise-incident-policy');
-const { CONTROL_IDS, assessSecurityPosture } = require('../server/server/api/core/security-posture');
+const { classifyIncident, evaluateIncidentAction } = require('../server/api/core/enterprise-incident-policy');
+const { CONTROL_IDS, assessSecurityPosture } = require('../server/api/core/security-posture');
 
 const now = Date.parse('2026-12-25T14:30:00.000Z');
 assert.deepEqual(classifyIncident({ peopleAtRisk: true, severity: 'P3', assetType: 'standard_it' }), { severity: 'P0', automation: 'stop_and_escalate' });

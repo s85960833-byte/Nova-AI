@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { normalizeIncident, transitionIncident } = require('../server/server/api/core/incident-lifecycle');
+const { normalizeIncident, transitionIncident } = require('../server/api/core/incident-lifecycle');
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');

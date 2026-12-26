@@ -5,12 +5,12 @@ const {
   isSameOrigin,
   readSessionCookie,
   setSessionCookie
-} = require('../server/server/api/lib/http');
+} = require('../server/api/lib/http');
 const {
   buildAgentMessages,
   validateAgentInput,
   validateRunInput
-} = require('../server/server/api/lib/validation');
+} = require('../server/api/lib/validation');
 
 function test(name, fn) {
   fn();

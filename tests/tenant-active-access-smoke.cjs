@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { checkTenantAccess } = require('../server/server/api/lib/tenant-access');
+const { checkTenantAccess } = require('../server/api/lib/tenant-access');
 
 const tenantId = '00000000-0000-4000-8000-000000000001';
 const userId = '00000000-0000-4000-8000-000000000002';
