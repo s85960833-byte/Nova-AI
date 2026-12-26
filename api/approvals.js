@@ -1,12 +1,12 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
-const { getTenantScope } = require('./lib/tenant-scope');
-const { checkTenantAccess } = require('./lib/tenant-access');
-const { getAgentContract } = require('./core/agent-contracts');
-const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
+const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { getTenantScope } = require('../server/api/lib/tenant-scope');
+const { checkTenantAccess } = require('../server/api/lib/tenant-access');
+const { getAgentContract } = require('../server/api/core/agent-contracts');
+const { encryptText, decryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
 
 function headers(config, token, extra) {
   return Object.assign({

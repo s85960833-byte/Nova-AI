@@ -3,9 +3,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { getAgentContract, listAgentContracts } = require('../api/core/agent-contracts');
-const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../api/core/approval-policy');
-const { buildAuditEvent } = require('../api/core/audit');
+const { getAgentContract, listAgentContracts } = require('../server/server/api/core/agent-contracts');
+const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../server/server/api/core/approval-policy');
+const { buildAuditEvent } = require('../server/server/api/core/audit');
 
 const expected = ['marketing', 'opspilot', 'revops'];
 assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);

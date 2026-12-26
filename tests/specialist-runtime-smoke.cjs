@@ -1,8 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { buildSpecialistMessages } = require('../api/core/specialist-runtime');
-const { getAgentContract } = require('../api/core/agent-contracts');
+const { buildSpecialistMessages } = require('../server/server/api/core/specialist-runtime');
+const { getAgentContract } = require('../server/server/api/core/agent-contracts');
 
 const cases = [
   ['opspilot', /OpsPilot Enterprise/, /Current status/, /No email or mail connection is required/],

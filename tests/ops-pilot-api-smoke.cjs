@@ -17,7 +17,7 @@ process.env.NOVA_SUPABASE_ANON_KEY = 'test-anon-key';
 process.env.OPENAI_API_KEY = 'test-model-key';
 process.env.OPENAI_MODEL = 'test-model';
 process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64url');
-const { decryptText, encryptText } = require('../api/core/data-encryption');
+const { decryptText, encryptText } = require('../server/server/api/core/data-encryption');
 
 function response(status, data) {
   return new Response(JSON.stringify(data), {

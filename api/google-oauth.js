@@ -1,9 +1,9 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { getUserSession } = require('./lib/auth');
-const { sendJson, methodNotAllowed } = require('./lib/http');
-const { buildAuthorizationUrl, getOAuthConfig, randomToken, setOAuthCookie } = require('./core/google-oauth');
+const { getUserSession } = require('../server/api/lib/auth');
+const { sendJson, methodNotAllowed } = require('../server/api/lib/http');
+const { buildAuthorizationUrl, getOAuthConfig, randomToken, setOAuthCookie } = require('../server/api/core/google-oauth');
 
 module.exports = async function googleOAuth(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);

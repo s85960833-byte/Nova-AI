@@ -46,25 +46,25 @@ jobs:
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
           test -s api/gmail-messages.js
-          test -s api/core/google-oauth.js
+          test -s server/api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
           test -s tests/google-oauth-smoke.cjs
-          test -s api/core/specialist-runtime.js
+          test -s server/api/core/specialist-runtime.js
           test -s agents/opspilot/runtime.js
           test -s agents/marketing/runtime.js
           test -s agents/revops/runtime.js
           test -s supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql
           test -s api/approvals.js
-          test -s api/core/audit.js
+          test -s server/api/core/audit.js
           test -s supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql
           test -s supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql
           test -s supabase/migrations/20261224150000_ops_pilot_database_generated_audit.sql
           test -s supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql
           test -s supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql
           test -s supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql
-          test -s api/lib/http.js
-          test -s api/lib/auth.js
-          test -s api/lib/validation.js
+          test -s server/api/lib/http.js
+          test -s server/api/lib/auth.js
+          test -s server/api/lib/validation.js
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
           test -s tests/ops-pilot-official-smoke.cjs
@@ -73,11 +73,11 @@ jobs:
           test -s agents/opspilot/contract.json
           test -s agents/marketing/contract.json
           test -s agents/revops/contract.json
-          test -s api/core/agent-contracts.js
-          test -s api/core/approval-policy.js
-          test -s api/core/enterprise-incident-policy.js
-          test -s api/core/incident-lifecycle.js
-          test -s api/core/security-posture.js
+          test -s server/api/core/agent-contracts.js
+          test -s server/api/core/approval-policy.js
+          test -s server/api/core/enterprise-incident-policy.js
+          test -s server/api/core/incident-lifecycle.js
+          test -s server/api/core/security-posture.js
           test -s tests/enterprise-ops-security-smoke.cjs
           test -s tests/postgres-security-regression.sql
           test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
@@ -91,7 +91,7 @@ jobs:
           test -s tests/tenant-invitations-smoke.cjs
           test -s supabase/migrations/20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql
           test -s tests/operational-tenant-isolation-smoke.cjs
-          test -s api/lib/tenant-access.js
+          test -s server/api/lib/tenant-access.js
           test -s supabase/migrations/20261226010000_ops_pilot_active_tenant_rls_guard.sql
           test -s supabase/migrations/20261226011000_ops_pilot_active_tenant_rls_extended.sql
           test -s supabase/migrations/20261226012000_ops_pilot_private_schema_usage_restore.sql
@@ -340,7 +340,7 @@ jobs:
           while IFS= read -r -d '' js; do
             echo "Checking $js"
             node --check "$js"
-          done < <(find api -type f -name '*.js' -print0)
+          done < <(find api server/api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/ops-pilot-api-smoke.cjs

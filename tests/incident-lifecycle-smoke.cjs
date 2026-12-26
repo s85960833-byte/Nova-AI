@@ -1,8 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { normalizeIncident, transitionIncident, buildEscalationBrief } = require('../api/core/incident-lifecycle');
-const { getAgentContract } = require('../api/core/agent-contracts');
+const { normalizeIncident, transitionIncident, buildEscalationBrief } = require('../server/server/api/core/incident-lifecycle');
+const { getAgentContract } = require('../server/server/api/core/agent-contracts');
 
 const contract = getAgentContract('opspilot');
 assert.ok(contract.capabilities.includes('incident_lifecycle_tracking'));

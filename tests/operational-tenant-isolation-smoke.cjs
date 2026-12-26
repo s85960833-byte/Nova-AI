@@ -3,7 +3,7 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { getTenantScope } = require('../api/lib/tenant-scope');
+const { getTenantScope } = require('../server/server/api/lib/tenant-scope');
 
 const request = (url) => ({ url, headers: { host: 'nova.example' } });
 const tenantId = '00000000-0000-4000-8000-000000000001';

@@ -7,7 +7,7 @@ const original = process.env.OPS_PILOT_DATA_ENCRYPTION_KEY;
 const key = crypto.randomBytes(32).toString('base64url');
 process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = key;
 
-const { decryptText, encryptText, getEncryptionKey } = require('../api/core/data-encryption');
+const { decryptText, encryptText, getEncryptionKey } = require('../server/server/api/core/data-encryption');
 
 try {
   assert.equal(getEncryptionKey().length, 32);

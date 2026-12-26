@@ -1,12 +1,12 @@
 'use strict';
 
-const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
-const { getTenantScope } = require('./lib/tenant-scope');
-const { checkTenantAccess } = require('./lib/tenant-access');
-const { getAgentContract } = require('./core/agent-contracts');
-const { buildSpecialistMessages } = require('./core/specialist-runtime');
-const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
+const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { getTenantScope } = require('../server/api/lib/tenant-scope');
+const { checkTenantAccess } = require('../server/api/lib/tenant-access');
+const { getAgentContract } = require('../server/api/core/agent-contracts');
+const { buildSpecialistMessages } = require('../server/api/core/specialist-runtime');
+const { encryptText, decryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
 
 module.exports = async function specialistRun(req, res) {
   if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);

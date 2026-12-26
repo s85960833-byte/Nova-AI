@@ -1,8 +1,8 @@
 'use strict';
 
 const crypto = require('node:crypto');
-const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
+const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

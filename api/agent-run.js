@@ -1,8 +1,8 @@
 'use strict';
 
-const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
-const { buildAgentMessages, validateRunInput } = require('./lib/validation');
+const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { buildAgentMessages, validateRunInput } = require('../server/api/lib/validation');
 
 module.exports = async function agentRun(req, res) {
   if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);

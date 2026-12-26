@@ -1,9 +1,9 @@
 'use strict';
 
-const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
-const { getTenantScope } = require('./lib/tenant-scope');
-const { normalizeIncident, transitionIncident } = require('./core/incident-lifecycle');
+const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { getTenantScope } = require('../server/api/lib/tenant-scope');
+const { normalizeIncident, transitionIncident } = require('../server/api/core/incident-lifecycle');
 
 function authHeaders(config, token, extra) {
   return Object.assign({

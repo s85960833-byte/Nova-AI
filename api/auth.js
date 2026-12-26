@@ -7,8 +7,8 @@ const {
   readJson,
   sendJson,
   setSessionCookie
-} = require('./lib/http');
-const { authRequest, getSupabaseConfig, getUserSession } = require('./lib/auth');
+} = require('../server/api/lib/http');
+const { authRequest, getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 
 module.exports = async function auth(req, res) {
   if (req.method === 'GET') {
