@@ -9,6 +9,8 @@ const api = fs.readFileSync(path.join(root, 'api', 'tenant-invitations.js'), 'ut
 const migration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql'), 'utf8');
 const invokerMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261225233000_ops_pilot_tenant_rpc_invoker_rls.sql'), 'utf8');
 const verifiedEmailMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261225234000_ops_pilot_invitation_verified_email_invoker_fix.sql'), 'utf8');
+const invitationReadGrants = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175859_ops_pilot_tenant_invitation_read_column_grants.sql'), 'utf8');
+const tokenHashRevoke = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175919_ops_pilot_tenant_invitation_token_hash_select_revoke.sql'), 'utf8');
 const tenantAdminPage = fs.readFileSync(path.join(root, 'tenant-admin.html'), 'utf8');
 
 for (const value of [
@@ -25,14 +27,14 @@ for (const value of [
   'manual_share_required',
   'invitationUrl',
   '/tenant-admin.html#invite=',
-  'view === \'audit\''
+  "view === 'audit'"
 ]) assert.ok(api.includes(value), 'missing invitation API control: ' + value);
 
 for (const value of [
   'token_hash text not null unique',
   'security definer',
   "set search_path = ''",
-  "email_confirmed_at is not null",
+  'email_confirmed_at is not null',
   "coalesce(v_actor_role, '') not in ('owner', 'admin')",
   "p_role = 'admin' and v_actor_role <> 'owner'",
   'invitation_invalid_expired_or_email_mismatch',
@@ -43,7 +45,7 @@ for (const value of [
   'ops_pilot_list_tenant_members'
 ]) assert.ok(migration.includes(value), 'missing database security control: ' + value);
 
-assert.ok(!/token\s+text\s+not null/i.test(migration), 'raw invitation token must not be stored');
+assert.ok(!/token\\s+text\\s+not null/i.test(migration), 'raw invitation token must not be stored');
 for (const value of [
   'security invoker',
   'private.ops_pilot_current_tenant_role',
@@ -63,8 +65,24 @@ for (const value of [
 ]) assert.ok(verifiedEmailMigration.includes(value), 'missing verified-email control: ' + value);
 
 for (const value of [
+  'grant select (',
+  'id',
+  'tenant_id',
+  'email',
+  'role',
+  'invited_by',
+  'created_at',
+  'expires_at',
+  'accepted_at',
+  'accepted_by',
+  'revoked_at',
+  'to authenticated'
+]) assert.ok(invitationReadGrants.includes(value), 'missing least-privilege invitation read grant: ' + value);
+assert.match(tokenHashRevoke, /revoke\\s+select\\s*\\(token_hash\\)[\\s\\S]*from authenticated/i);
+
+for (const value of [
   '/api/tenant-invitations',
-  'credentials:\'same-origin\'',
+  "credentials:'same-origin'",
   'textContent',
   'location.hash.slice(1)',
   ".get('invite')",
@@ -73,4 +91,4 @@ for (const value of [
 
 assert.ok(!api.includes('service_role'), 'tenant invitation API must not use a service-role key');
 
-console.log('PASS: secure tenant invitations, verified-email acceptance, member role gates, and audit contract');
+console.log('PASS: secure tenant invitations, verified-email acceptance, member role gates, audit contract, and least-privilege read grants');
