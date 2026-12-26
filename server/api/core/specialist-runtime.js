@@ -1,9 +1,9 @@
 'use strict';
 
 const runtimes = Object.freeze({
-  opspilot: require('../../agents/opspilot/runtime'),
-  marketing: require('../../agents/marketing/runtime'),
-  revops: require('../../agents/revops/runtime')
+  opspilot: require('../../../agents/opspilot/runtime'),
+  marketing: require('../../../agents/marketing/runtime'),
+  revops: require('../../../agents/revops/runtime')
 });
 
 function buildSpecialistMessages(agentId, input, context) {
