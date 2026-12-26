@@ -42,7 +42,6 @@ jobs:
           test -s supabase/migrations/20261226004000_ops_pilot_human_confirmation_and_audit_retention.sql
           test -s supabase/migrations/20261226005000_ops_pilot_manual_incident_scope_provenance.sql
           test -s api/ops-incidents.js
-          test -s api/ops-incident-events.js
           test -s tenant-admin.html
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
@@ -50,14 +49,12 @@ jobs:
           test -s api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
           test -s tests/google-oauth-smoke.cjs
-          test -s api/specialist-runs.js
           test -s api/core/specialist-runtime.js
           test -s agents/opspilot/runtime.js
           test -s agents/marketing/runtime.js
           test -s agents/revops/runtime.js
           test -s supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql
           test -s api/approvals.js
-          test -s api/audit-events.js
           test -s api/core/audit.js
           test -s supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql
           test -s supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql
@@ -65,7 +62,6 @@ jobs:
           test -s supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql
           test -s supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql
           test -s supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql
-          test -s api/runs.js
           test -s api/lib/http.js
           test -s api/lib/auth.js
           test -s api/lib/validation.js
@@ -297,6 +293,16 @@ jobs:
               Path(f"/tmp/nova-studio-{number}.js").write_text(script, encoding="utf-8")
 
           config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+          required_rewrites = {
+              "/api/ops-incident-events": "/api/ops-incidents?view=events",
+              "/api/specialist-runs": "/api/specialist-run",
+              "/api/runs": "/api/agent-run",
+              "/api/audit-events": "/api/approvals?view=audit",
+          }
+          rewrites = {item.get("source"): item.get("destination") for item in config.get("rewrites", [])}
+          for source, destination in required_rewrites.items():
+              if rewrites.get(source) != destination:
+                  failures.append("vercel.json:missing_rewrite:" + source)
           header_sets = config.get("headers", [])
           headers = {}
           for item in header_sets:

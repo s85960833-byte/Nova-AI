@@ -47,6 +47,16 @@ module.exports = async function opsIncidents(req, res) {
     if (!role) return sendJson(res, 403, { error: 'tenant_membership_required' });
 
     if (req.method === 'GET') {
+      const requestUrl = new URL(req.url || '/', 'https://' + String(req.headers.host || 'localhost'));
+      if (requestUrl.searchParams.get('view') === 'events') {
+        const eventResponse = await fetch(config.url + '/rest/v1/ops_pilot_incident_events?select=id,tenant_id,incident_id,actor_id,event_type,metadata,created_at&' +
+          scope.filter + '&order=created_at.desc&limit=100', {
+          headers: authHeaders(config, state.session.access_token),
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!eventResponse.ok) return sendJson(res, eventResponse.status === 401 || eventResponse.status === 403 ? 403 : 502, { error: 'incident_audit_unavailable' });
+        return sendJson(res, 200, { events: await eventResponse.json() });
+      }
       const response = await fetch(config.url + '/rest/v1/ops_pilot_incidents?select=id,tenant_id,asset_id,title,summary,source,occurred_at,severity,status,automation,human_acknowledgement_required,observations,verified_at,resolution_evidence_ref,created_at,updated_at&' +
         scope.filter + '&order=created_at.desc&limit=100', {
         headers: authHeaders(config, state.session.access_token),

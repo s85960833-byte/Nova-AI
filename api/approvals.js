@@ -35,17 +35,28 @@ module.exports = async function approvals(req, res) {
   if (req.method !== 'GET' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
-  if (!config || !getEncryptionKey()) return sendJson(res, 503, { error: 'service_not_configured' });
+  if (!config) return sendJson(res, 503, { error: 'service_not_configured' });
   const state = await getUserSession(req, res);
   if (!state.user) return sendJson(res, state.configured ? 401 : 503, { error: state.configured ? 'authentication_required' : 'service_not_configured' });
 
   try {
     if (req.method === 'GET') {
+      const requestUrl = new URL(req.url || '/', 'https://' + String(req.headers.host || 'localhost'));
+      const view = requestUrl.searchParams.get('view');
       const scope = getTenantScope(req);
       if (scope.id) {
         const access = await checkTenantAccess(config, state.session.access_token, state.user.id, scope.id);
         if (!access.ok) return sendJson(res, access.status, { error: access.error });
       }
+      if (view === 'audit') {
+        const auditResponse = await fetch(config.url + '/rest/v1/ops_pilot_audit_events?select=id,tenant_id,agent_id,event_type,approval_id,action,metadata,created_at&' + scope.filter + '&order=created_at.desc&limit=100', {
+          headers: headers(config, state.session.access_token),
+          signal: AbortSignal.timeout(10000)
+        });
+        if (!auditResponse.ok) return sendJson(res, 502, { error: 'audit_store_unavailable' });
+        return sendJson(res, 200, { events: await auditResponse.json() });
+      }
+      if (!getEncryptionKey()) return sendJson(res, 503, { error: 'service_not_configured' });
       const response = await fetch(config.url + '/rest/v1/ops_pilot_approvals?select=id,tenant_id,agent_id,action,payload_sha256,payload_ciphertext,status,expires_at,decided_at,created_at&' + scope.filter + '&order=created_at.desc&limit=50', {
         headers: headers(config, state.session.access_token),
         signal: AbortSignal.timeout(10000)
@@ -55,6 +66,7 @@ module.exports = async function approvals(req, res) {
       return sendJson(res, 200, { approvals: rows.map(presentApproval) });
     }
 
+    if (!getEncryptionKey()) return sendJson(res, 503, { error: 'service_not_configured' });
     const body = await readJson(req);
     const scope = getTenantScope(req, body);
     if (scope.id) {

@@ -9,17 +9,32 @@ const { buildSpecialistMessages } = require('./core/specialist-runtime');
 const { encryptText, decryptText, getEncryptionKey } = require('./core/data-encryption');
 
 module.exports = async function specialistRun(req, res) {
-  if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
-  if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
+  if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
+  if (req.method === 'POST' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
-  if (!config || !process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL || !getEncryptionKey()) {
+  if (!config || !getEncryptionKey()) {
     return sendJson(res, 503, { error: 'service_not_configured' });
   }
   const state = await getUserSession(req, res);
   if (!state.user) return sendJson(res, state.configured ? 401 : 503, { error: state.configured ? 'authentication_required' : 'service_not_configured' });
 
   try {
+    if (req.method === 'GET') {
+      const scope = getTenantScope(req);
+      if (scope.id) {
+        const access = await checkTenantAccess(config, state.session.access_token, state.user.id, scope.id);
+        if (!access.ok) return sendJson(res, access.status, { error: access.error });
+      }
+      const response = await fetch(config.url + '/rest/v1/ops_pilot_specialist_runs?select=id,tenant_id,agent_id,input,output,model,prompt_tokens,completion_tokens,created_at&' + scope.filter + '&order=created_at.desc&limit=30', {
+        headers: { apikey: config.key, Authorization: 'Bearer ' + state.session.access_token },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) return sendJson(res, 502, { error: 'specialist_history_unavailable' });
+      const rows = await response.json();
+      return sendJson(res, 200, { runs: rows.map((run) => Object.assign({}, run, { input: decryptText(run.input), output: decryptText(run.output) })) });
+    }
+    if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) return sendJson(res, 503, { error: 'service_not_configured' });
     const body = await readJson(req);
     const scope = getTenantScope(req, body);
     const contract = getAgentContract(body.agent_id);
