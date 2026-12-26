@@ -45,7 +45,7 @@ for (const value of [
   'ops_pilot_list_tenant_members'
 ]) assert.ok(migration.includes(value), 'missing database security control: ' + value);
 
-assert.ok(!/token\\s+text\\s+not null/i.test(migration), 'raw invitation token must not be stored');
+assert.ok(!/token\s+text\s+not null/i.test(migration), 'raw invitation token must not be stored');
 for (const value of [
   'security invoker',
   'private.ops_pilot_current_tenant_role',
@@ -78,7 +78,7 @@ for (const value of [
   'revoked_at',
   'to authenticated'
 ]) assert.ok(invitationReadGrants.includes(value), 'missing least-privilege invitation read grant: ' + value);
-assert.match(tokenHashRevoke, /revoke\\s+select\\s*\\(token_hash\\)[\\s\\S]*from authenticated/i);
+assert.match(tokenHashRevoke, /revoke\s+select\s*\(token_hash\)[\s\S]*from authenticated/i);
 
 for (const value of [
   '/api/tenant-invitations',
