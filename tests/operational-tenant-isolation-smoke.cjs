@@ -20,7 +20,7 @@ assert.throws(() => getTenantScope({}, { tenant_id: 'not-a-uuid' }), { statusCod
 
 const root = path.join(__dirname, '..');
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8');
-for (const file of ['api/approvals.js', 'api/audit-events.js', 'api/specialist-runs.js', 'api/specialist-run.js', 'api/ops-incident-events.js']) {
+for (const file of ['api/approvals.js', 'api/specialist-run.js']) {
   const source = read(file);
   assert.ok(source.includes('getTenantScope(req)') || source.includes('getTenantScope(req, body)'), file + ' must parse explicit tenant scope');
   if (file !== 'api/specialist-run.js') assert.ok(source.includes('scope.filter'), file + ' must apply tenant filter to database query');
@@ -30,6 +30,20 @@ for (const file of ['api/approvals.js', 'api/specialist-run.js']) {
   const source = read(file);
   assert.ok(source.includes('tenant_id: scope.id'), file + ' must persist tenant_id');
 }
+const incidentsApi = read('api/ops-incidents.js');
+assert.ok(incidentsApi.includes('getTenantScope(req, body || undefined)'));
+assert.ok(incidentsApi.includes("requestUrl.searchParams.get('view') === 'events'"));
+assert.ok(incidentsApi.includes('ops_pilot_incident_events'));
+assert.ok(incidentsApi.includes('ops_pilot_tenant_memberships'));
+assert.ok(incidentsApi.includes('scope.filter'));
+const routeConfig = JSON.parse(read('vercel.json'));
+for (const [source, destination] of [
+  ['/api/audit-events', '/api/approvals?view=audit'],
+  ['/api/specialist-runs', '/api/specialist-run'],
+  ['/api/ops-incident-events', '/api/ops-incidents?view=events'],
+  ['/api/runs', '/api/agent-run']
+]) assert.ok(routeConfig.rewrites.some((item) => item.source === source && item.destination === destination), 'missing compatibility rewrite ' + source);
+
 const specialist = read('api/specialist-run.js');
 assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('ops_pilot_consume_run_quota'));
 assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('https://api.openai.com/v1/chat/completions'));
