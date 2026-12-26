@@ -7,17 +7,17 @@ NOVA Agent Studio is an India-first, mobile-first no-code workspace concept with
 - \`index.html\` — responsive bilingual product landing page.
 - \`builder.html\` — browser-local workflow specification preview with six templates. This page remains a local draft tool and does not run an AI model.
 - \`studio.html\` — bilingual workspace UI for account access, agent creation, model runs, and run history. It remains gated until the backend configuration is completed.
-- \`vercel.json\` — baseline response security headers.
+- \`vercel.json\` — response security headers and compatibility rewrites.
 
 ## Agent runtime foundation
 
-The serverless API source now includes:
+The Vercel deployment exposes 12 API entry points; shared modules live under `server/api/`, outside the function directory. The serverless API source now includes:
 
 - \`GET /api/health\` — reports whether required backend settings are present without revealing their values.
 - \`GET/POST /api/auth\` — Supabase email/password sign-up and sign-in, with a Secure, HttpOnly, SameSite cookie and refresh-token support.
 - \`GET/POST/DELETE /api/agents\` — list, create, and delete agents using the signed-in user's JWT and database row-level security.
 - \`POST /api/agent-run\` — runs a saved agent through a server-side OpenAI-compatible Chat Completions request; no provider key is sent to the browser.
-- \`GET /api/runs\` — returns the signed-in user's recent run history.
+- \`GET /api/runs\` — is a compatibility URL rewritten to the history handler in `api/agent-run.js`.
 - \`server/api/lib/\` — bounded input handling, same-origin checks, session validation, and fixed system policy for text-only agent runs.
 - \`supabase/migrations/20261223130000_nova_agent_studio_core.sql\` — owner-scoped agent and run tables with RLS, constraints, indexes, and an update timestamp trigger.
 
@@ -69,9 +69,9 @@ Vercel hosts the website and serverless routes. The current Vercel project uses 
 No production-readiness or paid-launch claim should be made until these gates have passed with recorded evidence.
 
 
-## Ops Pilot Official (feature branch)
+## OpsPilot Enterprise (feature branch)
 
-The isolated feature branch `feature/ops-pilot-official-platform` adds the first platform foundation:
+The isolated feature branch `feature/opspilot-enterprise-operations` adds the first platform foundation:
 
 - Separate versioned contracts under `agents/opspilot/`, `agents/marketing/`, and `agents/revops/`.
 - Shared contract registry and fail-closed approval policy under `server/api/core/`.
@@ -97,7 +97,7 @@ The feature branch now includes three isolated prompt runtimes:
 - `agents/opspilot/runtime.js` — operations triage, supplied-email summarization, follow-up detection, and reply drafts.
 - `agents/marketing/runtime.js` — campaign briefs, content variants, audience hypotheses, and measurement plans.
 - `agents/revops/runtime.js` — lead prioritization, pipeline risk analysis, forecast explanations, and follow-up drafts.
-- `api/specialist-run.js` and `api/specialist-runs.js` — authenticated specialist execution and owner-scoped history.
+- `api/specialist-run.js` — authenticated specialist execution and owner-scoped history (`GET` and `POST`); `/api/specialist-runs` remains a compatibility rewrite.
 - `ops-pilot.html` — shared account workspace with three distinct specialist selections, recent runs, approval list, and audit history.
 - `ops-pilot-demo.html` — public-facing, mobile-first interactive walkthrough using fictional sample data only; it does not connect to inboxes, CRM systems, or send messages.
 
@@ -106,14 +106,14 @@ The specialist run route only accepts user-supplied context and returns drafts/a
 Shared governance foundations:
 
 - `api/approvals.js` — owner-scoped request and decision records; payloads are represented by SHA-256 hashes and decisions expire after one hour.
-- `api/audit-events.js` — owner-scoped audit history.
+- `/api/audit-events` — compatibility rewrite to the audit view in `api/approvals.js`.
 - `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
 - `supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql` — RLS-protected specialist run history.
 - `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — restricts authenticated approval updates to decision fields only.
 
 Approval proposals are stored with an AES-256-GCM encrypted payload plus a SHA-256 integrity fingerprint. The owner-facing approval API decrypts the exact proposal for review; approval creation and review fail closed when the server-only encryption key is unavailable. Existing legacy approval rows without ciphertext are shown with an unavailable payload marker.
 
-The specialist data-encryption helper and tests are in \`server/api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. Twenty-nine OpsPilot migrations are recorded on the dedicated development database, including specialist runs, approvals/audit, encryption, quotas, tenant administration, incident lifecycle, and RLS hardening. Direct database checks confirm RLS is enabled and forced on the OpsPilot tenant, incident, approval, audit, and specialist-run tables; `anon` has no table privileges on these tables; approval updates are limited to decision fields; and audit events are database-generated and append-only. The invitation list now has explicit read access to only the display columns, while the one-time token hash is not selectable by authenticated users. The production database remains untouched. The current Supabase Security and Health Advisors report no findings. The Performance Advisor reports 22 informational unused-index notices on this development database; they are not removed without workload evidence. The unified workspace is not a live production service until the Vercel Preview deployment, model credentials, customer telemetry connectors, and live end-to-end tests pass.
+The specialist data-encryption helper and tests are in \`server/api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. Thirty-one OpsPilot migrations are recorded on the dedicated development database, including specialist runs, approvals/audit, encryption, quotas, tenant administration, incident lifecycle, and RLS hardening. Direct database checks confirm RLS is enabled and forced on the OpsPilot tenant, incident, approval, audit, and specialist-run tables; `anon` has no table privileges on these tables; approval updates are limited to decision fields; and audit events are database-generated and append-only. The invitation list now has explicit read access to only the display columns, while the one-time token hash is not selectable by authenticated users. The production database remains untouched. The current Supabase Security and Health Advisors report no findings. The Performance Advisor reports 22 informational unused-index notices on this development database; they are not removed without workload evidence. The unified workspace is not a live production service until the Vercel Preview deployment, model credentials, customer telemetry connectors, and live end-to-end tests pass.
 
 Run local source tests with:
 
@@ -129,7 +129,7 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 ### Dedicated Ops Pilot development database
 
 - Project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), region `ap-south-1` (Mumbai).
-- All ten Ops Pilot migrations are applied and recorded in migration history.
+- All thirty-one Ops Pilot migrations are applied and recorded in migration history.
 - Direct database checks confirm RLS is enabled on all three Ops Pilot tables; `anon` has no table privileges; authenticated approval updates are limited to `status` and `decided_at`; audit events are database-generated and append-only.
 - A transactional smoke check confirmed the approval trigger writes an audit event and another authenticated owner sees zero rows. Test records were rolled back.
 - Supabase security and health advisors returned no findings. Performance advisor reports unused indexes on this new, empty database (informational; expected before workload exists).
