@@ -1,0 +1,174 @@
+-- OpsPilot Official PostgreSQL security regression checks.
+-- Read-only: this script inspects catalog metadata and performs no DDL/DML.
+-- Run against the dedicated OpsPilot Supabase project with a privileged SQL runner.
+
+do $opspilot_security_tests$
+declare
+  failures text[] := array[]::text[];
+  v_count integer;
+  v_proc oid;
+begin
+  -- 1. RLS must be enabled on every application table.
+  select count(*) into v_count
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relname in ('ops_pilot_approvals', 'ops_pilot_specialist_runs', 'ops_pilot_audit_events')
+    and c.relkind = 'r'
+    and c.relrowsecurity;
+  if v_count <> 3 then failures := array_append(failures, 'RLS not enabled on all three OpsPilot tables'); end if;
+
+  -- 2. All expected tables must exist (missing objects are not a pass).
+  select count(*) into v_count
+  from pg_class c join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relname in ('ops_pilot_approvals', 'ops_pilot_specialist_runs', 'ops_pilot_audit_events')
+    and c.relkind = 'r';
+  if v_count <> 3 then failures := array_append(failures, 'One or more required OpsPilot tables are missing'); end if;
+
+  -- 3. Anonymous role must have no direct access to the protected tables.
+  if has_table_privilege('anon', 'public.ops_pilot_approvals', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_approvals', 'INSERT')
+     or has_table_privilege('anon', 'public.ops_pilot_specialist_runs', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_specialist_runs', 'INSERT')
+     or has_table_privilege('anon', 'public.ops_pilot_audit_events', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_audit_events', 'INSERT') then
+    failures := array_append(failures, 'Anonymous role has direct table privileges');
+  end if;
+
+  -- 4. Approval updates must be limited to decision columns.
+  if has_table_privilege('authenticated', 'public.ops_pilot_approvals', 'UPDATE')
+     or not has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'status', 'UPDATE')
+     or not has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'decided_at', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'owner_id', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'action', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'payload_sha256', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'expires_at', 'UPDATE') then
+    failures := array_append(failures, 'Approval UPDATE grants exceed status/decided_at');
+  end if;
+
+  -- 5. Approval policies must scope reads/writes to auth.uid().
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public' and tablename = 'ops_pilot_approvals'
+    and roles @> array['authenticated']::name[]
+    and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Approval owner-only SELECT policy is missing'); end if;
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public' and tablename = 'ops_pilot_approvals'
+    and roles @> array['authenticated']::name[]
+    and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Approval owner-only INSERT policy is missing'); end if;
+
+  -- 6. Specialist run policies must enforce owner scope for SELECT and INSERT.
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public' and tablename = 'ops_pilot_specialist_runs'
+    and roles @> array['authenticated']::name[]
+    and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Specialist-run owner-only SELECT policy is missing'); end if;
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public' and tablename = 'ops_pilot_specialist_runs'
+    and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Specialist-run INSERT owner check is missing'); end if;
+
+  -- 7. Audit trail must be readable only by owner and never client-writable.
+  if has_table_privilege('authenticated', 'public.ops_pilot_audit_events', 'INSERT')
+     or has_table_privilege('authenticated', 'public.ops_pilot_audit_events', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.ops_pilot_audit_events', 'DELETE')
+     or has_table_privilege('authenticated', 'public.ops_pilot_audit_events', 'TRUNCATE')
+     or has_table_privilege('anon', 'public.ops_pilot_audit_events', 'SELECT') then
+    failures := array_append(failures, 'Audit table is client-writable or anonymously readable');
+  end if;
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public' and tablename = 'ops_pilot_audit_events'
+    and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%';
+  if v_count <> 1 then failures := array_append(failures, 'Audit owner-only SELECT policy is missing'); end if;
+
+  -- 8. Approval lifecycle audit must be database-triggered by the private function.
+  v_proc := to_regprocedure('private.ops_pilot_record_approval_audit()');
+  if v_proc is null or not exists (
+    select 1 from pg_trigger t
+    where t.tgrelid = 'public.ops_pilot_approvals'::regclass
+      and not t.tgisinternal and t.tgenabled <> 'D' and t.tgfoid = v_proc
+  ) then
+    failures := array_append(failures, 'Enabled approval audit trigger/private function is missing');
+  end if;
+
+  -- 9. Private audit function must not be callable by client roles or PUBLIC.
+  if v_proc is null
+     or has_function_privilege('anon', v_proc, 'EXECUTE')
+     or has_function_privilege('authenticated', v_proc, 'EXECUTE')
+     or has_function_privilege('public', v_proc, 'EXECUTE') then
+    failures := array_append(failures, 'Private audit trigger function is executable by a client role');
+  end if;
+
+  -- 10. Quota RPC must be authenticated-only, SECURITY INVOKER, and fixed search_path.
+  v_proc := to_regprocedure('public.ops_pilot_consume_run_quota()');
+  if not exists (
+       select 1 from pg_attribute a
+       where a.attrelid = 'public.ops_pilot_approvals'::regclass
+         and a.attname = 'payload_ciphertext' and not a.attisdropped
+     )
+     or v_proc is null
+     or (select prosecdef from pg_proc where oid = v_proc)
+     or not has_function_privilege('authenticated', v_proc, 'EXECUTE')
+     or has_function_privilege('anon', v_proc, 'EXECUTE')
+     or has_function_privilege('public', v_proc, 'EXECUTE')
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = v_proc and p.proconfig @> array['search_path=""']
+     ) then
+    failures := array_append(failures, 'Encrypted approval payload column or authenticated-only hardened quota RPC is missing/unsafe');
+  end if;
+
+  -- 11. Quota counters must saturate above the limit and remain private.
+  if v_proc is null
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = v_proc
+         and p.prosrc like '%auth.uid()%'
+         and p.prosrc like '%least(%'
+     )
+     or has_table_privilege('anon', 'private.ops_pilot_run_rate_limits', 'SELECT')
+     or not (select relrowsecurity and relforcerowsecurity from pg_class where oid = 'private.ops_pilot_run_rate_limits'::regclass)
+     or not has_schema_privilege('authenticated', 'private', 'USAGE')
+     or not has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'SELECT')
+     or not has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'INSERT')
+     or not has_table_privilege('authenticated', 'private.ops_pilot_run_rate_limits', 'UPDATE')
+     or not exists (select 1 from pg_policies where schemaname = 'private' and tablename = 'ops_pilot_run_rate_limits' and policyname = 'ops_pilot_quota_owner_select' and cmd = 'SELECT' and coalesce(qual, '') like '%auth.uid()%')
+     or not exists (select 1 from pg_policies where schemaname = 'private' and tablename = 'ops_pilot_run_rate_limits' and policyname = 'ops_pilot_quota_owner_insert' and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%')
+     or not exists (select 1 from pg_policies where schemaname = 'private' and tablename = 'ops_pilot_run_rate_limits' and policyname = 'ops_pilot_quota_owner_update' and cmd = 'UPDATE' and coalesce(qual, '') like '%auth.uid()%' and coalesce(with_check, '') like '%auth.uid()%') then
+    failures := array_append(failures, 'Quota counters are not saturated or private to the server');
+  end if;
+
+  -- 12. Tenant-scoped operational policies must also require an active tenant.
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public'
+    and tablename in ('ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot_specialist_runs')
+    and cmd in ('SELECT', 'INSERT', 'UPDATE')
+    and (coalesce(qual, '') || coalesce(with_check, '')) like '%active%';
+  if v_count <> 6 then
+    failures := array_append(failures, 'Tenant-scoped operational RLS policies do not all require active tenant status');
+  end if;
+
+  -- 13. Extended tenant-owned tables must all fail closed when a tenant is inactive.
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public'
+    and tablename in (
+      'ops_pilot_connectors',
+      'ops_pilot_incidents',
+      'ops_pilot_incident_events',
+      'ops_pilot_tenant_invitations',
+      'ops_pilot_tenant_membership_audit'
+    )
+    and (coalesce(qual, '') || coalesce(with_check, '')) like '%active%';
+  if v_count <> 12 then
+    failures := array_append(failures, 'Extended tenant-owned RLS policies do not all require active tenant status');
+  end if;
+
+  if cardinality(failures) > 0 then
+    raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
+  end if;
+
+  raise notice 'PASS: all 13 OpsPilot PostgreSQL security regression checks passed';
+end
+$opspilot_security_tests$;

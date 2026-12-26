@@ -1,9 +1,9 @@
 'use strict';
 
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
-const { sendJson } = require('./lib/http');
-const { encryptText, getEncryptionKey } = require('./core/data-encryption');
-const { clearOAuthCookie, exchangeCode, getCookie, getOAuthConfig, safeEqual } = require('./core/google-oauth');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { sendJson } = require('../server/api/lib/http');
+const { encryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
+const { clearOAuthCookie, exchangeCode, getCookie, getOAuthConfig, safeEqual } = require('../server/api/core/google-oauth');
 
 function redirect(res, status, path) {
   res.statusCode = status;

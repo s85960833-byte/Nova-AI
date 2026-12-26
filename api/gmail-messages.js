@@ -1,9 +1,9 @@
 'use strict';
 
-const { methodNotAllowed, sendJson } = require('./lib/http');
-const { getSupabaseConfig, getUserSession } = require('./lib/auth');
-const { decryptText, encryptText, getEncryptionKey } = require('./core/data-encryption');
-const { getOAuthConfig, refreshAccessToken } = require('./core/google-oauth');
+const { methodNotAllowed, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { decryptText, encryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
+const { getOAuthConfig, refreshAccessToken } = require('../server/api/core/google-oauth');
 
 function dbHeaders(config, token) {
   return { apikey: config.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };

@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -153,6 +153,39 @@ async function main() {
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
+    const qaTenantId = '00000000-0000-4000-8000-000000000099';
+    const incidentRows = [];
+    const incidentEvents = [];
+    await page.route('**/api/tenants', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({tenants:[{id:qaTenantId,name:'QA Company',role:'owner',status:'active'}]})
+    }));
+    await page.route('**/api/ops-incidents**', async route => {
+      const request = route.request();
+      if (request.method() === 'GET') {
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({incidents:incidentRows})});
+      }
+      const body = request.postDataJSON();
+      if (request.method() === 'POST') {
+        const incident = {
+          id:'00000000-0000-4000-8000-000000000101',tenant_id:qaTenantId,
+          asset_id:body.assetId,title:body.title,summary:body.summary,source:'customer_operator',
+          occurred_at:body.occurredAt,severity:body.severity,status:body.severity==='P0'?'awaiting_human':'detected',
+          automation:body.severity==='P0'?'stop_and_escalate':'read_only_diagnostics',
+          human_acknowledgement_required:body.severity==='P0',created_at:new Date().toISOString()
+        };
+        incidentRows.unshift(incident);
+        incidentEvents.unshift({id:'event-created',tenant_id:qaTenantId,incident_id:incident.id,event_type:'incident.created',metadata:{severity:incident.severity,status:incident.status},created_at:new Date().toISOString()});
+        return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({incident,externalActionsPerformed:false})});
+      }
+      const incident = incidentRows.find(item=>item.id===body.id);
+      if (incident) incident.status=body.status;
+      incidentEvents.unshift({id:'event-status',tenant_id:qaTenantId,incident_id:body.id,event_type:'incident.status_changed',metadata:{from:'detected',to:body.status},created_at:new Date().toISOString()});
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({incident:{id:body.id,status:body.status,severity:incident&&incident.severity},externalActionsPerformed:false})});
+    });
+    await page.route('**/api/ops-incident-events**', route => route.fulfill({
+      status:200,contentType:'application/json',body:JSON.stringify({events:incidentEvents})
+    }));
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
@@ -192,6 +225,15 @@ async function main() {
     assert.match(await page.locator('h1').innerText(), /Operations/);
     assert.equal(await page.locator('.agent').count(), 3, 'workspace must show all three specialists');
     assert.equal(await page.locator('#agent-title').innerText(), 'OpsPilot');
+    await page.locator('#incident-tenant').selectOption(qaTenantId);
+    await page.locator('#incident-asset').fill('QA-ASSET-01');
+    await page.locator('#incident-title').fill('QA cooling alert');
+    await page.locator('#incident-summary').fill('A sample operator report for browser verification.');
+    await page.locator('#incident-consent').check();
+    await page.locator('#incident-create').click();
+    await page.getByText('QA cooling alert').waitFor();
+    await page.getByText('Incident created').waitFor();
+    assert.match(await page.locator('#incident-status').innerText(), /1 incident/);
     await page.locator('[data-agent="marketing"]').click();
     assert.equal(await page.locator('#agent-title').innerText(), 'Marketing Agent');
     await page.locator('[data-agent="revops"]').click();
@@ -209,6 +251,11 @@ async function main() {
     await page.getByText('marketing · approval.requested').waitFor();
     const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(opsDesktopOverflow, false, 'Ops Pilot desktop workspace must not overflow');
+    await page.setViewportSize({width:390,height:844});
+    const opsMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(opsMobileOverflow, false, 'Ops Pilot incident console must not overflow on mobile');
+    assert.equal(await page.locator('#incident-console').isVisible(), true, 'incident console must remain visible on mobile');
+    await page.setViewportSize({width:1365,height:900});
     const opsErrors = [...pageErrors, ...consoleErrors];
     assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors');
 
@@ -233,6 +280,58 @@ async function main() {
     assert.match(await page.locator('h1').innerText(), /A clearer view/);
     const demoDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(demoDesktopOverflow, false, 'demo must not overflow on desktop');
+
+    // Tenant administration: authenticated mobile-first team and invitation workflow.
+    await page.route('**/api/auth', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({authenticated:true,user:{id:'00000000-0000-4000-8000-000000000001',email:'owner@example.test'}})
+    }));
+    await page.route('**/api/tenants', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
+    }));
+    await page.route('**/api/tenant-invitations**', async route => {
+      const request = route.request();
+      if (request.method() === 'GET') {
+        const url = new URL(request.url());
+        const view = url.searchParams.get('view') || 'invitations';
+        const payload = view === 'members'
+          ? {members:[
+              {user_id:'00000000-0000-4000-8000-000000000001',email:'owner@example.test',role:'owner'},
+              {user_id:'00000000-0000-4000-8000-000000000002',email:null,role:'operator'}
+            ]}
+          : view === 'audit' ? {events:[]} : {invitations:[]};
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
+      }
+      const body = request.postDataJSON();
+      if (body.action === 'create') {
+        return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({
+          invitation:{id:'invite-1',email:body.email,role:body.role,expires_at:new Date(Date.now()+86400000).toISOString()},
+          invitationToken:'qa-token',invitationUrl:'https://company.example/tenant-admin.html#invite=qa-token',
+          delivery:'manual_share_required'
+        })});
+      }
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({changed:true,revoked:true,removed:true})});
+    });
+    const adminResponse = await page.goto(baseUrl + '/tenant-admin.html', {waitUntil:'networkidle'});
+    assert.equal(adminResponse.status(), 200, 'tenant administration page must return HTTP 200');
+    await page.locator('#appPane:not(.hidden)').waitFor();
+    assert.match(await page.locator('#tenantSelect').innerText(), /QA Company/);
+    assert.equal(await page.locator('#adminPane').isVisible(), true);
+    assert.equal(await page.locator('#membersList .item').count(), 2);
+    await page.locator('#inviteEmail').fill('employee@example.test');
+    await page.locator('#inviteForm button[type="submit"]').click();
+    await page.locator('#inviteTokenPane:not(.hidden)').waitFor();
+    assert.match(await page.locator('#inviteToken').innerText(), /#invite=qa-token/);
+    await page.locator('#copyInvite').click();
+    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#invite=qa-token/);
+    const adminDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(adminDesktopOverflow, false, 'tenant admin desktop page must not overflow');
+
+    await page.setViewportSize({width:375,height:812});
+    const adminMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(adminMobileOverflow, false, 'tenant admin mobile page must not overflow at 375px');
+    await page.setViewportSize({width:1365,height:900});
 
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();

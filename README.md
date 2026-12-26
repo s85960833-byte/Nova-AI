@@ -7,18 +7,18 @@ NOVA Agent Studio is an India-first, mobile-first no-code workspace concept with
 - \`index.html\` — responsive bilingual product landing page.
 - \`builder.html\` — browser-local workflow specification preview with six templates. This page remains a local draft tool and does not run an AI model.
 - \`studio.html\` — bilingual workspace UI for account access, agent creation, model runs, and run history. It remains gated until the backend configuration is completed.
-- \`vercel.json\` — baseline response security headers.
+- \`vercel.json\` — response security headers and compatibility rewrites.
 
 ## Agent runtime foundation
 
-The serverless API source now includes:
+The Vercel deployment exposes 12 API entry points; shared modules live under `server/api/`, outside the function directory. The serverless API source now includes:
 
 - \`GET /api/health\` — reports whether required backend settings are present without revealing their values.
 - \`GET/POST /api/auth\` — Supabase email/password sign-up and sign-in, with a Secure, HttpOnly, SameSite cookie and refresh-token support.
 - \`GET/POST/DELETE /api/agents\` — list, create, and delete agents using the signed-in user's JWT and database row-level security.
 - \`POST /api/agent-run\` — runs a saved agent through a server-side OpenAI-compatible Chat Completions request; no provider key is sent to the browser.
-- \`GET /api/runs\` — returns the signed-in user's recent run history.
-- \`api/lib/\` — bounded input handling, same-origin checks, session validation, and fixed system policy for text-only agent runs.
+- \`GET /api/runs\` — is a compatibility URL rewritten to the history handler in `api/agent-run.js`.
+- \`server/api/lib/\` — bounded input handling, same-origin checks, session validation, and fixed system policy for text-only agent runs.
 - \`supabase/migrations/20261223130000_nova_agent_studio_core.sql\` — owner-scoped agent and run tables with RLS, constraints, indexes, and an update timestamp trigger.
 
 The initial engine deliberately prepares text and analysis only. It does not send messages, make purchases, access external accounts, or modify third-party systems. Outputs require human review.
@@ -69,15 +69,15 @@ Vercel hosts the website and serverless routes. The current Vercel project uses 
 No production-readiness or paid-launch claim should be made until these gates have passed with recorded evidence.
 
 
-## Ops Pilot Official (feature branch)
+## OpsPilot Enterprise (feature branch)
 
-The isolated feature branch `feature/ops-pilot-official-platform` adds the first platform foundation:
+The isolated feature branch `feature/opspilot-enterprise-operations` adds the first platform foundation:
 
 - Separate versioned contracts under `agents/opspilot/`, `agents/marketing/`, and `agents/revops/`.
-- Shared contract registry and fail-closed approval policy under `api/core/`.
+- Shared contract registry and fail-closed approval policy under `server/api/core/`.
 - Dedicated smoke tests in `tests/ops-pilot-official-smoke.cjs`, included in the branch's GitHub Actions workflow.
 
-The three isolated specialist runtimes, authenticated run/history APIs, shared approval/audit APIs, and mobile workspace are implemented on this feature branch. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. The Ops Pilot migrations are applied to a separate development Supabase project (`ops-pilot-official`, Mumbai region). The unrelated NOVA Agent Studio core migration has not been applied to this Ops Pilot database. No production merge or deployment is part of this change.
+The three isolated specialist runtimes, authenticated run/history APIs, shared approval/audit APIs, and mobile workspace are implemented on this feature branch. External actions remain disabled. Email sending, campaign publishing, and CRM writes are not connected. The Ops Pilot migrations are applied to the separate development Supabase project `ops-pilot-official` in the Mumbai region. The unrelated NOVA Agent Studio core migration is not part of this project's schema. No production merge or deployment is part of this change.
 
 
 The shared approval/audit foundation also adds:
@@ -97,7 +97,7 @@ The feature branch now includes three isolated prompt runtimes:
 - `agents/opspilot/runtime.js` — operations triage, supplied-email summarization, follow-up detection, and reply drafts.
 - `agents/marketing/runtime.js` — campaign briefs, content variants, audience hypotheses, and measurement plans.
 - `agents/revops/runtime.js` — lead prioritization, pipeline risk analysis, forecast explanations, and follow-up drafts.
-- `api/specialist-run.js` and `api/specialist-runs.js` — authenticated specialist execution and owner-scoped history.
+- `api/specialist-run.js` — authenticated specialist execution and owner-scoped history (`GET` and `POST`); `/api/specialist-runs` remains a compatibility rewrite.
 - `ops-pilot.html` — shared account workspace with three distinct specialist selections, recent runs, approval list, and audit history.
 - `ops-pilot-demo.html` — public-facing, mobile-first interactive walkthrough using fictional sample data only; it does not connect to inboxes, CRM systems, or send messages.
 
@@ -106,14 +106,14 @@ The specialist run route only accepts user-supplied context and returns drafts/a
 Shared governance foundations:
 
 - `api/approvals.js` — owner-scoped request and decision records; payloads are represented by SHA-256 hashes and decisions expire after one hour.
-- `api/audit-events.js` — owner-scoped audit history.
+- `/api/audit-events` — compatibility rewrite to the audit view in `api/approvals.js`.
 - `supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql` — RLS-protected approval records and append-only audit events.
 - `supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql` — RLS-protected specialist run history.
 - `supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql` — restricts authenticated approval updates to decision fields only.
 
 Approval proposals are stored with an AES-256-GCM encrypted payload plus a SHA-256 integrity fingerprint. The owner-facing approval API decrypts the exact proposal for review; approval creation and review fail closed when the server-only encryption key is unavailable. Existing legacy approval rows without ciphertext are shown with an unavailable payload marker.
 
-The specialist data-encryption helper and tests are in \`api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. All seven Ops Pilot migrations are applied to the dedicated development database. RLS, owner isolation, restricted approval columns, private audit-trigger permissions, and security advisors have been checked. The production database remains untouched. The unified workspace is not a live production service until the dedicated Supabase project, model credentials, and encryption key are configured and live integration tests pass.
+The specialist data-encryption helper and tests are in \`server/api/core/data-encryption.js\` and \`tests/data-encryption-smoke.cjs\`. Migrations \`20261224160000\` and \`20261224170000\` isolate the audit trigger in a non-exposed schema, permit account deletion to cascade through audit rows, and allow bounded encrypted run envelopes. Thirty-one OpsPilot migrations are recorded on the dedicated development database, including specialist runs, approvals/audit, encryption, quotas, tenant administration, incident lifecycle, and RLS hardening. Direct database checks confirm RLS is enabled and forced on the OpsPilot tenant, incident, approval, audit, and specialist-run tables; `anon` has no table privileges on these tables; approval updates are limited to decision fields; and audit events are database-generated and append-only. The invitation list now has explicit read access to only the display columns, while the one-time token hash is not selectable by authenticated users. The production database remains untouched. The current Supabase Security and Health Advisors report no findings. The Performance Advisor reports 22 informational unused-index notices on this development database; they are not removed without workload evidence. The unified workspace is not a live production service until the Vercel Preview deployment, model credentials, customer telemetry connectors, and live end-to-end tests pass.
 
 Run local source tests with:
 
@@ -129,28 +129,23 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 ### Dedicated Ops Pilot development database
 
 - Project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), region `ap-south-1` (Mumbai).
-- All seven Ops Pilot migrations are applied and recorded in migration history.
+- All thirty-one Ops Pilot migrations are applied and recorded in migration history.
 - Direct database checks confirm RLS is enabled on all three Ops Pilot tables; `anon` has no table privileges; authenticated approval updates are limited to `status` and `decided_at`; audit events are database-generated and append-only.
 - A transactional smoke check confirmed the approval trigger writes an audit event and another authenticated owner sees zero rows. Test records were rolled back.
 - Supabase security and health advisors returned no findings. Performance advisor reports unused indexes on this new, empty database (informational; expected before workload exists).
 - This is a development database only. It is not connected to production or a customer deployment.
 
 
-Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per rolling minute and 100 per rolling 24 hours). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
+Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per fixed 60-second window and 100 per fixed 24-hour window). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
 
-## OpsPilot Gmail read-only OAuth (preview)
+## Legacy Gmail OAuth code (not part of Enterprise OpsPilot)\n\nThe repository retains Gmail OAuth preview routes and a migration for an earlier product direction. They are not used by the Enterprise OpsPilot contract, workspace, or runtime. Do not configure or request Gmail/Outlook permissions for Enterprise OpsPilot. The legacy integration has not been represented as a live or production-verified connection.\n\n\n## Enterprise OpsPilot — current development scope
 
-Gmail access is opt-in and read-only. The workspace never sends, deletes, labels, or modifies email. Configure these server-side environment variables in the deployment provider; never put secrets in browser code or commit them:
+The enterprise OpsPilot direction is asset and service operations, not inbox monitoring. The workspace does not require Gmail, Outlook, or mail permissions. The OpsPilot contract now focuses on customer-authorized asset inventory, verified read-only telemetry, incident history, approved runbooks, security-control evidence, and technician escalation.
 
-- `GOOGLE_OAUTH_CLIENT_ID`
-- `GOOGLE_OAUTH_CLIENT_SECRET`
-- `GOOGLE_OAUTH_REDIRECT_URI` — exact HTTPS URL ending in `/api/google-oauth-callback`
-- Existing `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, and `OPS_PILOT_DATA_ENCRYPTION_KEY`
+The first enterprise security-core increment adds:
+- Deterministic incident classification that stops automation for P0/P1, unknown context, safety-critical assets, and OT/control assets.
+- An explicit action allowlist. This release has no machine-control executor; even approved actions return recommendation-only until a separately reviewed execution adapter exists.
+- Evidence-based security posture evaluation across identity/MFA, least privilege, tenant isolation, encryption, transport, audit integrity, vulnerability management, network segmentation, backup/recovery, monitoring, and incident response. Stale or non-connector evidence remains unknown.
+- A dedicated smoke test wired into GitHub Actions.
 
-In Google Cloud, enable Gmail API, configure the OAuth consent screen as External / Testing where eligible, add only the intended test account, and create a Web application OAuth client. Add the exact callback URL above as an authorized redirect URI. Request only `openid`, `email`, and `https://www.googleapis.com/auth/gmail.readonly`. The Gmail read-only scope is restricted; public production use may require Google's verification and security assessment. Testing mode is for selected test users and is not a public production approval.
-
-Apply migration `20261224200000_ops_pilot_google_gmail_connections.sql` to the OpsPilot development database before testing. The migration is owner-scoped with RLS; OAuth access and refresh tokens are encrypted with the existing AES-256-GCM application key before persistence. Configure OAuth secrets only in server-side deployment settings. The redirect URL must match exactly in Google Cloud and the deployment environment.
-
-After deploying this feature branch to a non-production preview, sign in to the workspace, choose **Connect Gmail**, approve read-only access on Google's own consent screen, then choose **Preview inbox**. This flow has not been connected to a real Google account until an authorized test user completes that consent flow. Do not send passwords, OTPs, recovery codes, client secrets, or tokens in chat.
-
-The OAuth flow is a preview integration until a real Google test account completes consent and a live inbox read succeeds.
+These are source-level foundations, not live customer connectors or a verified security scan of any customer environment. No customer network is accessed and no remediation is executed by this increment.

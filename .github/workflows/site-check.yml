@@ -2,9 +2,9 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated, feature/opspilot-enterprise-operations]
   pull_request:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-integrated]
   workflow_dispatch:
 
 permissions:
@@ -26,37 +26,45 @@ jobs:
           test -s vercel.json
           test -s studio.html
           test -s ops-pilot.html
+          test -s ops-pilot-factory-demo.html
+          test -s tests/ops-pilot-factory-demo-smoke.cjs
           test -s ops-pilot-demo.html
           test -s api/health.js
           test -s api/auth.js
           test -s api/agents.js
           test -s api/agent-run.js
           test -s api/specialist-run.js
+          test -s api/tenants.js
+          test -s api/tenant-invitations.js
+          test -s supabase/migrations/20261226001000_ops_pilot_incident_registry.sql
+          test -s supabase/migrations/20261226002000_ops_pilot_incident_audit.sql
+          test -s supabase/migrations/20261226003000_ops_pilot_incident_fk_indexes.sql
+          test -s supabase/migrations/20261226004000_ops_pilot_human_confirmation_and_audit_retention.sql
+          test -s supabase/migrations/20261226005000_ops_pilot_manual_incident_scope_provenance.sql
+          test -s api/ops-incidents.js
+          test -s tenant-admin.html
           test -s api/google-oauth.js
           test -s api/google-oauth-callback.js
           test -s api/gmail-messages.js
-          test -s api/core/google-oauth.js
+          test -s server/api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
           test -s tests/google-oauth-smoke.cjs
-          test -s api/specialist-runs.js
-          test -s api/core/specialist-runtime.js
+          test -s server/api/core/specialist-runtime.js
           test -s agents/opspilot/runtime.js
           test -s agents/marketing/runtime.js
           test -s agents/revops/runtime.js
           test -s supabase/migrations/20261224130000_ops_pilot_specialist_runs.sql
           test -s api/approvals.js
-          test -s api/audit-events.js
-          test -s api/core/audit.js
+          test -s server/api/core/audit.js
           test -s supabase/migrations/20261224120000_ops_pilot_shared_approvals_audit.sql
           test -s supabase/migrations/20261224140000_ops_pilot_approval_column_permissions.sql
           test -s supabase/migrations/20261224150000_ops_pilot_database_generated_audit.sql
           test -s supabase/migrations/20261224160000_ops_pilot_audit_privacy_and_function_hardening.sql
           test -s supabase/migrations/20261224170000_ops_pilot_encrypted_run_size_limits.sql
           test -s supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql
-          test -s api/runs.js
-          test -s api/lib/http.js
-          test -s api/lib/auth.js
-          test -s api/lib/validation.js
+          test -s server/api/lib/http.js
+          test -s server/api/lib/auth.js
+          test -s server/api/lib/validation.js
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
           test -s tests/ops-pilot-official-smoke.cjs
@@ -65,8 +73,30 @@ jobs:
           test -s agents/opspilot/contract.json
           test -s agents/marketing/contract.json
           test -s agents/revops/contract.json
-          test -s api/core/agent-contracts.js
-          test -s api/core/approval-policy.js
+          test -s server/api/core/agent-contracts.js
+          test -s server/api/core/approval-policy.js
+          test -s server/api/core/enterprise-incident-policy.js
+          test -s server/api/core/incident-lifecycle.js
+          test -s server/api/core/security-posture.js
+          test -s tests/enterprise-ops-security-smoke.cjs
+          test -s tests/postgres-security-regression.sql
+          test -s supabase/migrations/20261225151000_ops_pilot_quota_counter_saturation.sql
+          test -s supabase/migrations/20261225220000_ops_pilot_tenant_registry_foundation.sql
+          test -s supabase/migrations/20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql
+          test -s supabase/migrations/20261225233000_ops_pilot_tenant_rpc_invoker_rls.sql
+          test -s supabase/migrations/20261225234000_ops_pilot_invitation_verified_email_invoker_fix.sql
+          test -s tests/tenant-registry-foundation-smoke.cjs
+          test -s tests/tenant-api-smoke.cjs
+          test -s api/tenant-invitations.js
+          test -s tests/tenant-invitations-smoke.cjs
+          test -s supabase/migrations/20261225232000_ops_pilot_tenant_invitations_and_member_admin.sql
+          test -s tests/operational-tenant-isolation-smoke.cjs
+          test -s server/api/lib/tenant-access.js
+          test -s supabase/migrations/20261226010000_ops_pilot_active_tenant_rls_guard.sql
+          test -s supabase/migrations/20261226011000_ops_pilot_active_tenant_rls_extended.sql
+          test -s supabase/migrations/20261226012000_ops_pilot_private_schema_usage_restore.sql
+          test -s tests/tenant-active-access-smoke.cjs
+          test -s supabase/migrations/20261225221500_ops_pilot_tenant_fk_indexes.sql
           python - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
@@ -167,6 +197,46 @@ jobs:
           for number, script in enumerate(ops_scripts, 1):
               Path(f"/tmp/nova-ops-pilot-{number}.js").write_text(script, encoding="utf-8")
 
+          factory_source = Path("ops-pilot-factory-demo.html").read_text(encoding="utf-8")
+          factory_parser = Validator()
+          factory_parser.feed(factory_source)
+          factory_parser.close()
+          if len(factory_parser.ids) != len(set(factory_parser.ids)):
+              failures.append("ops-pilot-factory-demo.html:duplicate_ids")
+          if 'name="robots" content="noindex,nofollow"' not in factory_source:
+              failures.append("ops-pilot-factory-demo.html:noindex")
+          if "SYNTHETIC DATA" not in factory_source or "Nothing was sent" not in factory_source:
+              failures.append("ops-pilot-factory-demo.html:simulation_disclosure")
+          factory_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", factory_source, re.I | re.S)
+          if not factory_scripts:
+              failures.append("ops-pilot-factory-demo.html:inline_script_present")
+          for number, script in enumerate(factory_scripts, 1):
+              Path(f"/tmp/nova-factory-demo-{number}.js").write_text(script, encoding="utf-8")
+          print(f"PASS structural parse: ops-pilot-factory-demo.html; {len(factory_parser.ids)} IDs; {len(factory_scripts)} inline script(s)")
+
+          tenant_admin_source = Path("tenant-admin.html").read_text(encoding="utf-8")
+          tenant_admin_parser = Validator()
+          tenant_admin_parser.feed(tenant_admin_source)
+          tenant_admin_parser.close()
+          if len(tenant_admin_parser.ids) != len(set(tenant_admin_parser.ids)):
+              failures.append("tenant-admin.html:duplicate_ids")
+          if not re.search(r"<!doctype html>", tenant_admin_source, re.I):
+              failures.append("tenant-admin.html:doctype")
+          if 'name="viewport"' not in tenant_admin_source or 'name="robots" content="noindex,nofollow"' not in tenant_admin_source:
+              failures.append("tenant-admin.html:viewport_or_noindex")
+          if "max-width:700px" not in tenant_admin_source and "max-width:700px" not in tenant_admin_source.replace(" ", ""):
+              failures.append("tenant-admin.html:mobile_layout")
+          if "textContent" not in tenant_admin_source or "innerHTML" in tenant_admin_source:
+              failures.append("tenant-admin.html:safe_dom_rendering")
+          if "credentials:'same-origin'" not in tenant_admin_source or "ops_pilot" in tenant_admin_source:
+              failures.append("tenant-admin.html:client_security_boundary")
+          tenant_admin_scripts = re.findall(r"<script\b[^>]*>(.*?)</script\s*>", tenant_admin_source, re.I | re.S)
+          if not tenant_admin_scripts:
+              failures.append("tenant-admin.html:inline_script_present")
+          for number, script in enumerate(tenant_admin_scripts, 1):
+              Path(f"/tmp/nova-tenant-admin-{number}.js").write_text(script, encoding="utf-8")
+          print(f"PASS structural parse: tenant-admin.html; {len(tenant_admin_parser.ids)} IDs; {len(tenant_admin_scripts)} inline script(s)")
+
           demo_source = Path("ops-pilot-demo.html").read_text(encoding="utf-8")
           demo_parser = Validator()
           demo_parser.feed(demo_source)
@@ -223,6 +293,16 @@ jobs:
               Path(f"/tmp/nova-studio-{number}.js").write_text(script, encoding="utf-8")
 
           config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
+          required_rewrites = {
+              "/api/ops-incident-events": "/api/ops-incidents?view=events",
+              "/api/specialist-runs": "/api/specialist-run",
+              "/api/runs": "/api/agent-run",
+              "/api/audit-events": "/api/approvals?view=audit",
+          }
+          rewrites = {item.get("source"): item.get("destination") for item in config.get("rewrites", [])}
+          for source, destination in required_rewrites.items():
+              if rewrites.get(source) != destination:
+                  failures.append("vercel.json:missing_rewrite:" + source)
           header_sets = config.get("headers", [])
           headers = {}
           for item in header_sets:
@@ -260,13 +340,23 @@ jobs:
           while IFS= read -r -d '' js; do
             echo "Checking $js"
             node --check "$js"
-          done < <(find api -type f -name '*.js' -print0)
+          done < <(find api server/api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/ops-pilot-api-smoke.cjs
           node tests/google-oauth-smoke.cjs
           node tests/data-encryption-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
+          node tests/enterprise-ops-security-smoke.cjs
+          node tests/incident-lifecycle-smoke.cjs
+          node tests/ops-incidents-api-smoke.cjs
+          node tests/ops-incidents-api-runtime-smoke.cjs
+          node tests/tenant-registry-foundation-smoke.cjs
+          node tests/tenant-api-smoke.cjs
+          node tests/tenant-invitations-smoke.cjs
+          node tests/operational-tenant-isolation-smoke.cjs
+          node tests/tenant-active-access-smoke.cjs
+          node tests/ops-pilot-factory-demo-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash
@@ -280,3 +370,5 @@ jobs:
         env:
           NODE_PATH: /tmp/nova-playwright/node_modules
         run: node tests/browser-smoke.cjs
+
+# Incident lifecycle smoke test is part of the required API regression suite.

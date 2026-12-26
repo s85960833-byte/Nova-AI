@@ -3,9 +3,9 @@
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { getAgentContract, listAgentContracts } = require('../api/core/agent-contracts');
-const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../api/core/approval-policy');
-const { buildAuditEvent } = require('../api/core/audit');
+const { getAgentContract, listAgentContracts } = require('../server/api/core/agent-contracts');
+const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../server/api/core/approval-policy');
+const { buildAuditEvent } = require('../server/api/core/audit');
 
 const expected = ['marketing', 'opspilot', 'revops'];
 assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
@@ -13,7 +13,12 @@ assert.deepEqual(listAgentContracts().map((item) => item.id).sort(), expected);
 for (const id of expected) {
   const contract = getAgentContract(id);
   assert.ok(contract, id + ' contract exists');
-  assert.equal(contract.dataScope, 'authenticated_owner_only');
+  if (id === 'opspilot') {
+    assert.equal(contract.dataScope, 'tenant_membership_with_owner_scoped_legacy_records');
+    assert.equal(contract.enterpriseTenantIsolation, 'tenant_membership_rls_v1');
+  } else {
+    assert.equal(contract.dataScope, 'authenticated_owner_only');
+  }
   assert.equal(contract.externalActionsEnabled, false);
   assert.ok(contract.capabilities.length > 0);
   assert.ok(contract.requiresApprovalFor.length > 0);
@@ -24,6 +29,8 @@ assert.equal(requiresApproval(getAgentContract('opspilot'), 'send_email'), true)
 assert.equal(requiresApproval(getAgentContract('marketing'), 'publish_campaign'), true);
 assert.equal(requiresApproval(getAgentContract('revops'), 'update_crm_record'), true);
 assert.equal(requiresApproval(null, 'anything'), true);
+assert.equal(requiresApproval(getAgentContract('opspilot'), 'read_health_snapshot'), false);
+assert.equal(requiresApproval(getAgentContract('opspilot'), 'unknown_future_action'), true);
 assert.equal(canExecuteExternalAction(getAgentContract('opspilot'), 'send_email', {
   status: 'approved', action: 'send_email', owner_id: 'owner-1',
   expires_at: new Date(Date.now() + 60000).toISOString()
@@ -92,4 +99,14 @@ assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/
 assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
 assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
 
-process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\n');
+process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\\n');
+
+const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
+assert.ok(opsWorkspace.includes('id="incident-console"'));
+assert.ok(opsWorkspace.includes('/api/ops-incidents'));
+assert.ok(opsWorkspace.includes('/api/ops-incident-events'));
+assert.ok(opsWorkspace.includes('Incident audit trail'));
+assert.ok(opsWorkspace.includes('customerConsent:true'));
+assert.ok(opsWorkspace.includes('humanConfirmed=true'));
+assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));
+console.log('PASS OpsPilot tenant incident console and explicit human review controls');

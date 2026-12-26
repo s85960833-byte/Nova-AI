@@ -1,7 +1,7 @@
 'use strict';
 
-const { sendJson, methodNotAllowed } = require('./lib/http');
-const { getEncryptionKey } = require('./core/data-encryption');
+const { sendJson, methodNotAllowed } = require('../server/api/lib/http');
+const { getEncryptionKey } = require('../server/api/core/data-encryption');
 
 module.exports = function health(req, res) {
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);

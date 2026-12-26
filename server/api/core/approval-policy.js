@@ -4,7 +4,10 @@ const TERMINAL_STATES = new Set(['approved', 'rejected', 'cancelled']);
 
 function requiresApproval(contract, action) {
   if (!contract || typeof action !== 'string' || !action) return true;
-  return contract.requiresApprovalFor.includes(action);
+  if (contract.requiresApprovalFor.includes(action)) return true;
+  // Unknown actions fail closed. Only contract-declared actions are eligible
+  // for the no-approval path, and those are still non-executing in this release.
+  return !contract.allowedActions.includes(action);
 }
 
 function canExecuteExternalAction(contract, action, approval) {

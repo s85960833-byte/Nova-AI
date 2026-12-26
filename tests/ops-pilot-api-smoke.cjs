@@ -17,7 +17,7 @@ process.env.NOVA_SUPABASE_ANON_KEY = 'test-anon-key';
 process.env.OPENAI_API_KEY = 'test-model-key';
 process.env.OPENAI_MODEL = 'test-model';
 process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64url');
-const { decryptText } = require('../api/core/data-encryption');
+const { decryptText, encryptText } = require('../server/api/core/data-encryption');
 
 function response(status, data) {
   return new Response(JSON.stringify(data), {
@@ -26,10 +26,10 @@ function response(status, data) {
   });
 }
 
-function request(method, body) {
+function request(method, body, url) {
   return {
     method,
-    url: '/api/test',
+    url: url || '/api/test',
     headers: {
       host: 'nova.example',
       origin: 'https://nova.example',
@@ -43,7 +43,7 @@ function request(method, body) {
   };
 }
 
-async function invoke(handler, method, body, fetchMock) {
+async function invoke(handler, method, body, fetchMock, url) {
   global.fetch = fetchMock;
   const res = {
     statusCode: 200,
@@ -52,7 +52,7 @@ async function invoke(handler, method, body, fetchMock) {
     setHeader(name, value) { this.headers[name.toLowerCase()] = value; },
     end(value) { this.body = value || ''; }
   };
-  await handler(request(method, body), res);
+  await handler(request(method, body, url), res);
   return { status: res.statusCode, headers: res.headers, body: JSON.parse(res.body || '{}') };
 }
 
@@ -63,6 +63,7 @@ function authFetch(url) {
 
 async function main() {
   const specialistRun = require('../api/specialist-run');
+  const agentRun = require('../api/agent-run');
   const approvals = require('../api/approvals');
   const approvalId = '00000000-0000-4000-8000-000000000001';
   let modelRequest;
@@ -141,9 +142,16 @@ async function main() {
   let approvalPayload;
   let auditEndpointCalled = false;
   result = await invoke(approvals, 'POST', {
+    agent_id: 'opspilot', action: 'send_email', payload: 'Email action is not part of OpsPilot.'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    throw new Error('Unexpected fetch URL: ' + url);
+  });
+  assert.equal(result.status, 400);
+  result = await invoke(approvals, 'POST', {
     agent_id: 'opspilot',
-    action: 'send_email',
-    payload: 'Draft email body for approval.'
+    action: 'restart_service',
+    payload: 'Restart request for approval.'
   }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/ops_pilot_approvals')) {
@@ -158,16 +166,16 @@ async function main() {
   });
   assert.equal(result.status, 201);
   assert.equal(result.body.externalActionPerformed, false);
-  assert.equal(approvalPayload.payload_sha256, crypto.createHash('sha256').update('Draft email body for approval.').digest('hex'));
-  assert.equal(decryptText(approvalPayload.payload_ciphertext), 'Draft email body for approval.');
-  assert.equal(result.body.approval.payload, 'Draft email body for approval.');
+  assert.equal(approvalPayload.payload_sha256, crypto.createHash('sha256').update('Restart request for approval.').digest('hex'));
+  assert.equal(decryptText(approvalPayload.payload_ciphertext), 'Restart request for approval.');
+  assert.equal(result.body.approval.payload, 'Restart request for approval.');
   assert.equal(Object.hasOwn(approvalPayload, 'payload'), false);
   assert.equal(auditEndpointCalled, false);
 
   result = await invoke(approvals, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, [{
-      id: approvalId, agent_id: 'opspilot', action: 'send_email',
+      id: approvalId, agent_id: 'opspilot', action: 'restart_service',
       payload_sha256: approvalPayload.payload_sha256,
       payload_ciphertext: approvalPayload.payload_ciphertext,
       status: 'pending', expires_at: approvalPayload.expires_at,
@@ -176,12 +184,12 @@ async function main() {
     throw new Error('Unexpected fetch URL: ' + url);
   });
   assert.equal(result.status, 200);
-  assert.equal(result.body.approvals[0].payload, 'Draft email body for approval.');
+  assert.equal(result.body.approvals[0].payload, 'Restart request for approval.');
 
   result = await invoke(approvals, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, [{
-      id: approvalId, agent_id: 'opspilot', action: 'send_email',
+      id: approvalId, agent_id: 'opspilot', action: 'restart_service',
       payload_sha256: crypto.createHash('sha256').update('different payload').digest('hex'),
       payload_ciphertext: approvalPayload.payload_ciphertext,
       status: 'pending', expires_at: approvalPayload.expires_at,
@@ -198,7 +206,7 @@ async function main() {
     if (url.includes('/rest/v1/ops_pilot_approvals')) {
       patchBody = JSON.parse(options.body);
       return response(200, [{
-        id: approvalId, agent_id: 'opspilot', action: 'send_email',
+        id: approvalId, agent_id: 'opspilot', action: 'restart_service',
         status: 'approved', expires_at: new Date(Date.now() + 60000).toISOString(),
         decided_at: patchBody.decided_at
       }]);
@@ -220,9 +228,44 @@ async function main() {
     throw new Error('Audit must not be written for an expired or non-pending approval');
   });
   assert.equal(result.status, 409);
-  assert.equal(result.body.error, 'approval_not_pending_or_expired');
+  assert.equal(result.body.error, 'approval_not_pending_or_expired_or_out_of_scope');
 
-  process.stdout.write('PASS specialist execution, fail-closed model errors, approval hashing, decision updates, and audit API smoke tests.\\n');
+
+  result = await invoke(specialistRun, 'GET', {}, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_specialist_runs')) {
+      return response(200, [{
+        id: 'history-1', tenant_id: null, agent_id: 'opspilot',
+        input: encryptText('History input'), output: encryptText('History output'),
+        model: 'test-model', prompt_tokens: 3, completion_tokens: 4,
+        created_at: new Date().toISOString()
+      }]);
+    }
+    throw new Error('Unexpected fetch URL: ' + url);
+  }, '/api/specialist-run?view=history');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.runs[0].input, 'History input');
+  assert.equal(result.body.runs[0].output, 'History output');
+
+  result = await invoke(agentRun, 'GET', {}, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/nova_agent_runs')) return response(200, [{ id: 'legacy-run-1', status: 'succeeded' }]);
+    throw new Error('Unexpected fetch URL: ' + url);
+  }, '/api/agent-run');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.runs[0].id, 'legacy-run-1');
+
+  result = await invoke(approvals, 'GET', {}, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_audit_events')) return response(200, [{
+      id: 'audit-1', event_type: 'approval_created', action: 'restart_service'
+    }]);
+    throw new Error('Unexpected fetch URL: ' + url);
+  }, '/api/approvals?view=audit');
+  assert.equal(result.status, 200);
+  assert.equal(result.body.events[0].id, 'audit-1');
+
+  process.stdout.write('PASS specialist execution/history, legacy run history, approval/audit routing, fail-closed model errors, hashing, and decision updates.\\n');
 }
 
 main().catch(error => {

@@ -18,8 +18,8 @@ process.env.GOOGLE_OAUTH_CLIENT_ID = 'test-client.apps.googleusercontent.com';
 process.env.GOOGLE_OAUTH_CLIENT_SECRET = 'test-client-secret';
 process.env.GOOGLE_OAUTH_REDIRECT_URI = 'https://nova.example/api/google-oauth-callback';
 
-const oauth = require('../api/core/google-oauth');
-const { decryptText } = require('../api/core/data-encryption');
+const oauth = require('../server/api/core/google-oauth');
+const { decryptText } = require('../server/api/core/data-encryption');
 const originalFetch = global.fetch;
 
 function response(status, data) {
