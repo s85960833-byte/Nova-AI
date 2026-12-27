@@ -12,15 +12,6 @@
 @media(max-width:700px){.nav,main{width:calc(100% - 24px)}.nav{height:60px}.navlinks{gap:10px}.navlinks a{font-size:10px}.navlinks a:nth-child(2){display:none}.hero{padding-top:15px}.stats{gap:7px}.stat{padding:12px}.stat b{font-size:24px}.stat span{font-size:9px}.grid{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.section-head{align-items:start;flex-direction:column}.cta{align-items:start;flex-direction:column}.panel{padding:15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    (function () {
-      var analyticsScript = document.createElement('script');
-      analyticsScript.defer = true;
-      analyticsScript.src = '/_vercel/insights/script.js';
-      document.head.appendChild(analyticsScript);
-    })();
-  </script>
 </head>
 <body>
 <div class="top"></div>
@@ -41,6 +32,14 @@
 <footer class="footer"><strong>OPSPILOT · EARLY-STAGE DEMO</strong><br><span data-i18n="footer">This demonstration is not a production service. Do not enter personal, confidential or customer information. Product capabilities, integrations, security and pricing remain subject to development and verification.</span><br><a href="https://github.com/s85960833-byte/Nova-AI">Project repository</a></footer>
 </main>
 <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    var analyticsScript = document.createElement('script');
+    analyticsScript.defer = true;
+    analyticsScript.src = '/_vercel/insights/script.js';
+    document.head.appendChild(analyticsScript);
+  })();
+
 (() => {
 const tabs=[...document.querySelectorAll('[data-tab]')];
 tabs.forEach(btn=>btn.addEventListener('click',()=>{tabs.forEach(t=>t.setAttribute('aria-selected',String(t===btn)));['leads','follow','insights'].forEach(id=>document.getElementById('tab-'+id).classList.toggle('hidden',id!==btn.dataset.tab));}));
