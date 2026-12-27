@@ -62,13 +62,13 @@ The redirect URI must use HTTPS and the registered callback path `/api/google-oa
 
 ## 7. Current environment status
 
-The latest Preview deployment is READY in the Mumbai (`bom1`) region, but SSO protection prevented a fresh authenticated `/api/health` check against that deployment in this verification. A previous Preview build reported a configured health state, but that is historical evidence only and does not prove the current runtime is ready. `GEMINI_API_KEY` entries exist in Vercel Preview and Production metadata, but their secret values are hidden; a real authenticated Gemini request has not been verified.
+The latest Preview deployment is READY in the Mumbai (`bom1`) region, but SSO protection prevented a fresh authenticated `/api/health` check against that deployment in this verification. `GEMINI_API_KEY` entries exist in Vercel Preview and Production metadata, but their secret values are hidden; a real authenticated Gemini Helium request has not been verified. The server-side default model is `gemini-helium`; set `GEMINI_MODEL` only when a reviewed model override is required.
 
 A separate `opspilot-production` Supabase project now exists in Mumbai and has the OpsPilot database schema with RLS and FORCE RLS enabled on all 11 OpsPilot tables; `anon` has no table privileges. This verifies database structure/security settings only. The Vercel Production deployment still runs an older `main` commit, and authenticated app/model acceptance, customer isolation, backups, and operational readiness remain outstanding. Do not treat Production as ready for customer data or paid use.
 
 ## 8. Public-page analytics
 
-Vercel Web Analytics is enabled for the public landing page, local builder, and public demo pages only. It measures page views and aggregate referrer/device/browser/country information without analytics cookies. Workspace, company-access, and admin pages are not tagged. This is visitor analytics, not uptime monitoring or an alerting service. See [Privacy Notice](../privacy.html) for details.
+Vercel Web Analytics is enabled for the public landing page, local builder, and public demo pages only. It measures anonymized page views and aggregate referrer/device/browser/country information without analytics cookies. Workspace, company-access, and admin pages are not tagged. Hobby includes 50,000 events per month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days. This is visitor analytics, not uptime monitoring or an alerting service. See [Privacy Notice](../privacy.html) for details.
 
 ## 9. Safe-use and data boundaries
 
