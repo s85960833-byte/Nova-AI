@@ -12,7 +12,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Area | Current evidence | Result |
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
-| Current integration PR | PR #12 on `feature/opspilot-gemini-api`, 30 commits ahead and 0 behind `main` | OPEN, NOT MERGED |
+| Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
 | Website CI | Run `52094068249` on PR #12 head `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981` | PASS |
 | PostgreSQL security regression | Run `52094068228` on the same head | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
@@ -26,7 +26,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 Latest Preview URL:
 `https://nova-agent-studio-mab5096oo-shreyansh-a9b6.vercel.app`
 
-The current Preview deployment is protected by Vercel SSO. PR #12 head is `cce7a767bb69eb4a814ece96123e3df140976a04`; the four commits after the last fully verified application-code commit `13f9875` changed only `README.md` and this handoff document. The latest deployed application-code snapshot remains `13f9875`. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
+The current Preview deployment is protected by Vercel SSO. PR #12 head is `0eb53f4f38adf52448cfebf18a559bb7c694d520`; the two commits after the last fully verified application-code commit `13f9875` changed only `README.md` and this handoff document. The latest deployed application-code snapshot remains `13f9875`. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
 
 ## 2. Database security observations
 
