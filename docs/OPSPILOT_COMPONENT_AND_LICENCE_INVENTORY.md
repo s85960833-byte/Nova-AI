@@ -21,7 +21,7 @@
 
 - The checked repository tree has no root `package.json` or npm lockfile.
 - The self-host adapter imports Node.js built-in modules (`node:fs/promises`, `node:path`, `node:http`); API handlers use built-in Node.js APIs including `fetch`, `crypto`, and `AbortSignal`.
-- The Dockerfile pins the Node 26 Alpine base image by digest. The final image's Alpine package list and individual licence texts still need to be captured from the exact release image using an SBOM tool.
+- The Dockerfile currently targets Node 26 Alpine; the exact base-image digest pin is pending final build verification. The final image's Alpine package list and individual licence texts still need to be captured from the exact release image using an SBOM tool.
 - CI downloads Playwright 1.56.1 into a temporary workflow directory for browser tests. It is not included in the customer runtime image.
 
 ## External services required by the current implementation
