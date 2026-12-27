@@ -5,10 +5,10 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 ## Branch and release safety
 
 - OpsPilot work is isolated on `feature/opspilot-enterprise-operations`.
-- The open pull request is [PR #10](https://github.com/s85960833-byte/Nova-AI/pull/10), now targeting `main` and still Draft/unmerged.
-- `main` has been merged into this feature branch without rewriting history. Current comparison: 393 commits ahead, 0 behind `main`.
-- Latest merged-candidate verification: Website checks run 709 (PR) PASS and run 708 (push) PASS; PostgreSQL security regression run 109 (push) PASS.
-- Keep the PR Draft until final review and the remaining provider/authenticated acceptance gates are evidenced. Production `main` and production deployment remain untouched.
+- The open pull request is [PR #10](https://github.com/s85960833-byte/Nova-AI/pull/10), targeting `main`, Ready for review, and not yet merged.
+- `main` has been merged into this feature branch without rewriting history. Current comparison: 394 commits ahead, 0 behind `main`; GitHub reports the PR mergeable.
+- Latest merged-candidate verification: Website checks run 711 (PR) PASS and run 710 (push) PASS; PostgreSQL security regression run 110 (push) PASS.
+- Production `main` and production deployment remain untouched. Merge readiness does not imply production release approval.
 - No provider API key is committed or requested in source code.
 
 ## NOVA Agent Studio
