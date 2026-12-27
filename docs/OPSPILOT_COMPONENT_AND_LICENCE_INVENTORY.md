@@ -35,15 +35,15 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- CI now builds the exact customer-owned Docker image, runs the synthetic self-host runtime check, generates SPDX 2.3 SBOM and archives it as a 30-day GitHub Actions artifact. Latest verified artifact: workflow run `52148711519`, artifact ID `17992026367`, ZIP size 52,768 bytes, SHA-256 `2243bce4e7ed3f55bba9d0da1004f2d5aba2717019aeebe2b72b86b611fa280c`.
-- SBOM contents: 165 packages and 439 relationships; tool Syft `1.54.0`. 72 packages report ISC, 46 MIT, 11 BlueOak-1.0.0, 10 Apache-2.0, 8 GPL-2.0-only and the remainder report other declared license identifiers/expressions. All 165 have `licenseConcluded=NOASSERTION`; two lack a declared license assertion. This is not a final legal compatibility assessment.
-- The last verified Preview was READY in Mumbai (`bom1`) and is protected by Vercel SSO. A fresh Preview build is required after this documentation refresh.
-- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for the exact PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callbacks, and customer-capable SMTP remains required for actual email delivery.
+- CI builds the exact customer-owned Docker image, runs the synthetic self-host runtime check, generates SPDX 2.3 SBOM and archives it as a GitHub Actions artifact. See PR #13's latest Website checks run for the exact artifact and checksum.
+- The inspected image SBOM contains 165 packages and 439 relationships; Syft `1.54.0` generated it in SPDX 2.3 format. Declared licence metadata includes ISC, MIT, BlueOak-1.0.0, Apache-2.0, GPL-2.0-only and other identifiers/expressions. Every package has `licenseConcluded=NOASSERTION`, and two packages have no declared licence assertion. Legal compatibility and attribution review therefore remains open.
+- A READY, SSO-protected Preview exists for the current branch. The latest deployment URL is maintained in PR #13.
+- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for exact PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callbacks, and customer-capable SMTP remains required for actual email delivery.
 - Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites also pass in both projects, leaving no synthetic fixtures behind.
-- Database fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. Fourteen OpsPilot routines were compared; one raw hash differs only due to formatting/whitespace in the quota routine, whose executable logic is the same. Migration ledger versions are still distinct.
-- Development has one Auth advisor warning `auth_leaked_password_protection` disabled. Supabase documents the feature as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP, not password sign-in. This is disclosed, not marked remediated.
+- Database fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. Fourteen OpsPilot routines were compared; one raw hash differs only due to formatting/whitespace in the quota function, whose executable logic is the same. Migration ledger versions are still distinct.
+- Development has the single Auth advisor warning `auth_leaked_password_protection` disabled. Supabase documents this setting as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP, not password sign-in. This is disclosed, not marked remediated.
 - Secret values were not decrypted; environment-variable entries alone do not confirm valid provider credentials or successful authenticated Gemini execution.
-- Buyer-host installation, authenticated two-company acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection, final licence compatibility review and legal title evidence remain outstanding.
+- Buyer-host installation, authenticated two-company acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection and legal title evidence remain outstanding.
 
 ## Required before final buyout
 

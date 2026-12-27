@@ -52,19 +52,18 @@ Use only synthetic or anonymized data until customer authorization, data-process
 ## 7. Current technical status
 
 - Repository: `s85960833-byte/Nova-AI`.
-- PR #12 (`feature/opspilot-gemini-api`) remains open, non-draft and unmerged.
-- PR #13 (`feature/opspilot-buyout-hardening`) is the consolidated candidate and remains Draft, open and unmerged.
-- The latest completed PR #13 Website CI and PostgreSQL security regression both passed. Website CI completed static/API/JavaScript checks, desktop/mobile Playwright tests, customer-owned Docker build/runtime smoke, SPDX image SBOM generation and 30-day artifact upload.
-- The CI-generated SPDX 2.3 SBOM records 165 packages and 439 relationships. All 165 packages have `licenseConcluded=NOASSERTION`; two have no declared license assertion. A legal third-party license review is still required.
-- The last verified Preview deployment is READY in Mumbai (`bom1`) and is SSO-protected. The documentation refresh requires a new Preview build before treating it as the newest deployment.
+- PR #12 remains open, non-draft and unmerged. PR #13 is the consolidated buyout-hardening candidate and remains Draft, open and unmerged; review the full candidate in PR #13, not the two overlapping branches independently.
+- The latest PR #13 Website checks and PostgreSQL security regression passed. Website CI covers static/API/JavaScript validation, desktop/mobile Playwright tests, customer-owned Docker build/runtime smoke, SPDX image SBOM generation and artifact upload. Exact run and artifact references are kept in PR #13.
+- The image SBOM is SPDX 2.3 with 165 packages and 439 relationships. It records declared licence metadata, but every package's `licenseConcluded` is `NOASSERTION`; legal third-party licence review remains necessary.
+- A READY, SSO-protected Preview exists for the current buyout-hardening branch. The exact latest URL is maintained in PR #13. Authorized Vercel team access is required.
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the exact PR #12 and PR #13 hostnames. The server uses only an exact configured Host and rejects unknown hosts. Supabase Development Auth still needs both callback URLs in its Redirect URLs allow-list; customer-capable SMTP/Auth Hook and real mailbox click-through remain outstanding.
-- Latest live Preview checks: homepage, builder, public demo and email-only workspace return HTTP 200; workspace has no password input; anonymous auth returns 401; protected tenant, approval, audit, incident and specialist-run routes return 401. Health reports database, model and encryption configuration present. This does not prove a successful authenticated Gemini run or customer login.
-- Both Supabase databases are ACTIVE_HEALTHY. All 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both databases, leaving zero synthetic records.
-- Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine hash difference is whitespace/formatting in the quota function; its executable logic is the same. Migration ledger versions still differ; do not edit internal migration history or blindly push migrations.
-- Development Supabase reports `auth_leaked_password_protection` disabled. The organization is Free and Supabase documents this feature as Pro+. OpsPilot currently uses passwordless email OTP, with no password sign-in UI/path; no plan upgrade was made.
+- Live Preview QA: homepage, builder, public demo and email-only workspace return HTTP 200; workspace has no password input; anonymous auth returns 401; protected tenant, approval, audit, incident and specialist-run routes return 401. Health reports database/model/encryption configuration present; that does not prove a successful authenticated Gemini run or customer sign-in.
+- Both Supabase databases are ACTIVE_HEALTHY. All 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both databases; no test users, tenants or incidents persisted.
+- Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine hash difference is formatting/whitespace in the quota function; its executable logic is the same. Migration ledger version identifiers still differ; do not edit internal history or blindly apply migrations.
+- Development Supabase reports `auth_leaked_password_protection` disabled. The organization is Free and Supabase documents this feature as Pro+. OpsPilot currently uses passwordless email OTP and no password sign-in UI/path; no plan upgrade was made.
 - Production Vercel still serves an older `main` deployment; its live health endpoint reports `setup_required`. Do not use it for customer data or paid delivery.
-- Sensitive model/database/encryption env values were not decrypted. `modelConfigured=true` does not prove a live Gemini request.
-- Gmail/Google OAuth is excluded from this work pass. Authenticated Gemini inference, real two-company acceptance, buyer-host install, physical Android, backup/restore, monitoring owner, independent security/privacy review, main branch protection, legal chain of title and a final license review remain outstanding.
+- Sensitive model/database/encryption environment values were not decrypted. `modelConfigured=true` is not proof of a live Gemini request.
+- Gmail/Google OAuth is excluded from this work pass. Authenticated Gemini inference, real two-company acceptance, buyer-host install, physical Android, backup/restore, monitoring owner, independent security/privacy review, main branch protection, licence compatibility review and legal chain-of-title remain outstanding.
 
 ## 8. Operator safety checklist
 

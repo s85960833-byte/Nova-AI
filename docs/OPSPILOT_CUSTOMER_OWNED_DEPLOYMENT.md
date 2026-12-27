@@ -5,9 +5,9 @@
 
 ## Latest CI and Preview boundary
 
-The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates an SPDX 2.3 SBOM from that exact image and archives it as a 30-day GitHub Actions artifact. The latest SBOM-enabled CI run passed, and the resulting artifact is available from the PR #13 Website checks run. The SBOM is a component inventory, not a legal license opinion or proof of exclusive ownership.
+The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates SPDX 2.3 SBOM from that exact image and archives it as a GitHub Actions artifact. The latest checked SBOM-enabled CI run passed. The SBOM is a technical component inventory, not a legal licence opinion or proof of exclusive ownership. See PR #13 for the exact run and artifact.
 
-The last verified Vercel Preview deployment `dpl_E9gVYU27m4kuuUnUc6FFPxpgyKbx` reached READY in Mumbai (`bom1`). Vercel SSO protects Preview, so it is not a public anonymous endpoint. Redeploy the latest documentation snapshot before using it as the current Preview.
+A READY, SSO-protected Vercel Preview exists for the current buyout-hardening branch. The exact latest deployment URL is maintained in PR #13. Preview is not a public anonymous endpoint.
 
 Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps exact PR #12 and PR #13 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list both exact callback URLs; SMTP/Auth Hook setup and real mailbox click-through remain open. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real Supabase user or a real reverse-proxy/TLS setup.
 

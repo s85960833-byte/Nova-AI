@@ -14,10 +14,10 @@ This file is the current release and buyout checklist. A green CI run or READY P
 
 | Area | Evidence | Status |
 |---|---|---|
-| GitHub PR #13 | Consolidated candidate; open, Draft and unmerged; contains PR #12 history plus subsequent hardening | HOLD |
+| GitHub PR #13 | Consolidated candidate; open, Draft and unmerged; contains PR #12 branch history plus subsequent hardening | HOLD |
 | Website CI | Source/API/JS checks, desktop/mobile browser tests, customer Docker build/runtime smoke | PASS |
-| PostgreSQL security regression | Exact-head regression and rollback-only tenant isolation passed | PASS |
-| Container SBOM | SPDX 2.3 generated from the built customer image; 165 packages; archived as 30-day workflow artifact | PASS — legal licence review OPEN |
+| PostgreSQL security regression | Current required regression suite | PASS |
+| Container SBOM | SPDX 2.3 generated from the built customer image and archived as a workflow artifact; 165 packages | PASS — legal licence review OPEN |
 | Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps exact PR #12 and PR #13 callback hosts | CONFIGURED |
 | Supabase Auth redirect allow-list | Both exact callbacks still require confirmation/addition in Development Auth settings | BLOCKED |
 | Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
@@ -25,7 +25,7 @@ This file is the current release and buyout checklist. A green CI run or READY P
 | Preview health | Database, model and encryption configuration present; live authenticated Gemini request not completed | CONFIG ONLY |
 | Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
 | Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
-| Database parity | 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes have matching fingerprints; quota routine differs only in formatting | READ-ONLY CHECK PASS |
+| Database parity | 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes have matching fingerprints; quota function differs only in formatting | READ-ONLY CHECK PASS |
 | Supabase tenant tests | Rollback-only security and tenant-isolation suites passed in both projects; zero fixtures persisted | TEST PASS |
 | Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, a Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
 | Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | ADVISOR CHECK PASS |
