@@ -167,7 +167,9 @@ async function main() {
     }));
     await page.route('**/api/auth', async route => {
       if (route.request().method() === 'GET') {
-        return route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({authenticated:false})});
+        // Session introspection returns a normal unauthenticated state in this
+        // browser fixture; reserve HTTP errors for genuinely failed requests.
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:false})});
       }
       const body = route.request().postDataJSON();
       assert.equal(body.action,'signup');
