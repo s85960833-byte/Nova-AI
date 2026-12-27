@@ -1,7 +1,11 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Initial self-host runtime and container recipe added; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on PR #13 head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`; clean installation and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
+
+## Latest CI boundary
+
+The PR #13 Website checks workflow built the container image and ran a synthetic health/auth/routing smoke test successfully. The exact PR #13 branch has no Vercel deployment record. Neither check exercises a buyer-controlled host, buyer SMTP, a real Supabase user, a live Gemini credential, or a real reverse proxy/TLS setup. Treat the installation procedure below as an operator runbook pending buyer acceptance.
 
 ## What this package provides
 
