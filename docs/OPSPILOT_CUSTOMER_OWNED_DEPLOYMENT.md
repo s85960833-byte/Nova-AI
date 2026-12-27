@@ -1,11 +1,11 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on PR #13 head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on current PR #13 head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`; clean installation and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
 ## Latest CI boundary
 
-The PR #13 Website checks workflow built the container image and ran a synthetic health/auth/routing smoke test successfully. Vercel Preview deployment `dpl_FYT1dopJRJbVfAqNKLXiAYBuC6jS` built from PR #13 branch `feature/opspilot-buyout-hardening` at `690429c614a6e7b6e31598034ca59b517e5478c8` reached `READY` in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview, so build readiness does not establish an anonymous route check or authenticated customer acceptance. Neither check exercises a buyer-controlled host, buyer SMTP, a real Supabase user, a live Gemini credential, or a real reverse proxy/TLS setup. Treat the installation procedure below as an operator runbook pending buyer acceptance.
+On current PR #13 head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, Website checks `52144473612` and PostgreSQL security regression `52144473611` both passed. The Website workflow includes a Docker image build and synthetic health/auth/routing smoke test. Latest Vercel Preview deployment `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk` is READY from that exact head in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project SSO is enabled for Preview; route fetches require login. The global Preview auth redirect still targets PR #12 and cannot be overridden for PR #13 until the Vercel project Git repository connection is repaired. Neither CI nor build exercises a buyer-controlled host, buyer SMTP, a real Supabase user, a live Gemini credential, or a real reverse proxy/TLS setup. Treat the installation procedure below as an operator runbook pending buyer acceptance.
 
 ## What this package provides
 
