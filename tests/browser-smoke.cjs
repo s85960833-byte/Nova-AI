@@ -210,8 +210,18 @@ async function main() {
     await page.route('**/api/tenants', route => route.fulfill({
       status:200,contentType:'application/json',body:JSON.stringify({tenants:[]})
     }));
+    const magicVerification = page.waitForResponse(response =>
+      response.url().includes('/api/auth') &&
+      response.request().method() === 'POST' &&
+      response.request().postDataJSON().action === 'verify_magic_link_session'
+    );
     await page.goto(baseUrl + '/ops-pilot.html#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
-    await page.waitForFunction(() => document.getElementById('workspace-setup').classList.contains('hidden') === false);
+    const verifiedResponse = await magicVerification;
+    assert.equal(verifiedResponse.status(),200,'server must accept the valid magic-link session');
+    await page.waitForFunction(() => {
+      const button = document.getElementById('logout');
+      return button && !button.classList.contains('hidden');
+    });
     assert.equal(verifiedMagicLink,true,'email callback must submit tokens for server-side verification');
     assert.equal(await page.locator('#auth').isVisible(),false,'verified session must hide sign-in form');
     assert.equal(await page.locator('#logout').isVisible(),true,'verified session must expose logout');
