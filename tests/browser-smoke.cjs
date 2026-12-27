@@ -51,17 +51,23 @@ async function main() {
     // Landing page: metadata, English/Hindi switch, and CTA navigation.
     const home = await page.goto(baseUrl, {waitUntil:'networkidle'});
     assert.equal(home.status(), 200, 'homepage must return HTTP 200');
-    assert.match(await page.title(), /NOVA Agent Studio/);
-    assert.match(await page.locator('h1').innerText(), /Make everyday work/);
-    assert.equal(await page.locator('a[data-i18n="betaCta"]').getAttribute('href'), 'builder.html');
-    assert.match(await page.locator('a[data-i18n="betaCta"]').innerText(), /Try the local builder preview/);
+    assert.match(await page.title(), /OpsPilot/);
+    assert.equal(await page.locator('#opspilot-intro').isVisible(), true, 'first visit must show the cinematic intro');
+    assert.equal(await page.locator('.op-intro-name').innerText(), 'opspilot.official', 'intro must show the exact OpsPilot brand');
+    await page.locator('#op-intro-skip').click();
+    await page.locator('#opspilot-intro').waitFor({state:'detached'});
+    assert.match(await page.locator('h1').innerText(), /Your Autonomous\s*Operations Agent/);
+    assert.equal(await page.locator('.op-hero-copy a[href="ops-pilot-demo.html"]').count(), 1, 'primary hero CTA must open the OpsPilot demo');
+    assert.match(await page.locator('.op-hero-copy a[href="ops-pilot-demo.html"]').innerText(), /Try Live Demo/);
     await page.locator('#lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'language toggle must switch to Hindi');
-    assert.match(await page.locator('h1').innerText(), /रोज़मर्रा के काम/);
+    assert.match(await page.locator('h1').innerText(), /Your Autonomous\s*Operations Agent/, 'OpsPilot hero title remains branded when language toggle changes');
     await page.locator('#lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'en', 'language toggle must switch back to English');
-    await page.locator('a[data-i18n="betaCta"]').click();
-    assert.match(new URL(page.url()).pathname, /builder\.html$/);
+    await page.locator('.op-hero-copy a[href="ops-pilot-demo.html"]').click();
+    assert.match(new URL(page.url()).pathname, /ops-pilot-demo\.html$/);
+    assert.match(await page.locator('h1').innerText(), /A clearer view/);
+    await page.goto(baseUrl + '/builder.html', {waitUntil:'networkidle'});
     assert.match(await page.locator('h1').innerText(), /Shape an agent/);
     await page.locator('#builder-lang').click();
     assert.equal(await page.locator('html').getAttribute('lang'), 'hi', 'builder language toggle must switch to Hindi');
@@ -72,12 +78,12 @@ async function main() {
     // Builder: select a template, validate input, generate preview, and export JSON.
     await page.getByRole('button', {name:/Sales assistant/}).click();
     assert.equal(await page.locator('[data-template="sales"]').getAttribute('aria-pressed'), 'true');
-    await page.getByLabel('Agent name').fill('NOVA QA Sales Agent');
+    await page.getByLabel('Agent name').fill('OpsPilot QA Sales Agent');
     await page.getByLabel('What should this agent help with?').fill('Review a sample enquiry and prepare a follow-up draft for human approval.');
     await page.getByLabel('Who will use the result?').fill('Internal QA team');
     await page.getByLabel('What must the agent never do?').fill('Never send an external message without approval.');
     await page.getByRole('button', {name:'Generate workflow preview'}).click();
-    await page.getByRole('heading', {name:'NOVA QA Sales Agent'}).waitFor();
+    await page.getByRole('heading', {name:'OpsPilot QA Sales Agent'}).waitFor();
     assert.equal(await page.locator('#preview-content .step').count(), 5, 'sales template must show five reviewable steps');
     assert.match(await page.locator('#preview-content').innerText(), /Never send an external message without approval/);
     assert.equal(await page.locator('#copy-button').isEnabled(), true);
@@ -97,7 +103,7 @@ async function main() {
     await page.locator('#copy-button').click();
     const copied = await page.evaluate(() => navigator.clipboard.readText());
     const copiedSpec = JSON.parse(copied);
-    assert.equal(copiedSpec.name, 'NOVA QA Sales Agent');
+    assert.equal(copiedSpec.name, 'OpsPilot QA Sales Agent');
     assert.equal(copiedSpec.execution.enabled, false);
     assert.equal(copiedSpec.execution.requiresHumanApproval, true);
 
@@ -339,6 +345,7 @@ async function main() {
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowHome, false, 'homepage must not overflow at 375px');
+    assert.equal(await mobile.locator('a[href=\"builder.html\"]').count(), 3, 'all homepage builder links must lead to the local builder');
     await mobile.locator('#menuToggle').click();
     assert.match(await mobile.locator('#navlinks').getAttribute('class'), /open/);
     await mobile.locator('#navlinks a[href="#solutions"]').click();

@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /studio.html
+Disallow: /api/
+Sitemap: https://nova-agent-studio-six.vercel.app/sitemap.xml
