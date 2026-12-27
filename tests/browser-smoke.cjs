@@ -155,7 +155,31 @@ async function main() {
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed without encryption key');
     assert.equal(await page.locator('#auth').isVisible(), false, 'sign-in must stay closed until specialist services are ready');
-    assert.match(await page.locator('#notice').innerText(), /Setup required/);
+    assert.match(await page.locator('#notice').innerText(), /setup required/i);
+
+    // Account creation must remain available when Supabase auth is configured,
+    // even if model/encryption readiness has not yet enabled specialist runs.
+    await page.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({status:'degraded_model_configuration_pending',readyForAccountFeatures:true,readyForSpecialistRuns:false})
+    }));
+    await page.route('**/api/auth', async route => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({authenticated:false})});
+      }
+      const body = route.request().postDataJSON();
+      assert.equal(body.action,'signup');
+      assert.equal(body.email,'new-user@example.test');
+      assert.equal(body.password,'valid-test-password');
+      return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({authenticated:false,message:'email_confirmation_required'})});
+    });
+    await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    assert.equal(await page.locator('#auth').isVisible(), true, 'signup/login must be available when account auth is configured');
+    await page.locator('#email').fill('new-user@example.test');
+    await page.locator('#password').fill('valid-test-password');
+    await page.locator('#signup').click();
+    await expect(page.locator('#auth-status')).toContainText('Check your email');
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'unverified signup must not open the workspace');
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
