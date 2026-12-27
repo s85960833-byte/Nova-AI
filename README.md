@@ -4,11 +4,12 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 
 ## Branch and release safety
 
-- OpsPilot work is isolated on `feature/opspilot-enterprise-operations`.
-- The open pull request is [PR #10](https://github.com/s85960833-byte/Nova-AI/pull/10), targeting `main`, Ready for review, and not yet merged.
-- `main` has been merged into this feature branch without rewriting history. Current comparison: 394 commits ahead, 0 behind `main`; GitHub reports the PR mergeable.
-- Latest merged-candidate verification: Website checks run 711 (PR) PASS and run 710 (push) PASS; PostgreSQL security regression run 110 (push) PASS.
-- Production `main` and production deployment remain untouched. Merge readiness does not imply production release approval.
+- OpsPilot Enterprise's incident/security foundation was merged to `main` by PR #10; the premium black-and-gold interface was merged by PR #11.
+- Current `main` HEAD: `19c2bec79b97d41b15d0710b0c6ba121a0c28415` (PR #10 merge commit).
+- Current integration PR: [PR #12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12), on `feature/opspilot-gemini-api`. The branch is 26 commits ahead and 0 behind `main`; PR #12 remains open and unmerged.
+- Latest PR #12 head: `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981`. Website checks run 52094068249 and PostgreSQL security regression run 52094068228 both PASS. The OAuth smoke-test route review finding is resolved; the latest Codex code review reported no major issues.
+- Latest Preview deployment: `dpl_EWPcnE4aFxrzEYPe2FmTi7qJg6dq`, READY from PR #12 head `13f9875`: https://nova-agent-studio-mab5096oo-shreyansh-a9b6.vercel.app
+- Latest Vercel Production-target deployment: `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, from older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. It predates current `main` HEAD, so Production is not running the current merged source. Do not promote or deploy while release gates remain open.
 - No provider API key is committed or requested in source code.
 
 ## NOVA Agent Studio
@@ -34,15 +35,16 @@ OpsPilot is an asset and service operations workspace, not an inbox-monitoring p
 
 The runtime is recommendation-only. It does not control machines, PLCs, SCADA, robots, alarms, interlocks, or physical repairs. It does not send email, publish campaigns, or write to CRM systems. Resolution evidence is operator/customer attestation unless a future verified connector provides independent evidence.
 
-## OpsPilot development environment
+## OpsPilot development and production environments
 
-- Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai region.
-- 32 migrations are recorded in the dedicated development project (verified against the live development project's migration history on 2026-12-27).
-- Latest completed GitHub Actions verification on merged candidate commit `d4605ee8a01aff399c33cfc2efaeff63d290940a`: PR Website checks run 709 PASS and push Website checks run 708 PASS (source/security-header validation, JavaScript syntax, API/auth/OAuth/encryption/model-provider/tenant/incident/specialist smoke suites, and desktop/mobile Playwright tests); PostgreSQL security regression run 109 PASS (all 18 SQL security assertions plus rollback-only tenant-isolation transaction suite).
-- Latest Supabase Security and Health Advisor checks returned zero findings. The Performance Advisor has informational unused-index observations; do not remove indexes without representative workload and query-plan evidence.
-- The latest READY staging deployment still points to earlier code commit `cca114ca06dc28f5162fee06d12792b043a58572`: `dpl_4MN7tgufkwqTEjijQPum9XjZ5KAL`, URL `https://nova-agent-studio-7ci1dqpzj-shreyansh-a9b6.vercel.app`. The merged candidate has not been deployed to staging; the current Vercel integration returned 403 for deployment/environment reads. A fresh 256-bit `OPS_PILOT_DATA_ENCRYPTION_KEY` is configured as a sensitive Preview-only variable (not Production); dedicated Supabase URL and publishable key are also Preview-only. Preview SSO remains enabled, so authenticated API acceptance is not verified. Provider base URL, model name, and provider API key remain unconfigured.
+- Development Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai, `ACTIVE_HEALTHY`; 32 migrations recorded. All 11 OpsPilot public tables have RLS enabled; 10 also have FORCE RLS (the Google connection table has owner-scoped RLS but not FORCE RLS). The `anon` role has no table grants. Security and Health Advisors returned no findings.
+- Production Supabase project: `opspilot-production` (`snnwcnfhajxqtbpwrixa`), Mumbai, `ACTIVE_HEALTHY`; 33 migrations recorded, including the production RLS/FK hardening migration. All 11 OpsPilot public tables have RLS and FORCE RLS enabled; `anon` has no table grants. Production Security and Health Advisors returned no findings. No operational OpsPilot rows were present at the verification snapshot.
+- Latest PR #12 Preview deployment: `dpl_EWPcnE4aFxrzEYPe2FmTi7qJg6dq`, READY from commit `13f9875`: https://nova-agent-studio-mab5096oo-shreyansh-a9b6.vercel.app. Preview SSO remains enabled; authenticated acceptance has not been completed in this audit.
+- Vercel Production-target deployment remains on older commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, before current `main` HEAD `19c2bec`. The latest merged source has not been deployed to Production.
+- Vercel environment metadata contains Production entries for `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`; Preview entries exist for the corresponding OpsPilot database, encryption, and Gemini settings. Secret values were not decrypted or inspected, so presence does not prove validity, correct runtime loading, or backup/restore readiness.
+- No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries were found in the Vercel project environment metadata. Gmail OAuth remains unconfigured.
 
-These results establish source, smoke-test, browser-test, and development-database regression status only. They are not a penetration test, customer acceptance test, or production-readiness certification.
+These results establish source, smoke-test, browser-test, and database-structure/security status only. They are not authenticated customer acceptance, a penetration test, a backup/restore drill, or production-readiness certification.
 
 ## Server-side configuration
 
@@ -54,7 +56,7 @@ Configure these values only in the protected Vercel environment when the selecte
 - `OPS_PILOT_MODEL_NAME`: exact model identifier.
 - `OPS_PILOT_MODEL_API_KEY`: provider-issued secret; server-side only.
 - `OPS_PILOT_DATA_ENCRYPTION_KEY`: 32-byte base64url key; server-side only.
-- `NOVA_SUPABASE_URL` and `NOVA_SUPABASE_ANON_KEY`: only if enabling the separate NOVA Agent Studio backend against its own dedicated database.
+- `NOVA_SUPABASE_URL` and `NOVA_SUPABASE_ANON_KEY`: legacy variable names used by the OpsPilot server-side auth/data layer. Preview must point to the dedicated `ops-pilot-official` project; Production must point to the separate `opspilot-production` project. Use only the project's publishable/anon key, never a service-role key. The separate NOVA Agent Studio backend still requires its own isolated project and configuration.
 
 Never paste credentials into source files, GitHub issues, chat messages, or browser code. The provider key is intentionally a final configuration step. Providers using a different API protocol require a separately reviewed adapter.
 
