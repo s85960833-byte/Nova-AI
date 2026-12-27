@@ -11,8 +11,9 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 - PR #12 Preview branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app (SSO-protected). The alias tracks the latest Preview deployment; latest deployment verification was READY in Mumbai region `bom1`. Authenticated app acceptance remains outstanding.
 - Latest Vercel Production-target deployment: `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, from older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. It predates current `main` HEAD, so Production is not running the current merged source. Do not promote or deploy while release gates remain open.
 - No provider API key is committed or requested in source code.
+- Live Production `/api/health` returned HTTP 200 but `status: setup_required`, `readyForAuthenticatedRuns: false`, and `databaseAuthConfigured`, `schemaReady`, `modelConfigured` all false. This endpoint identifies itself as `NOVA Agent Studio API`; it is not an authenticated OpsPilot acceptance test. Production remains on an older `main` deployment and has not been redeployed with the latest environment settings.
 
-- Vercel Web Analytics is enabled for public landing, builder, and demo pages only. Private workspace/admin pages are not tagged. Hobby includes 50,000 events/month across the team; no overage is charged, collection pauses after a 3-day grace period for 7 days, and the reporting window is one month. This is visitor analytics, not uptime monitoring or an alert channel.
+- Vercel Web Analytics is enabled at project level and instrumented in the current feature-branch Preview on public landing, builder, and demo pages only; private workspace/admin pages are not tagged. The Production deployment is still on an older main-branch build and does not yet include this instrumentation, so Production analytics collection is not verified. Hobby includes 50,000 events/month across the team; no overage is charged, collection pauses after a 3-day grace period for 7 days, and the reporting window is one month. This is visitor analytics, not uptime monitoring or an alert channel.
 
 ## NOVA Agent Studio
 
