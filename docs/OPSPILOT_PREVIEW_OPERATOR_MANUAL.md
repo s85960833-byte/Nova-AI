@@ -52,16 +52,16 @@ Use only synthetic or anonymized data until customer authorization, data-process
 ## 7. Current technical status
 
 - Repository: `s85960833-byte/Nova-AI`.
-- PR #12 (`feature/opspilot-gemini-api`) remains open, non-draft, and unmerged at `fab8c72698ca61b8fe8200e12fc24189b563fd49`.
-- PR #13 (`feature/opspilot-buyout-hardening`) remains Draft, open and unmerged at `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`.
-- Exact-head CI passed on PR #13: Website checks `52146261638` and PostgreSQL security regression `52146261681`. Website CI completed static/API/JavaScript checks, desktop/mobile Playwright tests, Docker image build and synthetic self-host runtime smoke checks.
-- Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY in Mumbai (`bom1`) from that exact PR #13 head. Stable branch alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled; Preview is not a public anonymous endpoint.
-- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for the exact PR #12 and PR #13 hostnames. The server selects only an exact configured Host and rejects unknown hosts. Supabase Development Auth still needs both callback URLs added to its Redirect URLs allow-list; customer-capable SMTP and real mailbox click-through remain outstanding.
-- Both Supabase databases are ACTIVE_HEALTHY. Read-only catalog checks confirm all 11 OpsPilot tables have RLS + FORCE RLS and the `anon` role has no SELECT/INSERT/UPDATE/DELETE table privileges.
-- Development Supabase reports `auth_leaked_password_protection` disabled. The organization is on the Free plan and Supabase documents this option as Pro+. OpsPilot currently uses passwordless email OTP and contains no password sign-in UI/path; the warning is a plan limitation and no upgrade was made.
-- Production Vercel still serves an older `main` deployment. Its live health endpoint reports `setup_required`; do not use it for customer data or paid delivery.
-- Vercel Preview and Production contain sensitive environment entries for their provider/database/encryption configuration, but secret values are intentionally not inspected. Presence of an entry is not proof of a valid live Gemini request.
-- Authenticated Gemini inference, real two-company acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, independent security/privacy review, final SBOM, and legal IP ownership verification remain outstanding.
+- PR #12 (`feature/opspilot-gemini-api`) remains open, non-draft and unmerged.
+- PR #13 (`feature/opspilot-buyout-hardening`) remains Draft, open and unmerged. It contains PR #12's branch history plus 41 additional commits; review PR #13 as the complete candidate.
+- Latest CI-verified PR #13 snapshot: `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`. Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`) both passed. Website CI completed source/API/JavaScript checks, desktop/mobile Playwright tests, Docker image build and synthetic self-host runtime smoke tests.
+- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY in Mumbai (`bom1`) from that CI-verified snapshot. Stable branch alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project SSO is enabled; authorized Vercel team access is required.
+- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the exact PR #12 and PR #13 hostnames. The server uses only an exact configured Host and rejects unknown hosts. Supabase Development Auth still needs both callback URLs in its Redirect URLs allow-list; customer-capable SMTP/Auth Hook and real mailbox click-through remain outstanding.
+- Both Supabase databases are ACTIVE_HEALTHY. Read-only catalog checks confirm all 11 OpsPilot tables have RLS + FORCE RLS and `anon` has no SELECT/INSERT/UPDATE/DELETE table privileges. The rollback-only security and tenant-isolation suites passed against both databases; post-test checks found zero test users, tenants or incidents persisted.
+- Development Supabase reports `auth_leaked_password_protection` disabled. The organization is on the Free plan and Supabase documents this feature as Pro+. OpsPilot uses passwordless email OTP and has no password sign-in UI/path; no plan upgrade was made.
+- Vercel Preview/Production contain sensitive environment entries for database, encryption and model configuration, but secret values were not decrypted or tested. Presence of an entry is not proof of a valid live Gemini request.
+- Production Vercel still serves an older `main` deployment; its live health endpoint reports `setup_required`. Do not use it for customer data or paid delivery.
+- Authenticated Gemini inference, real two-company acceptance, buyer-host installation, physical Android, backup/restore, external uptime alert ownership, independent security/privacy review, final SBOM, main branch protection, and legal IP ownership verification remain outstanding.
 - Gmail/Google OAuth is excluded from this work pass and must not be represented as connected.
 
 ## 8. Operator safety checklist
