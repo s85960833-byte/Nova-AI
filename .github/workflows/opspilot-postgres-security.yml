@@ -53,7 +53,7 @@ jobs:
           # Supabase shared-pooler URLs require postgres.<project-ref> as the
           # username. Correct legacy postgres-only URLs without exposing secrets.
           if [[ "${db_url}" == *".pooler.supabase.com:"* ]]; then
-            normalized_url="$(printf '%s' "${db_url}" | sed -E 's#^(postgres(ql)?://)postgres(:)#\\1postgres.smmwxcqxgcpmoaivzafz\\3#')"
+            normalized_url="$(printf '%s' "${db_url}" | sed -E 's#^(postgres(ql)?://)postgres(:)#\1postgres.smmwxcqxgcpmoaivzafz\3#')"
             if [[ "${normalized_url}" != "${db_url}" ]]; then
               echo "::notice::Normalized the shared-pooler database username for the dedicated OpsPilot development project."
               db_url="${normalized_url}"
