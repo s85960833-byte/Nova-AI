@@ -187,3 +187,35 @@ Do not merge this PR or promote/deploy the feature to Production merely because 
 - A fresh Codex security review was requested against checked head `c98cbc7`; its result is pending at this snapshot.
 
 **Release decision remains NO-GO.** Still outstanding: customer-capable custom Auth email delivery and redirect allow-list, real mailbox click-through, authenticated Gemini inference and run-history acceptance, two real company accounts and tenant acceptance, Google OAuth credentials if Gmail is in pilot scope, physical Android acceptance, backup/restore and monitoring ownership, independent security/privacy review, controlled migration-history reconciliation, and GitHub `main` branch protection. Do not merge or promote Production until each applicable gate has current evidence.
+
+
+## Current verification and remaining work — 27 December 2026, 15:12 UTC
+
+This snapshot supersedes earlier snapshots above where commit IDs or check-run IDs differ.
+
+### Verified on current PR head
+
+- PR #12 head: `5074882f3cd3bbb4913bf989e186b0fc7ec18815`; PR remains open and unmerged. Main is `19c2bec79b97d41b15d0710b0c6ba121a0c28415` and GitHub reports `protected=false`.
+- Four current-head CI runs are green: Website push `52127782568`, Website PR `52127788591`, PostgreSQL security push `52127782627`, PostgreSQL security PR `52127788582`. Browser job logs explicitly report desktop/mobile landing, builder, workspace setup gate, template runs, exports, security smoke checks, and browser runtime PASS.
+- The Preview API health endpoint returns HTTP 200 / `configured`; the account, encrypted workspace, model and specialist-run configuration checks are true. This verifies configuration flags only; no authenticated Gemini inference has been performed.
+- Preview workspace, public demo, synthetic factory demo, and tenant-admin page return HTTP 200. The workspace is email-only (no password input), responsive, and has reduced-motion styling. Anonymous `/api/auth` returns 401; tenant, specialist-run, incident, approval, audit, and invitation APIs return 401 `authentication_required`. This is expected fail-closed behavior, not proof of authenticated customer acceptance.
+- Preview runtime error aggregation and recent warning/error/fatal logs returned no entries in their queried windows.
+- Both Supabase projects are `ACTIVE_HEALTHY`. Current OpsPilot database parity checks show 11 tables, 29 policies, 41 indexes and 26 foreign keys in each; all 11 OpsPilot tables have RLS and FORCE RLS, and `anon` has no table-level SELECT/INSERT/UPDATE/DELETE grants.
+- Both current-head PostgreSQL push/PR CI runs passed, including rollback-only tenant-isolation tests against the dedicated Development database. Previously executed direct Development and Production SQL suites also completed without assertion errors and left no synthetic test fixtures.
+- Supabase Security/Health advisor results: Development has one warning, `auth_leaked_password_protection` disabled; Production has no warning-or-higher findings. Informational unused-index notices (21 Development, 29 Production) are not grounds for dropping indexes before representative workloads exist.
+- Vercel environment metadata contains the Preview and Production Supabase URL/publishable-key, Gemini API key, and encryption-key entries. Secret values were not decrypted or exposed. Preview health confirms its configuration; the currently active Production deployment still reports configuration missing.
+- Production is still deployed from old commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; live `/api/health` returns `setup_required`. No Production deployment or merge was performed.
+
+### Auth and migration blockers
+
+- Development Auth logs show the built-in sender `noreply@mail.app.supabase.io` and email-send rate-limit responses. There is no verified customer-capable custom SMTP/Send Email Hook setup or mailbox click-through. The canonical Preview redirect URL exists in Vercel, but its Supabase Auth redirect allow-list entry remains unverified.
+- The Development Security warning for leaked-password protection is an Auth dashboard setting. The connected Supabase tool exposes database and migration operations but no Auth configuration write. The available browser context is not signed in to Supabase, so this setting has not been changed.
+- Migration histories are intentionally not identical: Development has 33 entries; Production has 35, including the NOVA core schema and Production-only RLS/FK hardening that references `nova_agent_runs`, which is not part of the OpsPilot-only Development schema. The Google-connection FORCE-RLS statement is recorded as `20261227105633` in Development and `20261227105644` in Production. Do not run a blanket migration push or edit Supabase's internal ledger; reconcile only with a reviewed, environment-aware migration plan.
+- GitHub reports `main.protected=false`. The connected GitHub integration can read branch status but does not expose a branch-protection write action; the detailed protection endpoint is not accessible to the integration.
+- Physical Android-device acceptance, real customer accounts, backup/restore drill, external monitoring ownership/alerts, and independent security/privacy review have not been completed.
+
+### Explicit scope exclusion
+
+The user explicitly excluded Google OAuth from this completion pass. Do not configure Google OAuth client credentials, change its callback, or attempt Gmail integration in this pass. Its absence is not to be represented as a completed integration.
+
+**Decision: NO-GO for paid Production delivery.** Do not merge or deploy Production until the Auth/email, real authenticated acceptance, monitoring/backup, independent review, and branch-protection gates have current evidence. The user must connect/sign in to the Supabase Dashboard before the Auth-only settings can be changed; a real mailbox and physical Android acceptance also require user/customer participation.
