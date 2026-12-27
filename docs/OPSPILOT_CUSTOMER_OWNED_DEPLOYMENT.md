@@ -88,6 +88,8 @@ docker compose logs --tail=100 opspilot
 
 The container listens on port 3000. Publish it only behind the buyer's HTTPS reverse proxy. The Compose definition runs as the unprivileged Node user, drops Linux capabilities, uses a read-only root filesystem, and has a small no-exec temporary filesystem.
 
+The reverse proxy must terminate TLS, preserve the original `Host`, and overwrite (not blindly pass through client-supplied) `X-Forwarded-Host` and `X-Forwarded-Proto` headers. The app's same-origin guard uses the forwarded host when present. Apply request-size limits and per-IP rate limits at the proxy/WAF, and do not expose the container port publicly. Restrict administrative access to the buyer's approved users.
+
 Check runtime readiness:
 
 ```bash
