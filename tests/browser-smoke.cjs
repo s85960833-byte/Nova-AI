@@ -412,7 +412,7 @@ async function main() {
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
     await mobile.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
     await mobile.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
@@ -421,7 +421,7 @@ async function main() {
       status:200, contentType:'application/json',
       body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
     }));
-    await mobile.route('**/api/specialist-runs', route => route.fulfill({
+    await mobile.route('**/api/specialist-runs**', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({runs:[]})
     }));
     await mobile.route('**/api/specialist-run', route => route.fulfill({
