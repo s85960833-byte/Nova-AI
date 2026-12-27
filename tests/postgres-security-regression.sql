@@ -165,10 +165,76 @@ begin
     failures := array_append(failures, 'Extended tenant-owned RLS policies do not all require active tenant status');
   end if;
 
+  -- 14. Every tenant-owned operational table must enforce and FORCE RLS.
+  select count(*) into v_count
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  where n.nspname = 'public'
+    and c.relname in (
+      'ops_pilot_tenants',
+      'ops_pilot_tenant_memberships',
+      'ops_pilot_connectors',
+      'ops_pilot_tenant_invitations',
+      'ops_pilot_tenant_membership_audit',
+      'ops_pilot_approvals',
+      'ops_pilot_audit_events',
+      'ops_pilot_specialist_runs',
+      'ops_pilot_incidents',
+      'ops_pilot_incident_events'
+    )
+    and c.relkind = 'r'
+    and c.relrowsecurity
+    and c.relforcerowsecurity;
+  if v_count <> 10 then
+    failures := array_append(failures, 'One or more tenant-owned tables are missing FORCE ROW LEVEL SECURITY');
+  end if;
+
+  -- 15. Invitation secrets and tenant metadata must not be exposed to anon or token hashes to clients.
+  if has_table_privilege('anon', 'public.ops_pilot_tenants', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_tenant_memberships', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_tenant_invitations', 'SELECT')
+     or has_column_privilege('authenticated', 'public.ops_pilot_tenant_invitations', 'token_hash', 'SELECT') then
+    failures := array_append(failures, 'Tenant data or invitation token hashes are directly readable by an unauthorized role');
+  end if;
+
+  -- 16. Incident events must remain trigger-generated and append-only for client roles.
+  if has_table_privilege('anon', 'public.ops_pilot_incidents', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_incident_events', 'SELECT')
+     or has_table_privilege('authenticated', 'public.ops_pilot_incident_events', 'INSERT')
+     or has_table_privilege('authenticated', 'public.ops_pilot_incident_events', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.ops_pilot_incident_events', 'DELETE')
+     or has_table_privilege('authenticated', 'public.ops_pilot_incident_events', 'TRUNCATE') then
+    failures := array_append(failures, 'Incident registry or append-only event log has unsafe client privileges');
+  end if;
+
+  -- 17. High-severity resolution and incident provenance must be enforced by database constraints.
+  if not exists (
+       select 1 from pg_constraint
+       where conrelid = 'public.ops_pilot_incidents'::regclass
+         and conname = 'ops_pilot_incidents_p0_p1_human_confirmation_check'
+         and contype = 'c' and convalidated
+     )
+     or not exists (
+       select 1 from pg_constraint
+       where conrelid = 'public.ops_pilot_incidents'::regclass
+         and conname = 'ops_pilot_incidents_scope_provenance_check'
+         and contype = 'c' and convalidated
+     )
+     or not exists (
+       select 1 from pg_trigger t
+       where t.tgrelid = 'public.ops_pilot_incidents'::regclass
+         and not t.tgisinternal and t.tgenabled <> 'D'
+         and t.tgfoid = to_regprocedure('private.ops_pilot_record_incident_event()')
+     )
+     or has_function_privilege('anon', 'private.ops_pilot_record_incident_event()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.ops_pilot_record_incident_event()', 'EXECUTE') then
+    failures := array_append(failures, 'Incident human-confirmation, provenance, or private audit-trigger enforcement is missing');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 13 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 17 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
