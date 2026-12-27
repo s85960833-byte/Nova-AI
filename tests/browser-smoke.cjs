@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-workspace.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-workspace.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -138,6 +138,13 @@ async function main() {
     }
 
 
+    // The public OpsPilot agent route must open the no-login fictional-data demo directly.
+    const publicAgentResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    assert.equal(publicAgentResponse.status(), 200, 'public OpsPilot agent route must return HTTP 200');
+    assert.match(new URL(page.url()).pathname, /ops-pilot-demo\.html$/);
+    assert.match(await page.locator('h1').innerText(), /A clearer view/);
+    assert.match(await page.locator('body').innerText(), /fictional sample data only/i);
+
     // Studio: the workspace must fail closed while backend configuration is absent.
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({status:'setup_required',readyForAuthenticatedRuns:false})
@@ -154,7 +161,7 @@ async function main() {
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
     }));
-    const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed without encryption key');
     assert.equal(await page.locator('#auth').isVisible(), false, 'sign-in must stay closed until specialist services are ready');
@@ -178,7 +185,7 @@ async function main() {
       assert.equal(Object.hasOwn(body,'password'),false,'passwordless sign-in must never ask for or submit a password');
       return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({sent:true,message:'check_email_for_sign_in_link'})});
     });
-    await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(await page.locator('#auth').isVisible(), true, 'email sign-in must be available when account auth is configured');
     assert.equal(await page.locator('#password').count(), 0, 'passwordless sign-in must not render a password field');
     await page.locator('#email').fill('new-user@example.test');
@@ -215,7 +222,7 @@ async function main() {
       response.request().method() === 'POST' &&
       response.request().postDataJSON().action === 'verify_magic_link_session'
     );
-    await page.goto(baseUrl + '/ops-pilot.html?qa=magic-link-callback#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
+    await page.goto(baseUrl + '/ops-pilot-workspace.html?qa=magic-link-callback#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
     const verifiedResponse = await magicVerification;
     assert.equal(verifiedResponse.status(),200,'server must accept the valid magic-link session');
     await page.waitForFunction(() => {
@@ -317,7 +324,7 @@ async function main() {
         : {id:'event-2',agent_id:'opspilot',event_type:'incident.created',action:'triage_incident'};
       return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({events:[{...event,tenant_id:tenant,created_at:new Date().toISOString()}]})});
     });
-    const opsResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    const opsResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsResponse.status(), 200, 'Ops Pilot workspace must return HTTP 200');
     await page.locator('#workspace').waitFor({state:'visible'});
     assert.match(await page.locator('h1').innerText(), /Operations/);
@@ -504,7 +511,7 @@ async function main() {
     await mobile.route('**/api/audit-events', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({events:[]})
     }));
-    await mobile.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    await mobile.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     await mobile.locator('#workspace').waitFor({state:'visible'});
     const overflowOpsPilot = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowOpsPilot, false, 'Ops Pilot workspace must not overflow at 375px');
