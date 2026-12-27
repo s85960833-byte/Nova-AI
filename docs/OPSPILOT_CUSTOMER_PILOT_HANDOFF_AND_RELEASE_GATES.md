@@ -15,10 +15,10 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | Latest verified branch snapshot PR/push runs `52114214387` / `52114209161` passed; includes desktop/mobile Playwright and Preview-only Analytics regression | PASS |
-| PostgreSQL security regression | Latest verified branch snapshot PR/push runs `52114214371` / `52114209129` passed | PASS |
+| Website CI | Latest documentation head PR/push runs `52115311772` / `52115308756` passed; includes desktop/mobile Playwright and Preview-only Analytics regression | PASS |
+| PostgreSQL security regression | Latest documentation head PR/push runs `52115311839` / `52115308800` passed | PASS |
 | PR review | All three existing review threads are marked resolved; tenant-scoping and Preview-only Analytics fixes have regression coverage | RESOLVED; independent security review still pending |
-| Latest verified Preview deployment | `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr`, commit `c001ebe2ca0021ad661cec03f365aabbaab6c395`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1` |
+| Latest verified Preview deployment | `dpl_GEvDFaFk6K6k761QvhDATXTfrszR`, commit `eca71de91ee8dddb28845eefff8bfe33d1c90dd8`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations; one Security warning: leaked-password protection disabled | VERIFIED WITH WARNING |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations; no warning-or-higher findings | VERIFIED |
@@ -28,7 +28,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 Latest Preview branch URL (stable alias; still SSO-protected):
 `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The latest Preview deployment `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr` is READY from commit `c001ebe2ca0021ad661cec03f365aabbaab6c395` in Mumbai region `bom1`. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. `/api/health` returns `configured`; homepage, builder, demo and workspace return HTTP 200; anonymous `/api/auth` returns HTTP 401; `/api/gmail-messages` returns HTTP 503 `gmail_not_configured`. The workspace renders only an email field and no password input. The public Analytics loader is present only on the public Preview landing, builder and demo pages, and absent from the private workspace. No real email delivery, authenticated customer journey or live Gemini inference has been performed.
+The latest Preview deployment `dpl_GEvDFaFk6K6k761QvhDATXTfrszR` is READY from commit `eca71de91ee8dddb28845eefff8bfe33d1c90dd8` in Mumbai region `bom1`. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. `/api/health` returns `configured`; homepage, builder, demo and workspace return HTTP 200; anonymous `/api/auth` returns HTTP 401; `/api/gmail-messages` returns HTTP 503 `gmail_not_configured`. The workspace renders only an email field and no password input. The public Analytics loader is present only on the public Preview landing, builder and demo pages, and absent from the private workspace. No real email delivery, authenticated customer journey or live Gemini inference has been performed.
 
 ## Latest branch verification delta — 27 December 2026
 
@@ -46,9 +46,9 @@ The latest Preview deployment `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr` is READY from c
 - The dedicated `ops-pilot-official` project has 33 recorded migrations and 11 OpsPilot public tables.
 - All 11 tables have both RLS and FORCE RLS enabled. The Google connection table was hardened with the `ops_pilot_google_connections_force_rls` migration and verified afterward. Development records version `20261227105633`.
 - The `anon` role has no table grants on the OpsPilot tables.
-- Security and Health Advisors returned no findings.
+- An earlier advisor snapshot returned no findings; the latest 27 Dec 2026 issue check reports one Development Security warning (`auth_leaked_password_protection`, Leaked Password Protection disabled). Production has no warning-or-higher finding.
 - The development OpsPilot tables contained zero operational rows at the verification snapshot.
-- Supabase checks report no warning/critical findings. There are informational unused-index notices (21 in Development and 30 in Production); do not drop these until representative workload data and query plans justify it.
+- Supabase checks report one current Development Security warning (`auth_leaked_password_protection`); Production has no warning-or-higher finding. Informational unused-index notices remain; do not drop indexes until representative workload data and query plans justify it.
 
 ### Production project
 
@@ -59,7 +59,7 @@ The latest Preview deployment `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr` is READY from c
 - On 27 Dec 2026, the read-only `tests/postgres-security-regression.sql` assertions were also executed directly against Production through the privileged SQL runner and completed without assertion failures.
 - The rollback-only `tests/postgres-tenant-isolation-transactional.sql` was run against Production using two synthetic users and two synthetic tenants. Cross-tenant incident reads and updates were denied as expected; the transaction rolled back, and follow-up queries confirmed no synthetic auth users, tenants, or incidents persisted. This is database-level isolation evidence, not a real authenticated browser journey with customer accounts.
 - The OpsPilot public tables contained zero operational rows at the verification snapshot.
-- Supabase checks report no warning/critical findings. There are informational unused-index notices (21 in Development and 30 in Production); these are expected before representative workload data exists.
+- Supabase checks report one current Development Security warning (`auth_leaked_password_protection`); Production has no warning-or-higher finding. Informational unused-index notices are expected before representative workload data exists.
 - The production project also contains `nova_agents` and `nova_agent_runs` tables from the NOVA core migration. Confirm that this co-location is intentional and that the separate NOVA Agent Studio backend is not being enabled against the OpsPilot database.
 
 The database checks establish schema-level controls and a rollback-only synthetic Production isolation test, not real-user application acceptance. Two separate authenticated company accounts still need to exercise the application-level tenant boundary.
@@ -87,7 +87,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 ### Environment and credentials
 
-- A dedicated Production Supabase project now exists and is `ACTIVE_HEALTHY`; its 34 migrations are recorded, all 11 OpsPilot tables have RLS and FORCE RLS, the `anon` role has no table grants, and Security/Health Advisors returned no findings. This is database-structure evidence only.
+- A dedicated Production Supabase project now exists and is `ACTIVE_HEALTHY`; its 34 migrations are recorded, all 11 OpsPilot tables have RLS and FORCE RLS, the `anon` role has no table grants, and earlier Security/Health Advisor snapshots returned no findings. The latest 27 Dec issue check flags Development leaked-password protection as disabled; Production has no warning-or-higher issue. This is database-structure evidence only.
 - Vercel Production environment metadata contains entries for the Production Supabase URL/publishable key, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. The sensitive values were not decrypted or inspected. Verify that each value is valid and loaded by the target deployment; verify secure key backup and recovery before customer data is used.
 - Preview environment metadata contains the OpsPilot development Supabase settings, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Latest Preview health confirms configuration flags, but the actual Gemini key value is hidden and no authenticated model run has been performed.
 - The latest Production-target Vercel deployment is still commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main` commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`. Production has not been updated to the current merged source. Do not promote or deploy until the release gates pass.
@@ -157,9 +157,9 @@ Do not merge this PR or promote/deploy the feature to Production merely because 
 
 ## Latest current verification snapshot — 27 December 2026
 
-- Current checked PR #12 head at snapshot: `c001ebe2ca0021ad661cec03f365aabbaab6c395`; PR is open, mergeable and unmerged. Production has not been changed.
-- Website checks passed on this head: PR `52114214387`, push `52114209161`. PostgreSQL security regression passed: PR `52114214371`, push `52114209129`.
-- Preview deployment `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr` is READY from this head, region Mumbai `bom1`.
+- Current checked PR #12 head at snapshot: `eca71de91ee8dddb28845eefff8bfe33d1c90dd8`; PR is open, mergeable and unmerged. Production has not been changed.
+- Website checks passed on this head: PR `52115311772`, push `52115308756`. PostgreSQL security regression passed: PR `52115311839`, push `52115308800`.
+- Preview deployment `dpl_GEvDFaFk6K6k761QvhDATXTfrszR` is READY from this head, region Mumbai `bom1`.
 - All three existing PR review threads are marked resolved. This is not an independent penetration/security review.
 - GitHub's branch API reports `main.protected=false`; the rulesets endpoint returns an empty list, and reading branch-protection details returns 403 for the connected integration. Required branch protection is therefore not enabled/verified and cannot be changed by this read-only integration.
 - Latest Supabase issues: Development has one Security warning, `auth_leaked_password_protection` (Leaked Password Protection disabled); Production has no warning-or-higher issues. Both projects are `ACTIVE_HEALTHY`. Both databases have 11 OpsPilot tables with RLS + FORCE RLS and no table privileges for role `anon`.
