@@ -72,7 +72,7 @@ module.exports = async function auth(req, res) {
         if (response.status === 429 || upstreamCode.includes('rate_limit')) {
           return sendJson(res, 429, { error: 'email_rate_limited' });
         }
-        if (upstreamCode.includes('redirect') && upstreamCode.includes('not_allowed')) {
+        if (/redirect.*not[_ ]allowed/.test(upstreamCode)) {
           return sendJson(res, 503, { error: 'auth_redirect_not_allowed' });
         }
         if (upstreamCode.includes('smtp') || upstreamCode.includes('email_provider')) {
