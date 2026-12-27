@@ -12,7 +12,7 @@ module.exports = function health(req, res) {
     specialistDataEncryptionConfigured: Boolean(getEncryptionKey())
   };
   const readyForAccountFeatures = checks.databaseAuthConfigured;
-  const readyForAuthenticatedRuns = readyForAccountFeatures && checks.modelConfigured;
+  const readyForAuthenticatedRuns = readyForAccountFeatures && checks.modelConfigured && checks.specialistDataEncryptionConfigured;
   const readyForSpecialistRuns = readyForAuthenticatedRuns && checks.specialistDataEncryptionConfigured;
   const readyForEncryptedWorkspace = readyForAccountFeatures && checks.specialistDataEncryptionConfigured;
   const status = !readyForAccountFeatures
