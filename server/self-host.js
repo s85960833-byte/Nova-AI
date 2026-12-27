@@ -119,6 +119,14 @@ function createServer() {
         return;
       }
       try {
+        await fs.access(handlerPath);
+      } catch {
+        res.statusCode = 404;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.end(JSON.stringify({ error: 'not_found' }));
+        return;
+      }
+      try {
         const handler = require(handlerPath);
         if (typeof handler !== 'function') throw new Error('invalid_api_handler');
         await handler(req, res);
