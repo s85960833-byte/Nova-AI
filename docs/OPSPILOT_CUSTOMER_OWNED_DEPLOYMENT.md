@@ -1,0 +1,126 @@
+# OpsPilot customer-owned deployment (Docker)
+
+**Status:** Initial self-host runtime and container recipe added; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
+
+## What this package provides
+
+- A Node.js 22 runtime for the existing API handlers and an explicit allow-list of public website files.
+- Docker image and Compose definition.
+- Runtime security headers, API route rewrites, and a smoke test for fail-closed authentication and private-file denial.
+- Environment template with no credentials.
+
+This is not a fully offline bundle. The current app requires a reachable Supabase project for authentication and data, and a Gemini Developer API key for model inference. The customer must own and pay for those services. This package does not transfer third-party accounts, keys, plans, or licences.
+
+## Prerequisites
+
+- A customer-controlled Linux host with Docker Engine and Docker Compose plugin.
+- A domain with HTTPS termination at a maintained reverse proxy or managed load balancer. Do not expose the container directly to the public internet without HTTPS.
+- A customer-owned Supabase project in a region approved by the buyer.
+- A customer-owned Gemini Developer API key.
+- A verified sender domain and custom SMTP configuration in Supabase Auth for customer-facing sign-in emails.
+
+## 1. Provision the buyer's Supabase project
+
+1. Create a new Supabase project owned by the buyer. Do not reuse the developer's project or credentials.
+2. Install the Supabase CLI using Supabase's official installation instructions.
+3. From the repository root, link the project:
+
+```bash
+supabase link --project-ref YOUR_CUSTOMER_PROJECT_REF
+```
+
+4. Review the migration plan before applying it:
+
+```bash
+supabase migration list --linked
+supabase db push --dry-run
+```
+
+5. Inspect the proposed migration order and SQL, confirm the target is the buyer's new empty project, take a pre-migration backup if applicable, then apply:
+
+```bash
+supabase db push
+```
+
+6. Run the repository's PostgreSQL security regression and tenant-isolation tests against a disposable test database before enabling customer use. Do not run synthetic destructive tests against a customer's live operational data.
+7. In Supabase Auth, configure the buyer's canonical HTTPS Site URL and exact redirect allow-list entry:
+
+`https://YOUR_DOMAIN/ops-pilot.html`
+
+8. Configure a verified custom SMTP sender and test a real mailbox sign-in from an authorized test account. The built-in Supabase sender is not accepted as customer email delivery.
+
+**Important:** The migration set includes the shared NOVA foundation schema and OpsPilot tables. Review all migration SQL, including the environment-specific RLS hardening, before applying it to any existing database. Do not edit Supabase's internal migration history tables manually.
+
+## 2. Prepare runtime secrets
+
+Copy the template and edit it on the buyer's host:
+
+```bash
+cp .env.example .env
+```
+
+Generate a fresh encryption key on the buyer's machine:
+
+```bash
+node -e "process.stdout.write(require('node:crypto').randomBytes(32).toString('base64url') + '\\n')"
+```
+
+Set the values in `.env`:
+
+- `NOVA_SUPABASE_URL`: buyer's Supabase project URL.
+- `NOVA_SUPABASE_ANON_KEY`: buyer's publishable/anon key only; never use a service-role key.
+- `OPS_PILOT_DATA_ENCRYPTION_KEY`: fresh 32-byte base64url key generated above.
+- `GEMINI_API_KEY`: buyer's Gemini Developer API key.
+- `GEMINI_MODEL`: model ID enabled for the buyer's account; default template is `gemini-helium`.
+- `OPS_PILOT_AUTH_REDIRECT_URL`: exact canonical HTTPS callback URL, ending in `/ops-pilot.html`.
+
+Keep `.env` out of Git, images, issue trackers, email, and chat. Back up the encryption key securely and separately. Losing it can make encrypted run history unrecoverable. Rotate it only with a reviewed re-encryption/migration plan.
+
+## 3. Build and run
+
+```bash
+docker compose build --no-cache
+docker compose up -d
+docker compose ps
+docker compose logs --tail=100 opspilot
+```
+
+The container listens on port 3000. Publish it only behind the buyer's HTTPS reverse proxy. The Compose definition runs as the unprivileged Node user, drops Linux capabilities, uses a read-only root filesystem, and has a small no-exec temporary filesystem.
+
+Check runtime readiness:
+
+```bash
+curl --fail https://YOUR_DOMAIN/api/health
+```
+
+A healthy configuration response is not a substitute for a real sign-in, authenticated Gemini request, tenant-isolation test, or customer acceptance.
+
+## 4. Required acceptance before live use
+
+- Complete a real sign-up, mailbox confirmation, sign-in, sign-out, and session-expiry test.
+- Run authenticated Gemini requests for all three specialists using non-sensitive test data.
+- Confirm encrypted run history can be read only by its owner and authorized tenant members.
+- Use two separate test companies to verify tenant isolation through the browser UI and API.
+- Verify incident lifecycle, approvals, audit events, invitations, role changes, and revocation.
+- Inspect hosting and application logs for secrets, tokens, prompts, and customer data.
+- Verify Supabase backups, perform an isolated restore drill, and record recovery steps.
+- Configure an external uptime monitor, alert destination, and named alert owner.
+- Test on a physical Android device and a desktop browser.
+- Obtain independent security/privacy review and buyer sign-off.
+
+## 5. Current limitations
+
+- This first self-host adapter has not yet passed GitHub CI or a clean Docker build in a customer environment.
+- Supabase and Gemini remain external dependencies; this is not an offline or all-in-one Docker image.
+- Supabase migrations and Auth/SMTP configuration are buyer-operated steps; they have not been executed for a new customer tenant.
+- A custom SMTP sender, authenticated customer acceptance, and live Gemini acceptance remain outstanding.
+- Google OAuth/Gmail is excluded from the current work pass and must not be represented as included.
+- Local-first / zero-persistent-storage is not implemented. Current application records are persisted in the buyer's Supabase project, and server-assisted model prompts are sent to the buyer-configured model provider.
+- The current Vercel Production deployment is not updated by this Docker recipe. Do not merge PR #12 or promote Vercel Production solely because the container build passes.
+
+## 6. Buyout packaging
+
+The buyer should receive the exact reviewed source tag/commit, full migration history, Docker files, environment template, operator and recovery documentation, software bill of materials, dependency licence inventory, security/privacy evidence, and a successful customer-specific acceptance report. Third-party services and open-source dependencies remain governed by their own terms.
+
+This guide is a technical deployment draft, not a certificate of production readiness or a legal IP assignment.
