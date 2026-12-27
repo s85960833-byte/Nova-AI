@@ -1,11 +1,15 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on current PR #13 head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on current PR #13 head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`; clean installation and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
-## Latest CI boundary
+## Latest CI and Preview boundary
 
-On current PR #13 head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, Website checks `52144473612` and PostgreSQL security regression `52144473611` both passed. The Website workflow includes a Docker image build and synthetic health/auth/routing smoke test. Latest Vercel Preview deployment `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk` is READY from that exact head in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project SSO is enabled for Preview; route fetches require login. The global Preview auth redirect still targets PR #12 and cannot be overridden for PR #13 until the Vercel project Git repository connection is repaired. Neither CI nor build exercises a buyer-controlled host, buyer SMTP, a real Supabase user, a live Gemini credential, or a real reverse proxy/TLS setup. Treat the installation procedure below as an operator runbook pending buyer acceptance.
+On PR #13 source head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`, Website checks `52146261638` and PostgreSQL security regression `52146261681` both passed. Website CI includes source/API/JavaScript checks, desktop/mobile Playwright tests, Docker image build, and synthetic health/auth/routing smoke tests.
+
+Vercel Preview deployment `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` is READY from that exact head in Mumbai (`bom1`). Branch alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project SSO protects Preview, so it is not a public anonymous endpoint.
+
+Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the exact PR #12 and PR #13 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list both exact callback URLs; SMTP/Auth Hook setup and real mailbox click-through remain open. CI and Preview do not exercise a buyer-controlled host, live Gemini key, real Supabase user, or a real reverse proxy/TLS configuration.
 
 ## What this package provides
 
