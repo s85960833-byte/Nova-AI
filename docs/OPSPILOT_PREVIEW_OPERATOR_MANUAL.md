@@ -90,6 +90,6 @@ The repository includes an initial Docker deployment path:
 - `.env.example` with variable names only
 - `docs/OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md` deployment guide
 
-The latest PR #13 Website checks run `52144180102` passed on branch head `304a0a72c41a5fe22acf3183b7743ad50865afc3`; the workflow builds the Docker image and runs synthetic container/runtime smoke checks. This is not a clean installation in a buyer-owned environment and does not prove live Supabase email delivery, authenticated Gemini execution, or real customer acceptance.
+A historical PR #13 Website checks run on an earlier branch snapshot passed and included Docker build/runtime smoke checks. The current run and current SPDX artifact are linked from PR #13. CI does not prove a clean installation in a buyer-owned environment, live Supabase email delivery, authenticated Gemini execution, or real customer acceptance.
 
 The container depends on a customer-owned Supabase project and Gemini API account. It is not offline, and it does not implement the local-first / zero-persistent-storage architecture. Production remains NO-GO. Review `docs/OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md` and `docs/OPSPILOT_COMPLETE_BUYOUT_READINESS.md` before any customer setup.

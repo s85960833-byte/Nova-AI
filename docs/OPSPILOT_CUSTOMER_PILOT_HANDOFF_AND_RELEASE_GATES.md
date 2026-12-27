@@ -5,7 +5,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Latest checked branch head:** `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`  
+**Latest checked branch head:** See the current PR #13 head and green required checks in [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.

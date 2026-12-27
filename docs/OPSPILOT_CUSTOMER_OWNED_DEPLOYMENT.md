@@ -1,6 +1,6 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on latest CI-verified PR #13 snapshot `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Status:** Self-host runtime, container build, browser checks and SPDX image SBOM pass on the latest checked PR #13 snapshot; clean installation and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
 ## Latest CI and Preview boundary

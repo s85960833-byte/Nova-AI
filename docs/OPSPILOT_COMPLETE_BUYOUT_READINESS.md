@@ -47,7 +47,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 | Gate | Acceptance evidence | Current disposition |
 |---|---|---|
-| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — latest source candidate includes an automated image SBOM workflow; current SBOM-enabled CI run is pending; PR #13 remains Draft and unmerged |
+| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — latest checked PR #13 snapshot has green Website and PostgreSQL CI including image SBOM artifact; PR remains Draft/unmerged and external release gates remain open |
 | Customer-owned install | Clean install on a buyer-controlled host from tagged release; compose health and restart test | OPEN — CI smoke is not a buyer install |
 | Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | PARTIAL — loopback-only binding and synthetic Docker runtime checks pass in CI; buyer-host reverse proxy/TLS/firewall acceptance remains OPEN |
 | Auth | Buyer Supabase redirect allow-list, production SMTP or Auth Hook, real mailbox click-through, session expiry/logout | OPEN |
