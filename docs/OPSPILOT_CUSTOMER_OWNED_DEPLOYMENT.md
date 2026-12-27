@@ -5,7 +5,7 @@
 
 ## What this package provides
 
-- A Node.js 22 runtime for the existing API handlers and an explicit allow-list of public website files.
+- A Node.js 26 LTS runtime for the existing API handlers and an explicit allow-list of public website files.
 - Docker image and Compose definition.
 - Runtime security headers, API route rewrites, and a smoke test for fail-closed authentication and private-file denial.
 - Environment template with no credentials.
