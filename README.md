@@ -5,9 +5,10 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 ## Branch and release safety
 
 - OpsPilot work is isolated on `feature/opspilot-enterprise-operations`.
-- The open pull request is [PR #10](https://github.com/s85960833-byte/Nova-AI/pull/10), targeting `feature/ops-pilot-integrated`.
-- Keep the PR in Draft until every release gate has evidence.
-- Do not merge to `main` or deploy production as part of development verification.
+- The open pull request is [PR #10](https://github.com/s85960833-byte/Nova-AI/pull/10), now targeting `main` and still Draft/unmerged.
+- `main` has been merged into this feature branch without rewriting history. Current comparison: 393 commits ahead, 0 behind `main`.
+- Latest merged-candidate verification: Website checks run 709 (PR) PASS and run 708 (push) PASS; PostgreSQL security regression run 109 (push) PASS.
+- Keep the PR Draft until final review and the remaining provider/authenticated acceptance gates are evidenced. Production `main` and production deployment remain untouched.
 - No provider API key is committed or requested in source code.
 
 ## NOVA Agent Studio
@@ -37,9 +38,9 @@ The runtime is recommendation-only. It does not control machines, PLCs, SCADA, r
 
 - Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai region.
 - 32 migrations are recorded in the dedicated development project (verified against the live development project's migration history on 2026-12-27).
-- Latest completed GitHub Actions verification on commit `cca114ca06dc28f5162fee06d12792b043a58572`: PR Website checks run 696 PASS (source/security-header validation, JavaScript syntax, API/auth/OAuth/encryption/model-provider/tenant/incident/specialist smoke suites, and desktop/mobile Playwright tests); PR PostgreSQL security regression run 97 PASS (all 18 SQL security assertions plus rollback-only tenant-isolation transaction suite). Matching push-triggered runs 695 and 96 also passed.
+- Latest completed GitHub Actions verification on merged candidate commit `d4605ee8a01aff399c33cfc2efaeff63d290940a`: PR Website checks run 709 PASS and push Website checks run 708 PASS (source/security-header validation, JavaScript syntax, API/auth/OAuth/encryption/model-provider/tenant/incident/specialist smoke suites, and desktop/mobile Playwright tests); PostgreSQL security regression run 109 PASS (all 18 SQL security assertions plus rollback-only tenant-isolation transaction suite).
 - Latest Supabase Security and Health Advisor checks returned zero findings. The Performance Advisor has informational unused-index observations; do not remove indexes without representative workload and query-plan evidence.
-- Latest manual Git-source staging deployment from `feature/opspilot-enterprise-operations` is READY: `dpl_4MN7tgufkwqTEjijQPum9XjZ5KAL`, commit `cca114ca06dc28f5162fee06d12792b043a58572`, URL `https://nova-agent-studio-7ci1dqpzj-shreyansh-a9b6.vercel.app`. A fresh 256-bit `OPS_PILOT_DATA_ENCRYPTION_KEY` is configured as a sensitive Preview-only variable (not Production); dedicated Supabase URL and publishable key are also Preview-only. Vercel runtime error aggregation returned no runtime errors in the last 24 hours. Preview SSO remains enabled, so authenticated API acceptance is not verified and no authentication control was bypassed. Provider base URL, model name, and provider API key remain unconfigured.
+- The latest READY staging deployment still points to earlier code commit `cca114ca06dc28f5162fee06d12792b043a58572`: `dpl_4MN7tgufkwqTEjijQPum9XjZ5KAL`, URL `https://nova-agent-studio-7ci1dqpzj-shreyansh-a9b6.vercel.app`. The merged candidate has not been deployed to staging; the current Vercel integration returned 403 for deployment/environment reads. A fresh 256-bit `OPS_PILOT_DATA_ENCRYPTION_KEY` is configured as a sensitive Preview-only variable (not Production); dedicated Supabase URL and publishable key are also Preview-only. Preview SSO remains enabled, so authenticated API acceptance is not verified. Provider base URL, model name, and provider API key remain unconfigured.
 
 These results establish source, smoke-test, browser-test, and development-database regression status only. They are not a penetration test, customer acceptance test, or production-readiness certification.
 
