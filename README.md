@@ -138,7 +138,18 @@ The feature branch GitHub Actions workflow also checks the new routes, specialis
 
 Ops Pilot usage guard: before any specialist model call, the API consumes a database-atomic per-owner quota (10 runs per fixed 60-second window and 100 per fixed 24-hour window). If the quota RPC is unavailable, model execution fails closed. The counter table is private-schema data; authenticated clients can execute only the fixed quota function and cannot choose higher limits or read/update counters.
 
-## Legacy Gmail OAuth code (not part of Enterprise OpsPilot)\n\nThe repository retains Gmail OAuth preview routes and a migration for an earlier product direction. They are not used by the Enterprise OpsPilot contract, workspace, or runtime. Do not configure or request Gmail/Outlook permissions for Enterprise OpsPilot. The legacy integration has not been represented as a live or production-verified connection.\n\n\n## Enterprise OpsPilot — current development scope
+## Legacy Gmail OAuth code (not part of Enterprise OpsPilot)\n\nThe repository retains Gmail OAuth preview routes and a migration for an earlier product direction. They are not used by the Enterprise OpsPilot contract, workspace, or runtime. Do not configure or request Gmail/Outlook permissions for Enterprise OpsPilot. The legacy integration has not been represented as a live or production-verified connection.\n\n\n
+### Model provider configuration (final step only)
+
+OpsPilot specialist execution uses an OpenAI-compatible HTTPS chat-completions endpoint and does not require an OpenAI account specifically. Do not add provider credentials during development. When the selected provider is confirmed and the release gates are passed, configure these server-side Vercel Preview variables:
+
+- `OPS_PILOT_MODEL_BASE_URL` — provider API base URL (HTTPS only; for example, a provider's `/v1` base URL).
+- `OPS_PILOT_MODEL_NAME` — exact model identifier supported by that provider.
+- `OPS_PILOT_MODEL_API_KEY` — provider-issued API key, added last and never placed in browser code or chat.
+
+The runtime derives the `/chat/completions` endpoint from the configured base URL. The health endpoint reports only whether the three values are configured; it never returns the key. The current implementation supports providers that implement the OpenAI-compatible chat-completions request and response shape. Providers with a different API protocol need a dedicated adapter before use. `OPENAI_API_KEY` is not required by the OpsPilot specialist runtime.
+
+## Enterprise OpsPilot — current development scope
 
 The enterprise OpsPilot direction is asset and service operations, not inbox monitoring. The workspace does not require Gmail, Outlook, or mail permissions. The OpsPilot contract now focuses on customer-authorized asset inventory, verified read-only telemetry, incident history, approved runbooks, security-control evidence, and technician escalation.
 
