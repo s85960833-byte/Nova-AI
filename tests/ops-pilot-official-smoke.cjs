@@ -109,4 +109,6 @@ assert.ok(opsWorkspace.includes('Incident audit trail'));
 assert.ok(opsWorkspace.includes('customerConsent:true'));
 assert.ok(opsWorkspace.includes('humanConfirmed=true'));
 assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));
+assert.ok(opsWorkspace.includes("const scopedPath=tenantId?path+(path.includes('?')?'&':'?')+'tenant_id='+encodeURIComponent(tenantId):path;"));
+assert.ok(opsWorkspace.includes('if(activeControlsPath)await loadControls(activeControlsPath);'));
 console.log('PASS OpsPilot tenant incident console and explicit human review controls');
