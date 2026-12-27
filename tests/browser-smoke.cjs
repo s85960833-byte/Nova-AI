@@ -215,7 +215,7 @@ async function main() {
       response.request().method() === 'POST' &&
       response.request().postDataJSON().action === 'verify_magic_link_session'
     );
-    await page.goto(baseUrl + '/ops-pilot.html#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
+    await page.goto(baseUrl + '/ops-pilot.html?qa=magic-link-callback#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
     const verifiedResponse = await magicVerification;
     assert.equal(verifiedResponse.status(),200,'server must accept the valid magic-link session');
     await page.waitForFunction(() => {
