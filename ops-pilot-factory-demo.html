@@ -10,15 +10,6 @@
 @media(max-width:760px){.nav,main{width:calc(100% - 22px)}main{padding-top:24px}.grid,.two{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.panel{padding:14px}.hero h1{font-size:40px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-    (function () {
-      var analyticsScript = document.createElement('script');
-      analyticsScript.defer = true;
-      analyticsScript.src = '/_vercel/insights/script.js';
-      document.head.appendChild(analyticsScript);
-    })();
-  </script>
 </head>
 <body><div class="top"></div><header><nav class="nav"><div class="brand"><span>◈</span> OPSPILOT ENTERPRISE</div><a href="/ops-pilot.html">Workspace ↗</a></nav></header>
 <main>
@@ -39,6 +30,14 @@
 <footer class="footer">DEVELOPMENT DEMO · Synthetic events are deterministic examples, not predictive maintenance or industrial safety advice. Real deployment requires customer-admin authorization, a customer-controlled gateway, read-only connectors, validated telemetry, security review, and qualified human procedures. OpsPilot does not control machinery.</footer>
 </main>
 <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    var analyticsScript = document.createElement('script');
+    analyticsScript.defer = true;
+    analyticsScript.src = '/_vercel/insights/script.js';
+    document.head.appendChild(analyticsScript);
+  })();
+
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);
