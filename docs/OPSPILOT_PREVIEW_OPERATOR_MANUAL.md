@@ -61,7 +61,7 @@ The Google Cloud OAuth consent screen and authorized test mailbox must also be c
 
 ## 7. Current environment status
 
-The latest Preview deployment `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh` is READY from PR #12 head `bc5980abf18c1ae9355d193760083feded82e75d` in Mumbai (`bom1`). Its `/api/health` route returns `configured`; public workspace/home routes return HTTP 200; anonymous account, tenant, specialist-run, and incident routes remain protected; the OAuth callback route resolves correctly but returns `google_oauth_not_configured`, and Gmail messages returns `gmail_not_configured`. `GEMINI_API_KEY` entries exist in Vercel Preview and Production metadata, but their values are hidden and a real authenticated Gemini inference request has not been verified. The server-side default model is `gemini-helium`; set `GEMINI_MODEL` only when a reviewed model override is required.
+The latest manually created Preview deployment is `dpl_7Gjn7HjWdCuqucPRNFXMRHr62Ps2`, READY from feature-branch commit `852545566a544fe09dd6d0b0d8722b708e444436` in Mumbai (`bom1`). The current documentation head is `0158f4a958705fb2dd7a1a6f54ecc7f75e4890bb`; no application runtime code changed after the deployed commit. Preview `/api/health` returns HTTP 200 / `configured`; the workspace, public demo, synthetic factory demo, and tenant-admin pages return HTTP 200; anonymous account, tenant, specialist-run, incident, approval, audit, and invitation APIs return HTTP 401. These are anonymous access and configuration checks only. A real mailbox click-through and authenticated Gemini inference/run-history test have not been accepted. Vercel environment metadata contains Preview and Production Gemini API key entries, but secret values are not exposed or inspected. The server-side default model is `gemini-helium`; set `GEMINI_MODEL` only when a reviewed model override is required.
 
 A separate `opspilot-production` Supabase project now exists in Mumbai and has the OpsPilot database schema with RLS and FORCE RLS enabled on all 11 OpsPilot tables; `anon` has no table privileges. This verifies database structure/security settings only. The Vercel Production deployment still runs an older `main` commit, and authenticated app/model acceptance, customer isolation, backups, and operational readiness remain outstanding. Do not treat Production as ready for customer data or paid use.
 
@@ -87,3 +87,13 @@ Vercel Web Analytics is enabled at project level and instrumented in this featur
 - Production readiness and customer acceptance have not been granted.
 
 For release status and customer handoff gates, see [OpsPilot Customer Pilot Handoff and Release Gates](OPSPILOT_CUSTOMER_PILOT_HANDOFF_AND_RELEASE_GATES.md).
+
+
+### Latest operational notes — 27 December 2026
+
+- Latest checked PR #12 head: `0158f4a958705fb2dd7a1a6f54ecc7f75e4890bb`; PR remains open and unmerged. The current push and PR Website/PostgreSQL CI runs passed on the preceding documentation head; no application code changed in the later documentation-only commits.
+- Preview health is configured and the tested anonymous APIs reject access as expected. This does not prove authenticated company access or live model execution.
+- Development Supabase has one Auth Security warning: leaked-password protection is disabled. Supabase's current documentation lists this feature as available on Pro and above. The connected database tool cannot write Auth dashboard settings.
+- GitHub reports `main.protected=false`; the current GitHub integration cannot change repository branch protection.
+- The Production Vercel deployment still serves an older `main` commit and its live health endpoint reports `setup_required`. Do not use it for customer data or paid delivery.
+- Google OAuth/Gmail is explicitly excluded from the current work pass at the user's request; do not configure credentials or test the OAuth flow.
