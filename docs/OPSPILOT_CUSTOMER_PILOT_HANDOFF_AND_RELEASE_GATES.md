@@ -5,7 +5,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Checked branch head:** `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`  
+**Checked branch head:** `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
@@ -14,21 +14,21 @@ This file is the current release and buyout checklist. A green CI run or READY P
 
 | Area | Evidence | Status |
 |---|---|---|
-| GitHub PR #13 | Current code/test head `3a1a943fbb43c9b98c801726ed13483176b04a7e`; open, Draft, mergeable and unmerged | HOLD |
-| Website checks | Run `52146024411` passed; source/JS, browser and Docker checks completed | PASS |
-| PostgreSQL security regression | Run `52146024400` passed | PASS |
-| Magic-link callback routing | Exact-host Preview map plus fail-closed unknown-host tests; legacy single callback preserved | CODE/CI PASS |
-| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` created with PR #12 and PR #13 exact aliases | CONFIGURED |
-| Supabase Auth redirect allow-list | Two exact callback URLs still require verification/addition in Development Auth settings | BLOCKED |
+| GitHub PR #13 | Current head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`; open, Draft, mergeable and unmerged | HOLD |
+| Website checks | Run `52146261638` passed; source/JS, browser and Docker checks completed | PASS |
+| PostgreSQL security regression | Run `52146261681` passed | PASS |
+| Magic-link callback routing | Exact-host Preview map; unknown-host fail-closed tests; single-host callback preserved | CODE/CI PASS |
+| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` contains exact PR #12 and PR #13 aliases | CONFIGURED |
+| Supabase Auth redirect allow-list | Both callbacks still require confirmation/addition in Development Auth settings | BLOCKED |
 | Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
-| Preview deployment | Previous PR #13 Preview build READY; latest code head awaits a fresh Preview deployment. Vercel SSO remains enabled | PREVIEW ONLY |
-| Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
+| Preview deployment | `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` READY from current PR #13 head in Mumbai; Preview protected by SSO | PREVIEW ONLY |
+| Production | Older deployment from `main`; live health reports `setup_required` | NO-GO |
 | Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
-| Development Supabase | ACTIVE_HEALTHY; one Free-plan warning for leaked-password protection, which is Pro+ and not used by the current passwordless OTP path | KNOWN LIMITATION |
+| Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
 | Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | SCHEMA/ADVISOR CHECK PASS |
 | Model and tenant acceptance | Authenticated Gemini inference, encrypted run-history, and two actual company-account tests not accepted | BLOCKED |
 | Operations and legal/IP | Physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM and chain of title remain open | BLOCKED |
-| Main branch protection | `main.protected=false`; required branch protection is not verified | BLOCKED |
+| Main branch protection | `main.protected=false`; repository rulesets are empty; integration cannot write protection settings | BLOCKED |
 
 The listed checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
 
