@@ -39,6 +39,7 @@ async function main() {
     const context = await browser.newContext({viewport:{width:1365,height:900},acceptDownloads:true});
     await context.grantPermissions(['clipboard-read','clipboard-write']);
     const page = await context.newPage();
+    await page.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
     const pageErrors = [];
     const consoleErrors = [];
     const failedHttpResponses = [];
@@ -372,6 +373,7 @@ async function main() {
 
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
+    await mobile.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
     await mobile.setViewportSize({width:375,height:812});
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
