@@ -15,8 +15,8 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | App/test commit PR run `52106234245` and push run `52106228916` passed, including desktop/mobile Playwright and active-tenant controls switching. Follow-on docs commit is being revalidated | PASS FOR APP/TEST COMMIT |
-| PostgreSQL security regression | App/test commit PR run `52106234271` and push run `52106228950`; documentation follow-up push run `52107113552` passed | PASS |
+| Website CI | App/test commit PR/push runs `52106234245` / `52106228916` passed, including desktop/mobile Playwright and two-workspace controls switching. Follow-on docs commit PR/push runs `52107268709` / `52107264180` also passed | PASS |
+| PostgreSQL security regression | App/test commit PR/push runs `52106234271` / `52106228950` passed; documentation runs `52107268772` / `52107264158` also passed | PASS |
 | PR review | OAuth callback smoke-test finding is fixed; active-workspace approval/audit scoping finding is fixed in `1e2e3ef` and covered by a two-workspace browser test. A current Codex review was requested, but no completed review for the latest app/test commit is recorded | FIXED IN SOURCE; REVIEW PENDING |
 | Latest verified Preview deployment | `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh`, commit `bc5980abf18c1ae9355d193760083feded82e75d`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1`; includes the tenant-scoping code/test fix |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
