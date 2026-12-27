@@ -20,7 +20,7 @@ function getModelProviderConfig() {
   // Gemini Developer API OpenAI-compatible endpoint. The key stays server-side.
   const geminiApiKey = String(process.env.GEMINI_API_KEY || '').trim();
   if (!geminiApiKey) return null;
-  const geminiModel = String(process.env.GEMINI_MODEL || 'gemini-4-hydrogen').trim();
+  const geminiModel = String(process.env.GEMINI_MODEL || 'gemini-helium').trim();
   if (!/^[a-zA-Z0-9._-]{1,120}$/.test(geminiModel)) return null;
   return {
     apiKey: geminiApiKey,
