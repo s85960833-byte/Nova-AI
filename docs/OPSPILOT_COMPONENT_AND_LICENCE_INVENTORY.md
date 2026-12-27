@@ -21,7 +21,7 @@
 
 - The checked repository tree has no root `package.json` or npm lockfile.
 - The self-host adapter imports Node.js built-in modules (`node:fs/promises`, `node:path`, `node:http`); API handlers use built-in Node.js APIs including `fetch`, `crypto`, and `AbortSignal`.
-- The Dockerfile pins Node 26 Alpine to digest `sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33`. Website checks run `52142637620` passed on PR #13 head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`; that workflow includes a clean Docker image build and synthetic self-host runtime smoke test. The final image's Alpine package list and licence metadata still need to be captured using a machine-readable SBOM tool.
+- The Dockerfile pins Node 26 Alpine to digest `sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33`. On current PR #13 head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, Website checks `52144473612` and PostgreSQL security regression `52144473611` both passed. The Website workflow includes a clean Docker image build and synthetic self-host runtime smoke test. The final image's Alpine package list and licence metadata still need to be captured using a machine-readable SBOM tool.
 - CI downloads Playwright 1.56.1 into a temporary workflow directory for browser tests. It is not included in the customer runtime image.
 
 ## External services required by the current implementation
@@ -35,10 +35,13 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- PR #13 `feature/opspilot-buyout-hardening` remains Draft and unmerged. Its last code-bearing head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff` passed Website checks (`52142637620`) and PostgreSQL security regression (`52142637612`); the documentation refresh is undergoing a new CI run.
-- The Website checks job builds the customer-owned Docker image and runs a synthetic runtime health/auth/routing smoke test. It does not verify installation on a buyer-controlled host.
-- Vercel Preview deployment `dpl_FYT1dopJRJbVfAqNKLXiAYBuC6jS` built from PR #13 branch `feature/opspilot-buyout-hardening` at `690429c614a6e7b6e31598034ca59b517e5478c8` reached `READY` in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview, so build readiness does not establish an anonymous route check or authenticated customer acceptance. Production remains on an older `main` deployment.
-- The inventory below remains preliminary; no complete image SBOM or final third-party licence report has been generated.
+- Current PR #13 head: `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, Draft, open and unmerged.
+- Website checks `52144473612` and PostgreSQL security regression `52144473611` both passed on that exact head. The Website workflow includes browser-emulated desktop/mobile checks plus the Docker build and synthetic self-host health/auth/routing smoke test.
+- Latest Vercel Preview deployment: `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk`, READY from that same commit in `bom1`; the Preview is protected by project SSO. It is not buyer installation acceptance.
+- Current read-only database verification: Development and Production each have 11/11 OpsPilot tables with RLS + FORCE RLS enabled. `anon` has no SELECT/INSERT/UPDATE/DELETE privilege on any OpsPilot table. Direct grants for authenticated invitation reads are intentionally absent; the invitation workflow uses reviewed server-side/RPC authorization.
+- Development Supabase still reports `auth_leaked_password_protection` disabled; Production has no warning-or-higher issues.
+- The global Vercel Preview auth redirect still points to the PR #12 alias. A branch-scoped PR #13 override cannot be created until the Vercel project has a connected Git repository. The matching callback must also be allow-listed in Supabase Auth.
+- Production remains on an older `main` deployment and the project has not passed authenticated buyer acceptance. No complete image SBOM or final third-party licence report has been generated.
 
 ## Required before final buyout
 
