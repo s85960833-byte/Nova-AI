@@ -3,10 +3,12 @@
 const assert = require('node:assert/strict');
 const auth = require('../api/auth');
 
-const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY'];
+const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_AUTH_REDIRECT_URL', 'VERCEL_ENV'];
 const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
 process.env.NOVA_SUPABASE_URL = 'https://qa-project.supabase.co';
 process.env.NOVA_SUPABASE_ANON_KEY = 'qa-publishable-key';
+process.env.OPS_PILOT_AUTH_REDIRECT_URL = 'https://ops-preview.example/ops-pilot.html';
+process.env.VERCEL_ENV = 'preview';
 
 function makeResponse() {
   return {
@@ -33,6 +35,7 @@ async function main() {
     assert.equal(res.statusCode, 202);
     assert.equal(json(res).sent, true);
     assert.match(captured.url, /^https:\/\/qa-project\.supabase\.co\/auth\/v1\/otp\?redirect_to=/);
+    assert.equal(new URL(captured.url).searchParams.get('redirect_to'), 'https://ops-preview.example/ops-pilot.html', 'preview auth must never fall back to localhost');
     const payload = JSON.parse(captured.options.body);
     assert.equal(payload.email, 'new@example.test');
     assert.equal(payload.create_user, true);
@@ -53,6 +56,18 @@ async function main() {
     assert.equal(json(res).authenticated, true);
     assert.match(res.headers['set-cookie'], /HttpOnly/);
     assert.match(res.headers['set-cookie'], /Secure/);
+
+    global.fetch = async () => new Response(JSON.stringify({ error_code: 'over_email_send_rate_limit' }), { status: 429 });
+    res = makeResponse();
+    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }), res);
+    assert.equal(res.statusCode, 429);
+    assert.equal(json(res).error, 'email_rate_limited');
+
+    global.fetch = async () => new Response(JSON.stringify({ msg: 'redirect_to is not allowed' }), { status: 400 });
+    res = makeResponse();
+    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }), res);
+    assert.equal(res.statusCode, 503);
+    assert.equal(json(res).error, 'auth_redirect_not_allowed');
 
     res = makeResponse();
     await auth(request({ action: 'request_magic_link', email: 'not-an-email' }), res);
