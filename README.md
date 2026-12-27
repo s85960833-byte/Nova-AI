@@ -16,6 +16,12 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 
 - Vercel Web Analytics is enabled at project level; its loader is restricted by hostname to the canonical feature-branch Preview on public landing, builder, and demo pages only. Private workspace/admin pages are not tagged, and Production hostnames do not load the script. The Production deployment is still on an older main-branch build and does not yet include this instrumentation, so Production analytics collection is not verified. Hobby includes 50,000 events/month across the team; no overage is charged, collection pauses after a 3-day grace period for 7 days, and the reporting window is one month. This is visitor analytics, not uptime monitoring or an alert channel.
 
+## OpsPilot privacy architecture decision
+
+- The approved direction is a no-login public demo using fictional data, plus a protected customer mode with customer content stored locally on the customer's device wherever possible.
+- The detailed requirements and release gates are in [docs/LOCAL_FIRST_DATA_ARCHITECTURE.md](docs/LOCAL_FIRST_DATA_ARCHITECTURE.md).
+- **This is not implemented yet.** The current specialist, tenant, approval, audit, and incident APIs still persist customer-related records in Supabase, and server-assisted inference transmits prompts to the configured AI provider. Do not claim zero-persistent-storage or that customer data never leaves the device until the architecture is redesigned, network/logging/provider behavior is verified, and all release gates pass.
+
 ## NOVA Agent Studio
 
 - `index.html`: responsive bilingual landing page.
