@@ -124,3 +124,31 @@ A buyout may be presented as ready only after:
 - an authorized adult/legal representative reviews and handles the commercial and IP assignment documents.
 
 Do not advertise the current Preview as production-ready or claim the buyout package is complete.
+
+
+## Latest customer-owned deployment work — 27 December 2026
+
+- Current PR #12 head: `e9c7393ea0a1f33bd6c51608defa53356c68c9a0`; PR remains open and unmerged.
+- Added an initial customer-owned Node.js/Docker runtime: `server/self-host.js`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, and `supabase/config.toml`.
+- The adapter allow-lists public files, maps the five existing Vercel API rewrites, mirrors the current security headers, bounds HTTP request/header timeouts, and does not expose repository docs, tests, or environment files as static content.
+- Added a runtime smoke test for static routes, security headers, configured health, anonymous auth rejection, same-origin rejection, all legacy API rewrites, private-file denial, unknown routes, and method handling.
+- Added CI Docker Compose validation, a pinned-digest Node 22 Alpine image build, and a running-container health check. On exact PR head `e9c7393`, Website checks passed on push `52140352410` and PR `52140359287`; PostgreSQL security regression passed on push `52140352364` and PR `52140359224`.
+- Vercel Preview deployment `dpl_BziiqiFb3RFw3PTmPF92SCe6Rgxj` is READY from the same commit in Mumbai (`bom1`). Preview remains SSO-protected.
+- Added a customer-owned deployment guide and preliminary component/licence inventory. The inventory is not a final legal SBOM; the exact release image still needs a generated SBOM and licence audit.
+
+### What the container result does and does not prove
+
+The CI run proves the image builds and the Node adapter starts and passes synthetic smoke tests with placeholder environment values. It does **not** prove a clean installation in a buyer-owned account, successful Supabase migrations in a new project, custom SMTP delivery, real mailbox sign-in, authenticated Gemini inference, real two-company acceptance, physical Android behavior, or operational recovery.
+
+### Current external release gates
+
+- Development Supabase remains `ACTIVE_HEALTHY` with one Security warning: `auth_leaked_password_protection` is disabled. Production Supabase remains `ACTIVE_HEALTHY` with no warning-or-higher issue. Both checks are complete; Development warning must be assessed and resolved or explicitly accepted by the buyer's qualified security reviewer.
+- Development and Production migration ledgers differ by environment-specific baseline/hardening history. Do not blindly push migrations or edit internal history. A clean buyer project must receive a reviewed migration plan.
+- Customer-capable SMTP/Auth redirect configuration and real mailbox click-through are not complete.
+- Authenticated Gemini inference and encrypted owner-only run-history acceptance are not complete.
+- Two separate real authenticated company accounts have not completed end-to-end browser acceptance.
+- Physical Android acceptance, external uptime alerts with a named owner, managed backup verification, isolated restore drill, independent security/privacy review, and verified GitHub branch protection remain outstanding.
+- The current Vercel Production deployment remains older and reports `setup_required`. No merge, promotion, or Production deployment was performed.
+- Google OAuth/Gmail remains excluded from this work pass.
+
+**Decision remains NO-GO for paid production delivery or a full-source/IP buyout.** The buyer-owned container is an initial deployability improvement, not a certified production release.
