@@ -39,36 +39,51 @@ module.exports = async function auth(req, res) {
       return sendJson(res, 200, { authenticated: false });
     }
 
-    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-    const password = typeof body.password === 'string' ? body.password : '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
-        password.length < 10 || password.length > 128) {
-      return sendJson(res, 400, { error: 'invalid_credentials_format' });
+    if (action === 'request_magic_link') {
+      const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+        return sendJson(res, 400, { error: 'invalid_email_format' });
+      }
+      const origin = new URL(req.headers.origin);
+      const redirectTo = new URL('/ops-pilot.html', origin).toString();
+      const response = await authRequest(
+        'otp?redirect_to=' + encodeURIComponent(redirectTo),
+        config,
+        null,
+        { email, create_user: true }
+      );
+      if (!response.ok) {
+        // Keep account-existence and provider details private; Supabase enforces OTP rate limits.
+        return sendJson(res, response.status === 429 ? 429 : 400, {
+          error: response.status === 429 ? 'email_rate_limited' : 'email_sign_in_unavailable'
+        });
+      }
+      return sendJson(res, 202, { sent: true, message: 'check_email_for_sign_in_link' });
     }
 
-    if (action === 'signup') {
-      const response = await authRequest('signup', config, null, { email, password });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) return sendJson(res, 400, { error: 'signup_not_completed' });
-      if (result.access_token && result.refresh_token) {
-        setSessionCookie(res, result);
-        return sendJson(res, 201, { authenticated: true, message: 'account_created' });
+    if (action === 'verify_magic_link_session') {
+      const accessToken = typeof body.access_token === 'string' ? body.access_token : '';
+      const refreshToken = typeof body.refresh_token === 'string' ? body.refresh_token : '';
+      if (accessToken.length < 20 || accessToken.length > 8192 ||
+          refreshToken.length < 10 || refreshToken.length > 2048) {
+        return sendJson(res, 400, { error: 'invalid_sign_in_session' });
       }
-      return sendJson(res, 202, { authenticated: false, message: 'email_confirmation_required' });
-    }
-
-    if (action === 'login') {
-      const response = await authRequest('token?grant_type=password', config, null, { email, password });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.access_token || !result.refresh_token) {
-        return sendJson(res, 401, { error: 'login_failed' });
+      const response = await authRequest('user', config, accessToken, null);
+      const user = response.ok ? await response.json().catch(() => null) : null;
+      if (!user || typeof user.id !== 'string' || typeof user.email !== 'string') {
+        return sendJson(res, 401, { error: 'magic_link_invalid_or_expired' });
       }
-      setSessionCookie(res, result);
-      return sendJson(res, 200, { authenticated: true });
+      setSessionCookie(res, { access_token: accessToken, refresh_token: refreshToken });
+      return sendJson(res, 200, {
+        authenticated: true,
+        user: { id: user.id, email: user.email }
+      });
     }
 
     return sendJson(res, 400, { error: 'invalid_action' });
   } catch (error) {
-    return sendJson(res, error.statusCode || 400, { error: error.statusCode === 413 ? 'payload_too_large' : 'invalid_request' });
+    return sendJson(res, error.statusCode || 400, {
+      error: error.statusCode === 413 ? 'payload_too_large' : 'invalid_request'
+    });
   }
 };
