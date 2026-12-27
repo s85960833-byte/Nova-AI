@@ -84,6 +84,10 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 - A Gemini key environment entry exists in Preview and Production, but the secret value and a real authenticated model run have not been independently verified. A successful health/configuration response alone is not model-run acceptance.
 - The Production encryption-key environment entry exists and was rotated to a CSPRNG-generated 32-byte key before operational data existed. Runtime loading, secure key backup, and restore procedure have not been verified.
 
+### Live Production route check
+
+- The current Production `/api/health` route returned HTTP 200 with `service: NOVA Agent Studio API`, `status: setup_required`, `readyForAuthenticatedRuns: false`, and checks `databaseAuthConfigured: false`, `schemaReady: false`, `modelConfigured: false`. This is not an OpsPilot authenticated acceptance test. The Production deployment is on an older `main` commit, so the current environment metadata has not been verified at runtime by that deployment.
+
 ### Real-user acceptance
 
 - Complete a real signup, mailbox confirmation, login, logout, and session-expiry test with an authorized test mailbox.
@@ -97,7 +101,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 - Run the full UI on a real Android device and a desktop browser; the current CI coverage is browser-emulated desktop/mobile, not a physical-device acceptance.
 - Complete an independent security assessment / penetration test and privacy review appropriate to the final data flows.
-- Vercel Web Analytics is enabled for public landing/builder/demo pages only; workspace/admin pages are not tagged. It measures anonymized page-view and aggregate visitor traffic without cookies; it is not an uptime monitor or alert channel. Hobby includes 50,000 events/month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days, and the reporting window is one month. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
+- Vercel Web Analytics is enabled at project level and instrumented in the feature-branch Preview on public landing/builder/demo pages only; workspace/admin pages are not tagged. The Production deployment is still an older `main` build and does not include the latest instrumentation, so Production analytics collection is not verified. The feature is anonymized and cookie-free; Hobby includes 50,000 events/month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days, with a one-month reporting window. It is not an uptime monitor or alert channel. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
 - Verify managed backup availability and retention for the production database, create an encrypted backup, and complete a restore drill into an isolated environment. No completed restore evidence is currently available.
 - Define incident response, support ownership, data retention/deletion, rate/cost limits, customer access revocation, and recovery objectives.
 - Obtain customer-specific scope, consent, integration specifications, and written acceptance before any real customer data or connector is enabled.
