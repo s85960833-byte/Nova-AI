@@ -37,7 +37,7 @@
 
 - PR #13 `feature/opspilot-buyout-hardening` remains Draft and unmerged. Its last code-bearing head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff` passed Website checks (`52142637620`) and PostgreSQL security regression (`52142637612`); the documentation refresh is undergoing a new CI run.
 - The Website checks job builds the customer-owned Docker image and runs a synthetic runtime health/auth/routing smoke test. It does not verify installation on a buyer-controlled host.
-- No Vercel Preview deployment record exists for this exact PR #13 head. Production remains on an older `main` deployment.
+- Vercel Preview deployment `dpl_FYT1dopJRJbVfAqNKLXiAYBuC6jS` built from PR #13 branch `feature/opspilot-buyout-hardening` at `690429c614a6e7b6e31598034ca59b517e5478c8` reached `READY` in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview, so build readiness does not establish an anonymous route check or authenticated customer acceptance. Production remains on an older `main` deployment.
 - The inventory below remains preliminary; no complete image SBOM or final third-party licence report has been generated.
 
 ## Required before final buyout
