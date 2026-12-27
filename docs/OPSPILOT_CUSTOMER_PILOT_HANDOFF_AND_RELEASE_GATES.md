@@ -14,8 +14,8 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | PR run `52100067400`; push run `52100064624` | PASS |
-| PostgreSQL security regression | PR run `52100067395`; push run `52100064652` | PASS |
+| Website CI | PR run `52102841158`; push run `52102837725` | PASS |
+| PostgreSQL security regression | PR run `52102841170`; push run `52102837746` | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review at application-logic commit `13f9875` reported no major issues. A newer automated security-review request has no completed result recorded yet | CODE REVIEWED; SECURITY REVIEW PENDING |
 | Latest Preview deployment | Branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY at verification snapshot; SSO-protected; Mumbai `bom1` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
@@ -42,7 +42,7 @@ The Preview deployment for branch `feature/opspilot-gemini-api` is protected by 
 
 ### Production project
 
-- The separate `opspilot-production` project has 34 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening` and the Google-connection FORCE RLS hardening. The identical SQL is applied; Production's migration ledger recorded it under `20261227105644`, while the canonical repository file is `20261227105633_ops_pilot_google_connections_force_rls.sql`. A controlled migration sync should record the canonical version in Production before the release.
+- The separate `opspilot-production` project has 34 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening` and the Google-connection FORCE RLS hardening. Development recorded the identical idempotent statement as version `20261227105633`; Production recorded it as `20261227105644`. The repository now includes both exact versioned migration files with identical `ALTER TABLE ... FORCE ROW LEVEL SECURITY` SQL. A controlled `supabase db push` on Development and Production should converge both ledgers; it has not yet been run, and no internal migration-history table was edited directly.
 - All 11 OpsPilot public tables have both RLS and FORCE RLS enabled.
 - The `anon` role has no table grants on the OpsPilot tables.
 - Production Security and Health Advisors returned no warning/critical findings.
@@ -97,7 +97,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 - Run the full UI on a real Android device and a desktop browser; the current CI coverage is browser-emulated desktop/mobile, not a physical-device acceptance.
 - Complete an independent security assessment / penetration test and privacy review appropriate to the final data flows.
-- Vercel Web Analytics is enabled for public landing/builder/demo pages only; workspace/admin pages are not tagged. It measures aggregate visitor/page-view traffic and is not an uptime monitor or alert channel. Hobby includes 50,000 events/month without overage billing; collection pauses after the included allowance is exceeded. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
+- Vercel Web Analytics is enabled for public landing/builder/demo pages only; workspace/admin pages are not tagged. It measures anonymized page-view and aggregate visitor traffic without cookies; it is not an uptime monitor or alert channel. Hobby includes 50,000 events/month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days, and the reporting window is one month. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
 - Verify managed backup availability and retention for the production database, create an encrypted backup, and complete a restore drill into an isolated environment. No completed restore evidence is currently available.
 - Define incident response, support ownership, data retention/deletion, rate/cost limits, customer access revocation, and recovery objectives.
 - Obtain customer-specific scope, consent, integration specifications, and written acceptance before any real customer data or connector is enabled.
