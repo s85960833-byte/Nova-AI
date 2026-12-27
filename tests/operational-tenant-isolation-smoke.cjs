@@ -46,7 +46,7 @@ for (const [source, destination] of [
 
 const specialist = read('api/specialist-run.js');
 assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('ops_pilot_consume_run_quota'));
-assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('https://api.openai.com/v1/chat/completions'));
+assert.ok(specialist.indexOf('checkTenantAccess') < specialist.indexOf('modelProvider.endpoint'));
 
 const migration = read('supabase/migrations/20261225230000_ops_pilot_operational_tenant_isolation.sql');
 for (const table of ['ops_pilot_approvals', 'ops_pilot_audit_events', 'ops_pilot_specialist_runs']) {
