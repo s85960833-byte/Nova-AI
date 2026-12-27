@@ -170,3 +170,20 @@ Do not merge this PR or promote/deploy the feature to Production merely because 
 - Real email link delivery, Auth redirect allow-list, custom SMTP/Send Email Hook, authenticated Gemini inference, two real company-account acceptance, Google OAuth credentials, physical Android acceptance, external uptime monitoring, backup/restore drill, and independent security/privacy review remain unverified or unconfigured.
 
 **Decision: NO-GO for paid Production delivery.** Do not merge or promote until the remaining external and operational gates are accepted.
+
+
+## Current operational verification — 27 December 2026, 15:07 UTC
+
+- Checked PR #12 head: `c98cbc7868a01a2ee7caf31a80e4dab94e1e0c61`; PR remains OPEN, mergeable, and UNMERGED. `main` is `19c2bec79b97d41b15d0710b0c6ba121a0c28415`, 0 commits behind the feature branch; GitHub reports `main.protected=false`.
+- CI on the checked head passed for both push and pull-request events: Website checks push `52126035915` / PR `52126040993`; PostgreSQL security regression push `52126035954` / PR `52126040989`.
+- Current Preview deployment `dpl_EJQeBWVNzAzZ3u9a6QJVgffYNofP` is READY in Mumbai from the checked head. Live health returns HTTP 200 / `configured`, with account, encrypted workspace, model, and specialist-run configuration flags true. This is configuration readiness only, not proof of a successful authenticated Gemini inference.
+- Live Preview workspace returns HTTP 200, contains an email input and no password input, has a mobile breakpoint and reduced-motion styling, and is marked noindex. Anonymous auth returns HTTP 401; anonymous tenant, approvals, audit, incidents, incident events, and specialist-run endpoints all return HTTP 401 `authentication_required`.
+- Preview Google OAuth and Gmail endpoints return HTTP 503 `google_oauth_not_configured` / `gmail_not_configured`. The Preview environment has the callback URL but no Google OAuth client credentials. No authenticated Gmail retrieval was accepted.
+- Vercel runtime error aggregation found no runtime errors in the previous 24 hours; a 30-minute warning/error/fatal log query for the current Preview returned no entries.
+- Development and Production Supabase projects are both `ACTIVE_HEALTHY`. Direct SQL parity checks show 11 OpsPilot tables, 29 policies, 41 indexes, and 26 foreign keys in each project; all 11 tables have RLS + FORCE RLS and the `anon` role has no table-level SELECT/INSERT/UPDATE/DELETE privileges. Current PostgreSQL security and rollback-only tenant-isolation SQL suites completed without assertion errors in both projects; synthetic fixture records did not persist.
+- Development Supabase still has one Security warning: `auth_leaked_password_protection` is disabled. Production has no warning-or-higher issues.
+- Migration ledgers are not CLI-reconciled: Development has 33 recorded migrations; Production has 35. The databases' observed OpsPilot table/policy/index/FK counts match, but the version/name histories differ. Do not edit Supabase's internal migration ledger directly.
+- Production deployment `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a` remains READY on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. Live Production health returns `setup_required`; `/api/auth` returns 503 and OpsPilot workspace/tenant/Gmail routes are 404. No Production deployment or merge was performed.
+- A fresh Codex security review was requested against checked head `c98cbc7`; its result is pending at this snapshot.
+
+**Release decision remains NO-GO.** Still outstanding: customer-capable custom Auth email delivery and redirect allow-list, real mailbox click-through, authenticated Gemini inference and run-history acceptance, two real company accounts and tenant acceptance, Google OAuth credentials if Gmail is in pilot scope, physical Android acceptance, backup/restore and monitoring ownership, independent security/privacy review, controlled migration-history reconciliation, and GitHub `main` branch protection. Do not merge or promote Production until each applicable gate has current evidence.
