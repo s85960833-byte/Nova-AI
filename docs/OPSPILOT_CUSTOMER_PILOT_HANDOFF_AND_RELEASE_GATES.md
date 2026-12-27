@@ -97,7 +97,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 - Run the full UI on a real Android device and a desktop browser; the current CI coverage is browser-emulated desktop/mobile, not a physical-device acceptance.
 - Complete an independent security assessment / penetration test and privacy review appropriate to the final data flows.
-- Configure production monitoring, alert ownership, and an external availability check. Vercel Web Analytics is not enabled; no external uptime monitor or alert destination is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
+- Vercel Web Analytics is enabled for public landing/builder/demo pages only; workspace/admin pages are not tagged. It measures aggregate visitor/page-view traffic and is not an uptime monitor or alert channel. Hobby includes 50,000 events/month without overage billing; collection pauses after the included allowance is exceeded. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
 - Verify managed backup availability and retention for the production database, create an encrypted backup, and complete a restore drill into an isolated environment. No completed restore evidence is currently available.
 - Define incident response, support ownership, data retention/deletion, rate/cost limits, customer access revocation, and recovery objectives.
 - Obtain customer-specific scope, consent, integration specifications, and written acceptance before any real customer data or connector is enabled.
