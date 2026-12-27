@@ -12,6 +12,8 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 - Latest Vercel Production-target deployment: `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, from older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. It predates current `main` HEAD, so Production is not running the current merged source. Do not promote or deploy while release gates remain open.
 - No provider API key is committed or requested in source code.
 
+- Vercel Web Analytics is enabled for public landing, builder, and demo pages only. Private workspace/admin pages are not tagged. The Hobby plan includes 50,000 events per month; collection pauses after the included limit rather than billing overages. This is visitor analytics, not uptime monitoring or an alert channel.
+
 ## NOVA Agent Studio
 
 - `index.html`: responsive bilingual landing page.
