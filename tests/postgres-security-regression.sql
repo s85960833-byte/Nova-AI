@@ -231,10 +231,33 @@ begin
     failures := array_append(failures, 'Incident human-confirmation, provenance, or private audit-trigger enforcement is missing');
   end if;
 
+
+  -- 18. Resolution identity must be database-derived, never client-supplied.
+  if has_column_privilege('authenticated', 'public.ops_pilot_incidents', 'human_confirmation_at', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_incidents', 'human_confirmed_by', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_incidents', 'resolved_by', 'UPDATE')
+     or not exists (
+       select 1 from pg_trigger t
+       where t.tgrelid = 'public.ops_pilot_incidents'::regclass
+         and not t.tgisinternal and t.tgenabled <> 'D'
+         and t.tgfoid = to_regprocedure('private.ops_pilot_enforce_incident_resolution_actor()')
+     )
+     or has_function_privilege('anon', 'private.ops_pilot_enforce_incident_resolution_actor()', 'EXECUTE')
+     or has_function_privilege('authenticated', 'private.ops_pilot_enforce_incident_resolution_actor()', 'EXECUTE')
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = to_regprocedure('private.ops_pilot_enforce_incident_resolution_actor()')
+         and p.prosrc like '%auth.uid()%'
+         and p.prosrc like '%new.resolved_by%'
+         and p.prosrc like '%new.human_confirmed_by%'
+     ) then
+    failures := array_append(failures, 'Incident resolution actor can be client-spoofed or database actor trigger is missing');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 17 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 18 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
