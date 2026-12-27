@@ -35,13 +35,14 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- Current PR #13 head: `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, Draft, open and unmerged.
-- Website checks `52144473612` and PostgreSQL security regression `52144473611` both passed on that exact head. The Website workflow includes browser-emulated desktop/mobile checks plus the Docker build and synthetic self-host health/auth/routing smoke test.
-- Latest Vercel Preview deployment: `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk`, READY from that same commit in `bom1`; the Preview is protected by project SSO. It is not buyer installation acceptance.
-- Current read-only database verification: Development and Production each have 11/11 OpsPilot tables with RLS + FORCE RLS enabled. `anon` has no SELECT/INSERT/UPDATE/DELETE privilege on any OpsPilot table. Direct grants for authenticated invitation reads are intentionally absent; the invitation workflow uses reviewed server-side/RPC authorization.
-- Development Supabase still reports `auth_leaked_password_protection` disabled; Production has no warning-or-higher issues.
-- The global Vercel Preview auth redirect still points to the PR #12 alias. A branch-scoped PR #13 override cannot be created until the Vercel project has a connected Git repository. The matching callback must also be allow-listed in Supabase Auth.
-- Production remains on an older `main` deployment and the project has not passed authenticated buyer acceptance. No complete image SBOM or final third-party licence report has been generated.
+- Current PR #13 code/test head: `3a1a943fbb43c9b98c801726ed13483176b04a7e`; PR remains Draft, open and unmerged.
+- Website checks `52146024411` and PostgreSQL security regression `52146024400` passed on that exact head. The Website workflow completed source/JavaScript checks, desktop/mobile browser coverage, Docker image build, and synthetic self-host runtime checks.
+- Magic-link callback routing now supports an explicit exact-host JSON map; automated tests cover PR-style multiple hostnames, unknown-host rejection, legacy single-host callback, and verified session cookie behavior.
+- Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` was created for the exact PR #12 and #13 Preview hostnames. Supabase Development Auth still needs both URLs in its Redirect URLs allow-list and custom SMTP for public mailbox delivery.
+- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
+- Development's only current issue is `auth_leaked_password_protection` disabled. Supabase documents this as Pro+; the linked organization is Free. OpsPilot's current sign-in is passwordless email OTP, so this setting is not part of the enabled sign-in flow. No plan upgrade was made.
+- Latest PR #13 code head still needs a fresh Vercel Preview deployment. SSO stays enabled. Production is still on an older `main` build and has not been promoted.
+- Final image SBOM, third-party licence review, buyer-host installation, authenticated inference/tenant acceptance, backup/restore, physical Android, independent security review and legal title evidence remain outstanding.
 
 ## Required before final buyout
 
