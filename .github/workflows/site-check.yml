@@ -44,7 +44,7 @@ jobs:
           test -s api/ops-incidents.js
           test -s tenant-admin.html
           test -s api/google-oauth.js
-          test -s api/google-oauth-callback.js
+          test -s server/api/routes/google-oauth-callback.js
           test -s api/gmail-messages.js
           test -s server/api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
@@ -295,6 +295,7 @@ jobs:
 
           config = json.loads(Path("vercel.json").read_text(encoding="utf-8"))
           required_rewrites = {
+              "/api/google-oauth-callback": "/api/google-oauth?callback=1",
               "/api/ops-incident-events": "/api/ops-incidents?view=events",
               "/api/specialist-runs": "/api/specialist-run",
               "/api/runs": "/api/agent-run",
