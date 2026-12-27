@@ -3,7 +3,7 @@
 **Status:** NOT READY FOR PAID CUSTOMER DELIVERY  
 **Verification snapshot:** 27 December 2026  
 **Last verified application-logic commit:** `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981`  
-**Current PR #12 branch head:** `cec56fcd29ed839d0ce872d4b3ddca34bbb457c0`  
+**Current PR #12 branch:** `feature/opspilot-gemini-api` (open; unmerged)
 **Pull request:** [#12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12)
 
 This document is the handoff checklist for a future controlled pilot. It must not be treated as evidence that the product is production-ready.
@@ -17,7 +17,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Website CI | PR run `52098993569`; push run `52098990771` | PASS |
 | PostgreSQL security regression | PR run `52098993540`; push run `52098990758` | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
-| Latest Preview deployment | `dpl_zBdPacKp5BfpxHo2ssaTY6fFwx52`, commit `cec56fcd` | READY; SSO-protected |
+| Latest Preview deployment | `dpl_DHNKAakzzpj9py6jTEKN4Mm8H4aE`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; SSO-protected; Mumbai `bom1` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
@@ -25,9 +25,9 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
 
 Latest Preview URL:
-`https://nova-agent-studio-a7n12ju5j-shreyansh-a9b6.vercel.app`
+`https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The current Preview deployment `dpl_zBdPacKp5BfpxHo2ssaTY6fFwx52` is READY from branch `feature/opspilot-gemini-api` at commit `cec56fcd`, and is protected by Vercel SSO. After application-logic commit `13f9875`, the branch adds an idempotent Google-connection FORCE RLS migration and release documentation. The latest Preview includes the SQL change. The canonical migration version `20261227105633` matches Development; Production applied the same SQL but recorded it as `20261227105644`. The database schema is consistent, but the migration-history version mismatch remains documented and requires controlled reconciliation. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
+The current Preview deployment `dpl_DHNKAakzzpj9py6jTEKN4Mm8H4aE` is READY from branch `feature/opspilot-gemini-api` and is protected by Vercel SSO. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. Its serverless functions are deployed in Mumbai region `bom1`, matching the Supabase Mumbai region.
 
 ## 2. Database security observations
 
