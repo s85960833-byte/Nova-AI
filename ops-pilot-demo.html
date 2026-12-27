@@ -32,13 +32,16 @@
 <footer class="footer"><strong>OPSPILOT · EARLY-STAGE DEMO</strong><br><span data-i18n="footer">This demonstration is not a production service. Do not enter personal, confidential or customer information. Product capabilities, integrations, security and pricing remain subject to development and verification.</span><br><a href="https://github.com/s85960833-byte/Nova-AI">Project repository</a></footer>
 </main>
 <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  (function () {
-    var analyticsScript = document.createElement('script');
-    analyticsScript.defer = true;
-    analyticsScript.src = '/_vercel/insights/script.js';
-    document.head.appendChild(analyticsScript);
-  })();
+  // Analytics is intentionally limited to the canonical feature-branch Preview host.
+  if (window.location.hostname === 'nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app') {
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    (function () {
+      var analyticsScript = document.createElement('script');
+      analyticsScript.defer = true;
+      analyticsScript.src = '/_vercel/insights/script.js';
+      document.head.appendChild(analyticsScript);
+    })();
+  }
 
 (() => {
 const tabs=[...document.querySelectorAll('[data-tab]')];
