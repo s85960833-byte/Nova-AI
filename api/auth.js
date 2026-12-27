@@ -10,6 +10,60 @@ const {
 } = require('../server/api/lib/http');
 const { authRequest, getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 
+function getMagicLinkRedirect(req) {
+  const redirectsRaw = String(process.env.OPS_PILOT_AUTH_REDIRECT_URLS || '').trim();
+  if (redirectsRaw) {
+    let redirects;
+    try {
+      redirects = JSON.parse(redirectsRaw);
+    } catch {
+      return null;
+    }
+    if (!redirects || typeof redirects !== 'object' || Array.isArray(redirects)) return null;
+
+    // Only an exact hostname explicitly named in server-side configuration can
+    // select a callback. Never derive a redirect URL from Origin or Forwarded.
+    const rawHost = String(req.headers.host || '').trim().toLowerCase();
+    if (!/^[a-z0-9.-]+(?::[0-9]{1,5})?$/.test(rawHost)) return null;
+    const host = rawHost.replace(/:\\d+$/, '');
+    if (!Object.prototype.hasOwnProperty.call(redirects, host)) return null;
+
+    const configured = redirects[host];
+    if (typeof configured !== 'string' || !configured.trim()) return null;
+    try {
+      const redirect = new URL(configured.trim());
+      if (redirect.protocol !== 'https:' ||
+          redirect.hostname.toLowerCase() !== host ||
+          redirect.port ||
+          redirect.username ||
+          redirect.password ||
+          redirect.pathname !== '/ops-pilot.html' ||
+          redirect.search ||
+          redirect.hash) return null;
+      return redirect.toString();
+    } catch {
+      return null;
+    }
+  }
+
+  // Backward-compatible single callback for customer-owned installs and older
+  // deployments. It remains an explicit server-side value, never Origin-derived.
+  const configuredRedirect = String(process.env.OPS_PILOT_AUTH_REDIRECT_URL || '').trim();
+  if (!configuredRedirect) return null;
+  try {
+    const redirect = new URL(configuredRedirect);
+    if ((redirect.protocol !== 'https:' && redirect.hostname !== 'localhost') ||
+        redirect.username ||
+        redirect.password ||
+        redirect.pathname !== '/ops-pilot.html' ||
+        redirect.search ||
+        redirect.hash) return null;
+    return redirect.toString();
+  } catch {
+    return null;
+  }
+}
+
 module.exports = async function auth(req, res) {
   if (req.method === 'GET') {
     const state = await getUserSession(req, res);
@@ -45,23 +99,11 @@ module.exports = async function auth(req, res) {
         return sendJson(res, 400, { error: 'invalid_email_format' });
       }
       // Never derive a magic-link destination from the incoming Origin header.
-      // A localhost or untrusted preview origin can strand the user after email verification.
-      // Every environment must explicitly configure its canonical callback URL.
-      const configuredRedirect = String(process.env.OPS_PILOT_AUTH_REDIRECT_URL || '').trim();
-      if (!configuredRedirect) {
+      // Multi-Preview deployments may configure an exact hostname-to-callback map.
+      const redirectTo = getMagicLinkRedirect(req);
+      if (!redirectTo) {
         return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
       }
-      let redirectUrl;
-      try {
-        redirectUrl = new URL(configuredRedirect);
-      } catch {
-        return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
-      }
-      if ((redirectUrl.protocol !== 'https:' && redirectUrl.hostname !== 'localhost') ||
-          redirectUrl.pathname !== '/ops-pilot.html' || redirectUrl.search || redirectUrl.hash) {
-        return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
-      }
-      const redirectTo = redirectUrl.toString();
       const response = await authRequest(
         'otp?redirect_to=' + encodeURIComponent(redirectTo),
         config,
