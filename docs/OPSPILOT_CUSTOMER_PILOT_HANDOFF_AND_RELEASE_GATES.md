@@ -16,7 +16,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Website CI | Run `52094068249` on PR #12 head `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981` | PASS |
 | PostgreSQL security regression | Run `52094068228` on the same head | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
-| Latest Preview deployment | `dpl_EWPcnE4aFxrzEYPe2FmTi7qJg6dq`, commit `13f9875` | READY |
+| Latest Preview deployment | `dpl_BtDUzUqbU4Htb2a7sNLK2fADoFwh`, commit `1a9f447` | READY; SSO-protected |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
@@ -24,9 +24,9 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
 
 Latest Preview URL:
-`https://nova-agent-studio-mab5096oo-shreyansh-a9b6.vercel.app`
+`https://nova-agent-studio-8gc751ajr-shreyansh-a9b6.vercel.app`
 
-The current Preview deployment is protected by Vercel SSO. Subsequent commits after the last fully verified application-code commit `13f9875` changed only release documentation. The latest deployed application-code snapshot remains `13f9875`. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
+The current Preview deployment `dpl_BtDUzUqbU4Htb2a7sNLK2fADoFwh` is READY from branch `feature/opspilot-gemini-api` at commit `1a9f447`, and is protected by Vercel SSO. Subsequent commits after the last fully verified application-code commit `13f9875` changed only release documentation. The latest deployed application-code snapshot remains `13f9875`. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
 
 ## 2. Database security observations
 
