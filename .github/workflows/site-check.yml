@@ -380,4 +380,35 @@ jobs:
           NODE_PATH: /tmp/nova-playwright/node_modules
         run: node tests/browser-smoke.cjs
 
+      - name: Build and smoke-test customer-owned Docker image
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp .env.example .env
+          docker compose config --quiet
+          docker build --no-cache -t opspilot-self-host-ci .
+          docker run -d --name opspilot-self-host-ci -p 127.0.0.1:4317:3000 \
+            -e NODE_ENV=production \
+            -e NOVA_SUPABASE_URL=https://customer-test.supabase.co \
+            -e NOVA_SUPABASE_ANON_KEY=customer-publishable-test-key \
+            -e OPS_PILOT_DATA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA \
+            -e GEMINI_API_KEY=ci-placeholder-key \
+            opspilot-self-host-ci
+          cleanup() { docker rm -f opspilot-self-host-ci >/dev/null 2>&1 || true; rm -f .env; }
+          trap cleanup EXIT
+          ready=0
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:4317/api/health >/tmp/opspilot-health.json; then
+              ready=1
+              break
+            fi
+            sleep 2
+          done
+          if [ "$ready" -ne 1 ]; then
+            docker logs opspilot-self-host-ci
+            exit 1
+          fi
+          grep -q '"status":"configured"' /tmp/opspilot-health.json
+          curl --fail --silent http://127.0.0.1:4317/ | grep -q '<!DOCTYPE html'
+
 # Incident lifecycle smoke test is part of the required API regression suite.
