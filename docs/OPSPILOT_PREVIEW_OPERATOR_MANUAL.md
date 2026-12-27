@@ -58,6 +58,7 @@ Use only synthetic or anonymized data until customer authorization, data-process
 - Vercel Preview deployment `dpl_AATYag1MyLrmySXPF7o3t7MAWBuv` built from PR #13 head `304a0a72c41a5fe22acf3183b7743ad50865afc3` reached `READY` in Mumbai (`bom1`). Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview; this build status is not an anonymous route test or customer acceptance.
 - Development and Production Supabase projects are ACTIVE_HEALTHY. Both have 11 OpsPilot tables with RLS + FORCE RLS and no `anon` table privileges. Development has one Auth Security warning: leaked-password protection disabled; Production has no warning-or-higher findings.
 - Production Vercel deployment remains on an older `main` commit. Do not use it for customer data or paid delivery.
+- Vercel global Preview `OPS_PILOT_AUTH_REDIRECT_URL` still points at PR #12. A branch-specific override for PR #13 could not be created because the Vercel project has no connected Git repository; the matching PR #13 URL is also not yet verified in Supabase Auth's redirect allow-list.
 - Authenticated Gemini inference, customer-capable SMTP/magic-link delivery and click-through, two real company-account acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, independent security/privacy review, and legal IP ownership verification remain outstanding.
 - Gmail/Google OAuth is excluded from this work pass and must not be represented as connected.
 
