@@ -219,3 +219,15 @@ This snapshot supersedes earlier snapshots above where commit IDs or check-run I
 The user explicitly excluded Google OAuth from this completion pass. Do not configure Google OAuth client credentials, change its callback, or attempt Gmail integration in this pass. Its absence is not to be represented as a completed integration.
 
 **Decision: NO-GO for paid Production delivery.** Do not merge or deploy Production until the Auth/email, real authenticated acceptance, monitoring/backup, independent review, and branch-protection gates have current evidence. The user must connect/sign in to the Supabase Dashboard before the Auth-only settings can be changed; a real mailbox and physical Android acceptance also require user/customer participation.
+
+
+## Final verification delta — 27 December 2026, 15:16 UTC
+
+- Documentation head is now `852545566a544fe09dd6d0b0d8722b708e444436`; PR #12 remains OPEN and UNMERGED.
+- All four latest CI runs on that head passed: Website push `52128493020`, Website PR `52128499387`, PostgreSQL security push `52128493018`, PostgreSQL security PR `52128499289`.
+- A fresh Preview deployment `dpl_7Gjn7HjWdCuqucPRNFXMRHr62Ps2` is READY from the documentation head in Mumbai (`bom1`). Its health is HTTP 200 / `configured`; public demo, synthetic factory demo, workspace entry, and tenant-admin page return HTTP 200; all tested account/tenant/specialist/incident/approval/audit/invitation APIs reject anonymous requests with HTTP 401.
+- Vercel returned no runtime error clusters in the last 24 hours and no warning/error/fatal log entries in the queried 30-minute window for this Preview deployment.
+- The Codex PR review bot returned “Didn't find any major issues” for commit `5074882f3c`. This is an automated code-review result, not an independent penetration test or privacy audit.
+- Production remains unchanged on its older deployment and reports `setup_required`. No merge or Production promotion occurred.
+
+The remaining blockers are external/account-dependent rather than tasks that can safely be completed with repository edits alone: customer-capable SMTP sender credentials and Auth settings, verified redirect allow-list and real mailbox click-through, authenticated user/customer acceptance, a real Android-device check, backup/restore and alert ownership, independent security/privacy review, and GitHub main branch protection. The user has explicitly excluded Google OAuth from this pass. Do not call the project complete or paid-production-ready while these gates remain open.
