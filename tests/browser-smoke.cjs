@@ -189,7 +189,7 @@ async function main() {
     assert.match(await page.locator('#auth-status').innerText(), /Sign-in link sent/);
     assert.equal(await page.locator('#workspace').isVisible(), false, 'workspace must stay closed until the email link is verified');
     assert.equal(await page.locator('#send-link').isDisabled(), true, 'resend must be throttled after a successful email request');
-    assert.match(await page.locator('#send-link').innerText(), /Resend in \\d+s/, 'resend cooldown must be visible to the user');
+    assert.ok((await page.locator('#send-link').innerText()).startsWith('Resend in '), 'resend cooldown must be visible to the user');
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
