@@ -4,8 +4,10 @@ on:
   push:
     branches:
       - feature/opspilot-enterprise-operations
+      - feature/opspilot-gemini-api
   pull_request:
     branches:
+      - main
       - feature/ops-pilot-integrated
     paths:
       - "supabase/migrations/**"
