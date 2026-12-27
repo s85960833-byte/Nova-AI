@@ -49,11 +49,22 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          psql "${OPSPILOT_DEV_DATABASE_URL}" \
+          db_url="${OPSPILOT_DEV_DATABASE_URL}"
+          # Supabase shared-pooler URLs require postgres.<project-ref> as the
+          # username. Correct legacy postgres-only URLs without exposing secrets.
+          if [[ "${db_url}" == *".pooler.supabase.com:"* ]]; then
+            normalized_url="$(printf '%s' "${db_url}" | sed -E 's#^(postgres(ql)?://)postgres(:)#\\1postgres.smmwxcqxgcpmoaivzafz\\3#')"
+            if [[ "${normalized_url}" != "${db_url}" ]]; then
+              echo "::notice::Normalized the shared-pooler database username for the dedicated OpsPilot development project."
+              db_url="${normalized_url}"
+            fi
+          fi
+          echo "::add-mask::${db_url}"
+          psql "${db_url}" \
             --no-psqlrc \
             --set ON_ERROR_STOP=1 \
             --file tests/postgres-security-regression.sql
-          psql "${OPSPILOT_DEV_DATABASE_URL}" \
+          psql "${db_url}" \
             --no-psqlrc \
             --set ON_ERROR_STOP=1 \
             --file tests/postgres-tenant-isolation-transactional.sql
