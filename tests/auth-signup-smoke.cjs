@@ -78,7 +78,7 @@ async function main() {
     const savedRedirectMap = process.env.OPS_PILOT_AUTH_REDIRECT_URLS;
     delete process.env.OPS_PILOT_AUTH_REDIRECT_URL;
     delete process.env.OPS_PILOT_AUTH_REDIRECT_URLS;
-    let unexpectedFetch = false;
+    unexpectedFetch = false;
     global.fetch = async () => { unexpectedFetch = true; return new Response('{}', { status: 200 }); };
     res = makeResponse();
     await auth(request({ action: 'request_magic_link', email: 'new@example.test' }, 'https://ops.example'), res);
