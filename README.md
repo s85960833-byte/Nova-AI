@@ -163,7 +163,7 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 
 ## Customer-owned Docker deployment (initial, not production-certified)
 
-An initial Node.js 22 + Docker Compose runtime is available in this feature branch:
+An initial Node.js 26 LTS + Docker Compose runtime is available in this feature branch:
 
 - [Customer-owned deployment guide](docs/OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md)
 - [Dockerfile](Dockerfile) and [Compose service](docker-compose.yml)
