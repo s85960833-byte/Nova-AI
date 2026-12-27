@@ -68,7 +68,7 @@ A separate `opspilot-production` Supabase project now exists in Mumbai and has t
 
 ## 8. Public-page analytics
 
-Vercel Web Analytics is enabled for the public landing page, local builder, and public demo pages only. It measures anonymized page views and aggregate referrer/device/browser/country information without analytics cookies. Workspace, company-access, and admin pages are not tagged. Hobby includes 50,000 events per month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days. This is visitor analytics, not uptime monitoring or an alerting service. See [Privacy Notice](../privacy.html) for details.
+Vercel Web Analytics is enabled at project level and instrumented in this feature-branch Preview on the public landing page, local builder, and public demo pages only. It measures anonymized page views and aggregate referrer/device/browser/country information without analytics cookies. Workspace, company-access, and admin pages are not tagged. The current Production deployment is still an older main-branch build without this instrumentation. Hobby includes 50,000 events per month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days. This is visitor analytics, not uptime monitoring or an alerting service. See [Privacy Notice](../privacy.html) for details.
 
 ## 9. Safe-use and data boundaries
 
