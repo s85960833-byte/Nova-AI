@@ -47,7 +47,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 | Gate | Acceptance evidence | Current disposition |
 |---|---|---|
-| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff` passes Website checks and PostgreSQL security regression; PR remains Draft and needs review/rebase before release |
+| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 current head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257` passes Website checks (`52144473612`) and PostgreSQL security regression (`52144473611`); PR remains Draft and unmerged |
 | Customer-owned install | Clean install on a buyer-controlled host from tagged release; compose health and restart test | OPEN — CI smoke is not a buyer install |
 | Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | PARTIAL — loopback-only binding and synthetic Docker runtime checks pass in CI; buyer-host reverse proxy/TLS/firewall acceptance remains OPEN |
 | Auth | Buyer Supabase redirect allow-list, production SMTP or Auth Hook, real mailbox click-through, session expiry/logout | OPEN |
@@ -58,6 +58,14 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 | Operations | External uptime alerts, named owner, backup retention, isolated restore drill, incident response | OPEN |
 | Security/privacy | Independent penetration test, privacy review, remediation retest and data lifecycle validation | OPEN |
 | Production | Reviewed release deployed to buyer-approved production, smoke/regression and rollback evidence | OPEN — current Production has previously reported setup_required |
+
+## 4A. Latest verified infrastructure status — 27 December 2026
+
+- PR #13 current head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257` passed Website checks (`52144473612`) and PostgreSQL security regression (`52144473611`); the PR remains Draft.
+- Preview deployment `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk` is READY from that same head. Project SSO protects Preview; automated route fetches receive `login_required`, so no public customer route or authenticated customer acceptance can be claimed.
+- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS and the `anon` role has no SELECT/INSERT/UPDATE/DELETE grants. Development still has the leaked-password-protection warning; Production has no warning-or-higher findings.
+- Vercel's global Preview `OPS_PILOT_AUTH_REDIRECT_URL` still targets PR #12. The Vercel project has no connected Git repository, so its API rejected the requested branch-scoped PR #13 environment override. Supabase Auth's redirect allow-list and customer-capable SMTP remain unverified.
+- Production deployment remains on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; production health previously reported `setup_required`.
 
 ## 5. Buyer acceptance test plan
 
