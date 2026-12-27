@@ -2,7 +2,8 @@
 
 **Status:** NOT READY FOR PAID CUSTOMER DELIVERY  
 **Verification snapshot:** 27 December 2026  
-**Latest verified feature-branch head:** `660218096f42e08b834db65fc43d6f2c4fca9e6f` (tenant-scoped controls fix and two-tenant browser regression coverage)  
+**Latest verified application/test commit:** `660218096f42e08b834db65fc43d6f2c4fca9e6f` (tenant-scoped controls fix and two-workspace browser regression coverage)
+**Latest documentation commit before this handoff refresh:** `04b7f87985ba1bfb4ea91600df7a239a0986eca3`  
 **Current PR #12 branch:** `feature/opspilot-gemini-api` (open; unmerged)
 **Pull request:** [#12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12)
 
@@ -14,29 +15,29 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | Current-head PR run `52106234245`; push run `52106228916` (including desktop/mobile Playwright browser tests and active-tenant controls switching) | PASS |
-| PostgreSQL security regression | Current-head PR run `52106234271`; push run `52106228950` | PASS |
-| PR review | The earlier OAuth callback route finding is fixed. The active-workspace approval/audit scoping finding was fixed in `1e2e3ef` and covered by the current browser test; a new Codex review was requested for head `6602180` but no response is recorded yet | FIXED IN SOURCE; CURRENT REVIEW PENDING |
-| Latest verified Preview deployment | `dpl_EbT8cWZ6LJEmNXh5gcrbjDLrQuL6`, commit `2ef0a3c660876cd541cc27bff43e7bcf4b9048f5`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1`; predates head `6602180` |
+| Website CI | App/test commit PR run `52106234245` and push run `52106228916` passed, including desktop/mobile Playwright and active-tenant controls switching. Follow-on docs commit is being revalidated | PASS FOR APP/TEST COMMIT |
+| PostgreSQL security regression | App/test commit PR run `52106234271` and push run `52106228950`; documentation follow-up push run `52107113552` passed | PASS |
+| PR review | OAuth callback smoke-test finding is fixed; active-workspace approval/audit scoping finding is fixed in `1e2e3ef` and covered by a two-workspace browser test. A current Codex review was requested, but no completed review for the latest app/test commit is recorded | FIXED IN SOURCE; REVIEW PENDING |
+| Latest verified Preview deployment | `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh`, commit `bc5980abf18c1ae9355d193760083feded82e75d`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1`; includes the tenant-scoping code/test fix |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
 | Production Vercel environment metadata | Supabase URL/publishable-key, encryption-key, and Gemini-key entries exist | ENTRIES PRESENT; SECRET VALUES NOT INSPECTED |
-| Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
+| Google OAuth environment | Preview `GOOGLE_OAUTH_REDIRECT_URI` is configured to the stable branch callback URL; `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` remain absent | NOT CONFIGURED; CLIENT CREDENTIALS REQUIRED |
 
 Latest Preview branch URL (stable alias; still SSO-protected):
 `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The latest Preview deployment found, `dpl_EbT8cWZ6LJEmNXh5gcrbjDLrQuL6`, is READY from commit `2ef0a3c660876cd541cc27bff43e7bcf4b9048f5` in Mumbai region `bom1`; it predates the current source head `660218096f42e08b834db65fc43d6f2c4fca9e6f`. No Preview deployment for the current head was present in the deployment list at this verification. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. The newer source changes are CI-verified but are not yet verified on a Vercel Preview deployment. No authenticated customer browser journey was performed.
+The latest Preview deployment `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh` is READY from commit `bc5980abf18c1ae9355d193760083feded82e75d` in Mumbai region `bom1`. It includes the tenant-scoped approval/audit fix and two-workspace browser coverage; a later `04b7f879` commit updates only the operator manual. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. `/api/health` returns `configured`; public pages return HTTP 200; anonymous protected APIs return HTTP 401. OAuth callback resolves but reports `google_oauth_not_configured`, and Gmail messages reports `gmail_not_configured`. No authenticated customer journey or real Gemini inference was performed.
 
 ## Latest branch verification delta — 27 December 2026
 
 - The active workspace controls fix now adds `tenant_id` to approval and audit reads and reloads the active control view when the selected company workspace changes. Code commit: `1e2e3efb546e9b73cc809ce519758a4747af8a41`.
 - Browser regression coverage now exercises two separate company workspaces and asserts that both approval and audit calls carry the selected tenant ID. Test commit / current branch head: `660218096f42e08b834db65fc43d6f2c4fca9e6f`.
 - Current-head CI is green on both push and PR events: Website checks `52106228916` / `52106234245` and PostgreSQL security regression `52106228950` / `52106234271`. Desktop/mobile Playwright browser checks completed successfully.
-- The latest requested Codex review of head `6602180` has not yet returned a result. Earlier review comments refer to prior commits; do not treat them as a review of the current head.
+- The current Codex review request has not returned a completed review of the `6602180` app/test commit. Earlier comments refer to older commits; do not treat them as a review of the fixed code.
 - Production remains on the older `main` deployment (`fb70b081`); its live `/api/health` response still reports `setup_required` with database auth, schema, and model readiness false. No Production deployment or promotion was performed.
-- Current Preview deployment list had no deployment for head `6602180`. The READY Preview deployment at commit `2ef0a3c` predates this fix. Do not claim the newly corrected branch has been deployed or authenticated on Preview.
+- Preview deployment `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh` now contains commit `bc5980a`, which includes the tenant-scope fix and its browser regression coverage. The subsequent `04b7f879` commit updates only the operator manual. Do not claim authenticated customer acceptance from anonymous route checks.
 
 ## 2. Database security observations
 
@@ -67,7 +68,7 @@ The database checks establish schema-level controls and a rollback-only syntheti
 
 Separate CSPRNG-generated 32-byte AES-256-GCM `OPS_PILOT_DATA_ENCRYPTION_KEY` values were saved as sensitive server-side Vercel variables for Preview and Production and rotated on 27 Dec 2026 before operational data existed. Vercel does not expose these secret values in deployment metadata, so runtime loading and authenticated encrypt/decrypt acceptance remain to be verified. `GEMINI_API_KEY` entries exist for Preview and Production, but their secret values are hidden by Vercel metadata; a live authenticated Gemini request is not verified. The dedicated Supabase URL and publishable-key entries are present for both environments.
 
-## 3. Current Preview route checks (deployment `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV`, commit `30665fd8`)
+## 3. Current Preview route checks (deployment `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh`, commit `bc5980ab`)
 
 | Route | Observed result | Meaning |
 |---|---|---|
@@ -77,7 +78,8 @@ Separate CSPRNG-generated 32-byte AES-256-GCM `OPS_PILOT_DATA_ENCRYPTION_KEY` va
 | `/api/tenants` without a session | HTTP 401 | Protected route rejects anonymous access |
 | `/api/specialist-run` without a session | HTTP 401 `authentication_required` | Protected route rejects anonymous access |
 | `/api/ops-incidents` without a session | HTTP 401 | Protected route rejects anonymous access |
-| `/api/google-oauth` | HTTP 503, `google_oauth_not_configured` | Google OAuth credentials are missing |
+| `/api/google-oauth` and `/api/google-oauth-callback` | HTTP 503, `google_oauth_not_configured` | Callback route and rewrite work; Google Client ID/Secret are missing |
+| `/api/gmail-messages` | HTTP 503, `gmail_not_configured` | Gmail connector is not enabled |
 
 The HTTP 401 responses are expected protection behavior, not authenticated acceptance tests. Current Preview `/api/auth` returned `{ authenticated: false }`; `/api/ops-incidents`, `/api/tenants`, and `/api/approvals` returned `authentication_required` without a session. `/api/gmail-messages` returned `gmail_not_configured`. The public homepage, demo, builder, Privacy Notice, Terms, and Vercel Analytics script returned HTTP 200. The analytics script was served as JavaScript. No real user signup, session, authenticated model request, or Gmail OAuth flow was performed.
 
@@ -89,7 +91,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 - Vercel Production environment metadata contains entries for the Production Supabase URL/publishable key, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. The sensitive values were not decrypted or inspected. Verify that each value is valid and loaded by the target deployment; verify secure key backup and recovery before customer data is used.
 - Preview environment metadata contains the OpsPilot development Supabase settings, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Latest Preview health confirms configuration flags, but the actual Gemini key value is hidden and no authenticated model run has been performed.
 - The latest Production-target Vercel deployment is still commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main` commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`. Production has not been updated to the current merged source. Do not promote or deploy until the release gates pass.
-- No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` environment entries were found. Gmail OAuth remains unconfigured; current Preview `/api/gmail-messages` returns `gmail_not_configured`.
+- Preview `GOOGLE_OAUTH_REDIRECT_URI` is configured to `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app/api/google-oauth-callback`. `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` remain missing. Register the exact same URI in the Google Cloud OAuth client; Preview `/api/google-oauth-callback` and `/api/gmail-messages` return `google_oauth_not_configured` and `gmail_not_configured`.
 - A Gemini key environment entry exists in Preview and Production, but the secret value and a real authenticated model run have not been independently verified. A successful health/configuration response alone is not model-run acceptance.
 - The Production encryption-key environment entry exists and was rotated to a CSPRNG-generated 32-byte key before operational data existed. Runtime loading, secure key backup, and restore procedure have not been verified.
 
@@ -110,7 +112,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 - Run the full UI on a real Android device and a desktop browser; the current CI coverage is browser-emulated desktop/mobile, not a physical-device acceptance.
 - Complete an independent security assessment / penetration test and privacy review appropriate to the final data flows.
-- Vercel Web Analytics is enabled at project level and instrumented in the feature-branch Preview on public landing/builder/demo pages only; workspace/admin pages are not tagged. The Production deployment is still an older `main` build and does not include the latest instrumentation, so Production analytics collection is not verified. The feature is anonymized and cookie-free; Hobby includes 50,000 events/month across the team with no overage charges; after a 3-day grace period, collection pauses for 7 days, with a one-month reporting window. It is not an uptime monitor or alert channel. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
+- Supabase `get_issues` returned no warning-or-higher security, performance, or health findings for either Development or Production; all three check categories completed. Vercel Web Analytics is enabled at project level and instrumented in the feature-branch Preview on public landing/builder/demo pages only; workspace/admin pages are not tagged. Production remains on an older `main` build, so Production analytics collection is not verified. Analytics is not uptime monitoring or an alert channel. No external uptime monitor, alert destination, or alert owner is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
 - Verify managed backup availability and retention for the production database, create an encrypted backup, and complete a restore drill into an isolated environment. No completed restore evidence is currently available.
 - Define incident response, support ownership, data retention/deletion, rate/cost limits, customer access revocation, and recovery objectives.
 - Obtain customer-specific scope, consent, integration specifications, and written acceptance before any real customer data or connector is enabled.
