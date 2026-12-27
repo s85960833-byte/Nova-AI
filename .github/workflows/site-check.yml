@@ -409,6 +409,6 @@ jobs:
             exit 1
           fi
           grep -q '"status":"configured"' /tmp/opspilot-health.json
-          curl --fail --silent http://127.0.0.1:4317/ | grep -q '<!DOCTYPE html'
+          curl --fail --silent http://127.0.0.1:4317/ | grep -qi '<!doctype html'
 
 # Incident lifecycle smoke test is part of the required API regression suite.
