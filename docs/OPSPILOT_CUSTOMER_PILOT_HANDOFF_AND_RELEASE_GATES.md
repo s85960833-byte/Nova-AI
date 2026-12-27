@@ -2,8 +2,8 @@
 
 **Status:** NOT READY FOR PAID CUSTOMER DELIVERY  
 **Verification snapshot:** 27 December 2026  
-**Latest verified application/test commit:** `660218096f42e08b834db65fc43d6f2c4fca9e6f` (tenant-scoped controls fix and two-workspace browser regression coverage)
-**Latest documentation commit before this handoff refresh:** `04b7f87985ba1bfb4ea91600df7a239a0986eca3`  
+**Latest runtime/test commit:** `32a4589a0f73b8fdc01e843f6dbe768ef1d09337` (Preview-only Analytics guard and regression test; includes tenant-scoped controls fix)
+**Current branch snapshot before this handoff refresh:** `c001ebe2ca0021ad661cec03f365aabbaab6c395`  
 **Current PR #12 branch:** `feature/opspilot-gemini-api` (open; unmerged)
 **Pull request:** [#12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12)
 
@@ -15,20 +15,20 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | App/test commit PR/push runs `52106234245` / `52106228916` passed, including desktop/mobile Playwright and two-workspace controls switching. Follow-on docs commit PR/push runs `52107268709` / `52107264180` also passed | PASS |
-| PostgreSQL security regression | App/test commit PR/push runs `52106234271` / `52106228950` passed; documentation runs `52107268772` / `52107264158` also passed | PASS |
-| PR review | OAuth callback smoke-test finding is fixed; active-workspace approval/audit scoping finding is fixed in `1e2e3ef` and covered by a two-workspace browser test. A current Codex review was requested, but no completed review for the latest app/test commit is recorded | FIXED IN SOURCE; REVIEW PENDING |
-| Latest verified Preview deployment | `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh`, commit `bc5980abf18c1ae9355d193760083feded82e75d`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1`; includes the tenant-scoping code/test fix |
+| Website CI | Latest verified branch snapshot PR/push runs `52114214387` / `52114209161` passed; includes desktop/mobile Playwright and Preview-only Analytics regression | PASS |
+| PostgreSQL security regression | Latest verified branch snapshot PR/push runs `52114214371` / `52114209129` passed | PASS |
+| PR review | All three existing review threads are marked resolved; tenant-scoping and Preview-only Analytics fixes have regression coverage | RESOLVED; independent security review still pending |
+| Latest verified Preview deployment | `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr`, commit `c001ebe2ca0021ad661cec03f365aabbaab6c395`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
-| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
-| Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
+| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations; one Security warning: leaked-password protection disabled | VERIFIED WITH WARNING |
+| Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations; no warning-or-higher findings | VERIFIED |
 | Production Vercel environment metadata | Supabase URL/publishable-key, encryption-key, and Gemini-key entries exist | ENTRIES PRESENT; SECRET VALUES NOT INSPECTED |
 | Google OAuth environment | Preview `GOOGLE_OAUTH_REDIRECT_URI` is configured to the stable branch callback URL; `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` remain absent | NOT CONFIGURED; CLIENT CREDENTIALS REQUIRED |
 
 Latest Preview branch URL (stable alias; still SSO-protected):
 `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The latest Preview deployment `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh` is READY from commit `bc5980abf18c1ae9355d193760083feded82e75d` in Mumbai region `bom1`. It includes the tenant-scoped approval/audit fix and two-workspace browser coverage; a later `04b7f879` commit updates only the operator manual. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. `/api/health` returns `configured`; public pages return HTTP 200; anonymous protected APIs return HTTP 401. OAuth callback resolves but reports `google_oauth_not_configured`, and Gmail messages reports `gmail_not_configured`. No authenticated customer journey or real Gemini inference was performed.
+The latest Preview deployment `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr` is READY from commit `c001ebe2ca0021ad661cec03f365aabbaab6c395` in Mumbai region `bom1`. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. `/api/health` returns `configured`; homepage, builder, demo and workspace return HTTP 200; anonymous `/api/auth` returns HTTP 401; `/api/gmail-messages` returns HTTP 503 `gmail_not_configured`. The workspace renders only an email field and no password input. The public Analytics loader is present only on the public Preview landing, builder and demo pages, and absent from the private workspace. No real email delivery, authenticated customer journey or live Gemini inference has been performed.
 
 ## Latest branch verification delta — 27 December 2026
 
@@ -155,14 +155,18 @@ Do not merge this PR or promote/deploy the feature to Production merely because 
 - No Production Auth settings, Production deployment, or PR merge were changed.
 
 
-## Latest verification update — 27 December 2026
+## Latest current verification snapshot — 27 December 2026
 
-- Current feature branch head: `32a4589a0f73b8fdc01e843f6dbe768ef1d09337`. PR #12 remains open and unmerged; Production has not been promoted.
-- Website checks passed for PR run `52113808181` and push run `52113802237`. PostgreSQL security regression passed for PR run `52113808092` and push run `52113802275`.
-- Preview deployment `dpl_BcQDQemC7p11EfYLur2PKS9MbRQq` is READY on the same commit in Mumbai. Branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app
-- Preview smoke checks: `/api/health` returns HTTP 200 and `configured`; `/ops-pilot.html` returns HTTP 200 with an email-only field and no password input; anonymous `/api/auth` returns HTTP 401; `/api/gmail-messages` returns HTTP 503 `gmail_not_configured` because Google OAuth is not configured. These do not prove a real email link or authenticated customer session.
-- Vercel Analytics loader is now gated to the exact canonical feature-Preview hostname on `index.html`, `builder.html`, and `ops-pilot-demo.html`. The private `ops-pilot.html` workspace has no Analytics loader. Added `tests/analytics-preview-scope-smoke.cjs` to Website checks; current checks pass.
-- Latest Supabase issue checks: Development has one Security warning, `auth_leaked_password_protection` (Leaked Password Protection disabled); Production has no warning-or-higher findings. Both projects are ACTIVE_HEALTHY. Read-only SQL confirmed all 11 `ops_pilot_%` tables in each project have RLS and FORCE RLS enabled and no table privileges for role `anon`.
-- Remaining no-go items: Development Auth redirect allow-list and customer-capable custom email delivery, real mailbox click-through, authenticated Gemini inference/run-history acceptance, Google OAuth credentials and Gmail retrieval, physical Android acceptance, monitoring/backup/restore drill, independent security/privacy review, and controlled migration-ledger/branch-protection verification.
+- Current checked PR #12 head at snapshot: `c001ebe2ca0021ad661cec03f365aabbaab6c395`; PR is open, mergeable and unmerged. Production has not been changed.
+- Website checks passed on this head: PR `52114214387`, push `52114209161`. PostgreSQL security regression passed: PR `52114214371`, push `52114209129`.
+- Preview deployment `dpl_pzpXgGYU4HD6qYXAGJBxFwKDu1Pr` is READY from this head, region Mumbai `bom1`.
+- All three existing PR review threads are marked resolved. This is not an independent penetration/security review.
+- GitHub's branch API reports `main.protected=false`; the rulesets endpoint returns an empty list, and reading branch-protection details returns 403 for the connected integration. Required branch protection is therefore not enabled/verified and cannot be changed by this read-only integration.
+- Latest Supabase issues: Development has one Security warning, `auth_leaked_password_protection` (Leaked Password Protection disabled); Production has no warning-or-higher issues. Both projects are `ACTIVE_HEALTHY`. Both databases have 11 OpsPilot tables with RLS + FORCE RLS and no table privileges for role `anon`.
+- Migration ledgers remain different: Development records `20261227105633`; Production records `20261227105644` for the same idempotent FORCE-RLS statement. Both exact SQL files are present in the repository. A controlled Supabase CLI migration-history sync remains outstanding; the internal ledger was not edited.
+- Current Vercel Preview environment metadata includes the canonical `OPS_PILOT_AUTH_REDIRECT_URL`, Supabase Development URL/publishable key, `GEMINI_API_KEY` entry and encryption key entry. Production metadata includes Supabase Production URL/publishable key, `GEMINI_API_KEY` entry and encryption key entry. Secret values remain hidden; metadata presence is not proof that credentials work. Google OAuth client ID/secret are absent; Gmail is not configured.
+- The passwordless email-only UI and Preview configuration pass route/UI checks, but no real customer email delivery or magic-link click-through has been accepted. Development Supabase still needs the Preview redirect URL allow-listed and a customer-capable custom SMTP sender or Send Email Auth Hook. Do not disable email confirmation to bypass verification.
+- Other open acceptance gates: authenticated Gemini inference and encrypted run-history; two real company-account tenant isolation and authenticated incident/approval/invite/role/revocation acceptance; physical Android test; external uptime alerts; managed backup and isolated restore drill; independent security/privacy assessment; and current `main` branch protection.
+- Production Vercel deployment remains the older deployment `dpl_6dpsZQZrCwfyDc2JvqioaBFEdf3a` on commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; Production `/api/health` still reports `setup_required`. The feature PR has not been merged or promoted.
 
-**Decision remains NO-GO for paid Production delivery.** Do not merge or promote until the relevant acceptance gates are evidenced.
+**Decision: NO-GO for paid Production delivery.** Do not merge or promote until the release gates are evidenced.
