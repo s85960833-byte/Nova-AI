@@ -55,7 +55,7 @@ For the server-assisted mode:
 The current feature branch is not local-first:
 - `api/specialist-run.js` reads and writes `ops_pilot_specialist_runs` and uses server-side quota state.
 - `api/tenants.js`, `api/approvals.js`, and `api/ops-incidents.js` use Supabase-backed tenant, approval, audit, and incident records.
-- `ops-pilot.html` is a private, authenticated workspace and currently presents server-backed run history and control panels.
+- `ops-pilot.html` now routes visitors directly to the no-login fictional-data public demo. Magic-link and Google OAuth callbacks are forwarded to `ops-pilot-workspace.html`, which retains the protected, authenticated workspace and its server-backed records.
 - The current model runtime is server-assisted and sends the task to a configured external model provider.
 
 These paths must not be described as satisfying the no-persistent-customer-storage requirement until redesigned and verified. Existing auth and tenant checks must remain in place until an alternative customer access-control design has passed security review.
