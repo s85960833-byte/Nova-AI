@@ -22,6 +22,8 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 - The detailed requirements and release gates are in [docs/LOCAL_FIRST_DATA_ARCHITECTURE.md](docs/LOCAL_FIRST_DATA_ARCHITECTURE.md).
 - **This is not implemented yet.** The current specialist, tenant, approval, audit, and incident APIs still persist customer-related records in Supabase, and server-assisted inference transmits prompts to the configured AI provider. Do not claim zero-persistent-storage or that customer data never leaves the device until the architecture is redesigned, network/logging/provider behavior is verified, and all release gates pass.
 
+- `ops-pilot-workspace.html`: protected customer workspace; authentication and tenant authorization remain required until a reviewed alternative is implemented.
+
 ## NOVA Agent Studio
 
 - `index.html`: responsive bilingual landing page.
