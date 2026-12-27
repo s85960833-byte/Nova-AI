@@ -5,7 +5,7 @@
 
 ## Latest CI boundary
 
-The PR #13 Website checks workflow built the container image and ran a synthetic health/auth/routing smoke test successfully. The exact PR #13 branch has no Vercel deployment record. Neither check exercises a buyer-controlled host, buyer SMTP, a real Supabase user, a live Gemini credential, or a real reverse proxy/TLS setup. Treat the installation procedure below as an operator runbook pending buyer acceptance.
+The PR #13 Website checks workflow built the container image and ran a synthetic health/auth/routing smoke test successfully. Vercel Preview deployment `dpl_FYT1dopJRJbVfAqNKLXiAYBuC6jS` built from PR #13 branch `feature/opspilot-buyout-hardening` at `690429c614a6e7b6e31598034ca59b517e5478c8` reached `READY` in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview, so build readiness does not establish an anonymous route check or authenticated customer acceptance. Neither check exercises a buyer-controlled host, buyer SMTP, a real Supabase user, a live Gemini credential, or a real reverse proxy/TLS setup. Treat the installation procedure below as an operator runbook pending buyer acceptance.
 
 ## What this package provides
 
