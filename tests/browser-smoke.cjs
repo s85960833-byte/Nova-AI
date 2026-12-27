@@ -221,7 +221,7 @@ async function main() {
     }));
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
-      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+      body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
     await page.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
