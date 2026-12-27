@@ -2,7 +2,8 @@
 
 **Status:** NOT READY FOR PAID CUSTOMER DELIVERY  
 **Verification snapshot:** 27 December 2026  
-**Last fully verified application-code commit:** `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981`  
+**Last verified application-logic commit:** `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981`  
+**Current PR #12 branch head:** `cec56fcd29ed839d0ce872d4b3ddca34bbb457c0`  
 **Pull request:** [#12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12)
 
 This document is the handoff checklist for a future controlled pilot. It must not be treated as evidence that the product is production-ready.
@@ -13,10 +14,10 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | Run `52098865249` on current PR #12 head | PASS |
-| PostgreSQL security regression | Run `52094068228` on the same head | PASS |
+| Website CI | PR run `52098993569`; push run `52098990771` | PASS |
+| PostgreSQL security regression | PR run `52098993540`; push run `52098990758` | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
-| Latest Preview deployment | `dpl_7A6AYc7x9DFMkcQKsUduW7mrBEmt`, commit `7f5b612` | READY; SSO-protected |
+| Latest Preview deployment | `dpl_zBdPacKp5BfpxHo2ssaTY6fFwx52`, commit `cec56fcd` | READY; SSO-protected |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
@@ -24,9 +25,9 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
 
 Latest Preview URL:
-`https://nova-agent-studio-jjp6dybqn-shreyansh-a9b6.vercel.app`
+`https://nova-agent-studio-a7n12ju5j-shreyansh-a9b6.vercel.app`
 
-The current Preview deployment `dpl_7A6AYc7x9DFMkcQKsUduW7mrBEmt` is READY from branch `feature/opspilot-gemini-api` at commit `7f5b612`, and is protected by Vercel SSO. After application-logic commit `13f9875`, the branch adds an idempotent Google-connection FORCE RLS migration and release documentation. The latest Preview includes the SQL change; the migration filename now matches the development migration ledger. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
+The current Preview deployment `dpl_zBdPacKp5BfpxHo2ssaTY6fFwx52` is READY from branch `feature/opspilot-gemini-api` at commit `cec56fcd`, and is protected by Vercel SSO. After application-logic commit `13f9875`, the branch adds an idempotent Google-connection FORCE RLS migration and release documentation. The latest Preview includes the SQL change. The canonical migration version `20261227105633` matches Development; Production applied the same SQL but recorded it as `20261227105644`. The database schema is consistent, but the migration-history version mismatch remains documented and requires controlled reconciliation. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
 
 ## 2. Database security observations
 
@@ -37,6 +38,7 @@ The current Preview deployment `dpl_7A6AYc7x9DFMkcQKsUduW7mrBEmt` is READY from 
 - The `anon` role has no table grants on the OpsPilot tables.
 - Security and Health Advisors returned no findings.
 - The development OpsPilot tables contained zero operational rows at the verification snapshot.
+- Supabase checks report no warning/critical findings. There are informational unused-index notices (21 in Development and 30 in Production); do not drop these until representative workload data and query plans justify it.
 
 ### Production project
 
@@ -45,13 +47,14 @@ The current Preview deployment `dpl_7A6AYc7x9DFMkcQKsUduW7mrBEmt` is READY from 
 - The `anon` role has no table grants on the OpsPilot tables.
 - Production Security and Health Advisors returned no findings.
 - The OpsPilot public tables contained zero operational rows at the verification snapshot.
+- Supabase checks report no warning/critical findings. There are informational unused-index notices (21 in Development and 30 in Production); these are expected before representative workload data exists.
 - The production project also contains `nova_agents` and `nova_agent_runs` tables from the NOVA core migration. Confirm that this co-location is intentional and that the separate NOVA Agent Studio backend is not being enabled against the OpsPilot database.
 
 The database checks establish schema-level controls, not real-user isolation acceptance. Two separate authenticated company accounts still need to exercise the application-level tenant boundary.
 
 ### Environment-variable evidence
 
-Separate cryptographically generated 256-bit `OPS_PILOT_DATA_ENCRYPTION_KEY` values were saved successfully as sensitive server-side Vercel variables for Preview and Production. Vercel does not expose these secret values in the deployment metadata, so runtime loading and authenticated encrypt/decrypt acceptance remain to be verified. `GEMINI_API_KEY` entries exist for Preview and Production, but the actual values could not be verified in this audit. The dedicated Supabase URL and publishable-key entries are present for both environments.
+Separate CSPRNG-generated 32-byte AES-256-GCM `OPS_PILOT_DATA_ENCRYPTION_KEY` values were saved as sensitive server-side Vercel variables for Preview and Production and rotated on 27 Dec 2026 before operational data existed. Vercel does not expose these secret values in deployment metadata, so runtime loading and authenticated encrypt/decrypt acceptance remain to be verified. `GEMINI_API_KEY` entries exist for Preview and Production, but their secret values are hidden by Vercel metadata; a live authenticated Gemini request is not verified. The dedicated Supabase URL and publishable-key entries are present for both environments.
 
 ## 3. Previous Preview route checks (deployment `dpl_J25xyd6EKmGdn6HXXFx9tppA5W8S`, commit `669e6ea`)
 
@@ -77,7 +80,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 - The latest Production-target Vercel deployment is still commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main` commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`. Production has not been updated to the current merged source. Do not promote or deploy until the release gates pass.
 - No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` environment entries were found. Gmail OAuth remains unconfigured; the earlier Preview route check returned `503 google_oauth_not_configured`.
 - A Gemini key environment entry exists in Preview and Production, but the secret value and a real authenticated model run have not been independently verified. A successful health/configuration response alone is not model-run acceptance.
-- The production encryption-key environment entry exists, but its value, backup, and restore procedure have not been verified.
+- The Production encryption-key environment entry exists and was rotated to a CSPRNG-generated 32-byte key before operational data existed. Runtime loading, secure key backup, and restore procedure have not been verified.
 
 ### Real-user acceptance
 
@@ -92,7 +95,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 - Run the full UI on a real Android device and a desktop browser; the current CI coverage is browser-emulated desktop/mobile, not a physical-device acceptance.
 - Complete an independent security assessment / penetration test and privacy review appropriate to the final data flows.
-- Configure production monitoring, alert ownership, and an external availability check. Vercel project drains are currently empty; Vercel Observability Plus is not enabled; Web Analytics is not enabled.
+- Configure production monitoring, alert ownership, and an external availability check. Vercel Web Analytics is not enabled; no external uptime monitor or alert destination is verified. Vercel Hobby runtime logs retain only the latest hour; a 30-minute Preview and Production error/fatal query returned no records.
 - Verify managed backup availability and retention for the production database, create an encrypted backup, and complete a restore drill into an isolated environment. No completed restore evidence is currently available.
 - Define incident response, support ownership, data retention/deletion, rate/cost limits, customer access revocation, and recovery objectives.
 - Obtain customer-specific scope, consent, integration specifications, and written acceptance before any real customer data or connector is enabled.
