@@ -17,7 +17,7 @@ The public demo uses fictional sample data. Do not interpret a demo result as a 
 
 ## 2. Access and account setup
 
-1. Open the authorized Vercel Preview URL supplied by the project owner. Preview access may also require the Vercel team's SSO.
+1. Open the authorized Vercel Preview branch URL: `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`. Preview access requires the Vercel team's SSO; do not share a public bypass link.
 2. Sign in using an authorized test account. Where email confirmation is enabled, complete the confirmation from the mailbox before signing in.
 3. Create a company workspace with a clear name. Keep each company in its own workspace.
 4. Select the active workspace before running a specialist or reviewing its incidents.
@@ -62,9 +62,9 @@ The redirect URI must use HTTPS and the registered callback path `/api/google-oa
 
 ## 7. Current environment status
 
-The latest Preview health check reported account authentication, encrypted workspace, model configuration, and specialist-run readiness as configured. That health response is a configuration check; it does not replace a successful authenticated model-run acceptance test.
+The latest Preview deployment is READY in the Mumbai (`bom1`) region, but SSO protection prevented a fresh authenticated `/api/health` check against that deployment in this verification. A previous Preview build reported a configured health state, but that is historical evidence only and does not prove the current runtime is ready. `GEMINI_API_KEY` entries exist in Vercel Preview and Production metadata, but their secret values are hidden; a real authenticated Gemini request has not been verified.
 
-Production is not configured for OpsPilot. Do not use the development Supabase project as a substitute for a production database. A separate production environment, its own Supabase project, its own encryption key, and a production model credential are release prerequisites.
+A separate `opspilot-production` Supabase project now exists in Mumbai and has the OpsPilot database schema with RLS and FORCE RLS enabled on all 11 OpsPilot tables; `anon` has no table privileges. This verifies database structure/security settings only. The Vercel Production deployment still runs an older `main` commit, and authenticated app/model acceptance, customer isolation, backups, and operational readiness remain outstanding. Do not treat Production as ready for customer data or paid use.
 
 ## 8. Safe-use and data boundaries
 
