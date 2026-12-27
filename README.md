@@ -14,7 +14,7 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 - Latest Preview `/api/health` returns `configured` with account auth, model configuration, and specialist data encryption flags true. Anonymous `/api/specialist-run` returns `authentication_required`; `/api/auth` returns `authenticated:false`; `/api/gmail-messages` returns `gmail_not_configured`. Public landing, builder, demo, privacy, terms, and analytics script return HTTP 200. These are route/configuration smoke tests, not an authenticated end-to-end customer run.
 - Live Production `/api/health` returned HTTP 200 but `status: setup_required`, `readyForAuthenticatedRuns: false`, and `databaseAuthConfigured`, `schemaReady`, `modelConfigured` all false. This endpoint identifies itself as `NOVA Agent Studio API`; it is not an authenticated OpsPilot acceptance test. Production remains on an older `main` deployment and has not been redeployed with the latest environment settings.
 
-- Vercel Web Analytics is enabled at project level and instrumented in the current feature-branch Preview on public landing, builder, and demo pages only; private workspace/admin pages are not tagged. The Production deployment is still on an older main-branch build and does not yet include this instrumentation, so Production analytics collection is not verified. Hobby includes 50,000 events/month across the team; no overage is charged, collection pauses after a 3-day grace period for 7 days, and the reporting window is one month. This is visitor analytics, not uptime monitoring or an alert channel.
+- Vercel Web Analytics is enabled at project level; its loader is restricted by hostname to the canonical feature-branch Preview on public landing, builder, and demo pages only. Private workspace/admin pages are not tagged, and Production hostnames do not load the script. The Production deployment is still on an older main-branch build and does not yet include this instrumentation, so Production analytics collection is not verified. Hobby includes 50,000 events/month across the team; no overage is charged, collection pauses after a 3-day grace period for 7 days, and the reporting window is one month. This is visitor analytics, not uptime monitoring or an alert channel.
 
 ## NOVA Agent Studio
 
@@ -41,7 +41,7 @@ The runtime is recommendation-only. It does not control machines, PLCs, SCADA, r
 
 ## OpsPilot development and production environments
 
-- Development Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai, `ACTIVE_HEALTHY`; 33 migrations recorded. All 11 OpsPilot public tables have both RLS and FORCE RLS enabled. The `anon` role has no table grants. Security and Health Advisors returned no findings.
+- Development Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai, `ACTIVE_HEALTHY`; 33 migrations recorded. All 11 OpsPilot public tables have both RLS and FORCE RLS enabled. The `anon` role has no table grants. An earlier advisor snapshot returned no findings; the latest 27 Dec 2026 issue check reports one Security warning: `auth_leaked_password_protection` (Leaked Password Protection disabled).
 - Production Supabase project: `opspilot-production` (`snnwcnfhajxqtbpwrixa`), Mumbai, `ACTIVE_HEALTHY`; 34 migrations recorded, including production RLS/FK hardening and Google-connection FORCE RLS. All 11 OpsPilot public tables have RLS and FORCE RLS enabled; `anon` has no table grants. Production Security and Health Advisors returned no warning/critical findings. On 27 Dec 2026, the read-only PostgreSQL security regression suite and rollback-only synthetic two-tenant isolation suite also passed directly on Production. The test transaction was rolled back and follow-up checks confirmed no fixture rows persisted. This does not replace real authenticated customer-account acceptance.
 - PR #12 Preview branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app (SSO-protected). Latest verified deployment at this snapshot: `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV`, READY from commit `30665fd822dafb148039a4bdad9c38ba99e10bd2` in Mumbai region `bom1`; authenticated app acceptance remains outstanding.
 - Vercel Production-target deployment remains on older commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, before current `main` HEAD `19c2bec`. No production deployment or promotion has been performed.
@@ -115,3 +115,16 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 - Treat unknown, stale, user-asserted, or untrusted evidence as unverified.
 - Require qualified human review for safety-critical and high-severity incidents.
 - Never enable autonomous control of operational technology through this product.
+
+
+## Latest verification update — 27 December 2026
+
+- Current feature branch head: `32a4589a0f73b8fdc01e843f6dbe768ef1d09337`. PR #12 remains open and unmerged; Production has not been promoted.
+- Website checks passed for PR run `52113808181` and push run `52113802237`. PostgreSQL security regression passed for PR run `52113808092` and push run `52113802275`.
+- Preview deployment `dpl_BcQDQemC7p11EfYLur2PKS9MbRQq` is READY on the same commit in Mumbai. Branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app
+- Preview smoke checks: `/api/health` returns HTTP 200 and `configured`; `/ops-pilot.html` returns HTTP 200 with an email-only field and no password input; anonymous `/api/auth` returns HTTP 401; `/api/gmail-messages` returns HTTP 503 `gmail_not_configured` because Google OAuth is not configured. These do not prove a real email link or authenticated customer session.
+- Vercel Analytics loader is now gated to the exact canonical feature-Preview hostname on `index.html`, `builder.html`, and `ops-pilot-demo.html`. The private `ops-pilot.html` workspace has no Analytics loader. Added `tests/analytics-preview-scope-smoke.cjs` to Website checks; current checks pass.
+- Latest Supabase issue checks: Development has one Security warning, `auth_leaked_password_protection` (Leaked Password Protection disabled); Production has no warning-or-higher findings. Both projects are ACTIVE_HEALTHY. Read-only SQL confirmed all 11 `ops_pilot_%` tables in each project have RLS and FORCE RLS enabled and no table privileges for role `anon`.
+- Remaining no-go items: Development Auth redirect allow-list and customer-capable custom email delivery, real mailbox click-through, authenticated Gemini inference/run-history acceptance, Google OAuth credentials and Gmail retrieval, physical Android acceptance, monitoring/backup/restore drill, independent security/privacy review, and controlled migration-ledger/branch-protection verification.
+
+**Decision remains NO-GO for paid Production delivery.** Do not merge or promote until the relevant acceptance gates are evidenced.
