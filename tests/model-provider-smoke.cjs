@@ -30,7 +30,7 @@ try {
   process.env.GEMINI_API_KEY = 'test-only-gemini-key';
   assert.deepEqual(getModelProviderConfig(), {
     apiKey: 'test-only-gemini-key',
-    model: 'gemini-4-hydrogen',
+    model: 'gemini-helium',
     endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
   }, 'Gemini key alone selects the supported Gemini OpenAI-compatible endpoint and default model');
 
