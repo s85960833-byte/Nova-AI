@@ -67,7 +67,7 @@ Before adding runtime code, each module must have an explicit contract for input
 - Shared registry and fail-closed approval policy live under `api/core/`.
 - Authenticated specialist run and owner-scoped run-history endpoints are implemented.
 - Approval request/decision and audit-history endpoints are implemented. They record approvals but do not execute external actions.
-- Sixteen ordered Supabase migrations define approval/audit records, specialist run history, narrow approval updates, database-generated audit events, private trigger hardening, encrypted payload columns, quota limits, tenant registry and membership, secret-free connector metadata, and tenant-aware RLS for approvals, audit events, and specialist run history. They are applied to the dedicated development project only.
+- Thirty-one ordered Supabase migrations define approval/audit records, specialist run history, narrow approval updates, database-generated audit events, private trigger hardening, encrypted payload columns, quota limits, tenant registry and membership, secret-free connector metadata, and tenant-aware RLS for approvals, audit events, and specialist run history. They are applied to the dedicated development project only.
 - `ops-pilot.html` provides the combined three-specialist workspace and shared controls.
 - CI now includes specialist runtime tests and workspace source checks.
 - Specialist run inputs and outputs are encrypted at rest with AES-256-GCM; the key is server-only and the API fails closed when it is absent or malformed.
@@ -103,7 +103,7 @@ The branch is still draft-only. Do not merge or deploy until all release gates a
 ## Dedicated development database verification
 
 - Project `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai (`ap-south-1`); created on the zero-cost project quote.
-- All sixteen OpsPilot migrations are recorded as applied.
+- All thirty-one OpsPilot migrations are recorded as applied.
 - Tenant and operational tables have RLS and FORCE RLS enabled. Legacy rows remain owner-only; non-null tenant rows use membership-based policies. Connector records contain metadata only, not secrets.
 - `anon` has no table privileges. Authenticated users can update only the approval decision columns; owner and payload-hash columns are not updateable. Audit rows cannot be inserted, updated, deleted, or truncated by authenticated users.
 - The audit trigger is in the non-exposed `private` schema and cannot be executed directly by `anon` or `authenticated`.
