@@ -14,10 +14,10 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | PR run `52102841158`; push run `52102837725` | PASS |
-| PostgreSQL security regression | PR run `52102841170`; push run `52102837746` | PASS |
+| Website CI | PR run `52103395948`; latest push run `52104535731` | PASS |
+| PostgreSQL security regression | PR run `52103395988`; latest push run `52104535639` | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review at application-logic commit `13f9875` reported no major issues. A newer automated security-review request has no completed result recorded yet | CODE REVIEWED; SECURITY REVIEW PENDING |
-| Latest Preview deployment | `dpl_6fjB7CsvxP5y5YsiaAuJRTTUDeNr`, commit `6713908a`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; SSO-protected; Mumbai `bom1` |
+| Latest Preview deployment | `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV`, commit `30665fd8`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
@@ -27,7 +27,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 Latest Preview branch URL (stable alias; still SSO-protected):
 `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The latest Preview deployment `dpl_6fjB7CsvxP5y5YsiaAuJRTTUDeNr` for branch `feature/opspilot-gemini-api` is READY and protected by Vercel SSO. Its stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. Latest checked deployment was READY, with serverless functions in Mumbai region `bom1`, matching the Supabase Mumbai region.
+The latest Preview deployment `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV` for branch `feature/opspilot-gemini-api` is READY from commit `30665fd8`. Its stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. Serverless functions run in Mumbai region `bom1`, matching the Supabase Mumbai region. Public health and static routes were fetched successfully; no authenticated customer browser journey was performed.
 
 ## 2. Database security observations
 
@@ -58,19 +58,19 @@ The database checks establish schema-level controls and a rollback-only syntheti
 
 Separate CSPRNG-generated 32-byte AES-256-GCM `OPS_PILOT_DATA_ENCRYPTION_KEY` values were saved as sensitive server-side Vercel variables for Preview and Production and rotated on 27 Dec 2026 before operational data existed. Vercel does not expose these secret values in deployment metadata, so runtime loading and authenticated encrypt/decrypt acceptance remain to be verified. `GEMINI_API_KEY` entries exist for Preview and Production, but their secret values are hidden by Vercel metadata; a live authenticated Gemini request is not verified. The dedicated Supabase URL and publishable-key entries are present for both environments.
 
-## 3. Previous Preview route checks (deployment `dpl_J25xyd6EKmGdn6HXXFx9tppA5W8S`, commit `669e6ea`)
+## 3. Current Preview route checks (deployment `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV`, commit `30665fd8`)
 
 | Route | Observed result | Meaning |
 |---|---|---|
 | `/ops-pilot.html` | HTTP 200 | Workspace page is served |
-| `/api/health` | HTTP 200, configured | Preview prerequisites report ready |
+| `/api/health` | HTTP 200, `configured`; account auth, model config, and encryption checks true | Preview prerequisites report ready; this is configuration evidence, not proof of a successful model inference |
 | `/api/auth` without a session | HTTP 401 | Expected unauthenticated state |
 | `/api/tenants` without a session | HTTP 401 | Protected route rejects anonymous access |
-| `/api/specialist-runs` without a session | HTTP 401 | Protected route rejects anonymous access |
+| `/api/specialist-run` without a session | HTTP 401 `authentication_required` | Protected route rejects anonymous access |
 | `/api/ops-incidents` without a session | HTTP 401 | Protected route rejects anonymous access |
 | `/api/google-oauth` | HTTP 503, `google_oauth_not_configured` | Google OAuth credentials are missing |
 
-The HTTP 401 responses are expected protection behavior, not authenticated acceptance tests. These observations belong to the earlier Preview deployment above; they were not re-run against the latest SSO-protected Preview deployment.
+The HTTP 401 responses are expected protection behavior, not authenticated acceptance tests. Current Preview `/api/auth` returned `{ authenticated: false }`; `/api/ops-incidents`, `/api/tenants`, and `/api/approvals` returned `authentication_required` without a session. `/api/gmail-messages` returned `gmail_not_configured`. The public homepage, demo, builder, Privacy Notice, Terms, and Vercel Analytics script returned HTTP 200. The analytics script was served as JavaScript. No real user signup, session, authenticated model request, or Gmail OAuth flow was performed.
 
 ## 4. Release blockers
 
@@ -78,15 +78,15 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 - A dedicated Production Supabase project now exists and is `ACTIVE_HEALTHY`; its 34 migrations are recorded, all 11 OpsPilot tables have RLS and FORCE RLS, the `anon` role has no table grants, and Security/Health Advisors returned no findings. This is database-structure evidence only.
 - Vercel Production environment metadata contains entries for the Production Supabase URL/publishable key, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. The sensitive values were not decrypted or inspected. Verify that each value is valid and loaded by the target deployment; verify secure key backup and recovery before customer data is used.
-- Preview environment metadata contains the OpsPilot development Supabase settings, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Preview SSO remains enabled, so authenticated application acceptance has not been completed in this audit.
+- Preview environment metadata contains the OpsPilot development Supabase settings, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Latest Preview health confirms configuration flags, but the actual Gemini key value is hidden and no authenticated model run has been performed.
 - The latest Production-target Vercel deployment is still commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main` commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`. Production has not been updated to the current merged source. Do not promote or deploy until the release gates pass.
-- No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` environment entries were found. Gmail OAuth remains unconfigured; the earlier Preview route check returned `503 google_oauth_not_configured`.
+- No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` environment entries were found. Gmail OAuth remains unconfigured; current Preview `/api/gmail-messages` returns `gmail_not_configured`.
 - A Gemini key environment entry exists in Preview and Production, but the secret value and a real authenticated model run have not been independently verified. A successful health/configuration response alone is not model-run acceptance.
 - The Production encryption-key environment entry exists and was rotated to a CSPRNG-generated 32-byte key before operational data existed. Runtime loading, secure key backup, and restore procedure have not been verified.
 
 ### Live Production route check
 
-- The current Production `/api/health` route returned HTTP 200 with `service: NOVA Agent Studio API`, `status: setup_required`, `readyForAuthenticatedRuns: false`, and checks `databaseAuthConfigured: false`, `schemaReady: false`, `modelConfigured: false`. This is not an OpsPilot authenticated acceptance test. The Production deployment is on an older `main` commit, so the current environment metadata has not been verified at runtime by that deployment.
+- The current Production `/api/health` route returned HTTP 200 with `service: NOVA Agent Studio API`, `status: setup_required`, `readyForAuthenticatedRuns: false`, and checks `databaseAuthConfigured: false`, `schemaReady: false`, `modelConfigured: false`. This is not an OpsPilot authenticated acceptance test. The Production deployment is on an older `main` commit, so the current environment metadata has not been verified at runtime by that deployment. By contrast, the latest feature-branch Preview `/api/health` returns `configured` with all three current code checks true.
 
 ### Real-user acceptance
 
