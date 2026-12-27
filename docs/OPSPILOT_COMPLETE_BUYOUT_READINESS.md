@@ -47,7 +47,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 | Gate | Acceptance evidence | Current disposition |
 |---|---|---|
-| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 current head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257` passes Website checks (`52144473612`) and PostgreSQL security regression (`52144473611`); PR remains Draft and unmerged |
+| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 current head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571` passes Website checks (`52146261638`) and PostgreSQL security regression (`52146261681`); PR remains Draft and unmerged |
 | Customer-owned install | Clean install on a buyer-controlled host from tagged release; compose health and restart test | OPEN — CI smoke is not a buyer install |
 | Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | PARTIAL — loopback-only binding and synthetic Docker runtime checks pass in CI; buyer-host reverse proxy/TLS/firewall acceptance remains OPEN |
 | Auth | Buyer Supabase redirect allow-list, production SMTP or Auth Hook, real mailbox click-through, session expiry/logout | OPEN |
@@ -69,13 +69,15 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 ## 4A. Latest verification — 27 December 2026
 
-- PR #13 current code/test head `3a1a943fbb43c9b98c801726ed13483176b04a7e` passes Website checks (`52146024411`) and PostgreSQL security regression (`52146024400`). The Website workflow completed desktop/mobile browser tests and the Docker build/runtime smoke test. PR #13 remains Draft and unmerged.
-- `api/auth.js` supports an optional exact-host `OPS_PILOT_AUTH_REDIRECT_URLS` JSON map for multi-Preview sign-in. The regression test verifies both configured hosts, rejects unmapped hostnames without sending an OTP, and preserves the single-callback path for customer-owned installs.
-- The Preview-only host map is configured in Vercel for the PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callback URLs. Real external mailbox delivery and click-through are not accepted.
-- Development and Production Supabase each pass a read-only audit: 11/11 OpsPilot tables have RLS + FORCE RLS, and `anon` has no SELECT/INSERT/UPDATE/DELETE table privileges.
-- The Development Security Advisor warning `auth_leaked_password_protection` remains. Supabase documents the setting as Pro+; the connected organization is Free. OpsPilot currently has email OTP sign-in only and no password field/password-auth flow. The warning is retained as a known plan limitation, not silently claimed as fixed; no plan upgrade was made.
-- Preview SSO remains enabled. Latest code still needs a fresh Vercel Preview deployment. Production remains on an older `main` deployment and currently reports `setup_required`.
-- Buyer-host installation, live authenticated Gemini, real two-company acceptance, physical Android, backup/restore, named monitoring ownership, independent security/privacy review, final SBOM, and legal chain-of-title remain OPEN.
+- PR #13 current source head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571` passes Website checks (`52146261638`) and PostgreSQL security regression (`52146261681`). Desktop/mobile browser tests and Docker build/runtime smoke completed successfully. PR #13 remains Draft, open and unmerged.
+- Latest Vercel Preview deployment `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` is READY from that exact source head in Mumbai (`bom1`). Vercel SSO protection remains active; this is Preview readiness, not buyer acceptance.
+- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured with exact PR #12 and PR #13 callback hostnames. The server does not trust incoming Origin and fails closed for unknown hosts.
+- Supabase Development Auth still needs both exact callback URLs in its Redirect URLs allow-list, plus customer-capable SMTP/Auth Hook and real mailbox click-through. These are not exposed as writable settings by the connected Supabase integration.
+- Development and Production each pass read-only catalog checks: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
+- Development's only current advisor warning is `auth_leaked_password_protection` disabled. The linked organization is Free and Supabase documents this option as Pro+. The application uses passwordless email OTP and does not offer password sign-in; no plan upgrade was made.
+- Both deployments have sensitive provider configuration entries, but the values were not decrypted or tested. Real authenticated Gemini inference and encrypted run-history acceptance remain open.
+- Production remains on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; its live health endpoint reports `setup_required`. No merge or Production promotion was performed.
+- Buyer-host installation, two-company authenticated acceptance, physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM, main branch protection and legal chain-of-title remain OPEN.
 
 ## 5. Buyer acceptance test plan
 
