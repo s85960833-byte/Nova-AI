@@ -9,7 +9,7 @@ on:
 
 permissions:
   contents: read
-  actions: write
+  artifact-metadata: write
 
 jobs:
   validate-static-site:
