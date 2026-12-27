@@ -177,7 +177,10 @@ async function main() {
     assert.equal(await page.locator('#auth').isVisible(), true, 'signup/login must be available when account auth is configured');
     await page.locator('#email').fill('new-user@example.test');
     await page.locator('#password').fill('valid-test-password');
+    const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth') && response.request().method() === 'POST');
     await page.locator('#signup').click();
+    await signupResponse;
+    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('Check your email'));
     assert.match(await page.locator('#auth-status').innerText(), /Check your email/);
     assert.equal(await page.locator('#workspace').isVisible(), false, 'unverified signup must not open the workspace');
 
