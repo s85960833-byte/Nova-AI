@@ -50,19 +50,18 @@ Approval and audit panels show recorded decisions and events available to the si
 
 ## 6. Gmail connection status
 
-Gmail OAuth is **not configured in the current Preview environment**. The live OAuth initiation endpoint currently returns `503 google_oauth_not_configured`. Do not tell a customer that Gmail is connected.
+Gmail OAuth is **not enabled in the current Preview environment**. The deployed OAuth initiation and callback routes return `google_oauth_not_configured` because the Google OAuth Client ID and Client Secret are still missing. Do not tell a customer that Gmail is connected.
 
-Activation requires a Google Cloud OAuth client and the following server-side Vercel Preview variables:
+A Preview `GOOGLE_OAUTH_REDIRECT_URI` value has been preconfigured to the stable branch URL with callback path `/api/google-oauth-callback`. Add that exact URI as an authorized redirect URI in the Google Cloud OAuth client. The remaining required server-side Vercel Preview variables are:
 
 - `GOOGLE_OAUTH_CLIENT_ID`
 - `GOOGLE_OAUTH_CLIENT_SECRET`
-- `GOOGLE_OAUTH_REDIRECT_URI`
 
-The redirect URI must use HTTPS and the registered callback path `/api/google-oauth-callback`. Configure the exact authorized redirect URI in the Google Cloud OAuth client and the app's consent screen before testing. Never put these values in Git, browser code, a ticket, or chat. Once configured, test consent, callback state validation, owner binding, encrypted token storage, token refresh, and read-only Gmail retrieval with an authorized test mailbox.
+The Google Cloud OAuth consent screen and authorized test mailbox must also be configured. Never put credentials in Git, browser code, a ticket, or chat. Once the client ID/secret and mailbox are ready, test consent, callback state validation, owner binding, encrypted token storage, token refresh, and read-only Gmail retrieval.
 
 ## 7. Current environment status
 
-The latest Preview deployment is READY in the Mumbai (`bom1`) region, but SSO protection prevented a fresh authenticated `/api/health` check against that deployment in this verification. `GEMINI_API_KEY` entries exist in Vercel Preview and Production metadata, but their secret values are hidden; a real authenticated Gemini Helium request has not been verified. The server-side default model is `gemini-helium`; set `GEMINI_MODEL` only when a reviewed model override is required.
+The latest Preview deployment `dpl_8cE57uJXBGZ3uQX9z4rYxjoUc3sh` is READY from PR #12 head `bc5980abf18c1ae9355d193760083feded82e75d` in Mumbai (`bom1`). Its `/api/health` route returns `configured`; public workspace/home routes return HTTP 200; anonymous account, tenant, specialist-run, and incident routes remain protected; the OAuth callback route resolves correctly but returns `google_oauth_not_configured`, and Gmail messages returns `gmail_not_configured`. `GEMINI_API_KEY` entries exist in Vercel Preview and Production metadata, but their values are hidden and a real authenticated Gemini inference request has not been verified. The server-side default model is `gemini-helium`; set `GEMINI_MODEL` only when a reviewed model override is required.
 
 A separate `opspilot-production` Supabase project now exists in Mumbai and has the OpsPilot database schema with RLS and FORCE RLS enabled on all 11 OpsPilot tables; `anon` has no table privileges. This verifies database structure/security settings only. The Vercel Production deployment still runs an older `main` commit, and authenticated app/model acceptance, customer isolation, backups, and operational readiness remain outstanding. Do not treat Production as ready for customer data or paid use.
 
@@ -81,10 +80,10 @@ Vercel Web Analytics is enabled at project level and instrumented in this featur
 
 ## 10. Known limitations
 
-- Gmail OAuth is not configured; no live Gmail mailbox connection has been demonstrated.
+- Gmail OAuth credentials are not configured; the Preview callback URI is prepared, but no live Gmail mailbox connection has been demonstrated.
 - Outlook, CRM, ads-platform, and operational-technology connectors are not part of the verified Preview acceptance.
 - A real customer account, mailbox confirmation, two-account tenant-isolation journey, and authenticated application-level end-to-end run remain to be tested.
-- Monitoring, backup, and restore-drill evidence is incomplete.
+- External uptime alerts, managed-backup verification, and a restore drill remain incomplete.
 - Production readiness and customer acceptance have not been granted.
 
 For release status and customer handoff gates, see [OpsPilot Customer Pilot Handoff and Release Gates](OPSPILOT_CUSTOMER_PILOT_HANDOFF_AND_RELEASE_GATES.md).
