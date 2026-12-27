@@ -2,7 +2,7 @@
 
 **Status:** NOT READY FOR PAID CUSTOMER DELIVERY  
 **Verification snapshot:** 27 December 2026  
-**Last verified application-logic commit:** `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981`  
+**Latest verified feature-branch head:** `660218096f42e08b834db65fc43d6f2c4fca9e6f` (tenant-scoped controls fix and two-tenant browser regression coverage)  
 **Current PR #12 branch:** `feature/opspilot-gemini-api` (open; unmerged)
 **Pull request:** [#12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12)
 
@@ -14,10 +14,10 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | PR run `52103395948`; latest push run `52104535731` | PASS |
-| PostgreSQL security regression | PR run `52103395988`; latest push run `52104535639` | PASS |
-| PR review | OAuth smoke-test route finding is resolved; latest Codex code review at application-logic commit `13f9875` reported no major issues. A newer automated security-review request has no completed result recorded yet | CODE REVIEWED; SECURITY REVIEW PENDING |
-| Latest Preview deployment | `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV`, commit `30665fd8`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1` |
+| Website CI | Current-head PR run `52106234245`; push run `52106228916` (including desktop/mobile Playwright browser tests and active-tenant controls switching) | PASS |
+| PostgreSQL security regression | Current-head PR run `52106234271`; push run `52106228950` | PASS |
+| PR review | The earlier OAuth callback route finding is fixed. The active-workspace approval/audit scoping finding was fixed in `1e2e3ef` and covered by the current browser test; a new Codex review was requested for head `6602180` but no response is recorded yet | FIXED IN SOURCE; CURRENT REVIEW PENDING |
+| Latest verified Preview deployment | `dpl_EbT8cWZ6LJEmNXh5gcrbjDLrQuL6`, commit `2ef0a3c660876cd541cc27bff43e7bcf4b9048f5`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; Mumbai `bom1`; predates head `6602180` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
@@ -27,7 +27,16 @@ This document is the handoff checklist for a future controlled pilot. It must no
 Latest Preview branch URL (stable alias; still SSO-protected):
 `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The latest Preview deployment `dpl_7BzjU45t6g9kTYzdTSkx7oEpq2QV` for branch `feature/opspilot-gemini-api` is READY from commit `30665fd8`. Its stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. Serverless functions run in Mumbai region `bom1`, matching the Supabase Mumbai region. Public health and static routes were fetched successfully; no authenticated customer browser journey was performed.
+The latest Preview deployment found, `dpl_EbT8cWZ6LJEmNXh5gcrbjDLrQuL6`, is READY from commit `2ef0a3c660876cd541cc27bff43e7bcf4b9048f5` in Mumbai region `bom1`; it predates the current source head `660218096f42e08b834db65fc43d6f2c4fca9e6f`. No Preview deployment for the current head was present in the deployment list at this verification. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. The newer source changes are CI-verified but are not yet verified on a Vercel Preview deployment. No authenticated customer browser journey was performed.
+
+## Latest branch verification delta — 27 December 2026
+
+- The active workspace controls fix now adds `tenant_id` to approval and audit reads and reloads the active control view when the selected company workspace changes. Code commit: `1e2e3efb546e9b73cc809ce519758a4747af8a41`.
+- Browser regression coverage now exercises two separate company workspaces and asserts that both approval and audit calls carry the selected tenant ID. Test commit / current branch head: `660218096f42e08b834db65fc43d6f2c4fca9e6f`.
+- Current-head CI is green on both push and PR events: Website checks `52106228916` / `52106234245` and PostgreSQL security regression `52106228950` / `52106234271`. Desktop/mobile Playwright browser checks completed successfully.
+- The latest requested Codex review of head `6602180` has not yet returned a result. Earlier review comments refer to prior commits; do not treat them as a review of the current head.
+- Production remains on the older `main` deployment (`fb70b081`); its live `/api/health` response still reports `setup_required` with database auth, schema, and model readiness false. No Production deployment or promotion was performed.
+- Current Preview deployment list had no deployment for head `6602180`. The READY Preview deployment at commit `2ef0a3c` predates this fix. Do not claim the newly corrected branch has been deployed or authenticated on Preview.
 
 ## 2. Database security observations
 
