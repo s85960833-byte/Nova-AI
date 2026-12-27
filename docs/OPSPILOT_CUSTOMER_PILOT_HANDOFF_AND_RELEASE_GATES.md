@@ -45,12 +45,14 @@ The Preview deployment for branch `feature/opspilot-gemini-api` is protected by 
 - The separate `opspilot-production` project has 34 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening` and the Google-connection FORCE RLS hardening. The identical SQL is applied; Production's migration ledger recorded it under `20261227105644`, while the canonical repository file is `20261227105633_ops_pilot_google_connections_force_rls.sql`. A controlled migration sync should record the canonical version in Production before the release.
 - All 11 OpsPilot public tables have both RLS and FORCE RLS enabled.
 - The `anon` role has no table grants on the OpsPilot tables.
-- Production Security and Health Advisors returned no findings.
+- Production Security and Health Advisors returned no warning/critical findings.
+- On 27 Dec 2026, the read-only `tests/postgres-security-regression.sql` assertions were also executed directly against Production through the privileged SQL runner and completed without assertion failures.
+- The rollback-only `tests/postgres-tenant-isolation-transactional.sql` was run against Production using two synthetic users and two synthetic tenants. Cross-tenant incident reads and updates were denied as expected; the transaction rolled back, and follow-up queries confirmed no synthetic auth users, tenants, or incidents persisted. This is database-level isolation evidence, not a real authenticated browser journey with customer accounts.
 - The OpsPilot public tables contained zero operational rows at the verification snapshot.
 - Supabase checks report no warning/critical findings. There are informational unused-index notices (21 in Development and 30 in Production); these are expected before representative workload data exists.
 - The production project also contains `nova_agents` and `nova_agent_runs` tables from the NOVA core migration. Confirm that this co-location is intentional and that the separate NOVA Agent Studio backend is not being enabled against the OpsPilot database.
 
-The database checks establish schema-level controls, not real-user isolation acceptance. Two separate authenticated company accounts still need to exercise the application-level tenant boundary.
+The database checks establish schema-level controls and a rollback-only synthetic Production isolation test, not real-user application acceptance. Two separate authenticated company accounts still need to exercise the application-level tenant boundary.
 
 ### Environment-variable evidence
 
