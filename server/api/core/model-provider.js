@@ -8,7 +8,7 @@ function getModelProviderConfig() {
   try {
     const url = new URL(rawBaseUrl);
     if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) return null;
-    const basePath = url.pathname.replace(/\\/+$/, '');
+    const basePath = url.pathname.replace(/[/]+$/, '');
     url.pathname = basePath.endsWith('/v1') ? basePath + '/chat/completions' : basePath + '/v1/chat/completions';
     return { apiKey, model, endpoint: url.toString() };
   } catch {
