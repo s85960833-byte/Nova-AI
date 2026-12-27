@@ -145,3 +145,17 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 - Development Supabase has one Security warning (`auth_leaked_password_protection` disabled); Production has no warning-or-higher findings. Both projects are healthy, and all 11 OpsPilot tables in each have RLS + FORCE RLS with no `anon` table privileges.
 - Development/Production migration ledgers still differ by the duplicate idempotent Google-connection FORCE-RLS migration version (105633 vs 105644); controlled CLI reconciliation remains open.
 - Production is still on older commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, and its `/api/health` reports `setup_required`. PR #12 remains open and unmerged. Paid Production remains NO-GO until Auth/SMTP, authenticated customer acceptance, Google OAuth if Gmail is in scope, physical Android, monitoring/backup/restore, independent review, migration reconciliation, and branch protection gates pass.
+
+
+## Current OpsPilot release status — 27 December 2026
+
+- PR #12 head: `db6063becc1153b58c120c28d7bffc36ee6a04d7`; still open and unmerged.
+- Latest Website checks and PostgreSQL security regression pass on both push and pull-request events for the preceding checked application/docs head. Browser tests cover desktop/mobile UI, workspace setup gate, templates, exports and security smoke checks.
+- Preview health reports `configured`; anonymous account, tenant, specialist-run, incident, approval, audit and invitation APIs fail closed with HTTP 401.
+- Development and Production Supabase are healthy. All 11 OpsPilot tables in both have RLS + FORCE RLS and no `anon` table privileges. Development has one Auth Security warning: leaked-password protection is disabled.
+- Production still serves an older deployment and its live health endpoint reports `setup_required`. No production deployment or merge has been performed.
+- Customer-capable Auth email delivery, redirect allow-list verification, real mailbox click-through, authenticated Gemini run acceptance, real two-company acceptance, physical Android acceptance, backup/restore, external monitoring, independent security/privacy review, and GitHub main branch protection remain incomplete.
+- Migration histories differ for intentional environment-specific reasons: Production contains the NOVA core migration and a Production-only hardening migration that references `nova_agent_runs`; do not blindly push or edit migration ledgers.
+- Google OAuth/Gmail integration is explicitly excluded from this work pass at the user's request.
+
+**Release decision: NO-GO for paid Production delivery.** Keep PR #12 unmerged and Production unchanged until every applicable release gate has evidence.
