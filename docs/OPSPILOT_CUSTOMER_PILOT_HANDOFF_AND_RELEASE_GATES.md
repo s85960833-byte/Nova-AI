@@ -21,7 +21,7 @@ This file is the current release and buyout checklist. A green CI run or READY P
 | Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` contains exact PR #12 and PR #13 aliases | CONFIGURED |
 | Supabase Auth redirect allow-list | Both callbacks still require confirmation/addition in Development Auth settings | BLOCKED |
 | Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
-| Preview deployment | `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` READY from current PR #13 head in Mumbai; Preview protected by SSO | PREVIEW ONLY |
+| Preview deployment | `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` READY from the latest CI-verified snapshot in Mumbai; Preview protected by SSO | PREVIEW ONLY |
 | Production | Older deployment from `main`; live health reports `setup_required` | NO-GO |
 | Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
 | Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
@@ -30,7 +30,7 @@ This file is the current release and buyout checklist. A green CI run or READY P
 | Operations and legal/IP | Physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM and chain of title remain open | BLOCKED |
 | Main branch protection | `main.protected=false`; repository rulesets are empty; integration cannot write protection settings | BLOCKED |
 
-The listed checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
+PR #13 is 41 commits ahead of PR #12 and 0 behind, so it contains the earlier Gemini integration branch; do not merge both overlapping PRs independently. The listed checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
 
 ## 2. Product boundaries that must be stated honestly
 
