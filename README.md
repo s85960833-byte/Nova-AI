@@ -159,3 +159,16 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 - Google OAuth/Gmail integration is explicitly excluded from this work pass at the user's request.
 
 **Release decision: NO-GO for paid Production delivery.** Keep PR #12 unmerged and Production unchanged until every applicable release gate has evidence.
+
+
+## Customer-owned Docker deployment (initial, not production-certified)
+
+An initial Node.js 22 + Docker Compose runtime is available in this feature branch:
+
+- [Customer-owned deployment guide](docs/OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md)
+- [Dockerfile](Dockerfile) and [Compose service](docker-compose.yml)
+- [Environment template](.env.example) (contains no credentials)
+- [Self-host HTTP adapter](server/self-host.js)
+- [Self-host runtime smoke test](tests/self-host-runtime-smoke.cjs)
+
+The container uses a buyer-owned Supabase project and buyer-owned Gemini API key. It does not bundle Supabase, provide offline inference, or transfer third-party accounts. The Docker image and end-to-end customer installation must pass CI and a clean customer-environment acceptance before this can be sold as a verified deployment option. PR #12 remains open and unmerged; Production remains unchanged.
