@@ -178,7 +178,7 @@ async function main() {
     await page.locator('#email').fill('new-user@example.test');
     await page.locator('#password').fill('valid-test-password');
     await page.locator('#signup').click();
-    await expect(page.locator('#auth-status')).toContainText('Check your email');
+    assert.match(await page.locator('#auth-status').innerText(), /Check your email/);
     assert.equal(await page.locator('#workspace').isVisible(), false, 'unverified signup must not open the workspace');
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
