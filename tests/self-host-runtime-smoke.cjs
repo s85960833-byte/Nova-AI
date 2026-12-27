@@ -1,6 +1,8 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { createServer } = require('../server/self-host');
 
 const envNames = [
@@ -13,6 +15,9 @@ const envNames = [
 const previous = Object.fromEntries(envNames.map((name) => [name, process.env[name]]));
 
 async function main() {
+  const compose = fs.readFileSync(path.join(__dirname, '..', 'docker-compose.yml'), 'utf8');
+  assert.match(compose, /127\\.0\\.0\\.1:\\$\\{PORT:-3000\\}:3000/, 'self-host HTTP port must bind to loopback only');
+  assert.doesNotMatch(compose, /ports:\\s*\\n\\s*-\\s*\"\\$\\{PORT:-3000\\}:3000\"/, 'raw HTTP port must not bind to all host interfaces');
   process.env.NOVA_SUPABASE_URL = 'https://customer-test.supabase.co';
   process.env.NOVA_SUPABASE_ANON_KEY = 'customer-publishable-test-key';
   process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = 'A'.repeat(43);
