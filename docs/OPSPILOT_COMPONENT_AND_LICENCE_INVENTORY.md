@@ -35,14 +35,14 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- Latest CI-verified PR #13 snapshot: `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; PR remains Draft, open and unmerged.
-- Website checks `52146843738` and PostgreSQL security regression `52146843745` both passed on that snapshot. Website CI completed source/JavaScript checks, desktop/mobile browser tests, Docker image build and synthetic self-host runtime smoke checks.
-- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from the same snapshot in Mumbai (`bom1`); project SSO remains enabled.
-- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for the exact PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callbacks and customer-capable SMTP is still required for actual email delivery.
-- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites also pass in both projects, leaving no synthetic fixtures behind.
-- Development has the single Auth advisor warning `auth_leaked_password_protection` disabled. Supabase documents this setting as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP rather than password sign-in. This is disclosed, not marked remediated.
-- Secret values were not decrypted; environment variable entries alone do not confirm valid provider credentials or successful authenticated Gemini execution.
-- Final container-image SBOM and licence inventory, buyer-host installation, authenticated tenant acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection and legal title evidence remain outstanding.
+- The Website CI workflow now builds the exact customer-owned Docker image, smoke-tests it, generates an SPDX JSON SBOM from the image (including detected OS/runtime packages), and archives the SBOM as a 30-day GitHub Actions artifact. The SBOM-enabled run is still undergoing verification.
+- The SBOM artifact is an engineering component inventory, not a final legal licence opinion, source authorship statement, or transfer-of-rights document. It must be reviewed alongside the asset/font/icon/source provenance inventory before buyer handover.
+- Latest Preview live checks confirm homepage, builder, public demo and email-only workspace HTTP 200; protected workspace APIs reject anonymous calls with 401. Health reports database, model and encryption configuration present, which does not prove live authenticated Gemini operation.
+- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both projects, with no test fixtures persisted.
+- Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only function hash mismatch is formatting/whitespace in the quota function; its executable logic is the same. Environment migration ledgers remain distinct and still need controlled CLI reconciliation.
+- Development has one Auth advisor warning: `auth_leaked_password_protection` disabled. Supabase documents this setting as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP rather than password sign-in. This is disclosed, not marked remediated.
+- Secret values were not decrypted; environment-variable entries alone do not confirm valid provider credentials or successful authenticated Gemini execution.
+- Buyer-host installation, authenticated two-company acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection, customer SMTP/real mailbox, final licence/rights review and legal title evidence remain outstanding.
 
 ## Required before final buyout
 

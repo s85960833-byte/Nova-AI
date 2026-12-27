@@ -14,23 +14,25 @@ This file is the current release and buyout checklist. A green CI run or READY P
 
 | Area | Evidence | Status |
 |---|---|---|
-| GitHub PR #13 | Current checked head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; open, Draft, mergeable and unmerged | HOLD |
-| Website checks | Run `52146843738` passed; source/JS, browser and Docker checks completed | PASS |
-| PostgreSQL security regression | Run `52146843745` passed | PASS |
-| Magic-link callback routing | Exact-host Preview map; unknown-host fail-closed tests; single-host callback preserved | CODE/CI PASS |
-| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` contains exact PR #12 and PR #13 aliases | CONFIGURED |
-| Supabase Auth redirect allow-list | Both callbacks still require confirmation/addition in Development Auth settings | BLOCKED |
+| GitHub PR #13 | Consolidated release candidate, open, Draft and unmerged; contains PR #12 history plus later hardening | HOLD |
+| Website CI | Source/API/JS checks, desktop/mobile browser tests, customer Docker build and runtime smoke | PASS on last verified snapshot; SBOM-enabled rerun pending |
+| Container SBOM | Workflow now uses Anchore/Syft to produce SPDX JSON from the built customer image and archives it as a 30-day artifact | PENDING CI |
+| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` contains exact PR #12 and PR #13 host callbacks | CONFIGURED |
+| Supabase Auth redirect allow-list | Both exact callbacks still need confirmation/addition in Development Auth settings | BLOCKED |
 | Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
-| Preview deployment | `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` READY from the latest CI-verified snapshot in Mumbai; Preview protected by SSO | PREVIEW ONLY |
-| Production | Older deployment from `main`; live health reports `setup_required` | NO-GO |
+| Preview live routes | Homepage, builder, demo and email-only workspace HTTP 200; anonymous auth 401; protected tenant/approval/audit/incident/specialist endpoints 401 | ROUTE CHECK PASS |
+| Preview health | Database, model and encryption configuration report present; authenticated Gemini call not completed | CONFIG ONLY |
+| Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
 | Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
-| Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
-| Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | SCHEMA/ADVISOR CHECK PASS |
-| Model and tenant acceptance | Authenticated Gemini inference, encrypted run-history, and two actual company-account tests not accepted | BLOCKED |
-| Operations and legal/IP | Physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM and chain of title remain open | BLOCKED |
-| Main branch protection | `main.protected=false`; repository rulesets are empty; integration cannot write protection settings | BLOCKED |
+| Database parity | Same fingerprints for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes; quota routine differs only in formatting | READ-ONLY CHECK PASS |
+| Supabase tenant tests | Rollback-only security and tenant-isolation suites passed in both projects; zero fixtures persisted | TEST PASS |
+| Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, a Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
+| Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | ADVISOR CHECK PASS |
+| Model and tenant acceptance | Authenticated Gemini inference, encrypted run-history and two actual company-account tests not accepted | BLOCKED |
+| Operations and legal/IP | Buyer install, physical Android, backup/restore, monitoring owner, independent security/privacy review, final licence review and chain of title remain open | BLOCKED |
+| Main branch protection | `main.protected=false`; repository rulesets empty; connected integration cannot write branch protection | BLOCKED |
 
-PR #13 is 41 commits ahead of PR #12 and 0 behind, so it contains the earlier Gemini integration branch; do not merge both overlapping PRs independently. The listed checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
+The live checks prove route readiness, not authenticated customer operation. The SBOM artifact is not a legal assessment of third-party rights. A green CI run or READY Preview is not proof of a sale-ready product.
 
 ## 2. Product boundaries that must be stated honestly
 

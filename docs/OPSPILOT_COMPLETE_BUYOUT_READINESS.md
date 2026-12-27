@@ -47,7 +47,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 | Gate | Acceptance evidence | Current disposition |
 |---|---|---|
-| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 latest checked source/docs head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4` passes Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`); PR remains Draft and unmerged |
+| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — latest source candidate includes an automated image SBOM workflow; current SBOM-enabled CI run is pending; PR #13 remains Draft and unmerged |
 | Customer-owned install | Clean install on a buyer-controlled host from tagged release; compose health and restart test | OPEN — CI smoke is not a buyer install |
 | Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | PARTIAL — loopback-only binding and synthetic Docker runtime checks pass in CI; buyer-host reverse proxy/TLS/firewall acceptance remains OPEN |
 | Auth | Buyer Supabase redirect allow-list, production SMTP or Auth Hook, real mailbox click-through, session expiry/logout | OPEN |
@@ -61,17 +61,17 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 ## 4A. Latest verification — 27 December 2026
 
-- Latest CI-verified PR #13 snapshot: `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`) both passed. Desktop/mobile browser tests and Docker build/runtime smoke completed. PR #13 remains Draft, open and unmerged.
-- PR #13 is 41 commits ahead of PR #12's branch and 0 behind; it contains the PR #12 history plus newer buyout hardening. Review PR #13 as the complete candidate; do not merge overlapping PRs independently.
-- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from that CI-verified snapshot in Mumbai (`bom1`). Vercel SSO protection remains active; this is Preview readiness, not buyer acceptance.
-- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured with exact PR #12 and PR #13 callback hostnames. The server does not trust incoming Origin and fails closed for unknown hosts.
-- Supabase Development Auth still needs both exact callback URLs in its Redirect URLs allow-list, plus customer-capable SMTP/Auth Hook and real mailbox click-through. These are not exposed as writable settings by the connected Supabase integration.
-- Development and Production each pass read-only catalog checks: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
-- Rollback-only PostgreSQL security and tenant-isolation tests passed in both Development and Production; follow-up checks confirmed zero synthetic users, tenants and incidents persisted.
+- PR #13 is the consolidated candidate: it contains PR #12's Gemini integration branch history plus later buyout hardening. PR #13 remains Draft, open and unmerged; do not merge the overlapping PRs independently.
+- The Website CI workflow now validates source/API/JavaScript, runs desktop/mobile browser tests, builds and smoke-tests the customer-owned image, generates SPDX JSON SBOM from the exact built image and archives it as a 30-day GitHub Actions artifact. The SBOM-enabled workflow run is still being verified at this snapshot.
+- Last verified Preview deployment `dpl_E9gVYU27m4kuuUnUc6FFPxpgyKbx` is READY in Mumbai (`bom1`) from the prior release-candidate source. A fresh Preview is required after the SBOM-enabled CI completes.
+- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured with exact PR #12 and PR #13 callback hostnames. The server does not trust incoming Origin and fails closed for unknown hosts. Development Supabase Auth still needs both exact callback URLs allow-listed, plus customer-capable SMTP/Auth Hook and a real mailbox click-through.
+- Live Preview tests confirmed homepage, builder, public demo and email-only workspace HTTP 200; no password field is rendered. Anonymous `/api/auth` is 401; tenant, approval, audit, incident and specialist-run routes fail closed with 401. Health reports database/model/encryption configuration present, but actual authenticated Gemini inference and owner-only encrypted run-history remain unaccepted.
+- Development and Production each pass read-only catalog checks: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation tests passed in both projects; follow-up checks confirmed zero synthetic user, tenant or incident rows persisted.
+- A read-only schema fingerprint comparison matched 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes across both projects. Fourteen OpsPilot routines were compared; the only raw hash difference is formatting/whitespace in `ops_pilot_consume_run_quota()`, and the function definitions have the same executable quota logic. Migration history versions still differ and require a controlled reviewed CLI migration-history procedure before customer use.
 - Development's only current advisor warning is `auth_leaked_password_protection` disabled. The linked organization is Free and Supabase documents this option as Pro+. The application uses passwordless email OTP and does not offer password sign-in; no plan upgrade was made.
-- Both deployments have sensitive provider configuration entries, but values were not decrypted or tested. Real authenticated Gemini inference and encrypted run-history acceptance remain open.
+- The last checked Vercel Preview showed no runtime error clusters over the checked 24-hour range and no warning/error/fatal logs over the checked 30-minute range. Vercel Security Review returned 404 on the Hobby project; no security-review pass is claimed.
 - Production remains on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; its live health endpoint reports `setup_required`. No merge or Production promotion was performed.
-- Buyer-host installation, two-company authenticated acceptance, physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM, main branch protection and legal chain-of-title remain OPEN.
+- Buyer-host installation, two-company authenticated acceptance, physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM/licence review, main branch protection and legal chain-of-title remain OPEN.
 
 ## 5. Buyer acceptance test plan
 
