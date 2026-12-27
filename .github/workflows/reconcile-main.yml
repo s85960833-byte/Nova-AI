@@ -1,0 +1,36 @@
+name: Reconcile main into OpsPilot feature branch
+
+on:
+  push:
+    branches:
+      - feature/opspilot-enterprise-operations
+
+permissions:
+  contents: write
+
+jobs:
+  reconcile-main:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Merge current main without rewriting history
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if git merge --no-edit origin/main; then
+            git push origin HEAD:refs/heads/feature/opspilot-enterprise-operations
+            echo "MAIN_RECONCILIATION=SUCCESS"
+          else
+            echo "MAIN_RECONCILIATION=CONFLICT"
+            git status --short
+            git diff --name-only --diff-filter=U
+            git merge --abort
+            exit 1
+          fi
