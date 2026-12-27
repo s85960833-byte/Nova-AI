@@ -47,7 +47,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 | Gate | Acceptance evidence | Current disposition |
 |---|---|---|
-| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 current head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571` passes Website checks (`52146261638`) and PostgreSQL security regression (`52146261681`); PR remains Draft and unmerged |
+| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 latest checked source/docs head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4` passes Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`); PR remains Draft and unmerged |
 | Customer-owned install | Clean install on a buyer-controlled host from tagged release; compose health and restart test | OPEN — CI smoke is not a buyer install |
 | Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | PARTIAL — loopback-only binding and synthetic Docker runtime checks pass in CI; buyer-host reverse proxy/TLS/firewall acceptance remains OPEN |
 | Auth | Buyer Supabase redirect allow-list, production SMTP or Auth Hook, real mailbox click-through, session expiry/logout | OPEN |
@@ -69,8 +69,8 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 ## 4A. Latest verification — 27 December 2026
 
-- PR #13 current source head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571` passes Website checks (`52146261638`) and PostgreSQL security regression (`52146261681`). Desktop/mobile browser tests and Docker build/runtime smoke completed successfully. PR #13 remains Draft, open and unmerged.
-- Latest Vercel Preview deployment `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` is READY from that exact source head in Mumbai (`bom1`). Vercel SSO protection remains active; this is Preview readiness, not buyer acceptance.
+- PR #13 latest checked source/docs head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4` passes Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`). Desktop/mobile browser tests and Docker build/runtime smoke completed successfully. PR #13 remains Draft, open and unmerged.
+- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from that exact source head in Mumbai (`bom1`). Vercel SSO protection remains active; this is Preview readiness, not buyer acceptance.
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured with exact PR #12 and PR #13 callback hostnames. The server does not trust incoming Origin and fails closed for unknown hosts.
 - Supabase Development Auth still needs both exact callback URLs in its Redirect URLs allow-list, plus customer-capable SMTP/Auth Hook and real mailbox click-through. These are not exposed as writable settings by the connected Supabase integration.
 - Development and Production each pass read-only catalog checks: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
