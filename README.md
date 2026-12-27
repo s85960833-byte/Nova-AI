@@ -8,7 +8,7 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 - Current `main` HEAD: `19c2bec79b97d41b15d0710b0c6ba121a0c28415` (PR #10 merge commit).
 - Current integration PR: [PR #12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12), on `feature/opspilot-gemini-api`. The branch is ahead of `main` with no behind commits; PR #12 remains open and unmerged.
 - Latest application-logic commit: `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981`; subsequent PR commits add the idempotent Google-connection FORCE RLS migration and release documentation. Latest PR Website CI `52099710921` and PostgreSQL security regression `52099710932` PASS; latest push runs `52099706511` and `52099706515` also PASS.
-- PR #12 Preview branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app (SSO-protected). Latest verified deployment: `dpl_FspuwYyLknpf5watepvFwFuQihCT`, READY from branch head `ef6b281` in Mumbai region `bom1`; authenticated app acceptance remains outstanding.
+- PR #12 Preview branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app (SSO-protected). The alias tracks the latest Preview deployment; latest deployment verification was READY in Mumbai region `bom1`. Authenticated app acceptance remains outstanding.
 - Latest Vercel Production-target deployment: `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, from older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. It predates current `main` HEAD, so Production is not running the current merged source. Do not promote or deploy while release gates remain open.
 - No provider API key is committed or requested in source code.
 
