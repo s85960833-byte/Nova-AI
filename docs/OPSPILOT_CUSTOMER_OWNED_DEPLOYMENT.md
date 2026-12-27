@@ -56,6 +56,20 @@ supabase db push
 
 **Important:** The migration set includes the shared NOVA foundation schema and OpsPilot tables. Review all migration SQL, including the environment-specific RLS hardening, before applying it to any existing database. Do not edit Supabase's internal migration history tables manually.
 
+## Preview authentication callback configuration
+
+For the Vercel Preview project, `OPS_PILOT_AUTH_REDIRECT_URLS` may be set as a JSON object keyed by exact lowercase deployment hostnames. Example:
+
+```json
+{
+  "preview.example.vercel.app": "https://preview.example.vercel.app/ops-pilot.html"
+}
+```
+
+The server only uses a callback whose hostname exactly matches the request `Host`; it never trusts `Origin` or an unconfigured host. Every callback must also be added to Supabase Auth → URL Configuration → Redirect URLs. Keep the single `OPS_PILOT_AUTH_REDIRECT_URL` variable for a normal customer-owned deployment with one canonical HTTPS hostname. A host-map environment value is Vercel deployment configuration, not a customer secret.
+
+The current Preview project has mappings for PR #12 and PR #13. Supabase Auth allow-list configuration and custom SMTP delivery remain separate external setup steps; the presence of the Vercel map alone does not send or verify emails.
+
 ## 2. Prepare runtime secrets
 
 Copy the template and edit it on the buyer's host:
