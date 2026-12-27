@@ -58,6 +58,10 @@ Configure these values only in the protected Vercel environment when the selecte
 - `OPS_PILOT_MODEL_NAME`: exact model identifier.
 - `OPS_PILOT_MODEL_API_KEY`: provider-issued secret; server-side only.
 - `OPS_PILOT_DATA_ENCRYPTION_KEY`: 32-byte base64url key; server-side only.
+- `GEMINI_API_KEY`: Gemini Developer API key, server-side only.
+- `GEMINI_MODEL`: optional model override; the current default is `gemini-helium`.
+
+The Gemini server-side model defaults to `gemini-helium` and can be pinned with `GEMINI_MODEL`; confirm provider access and run a real authenticated inference test before accepting a pilot.
 - `NOVA_SUPABASE_URL` and `NOVA_SUPABASE_ANON_KEY`: legacy variable names used by the OpsPilot server-side auth/data layer. Preview must point to the dedicated `ops-pilot-official` project; Production must point to the separate `opspilot-production` project. Use only the project's publishable/anon key, never a service-role key. The separate NOVA Agent Studio backend still requires its own isolated project and configuration.
 
 Never paste credentials into source files, GitHub issues, chat messages, or browser code. The provider key is intentionally a final configuration step. Providers using a different API protocol require a separately reviewed adapter.
