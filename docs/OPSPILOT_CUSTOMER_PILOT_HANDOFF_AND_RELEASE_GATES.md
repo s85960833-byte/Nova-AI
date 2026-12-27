@@ -14,24 +14,23 @@ This file is the current release and buyout checklist. A green CI run or READY P
 
 | Area | Evidence | Status |
 |---|---|---|
-| GitHub PR #13 | Current head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, open, mergeable, Draft and unmerged | HOLD |
-| Website checks | Run `52144473612` passed on the current head | PASS |
-| PostgreSQL security regression | Run `52144473611` passed on the current head | PASS |
-| Docker runtime | CI builds the image and passes synthetic self-host health/auth/routing checks | CI ONLY |
-| Preview deployment | `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk` READY from current head in Mumbai; Preview protected by SSO | PREVIEW ONLY |
-| Preview access | Direct route verification returns `login_required`; no anonymous route or public buyer journey accepted | BLOCKED |
-| Preview auth redirect | Global `OPS_PILOT_AUTH_REDIRECT_URL` points to PR #12. Branch-specific override rejected because Vercel project has no connected Git repository; Supabase redirect allow-list not confirmed for PR #13 | BLOCKED |
-| Production | Older deployment from `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; health previously reported `setup_required` | NO-GO |
+| GitHub PR #13 | Current code/test head `3a1a943fbb43c9b98c801726ed13483176b04a7e`; open, Draft, mergeable and unmerged | HOLD |
+| Website checks | Run `52146024411` passed; source/JS, browser and Docker checks completed | PASS |
+| PostgreSQL security regression | Run `52146024400` passed | PASS |
+| Magic-link callback routing | Exact-host Preview map plus fail-closed unknown-host tests; legacy single callback preserved | CODE/CI PASS |
+| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` created with PR #12 and PR #13 exact aliases | CONFIGURED |
+| Supabase Auth redirect allow-list | Two exact callback URLs still require verification/addition in Development Auth settings | BLOCKED |
+| Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
+| Preview deployment | Previous PR #13 Preview build READY; latest code head awaits a fresh Preview deployment. Vercel SSO remains enabled | PREVIEW ONLY |
+| Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
 | Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
-| Development Supabase | ACTIVE_HEALTHY; leaked-password protection warning remains | WARNING |
+| Development Supabase | ACTIVE_HEALTHY; one Free-plan warning for leaked-password protection, which is Pro+ and not used by the current passwordless OTP path | KNOWN LIMITATION |
 | Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | SCHEMA/ADVISOR CHECK PASS |
-| Customer authentication | Correct callback allow-list, customer-capable SMTP and real mailbox click-through remain unaccepted | BLOCKED |
-| Model execution | Gemini key entries are configured as sensitive variables but values are hidden; no authenticated Gemini request/run-history acceptance | BLOCKED |
-| Tenant acceptance | Synthetic database tests pass; two real authenticated company accounts have not completed end-to-end acceptance | BLOCKED |
-| Operations and legal/IP | Physical Android, backup/restore, monitoring owner, independent security/privacy review, SBOM and chain-of-title evidence remain open | BLOCKED |
+| Model and tenant acceptance | Authenticated Gemini inference, encrypted run-history, and two actual company-account tests not accepted | BLOCKED |
+| Operations and legal/IP | Physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM and chain of title remain open | BLOCKED |
 | Main branch protection | `main.protected=false`; required branch protection is not verified | BLOCKED |
 
-The listed CI checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
+The listed checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
 
 ## 2. Product boundaries that must be stated honestly
 
