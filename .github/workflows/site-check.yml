@@ -70,6 +70,7 @@ jobs:
           test -s tests/ops-pilot-official-smoke.cjs
           test -s tests/ops-pilot-api-smoke.cjs
           test -s tests/data-encryption-smoke.cjs
+          test -s tests/model-provider-smoke.cjs
           test -s agents/opspilot/contract.json
           test -s agents/marketing/contract.json
           test -s agents/revops/contract.json
@@ -346,6 +347,7 @@ jobs:
           node tests/ops-pilot-api-smoke.cjs
           node tests/google-oauth-smoke.cjs
           node tests/data-encryption-smoke.cjs
+          node tests/model-provider-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
           node tests/enterprise-ops-security-smoke.cjs
           node tests/incident-lifecycle-smoke.cjs
