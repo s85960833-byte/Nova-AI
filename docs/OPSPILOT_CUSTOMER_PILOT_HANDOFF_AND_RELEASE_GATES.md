@@ -51,7 +51,7 @@ The database checks establish schema-level controls, not real-user isolation acc
 
 ### Environment-variable evidence
 
-Vercel environment metadata shows Production entries for `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Preview entries exist for the OpsPilot development Supabase settings, encryption key, and Gemini key. Sensitive values were not decrypted or inspected; an entry's presence does not prove that its value is valid, loaded by the running deployment, or securely backed up.
+Separate cryptographically generated 256-bit `OPS_PILOT_DATA_ENCRYPTION_KEY` values were saved successfully as sensitive server-side Vercel variables for Preview and Production. Vercel does not expose these secret values in the deployment metadata, so runtime loading and authenticated encrypt/decrypt acceptance remain to be verified. `GEMINI_API_KEY` entries exist for Preview and Production, but the actual values could not be verified in this audit. The dedicated Supabase URL and publishable-key entries are present for both environments.
 
 ## 3. Previous Preview route checks (deployment `dpl_J25xyd6EKmGdn6HXXFx9tppA5W8S`, commit `669e6ea`)
 
