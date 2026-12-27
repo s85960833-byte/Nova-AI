@@ -48,7 +48,7 @@ async function main() {
     let unexpectedFetch = false;
     global.fetch = async () => { unexpectedFetch = true; return new Response('{}', { status: 200 }); };
     res = makeResponse();
-    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }, 'http://localhost:3000'), res);
+    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }, 'https://ops.example'), res);
     assert.equal(res.statusCode, 503);
     assert.equal(json(res).error, 'auth_redirect_not_configured');
     assert.equal(unexpectedFetch, false, 'missing redirect configuration must not send a localhost-bound link');
