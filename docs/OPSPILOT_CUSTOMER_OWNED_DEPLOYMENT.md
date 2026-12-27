@@ -5,11 +5,11 @@
 
 ## Latest CI and Preview boundary
 
-The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates SPDX JSON SBOM from that exact image and archives the file as a 30-day GitHub Actions artifact. The SBOM-enabled workflow is currently undergoing CI verification. The generated SBOM is an engineering inventory; it is not a legal licence opinion or proof of exclusive ownership.
+The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates an SPDX 2.3 SBOM from that exact image and archives it as a 30-day GitHub Actions artifact. The latest SBOM-enabled CI run passed, and the resulting artifact is available from the PR #13 Website checks run. The SBOM is a component inventory, not a legal license opinion or proof of exclusive ownership.
 
-The last verified Vercel Preview deployment `dpl_E9gVYU27m4kuuUnUc6FFPxpgyKbx` reached READY in Mumbai (`bom1`). Vercel SSO protects Preview, so it is not a public anonymous endpoint. Redeploy after the SBOM-enabled CI run is green.
+The last verified Vercel Preview deployment `dpl_E9gVYU27m4kuuUnUc6FFPxpgyKbx` reached READY in Mumbai (`bom1`). Vercel SSO protects Preview, so it is not a public anonymous endpoint. Redeploy the latest documentation snapshot before using it as the current Preview.
 
-Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps exact PR #12 and PR #13 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list both exact callback URLs; SMTP/Auth Hook setup and real mailbox click-through remain open. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real Supabase user, or a real reverse-proxy/TLS setup.
+Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps exact PR #12 and PR #13 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list both exact callback URLs; SMTP/Auth Hook setup and real mailbox click-through remain open. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real Supabase user or a real reverse-proxy/TLS setup.
 
 ## What this package provides
 

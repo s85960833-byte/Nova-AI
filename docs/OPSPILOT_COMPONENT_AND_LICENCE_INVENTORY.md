@@ -35,14 +35,15 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- The Website CI workflow now builds the exact customer-owned Docker image, smoke-tests it, generates an SPDX JSON SBOM from the image (including detected OS/runtime packages), and archives the SBOM as a 30-day GitHub Actions artifact. The SBOM-enabled run is still undergoing verification.
-- The SBOM artifact is an engineering component inventory, not a final legal licence opinion, source authorship statement, or transfer-of-rights document. It must be reviewed alongside the asset/font/icon/source provenance inventory before buyer handover.
-- Latest Preview live checks confirm homepage, builder, public demo and email-only workspace HTTP 200; protected workspace APIs reject anonymous calls with 401. Health reports database, model and encryption configuration present, which does not prove live authenticated Gemini operation.
-- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both projects, with no test fixtures persisted.
-- Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only function hash mismatch is formatting/whitespace in the quota function; its executable logic is the same. Environment migration ledgers remain distinct and still need controlled CLI reconciliation.
-- Development has one Auth advisor warning: `auth_leaked_password_protection` disabled. Supabase documents this setting as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP rather than password sign-in. This is disclosed, not marked remediated.
+- CI now builds the exact customer-owned Docker image, runs the synthetic self-host runtime check, generates SPDX 2.3 SBOM and archives it as a 30-day GitHub Actions artifact. Latest verified artifact: workflow run `52148711519`, artifact ID `17992026367`, ZIP size 52,768 bytes, SHA-256 `2243bce4e7ed3f55bba9d0da1004f2d5aba2717019aeebe2b72b86b611fa280c`.
+- SBOM contents: 165 packages and 439 relationships; tool Syft `1.54.0`. 72 packages report ISC, 46 MIT, 11 BlueOak-1.0.0, 10 Apache-2.0, 8 GPL-2.0-only and the remainder report other declared license identifiers/expressions. All 165 have `licenseConcluded=NOASSERTION`; two lack a declared license assertion. This is not a final legal compatibility assessment.
+- The last verified Preview was READY in Mumbai (`bom1`) and is protected by Vercel SSO. A fresh Preview build is required after this documentation refresh.
+- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for the exact PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callbacks, and customer-capable SMTP remains required for actual email delivery.
+- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites also pass in both projects, leaving no synthetic fixtures behind.
+- Database fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. Fourteen OpsPilot routines were compared; one raw hash differs only due to formatting/whitespace in the quota routine, whose executable logic is the same. Migration ledger versions are still distinct.
+- Development has one Auth advisor warning `auth_leaked_password_protection` disabled. Supabase documents the feature as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP, not password sign-in. This is disclosed, not marked remediated.
 - Secret values were not decrypted; environment-variable entries alone do not confirm valid provider credentials or successful authenticated Gemini execution.
-- Buyer-host installation, authenticated two-company acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection, customer SMTP/real mailbox, final licence/rights review and legal title evidence remain outstanding.
+- Buyer-host installation, authenticated two-company acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection, final licence compatibility review and legal title evidence remain outstanding.
 
 ## Required before final buyout
 
