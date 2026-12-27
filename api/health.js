@@ -10,20 +10,30 @@ module.exports = function health(req, res) {
     modelConfigured: Boolean(process.env.OPENAI_API_KEY && process.env.OPENAI_MODEL),
     specialistDataEncryptionConfigured: Boolean(getEncryptionKey())
   };
-  const readyForAuthenticatedRuns = checks.databaseAuthConfigured && checks.modelConfigured;
+  const readyForAccountFeatures = checks.databaseAuthConfigured;
+  const readyForAuthenticatedRuns = readyForAccountFeatures && checks.modelConfigured;
   const readyForSpecialistRuns = readyForAuthenticatedRuns && checks.specialistDataEncryptionConfigured;
-  return sendJson(res, readyForAuthenticatedRuns ? 200 : 503, {
+  const readyForEncryptedWorkspace = readyForAccountFeatures && checks.specialistDataEncryptionConfigured;
+  const status = !readyForAccountFeatures
+    ? 'setup_required'
+    : readyForSpecialistRuns
+      ? 'configured'
+      : 'degraded_model_configuration_pending';
+  return sendJson(res, readyForAccountFeatures ? 200 : 503, {
     service: 'NOVA Agent Studio API',
-    status: readyForAuthenticatedRuns ? 'configured' : 'setup_required',
+    status,
+    readyForAccountFeatures,
+    readyForEncryptedWorkspace,
     readyForAuthenticatedRuns,
     readyForSpecialistRuns,
     checks,
     capabilities: {
       accountAuthentication: checks.databaseAuthConfigured,
       savedAgents: checks.databaseAuthConfigured,
+      encryptedWorkspace: readyForEncryptedWorkspace,
       modelRuns: readyForAuthenticatedRuns,
       specialistAgents: readyForSpecialistRuns,
-      approvalRecords: checks.databaseAuthConfigured && checks.specialistDataEncryptionConfigured,
+      approvalRecords: readyForEncryptedWorkspace,
       auditHistory: checks.databaseAuthConfigured,
       externalActions: false,
       humanReviewRequired: true
