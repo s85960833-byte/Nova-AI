@@ -1,10 +1,21 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const ENV = ['OPS_PILOT_MODEL_API_KEY', 'OPS_PILOT_MODEL_NAME', 'OPS_PILOT_MODEL_BASE_URL'];
+const ENV = [
+  'OPS_PILOT_MODEL_API_KEY',
+  'OPS_PILOT_MODEL_NAME',
+  'OPS_PILOT_MODEL_BASE_URL',
+  'GEMINI_API_KEY',
+  'GEMINI_MODEL'
+];
 const original = Object.fromEntries(ENV.map((key) => [key, process.env[key]]));
 
+function clearConfig() {
+  for (const key of ENV) delete process.env[key];
+}
+
 function setConfig({ apiKey = 'test-only-not-a-real-secret', model = 'test-model', baseUrl = 'https://api.example.test' } = {}) {
+  clearConfig();
   process.env.OPS_PILOT_MODEL_API_KEY = apiKey;
   process.env.OPS_PILOT_MODEL_NAME = model;
   process.env.OPS_PILOT_MODEL_BASE_URL = baseUrl;
@@ -13,16 +24,27 @@ function setConfig({ apiKey = 'test-only-not-a-real-secret', model = 'test-model
 try {
   const { getModelProviderConfig } = require('../server/api/core/model-provider');
 
-  for (const key of ENV) delete process.env[key];
+  clearConfig();
   assert.equal(getModelProviderConfig(), null, 'missing configuration must fail closed');
+
+  process.env.GEMINI_API_KEY = 'test-only-gemini-key';
+  assert.deepEqual(getModelProviderConfig(), {
+    apiKey: 'test-only-gemini-key',
+    model: 'gemini-4-hydrogen',
+    endpoint: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions'
+  }, 'Gemini key alone selects the supported Gemini OpenAI-compatible endpoint and default model');
+
+  process.env.GEMINI_MODEL = 'gemini-test-model';
+  assert.equal(getModelProviderConfig().model, 'gemini-test-model', 'explicit Gemini model override is respected');
+  process.env.GEMINI_MODEL = 'bad model name';
+  assert.equal(getModelProviderConfig(), null, 'invalid Gemini model names fail closed');
 
   setConfig();
   assert.deepEqual(getModelProviderConfig(), {
     apiKey: 'test-only-not-a-real-secret',
     model: 'test-model',
     endpoint: 'https://api.example.test/v1/chat/completions'
-  }, 'base URL without /v1 gets the compatible endpoint appended');
-
+  }, 'complete provider-neutral configuration takes precedence');
   setConfig({ baseUrl: 'https://api.example.test/v1/' });
   assert.equal(getModelProviderConfig().endpoint, 'https://api.example.test/v1/chat/completions',
     'base URL ending in /v1 gets only the chat-completions path appended');
@@ -44,7 +66,7 @@ try {
   setConfig({ model: '  ' });
   assert.equal(getModelProviderConfig(), null, 'missing model name must fail closed');
 
-  process.stdout.write('PASS model provider configuration and HTTPS endpoint guardrails.\n');
+  process.stdout.write('PASS model provider configuration, Gemini compatibility, and HTTPS endpoint guardrails.\\n');
 } finally {
   for (const key of ENV) {
     if (original[key] === undefined) delete process.env[key];
