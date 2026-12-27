@@ -63,7 +63,7 @@ async function main() {
     assert.equal(res.statusCode, 429);
     assert.equal(json(res).error, 'email_rate_limited');
 
-    global.fetch = async () => new Response(JSON.stringify({ msg: 'redirect_to is not allowed' }), { status: 400 });
+    global.fetch = async () => new Response(JSON.stringify({ error_code: 'redirect_to_not_allowed' }), { status: 400 });
     res = makeResponse();
     await auth(request({ action: 'request_magic_link', email: 'new@example.test' }), res);
     assert.equal(res.statusCode, 503);
