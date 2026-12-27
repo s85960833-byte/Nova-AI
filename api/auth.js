@@ -44,14 +44,16 @@ module.exports = async function auth(req, res) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
         return sendJson(res, 400, { error: 'invalid_email_format' });
       }
-      const origin = new URL(req.headers.origin);
+      // Never derive a magic-link destination from the incoming Origin header.
+      // A localhost or untrusted preview origin can strand the user after email verification.
+      // Every environment must explicitly configure its canonical callback URL.
       const configuredRedirect = String(process.env.OPS_PILOT_AUTH_REDIRECT_URL || '').trim();
-      if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'development' && !configuredRedirect) {
+      if (!configuredRedirect) {
         return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
       }
       let redirectUrl;
       try {
-        redirectUrl = configuredRedirect ? new URL(configuredRedirect) : new URL('/ops-pilot.html', origin);
+        redirectUrl = new URL(configuredRedirect);
       } catch {
         return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
       }
