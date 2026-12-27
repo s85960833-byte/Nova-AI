@@ -103,18 +103,19 @@ test('health endpoint distinguishes usable encrypted workspace from model-key re
 
     process.env.NOVA_SUPABASE_URL = 'https://example.supabase.co';
     process.env.NOVA_SUPABASE_ANON_KEY = 'test-publishable-key';
-    process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = require('node:crypto').randomBytes(32).toString('base64url');
+    process.env.OPS_PILOT_MODEL_API_KEY = 'test-provider-key';
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
+    process.env.OPS_PILOT_MODEL_NAME = 'test-model';
     result = invoke();
     assert.equal(result.statusCode, 200);
     assert.equal(result.payload.status, 'degraded_model_configuration_pending');
     assert.equal(result.payload.readyForAccountFeatures, true);
-    assert.equal(result.payload.readyForEncryptedWorkspace, true);
+    assert.equal(result.payload.readyForEncryptedWorkspace, false);
     assert.equal(result.payload.readyForAuthenticatedRuns, false);
     assert.equal(result.payload.readyForSpecialistRuns, false);
+    assert.equal(result.payload.capabilities.modelRuns, false);
 
-    process.env.OPS_PILOT_MODEL_API_KEY = 'test-provider-key';
-    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
-    process.env.OPS_PILOT_MODEL_NAME = 'test-model';
+    process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = require('node:crypto').randomBytes(32).toString('base64url');
     result = invoke();
     assert.equal(result.statusCode, 200);
     assert.equal(result.payload.status, 'configured');
