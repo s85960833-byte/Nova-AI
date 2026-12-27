@@ -18,7 +18,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
 | Latest Preview deployment | `dpl_EWPcnE4aFxrzEYPe2FmTi7qJg6dq`, commit `13f9875` | READY |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
-| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 32 migrations | VERIFIED |
+| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Vercel environment metadata | Supabase URL/publishable-key, encryption-key, and Gemini-key entries exist | ENTRIES PRESENT; SECRET VALUES NOT INSPECTED |
 | Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
@@ -32,15 +32,15 @@ The current Preview deployment is protected by Vercel SSO. Subsequent commits af
 
 ### Development project
 
-- The dedicated `ops-pilot-official` project has 32 recorded migrations and 11 OpsPilot public tables.
-- All 11 tables have RLS enabled. Ten have FORCE RLS; `ops_pilot_google_connections` has owner-scoped RLS policies but does not have FORCE RLS in the development project.
+- The dedicated `ops-pilot-official` project has 33 recorded migrations and 11 OpsPilot public tables.
+- All 11 tables have both RLS and FORCE RLS enabled. The Google connection table was hardened with the `ops_pilot_google_connections_force_rls` migration and verified afterward.
 - The `anon` role has no table grants on the OpsPilot tables.
 - Security and Health Advisors returned no findings.
 - The development OpsPilot tables contained zero operational rows at the verification snapshot.
 
 ### Production project
 
-- The separate `opspilot-production` project has 33 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`.
+- The separate `opspilot-production` project has 34 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening` and the Google-connection FORCE RLS hardening.
 - All 11 OpsPilot public tables have both RLS and FORCE RLS enabled.
 - The `anon` role has no table grants on the OpsPilot tables.
 - Production Security and Health Advisors returned no findings.
@@ -71,7 +71,7 @@ The HTTP 401 responses are expected protection behavior, not authenticated accep
 
 ### Environment and credentials
 
-- A dedicated Production Supabase project now exists and is `ACTIVE_HEALTHY`; its 33 migrations are recorded, all 11 OpsPilot tables have RLS and FORCE RLS, the `anon` role has no table grants, and Security/Health Advisors returned no findings. This is database-structure evidence only.
+- A dedicated Production Supabase project now exists and is `ACTIVE_HEALTHY`; its 34 migrations are recorded, all 11 OpsPilot tables have RLS and FORCE RLS, the `anon` role has no table grants, and Security/Health Advisors returned no findings. This is database-structure evidence only.
 - Vercel Production environment metadata contains entries for the Production Supabase URL/publishable key, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. The sensitive values were not decrypted or inspected. Verify that each value is valid and loaded by the target deployment; verify secure key backup and recovery before customer data is used.
 - Preview environment metadata contains the OpsPilot development Supabase settings, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Preview SSO remains enabled, so authenticated application acceptance has not been completed in this audit.
 - The latest Production-target Vercel deployment is still commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main` commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`. Production has not been updated to the current merged source. Do not promote or deploy until the release gates pass.
