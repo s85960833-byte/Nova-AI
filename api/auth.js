@@ -24,8 +24,8 @@ function getMagicLinkRedirect(req) {
     // Only an exact hostname explicitly named in server-side configuration can
     // select a callback. Never derive a redirect URL from Origin or Forwarded.
     const rawHost = String(req.headers.host || '').trim().toLowerCase();
-    if (!/^[a-z0-9.-]+(?::[0-9]{1,5})?$/.test(rawHost)) return null;
-    const host = rawHost.replace(/:\\d+$/, '');
+    if (!/^[a-z0-9.-]+$/.test(rawHost)) return null;
+    const host = rawHost;
     if (!Object.prototype.hasOwnProperty.call(redirects, host)) return null;
 
     const configured = redirects[host];
