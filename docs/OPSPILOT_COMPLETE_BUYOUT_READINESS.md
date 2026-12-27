@@ -59,23 +59,17 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 | Security/privacy | Independent penetration test, privacy review, remediation retest and data lifecycle validation | OPEN |
 | Production | Reviewed release deployed to buyer-approved production, smoke/regression and rollback evidence | OPEN — current Production has previously reported setup_required |
 
-## 4A. Latest verified infrastructure status — 27 December 2026
-
-- PR #13 current head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257` passed Website checks (`52144473612`) and PostgreSQL security regression (`52144473611`); the PR remains Draft.
-- Preview deployment `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk` is READY from that same head. Project SSO protects Preview; automated route fetches receive `login_required`, so no public customer route or authenticated customer acceptance can be claimed.
-- Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS and the `anon` role has no SELECT/INSERT/UPDATE/DELETE grants. Development still has the leaked-password-protection warning; Production has no warning-or-higher findings.
-- Vercel's global Preview `OPS_PILOT_AUTH_REDIRECT_URL` still targets PR #12. The Vercel project has no connected Git repository, so its API rejected the requested branch-scoped PR #13 environment override. Supabase Auth's redirect allow-list and customer-capable SMTP remain unverified.
-- Production deployment remains on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; production health previously reported `setup_required`.
-
 ## 4A. Latest verification — 27 December 2026
 
-- PR #13 latest checked source/docs head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4` passes Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`). Desktop/mobile browser tests and Docker build/runtime smoke completed successfully. PR #13 remains Draft, open and unmerged.
-- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from that exact source head in Mumbai (`bom1`). Vercel SSO protection remains active; this is Preview readiness, not buyer acceptance.
+- Latest CI-verified PR #13 snapshot: `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; Website checks (`52146843738`) and PostgreSQL security regression (`52146843745`) both passed. Desktop/mobile browser tests and Docker build/runtime smoke completed. PR #13 remains Draft, open and unmerged.
+- PR #13 is 41 commits ahead of PR #12's branch and 0 behind; it contains the PR #12 history plus newer buyout hardening. Review PR #13 as the complete candidate; do not merge overlapping PRs independently.
+- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from that CI-verified snapshot in Mumbai (`bom1`). Vercel SSO protection remains active; this is Preview readiness, not buyer acceptance.
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured with exact PR #12 and PR #13 callback hostnames. The server does not trust incoming Origin and fails closed for unknown hosts.
 - Supabase Development Auth still needs both exact callback URLs in its Redirect URLs allow-list, plus customer-capable SMTP/Auth Hook and real mailbox click-through. These are not exposed as writable settings by the connected Supabase integration.
 - Development and Production each pass read-only catalog checks: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
+- Rollback-only PostgreSQL security and tenant-isolation tests passed in both Development and Production; follow-up checks confirmed zero synthetic users, tenants and incidents persisted.
 - Development's only current advisor warning is `auth_leaked_password_protection` disabled. The linked organization is Free and Supabase documents this option as Pro+. The application uses passwordless email OTP and does not offer password sign-in; no plan upgrade was made.
-- Both deployments have sensitive provider configuration entries, but the values were not decrypted or tested. Real authenticated Gemini inference and encrypted run-history acceptance remain open.
+- Both deployments have sensitive provider configuration entries, but values were not decrypted or tested. Real authenticated Gemini inference and encrypted run-history acceptance remain open.
 - Production remains on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; its live health endpoint reports `setup_required`. No merge or Production promotion was performed.
 - Buyer-host installation, two-company authenticated acceptance, physical Android, backup/restore, monitoring owner, independent security/privacy review, final SBOM, main branch protection and legal chain-of-title remain OPEN.
 
