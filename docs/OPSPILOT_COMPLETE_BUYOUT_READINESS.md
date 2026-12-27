@@ -67,6 +67,16 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 - Vercel's global Preview `OPS_PILOT_AUTH_REDIRECT_URL` still targets PR #12. The Vercel project has no connected Git repository, so its API rejected the requested branch-scoped PR #13 environment override. Supabase Auth's redirect allow-list and customer-capable SMTP remain unverified.
 - Production deployment remains on older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; production health previously reported `setup_required`.
 
+## 4A. Latest verification — 27 December 2026
+
+- PR #13 current code/test head `3a1a943fbb43c9b98c801726ed13483176b04a7e` passes Website checks (`52146024411`) and PostgreSQL security regression (`52146024400`). The Website workflow completed desktop/mobile browser tests and the Docker build/runtime smoke test. PR #13 remains Draft and unmerged.
+- `api/auth.js` supports an optional exact-host `OPS_PILOT_AUTH_REDIRECT_URLS` JSON map for multi-Preview sign-in. The regression test verifies both configured hosts, rejects unmapped hostnames without sending an OTP, and preserves the single-callback path for customer-owned installs.
+- The Preview-only host map is configured in Vercel for the PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callback URLs. Real external mailbox delivery and click-through are not accepted.
+- Development and Production Supabase each pass a read-only audit: 11/11 OpsPilot tables have RLS + FORCE RLS, and `anon` has no SELECT/INSERT/UPDATE/DELETE table privileges.
+- The Development Security Advisor warning `auth_leaked_password_protection` remains. Supabase documents the setting as Pro+; the connected organization is Free. OpsPilot currently has email OTP sign-in only and no password field/password-auth flow. The warning is retained as a known plan limitation, not silently claimed as fixed; no plan upgrade was made.
+- Preview SSO remains enabled. Latest code still needs a fresh Vercel Preview deployment. Production remains on an older `main` deployment and currently reports `setup_required`.
+- Buyer-host installation, live authenticated Gemini, real two-company acceptance, physical Android, backup/restore, named monitoring ownership, independent security/privacy review, final SBOM, and legal chain-of-title remain OPEN.
+
 ## 5. Buyer acceptance test plan
 
 The buyer acceptance pack must include timestamped evidence for each test:
