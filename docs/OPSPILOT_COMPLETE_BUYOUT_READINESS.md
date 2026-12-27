@@ -47,9 +47,9 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 
 | Gate | Acceptance evidence | Current disposition |
 |---|---|---|
-| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #12 green on reviewed head; new hardening PR #13 must pass |
+| Current source and CI | Reviewed commit; all required GitHub Actions green; review findings resolved | PARTIAL — PR #13 head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff` passes Website checks and PostgreSQL security regression; PR remains Draft and needs review/rebase before release |
 | Customer-owned install | Clean install on a buyer-controlled host from tagged release; compose health and restart test | OPEN — CI smoke is not a buyer install |
-| Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | IN PROGRESS — hardening proposed in PR #13 |
+| Network exposure | Reverse proxy/TLS, loopback-only app listener, firewall and security headers verified | PARTIAL — loopback-only binding and synthetic Docker runtime checks pass in CI; buyer-host reverse proxy/TLS/firewall acceptance remains OPEN |
 | Auth | Buyer Supabase redirect allow-list, production SMTP or Auth Hook, real mailbox click-through, session expiry/logout | OPEN |
 | Model | Real authenticated Gemini request, quota, encrypted history write/read, provider error handling | OPEN |
 | Tenant security | Two real company accounts, role/invitation/revocation and cross-tenant denial acceptance | OPEN — synthetic DB tests alone do not close this |
