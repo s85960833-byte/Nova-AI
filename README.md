@@ -94,7 +94,7 @@ These routes record approval state only. They do not execute the requested email
 
 The feature branch now includes three isolated prompt runtimes:
 
-- `agents/opspilot/runtime.js` — operations triage, supplied-email summarization, follow-up detection, and reply drafts.
+- `agents/opspilot/runtime.js` — enterprise asset/service operations triage, incident analysis, evidence-qualified security posture review, read-only diagnostic planning, and technician escalation briefs. It does not require Gmail/Outlook and does not claim live telemetry unless a verified connector supplies it.
 - `agents/marketing/runtime.js` — campaign briefs, content variants, audience hypotheses, and measurement plans.
 - `agents/revops/runtime.js` — lead prioritization, pipeline risk analysis, forecast explanations, and follow-up drafts.
 - `api/specialist-run.js` — authenticated specialist execution and owner-scoped history (`GET` and `POST`); `/api/specialist-runs` remains a compatibility rewrite.
