@@ -14,7 +14,7 @@ const {
 
 function test(name, fn) {
   fn();
-  process.stdout.write('PASS ' + name + '\n');
+  process.stdout.write('PASS ' + name + '\\n');
 }
 
 test('agent definition validation accepts a bounded, supported specification', () => {
@@ -78,8 +78,7 @@ test('session cookie is HttpOnly, Secure, and round-trips without exposing it to
   assert.deepEqual(readSessionCookie(req), {access_token:'access',refresh_token:'refresh'});
 });
 
-
-test('health endpoint fails closed until backend configuration is complete', () => {
+test('health endpoint distinguishes usable encrypted workspace from model-key readiness', () => {
   const health = require('../api/health');
   const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'OPS_PILOT_DATA_ENCRYPTION_KEY'];
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
@@ -98,22 +97,27 @@ test('health endpoint fails closed until backend configuration is complete', () 
     let result = invoke();
     assert.equal(result.statusCode, 503);
     assert.equal(result.payload.status, 'setup_required');
+    assert.equal(result.payload.readyForAccountFeatures, false);
     assert.equal(result.payload.readyForSpecialistRuns, false);
 
     process.env.NOVA_SUPABASE_URL = 'https://example.supabase.co';
     process.env.NOVA_SUPABASE_ANON_KEY = 'test-publishable-key';
+    process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = require('node:crypto').randomBytes(32).toString('base64url');
+    result = invoke();
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.payload.status, 'degraded_model_configuration_pending');
+    assert.equal(result.payload.readyForAccountFeatures, true);
+    assert.equal(result.payload.readyForEncryptedWorkspace, true);
+    assert.equal(result.payload.readyForAuthenticatedRuns, false);
+    assert.equal(result.payload.readyForSpecialistRuns, false);
+
     process.env.OPENAI_API_KEY = 'test-provider-key';
     process.env.OPENAI_MODEL = 'test-model';
     result = invoke();
     assert.equal(result.statusCode, 200);
+    assert.equal(result.payload.status, 'configured');
     assert.equal(result.payload.readyForAuthenticatedRuns, true);
-    assert.equal(result.payload.readyForSpecialistRuns, false);
-
-    process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = require('node:crypto').randomBytes(32).toString('base64url');
-    result = invoke();
-    assert.equal(result.statusCode, 200);
     assert.equal(result.payload.readyForSpecialistRuns, true);
-    assert.equal(result.payload.checks.specialistDataEncryptionConfigured, true);
     assert.equal(JSON.stringify(result.payload).includes('test-provider-key'), false);
   } finally {
     for (const name of names) {
@@ -123,4 +127,4 @@ test('health endpoint fails closed until backend configuration is complete', () 
   }
 });
 
-process.stdout.write('PASS all NOVA API smoke tests.\n');
+process.stdout.write('PASS all NOVA API smoke tests.\\n');
