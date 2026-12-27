@@ -185,8 +185,8 @@ async function main() {
     const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth') && response.request().method() === 'POST');
     await page.locator('#send-link').click();
     await signupResponse;
-    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('Sign-in link sent'));
-    assert.match(await page.locator('#auth-status').innerText(), /Sign-in link sent/);
+    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('60-second countdown'));
+    assert.match(await page.locator('#auth-status').innerText(), /60-second countdown/);
     assert.equal(await page.locator('#workspace').isVisible(), false, 'workspace must stay closed until the email link is verified');
     assert.equal(await page.locator('#send-link').isDisabled(), true, 'resend must be throttled after a successful email request');
     assert.ok((await page.locator('#send-link').innerText()).startsWith('Resend in '), 'resend cooldown must be visible to the user');
