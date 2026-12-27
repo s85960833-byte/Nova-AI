@@ -16,8 +16,15 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
   </style>
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
-  <script defer src="/_vercel/insights/script.js"></script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    (function () {
+      var analyticsScript = document.createElement('script');
+      analyticsScript.defer = true;
+      analyticsScript.src = '/_vercel/insights/script.js';
+      document.head.appendChild(analyticsScript);
+    })();
+  </script>
 </head>
 <body>
   <header class="top"><div class="shell topin"><div class="brand">OpsPilot <span>·</span> AGENT STUDIO</div><nav class="top-actions"><button class="lang" id="builder-lang" type="button" aria-label="Switch language" aria-pressed="false">EN / हिं</button><a id="home-link" href="index.html" data-i18n="homeLink">← Main site</a></nav></div></header>
