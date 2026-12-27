@@ -80,7 +80,7 @@ test('session cookie is HttpOnly, Secure, and round-trips without exposing it to
 
 test('health endpoint distinguishes usable encrypted workspace from model-key readiness', () => {
   const health = require('../api/health');
-  const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'OPS_PILOT_DATA_ENCRYPTION_KEY'];
+  const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_MODEL_API_KEY', 'OPS_PILOT_MODEL_BASE_URL', 'OPS_PILOT_MODEL_NAME', 'OPS_PILOT_DATA_ENCRYPTION_KEY'];
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   function invoke() {
     const res = {
@@ -111,14 +111,40 @@ test('health endpoint distinguishes usable encrypted workspace from model-key re
     assert.equal(result.payload.readyForAuthenticatedRuns, false);
     assert.equal(result.payload.readyForSpecialistRuns, false);
 
-    process.env.OPENAI_API_KEY = 'test-provider-key';
-    process.env.OPENAI_MODEL = 'test-model';
+    process.env.OPS_PILOT_MODEL_API_KEY = 'test-provider-key';
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
+    process.env.OPS_PILOT_MODEL_NAME = 'test-model';
     result = invoke();
     assert.equal(result.statusCode, 200);
     assert.equal(result.payload.status, 'configured');
     assert.equal(result.payload.readyForAuthenticatedRuns, true);
     assert.equal(result.payload.readyForSpecialistRuns, true);
     assert.equal(JSON.stringify(result.payload).includes('test-provider-key'), false);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
+test('model provider accepts HTTPS OpenAI-compatible endpoints without requiring OpenAI credentials', () => {
+  const names = ['OPS_PILOT_MODEL_API_KEY', 'OPS_PILOT_MODEL_BASE_URL', 'OPS_PILOT_MODEL_NAME'];
+  const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  try {
+    for (const name of names) delete process.env[name];
+    assert.equal(getModelProviderConfig(), null);
+    process.env.OPS_PILOT_MODEL_API_KEY = 'provider-secret';
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
+    process.env.OPS_PILOT_MODEL_NAME = 'example-model';
+    const config = getModelProviderConfig();
+    assert.equal(config.endpoint, 'https://api.example-provider.com/v1/chat/completions');
+    assert.equal(config.model, 'example-model');
+    assert.equal(config.apiKey, 'provider-secret');
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'http://insecure.example';
+    assert.equal(getModelProviderConfig(), null);
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://user:pass@example.com/v1';
+    assert.equal(getModelProviderConfig(), null);
   } finally {
     for (const name of names) {
       if (previous[name] === undefined) delete process.env[name];
