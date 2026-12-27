@@ -37,7 +37,7 @@ The runtime is recommendation-only. It does not control machines, PLCs, SCADA, r
 
 - Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai region.
 - 32 migrations are recorded in the dedicated development project (verified against the live development project's migration history on 2026-12-27).
-- Latest checked GitHub Actions on commit `b8d0443ac8010b1728d27b661d484d9ac584f7f3`: Website checks run 670 PASS (including desktop/mobile browser tests); PostgreSQL security regression run 71 PASS (including security and rollback-only tenant-isolation suites).
+- Latest checked GitHub Actions on documentation commit `f144be946a32ec095053e0c2a30be6b0524e06c2`: Website checks run 674 PASS (static/source validation, JavaScript syntax, desktop/mobile browser tests); PostgreSQL security regression run 75 PASS (PostgreSQL security and rollback-only tenant-isolation suites). The latest code/staging deployment remains commit `b8d0443ac8010b1728d27b661d484d9ac584f7f3`.
 - Latest Supabase Security and Health Advisor checks returned zero findings. The Performance Advisor has informational unused-index observations; do not remove indexes without representative workload and query-plan evidence.
 - Latest staging deployment for commit `b8d0443ac8010b1728d27b661d484d9ac584f7f3` is READY: `dpl_E9RVxpZQEamrHZjEPRLkBnmyc68j`. Its health route returned `login_required` during unauthenticated checks because Preview SSO is enabled; no authentication control was bypassed. Authenticated live-route acceptance remains unverified.
 
