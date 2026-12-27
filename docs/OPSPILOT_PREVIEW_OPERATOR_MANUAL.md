@@ -75,3 +75,17 @@ Use only synthetic or anonymized data until customer authorization, data-process
 OpsPilot is not currently ready for paid production delivery or a full-source buyout. A buyer-ready package must include a reproducible customer-owned installation, source/dependency inventory, migrations, environment templates, security/privacy documentation, operating and recovery manuals, and successful clean-install/customer acceptance tests.
 
 See [OpsPilot Buyout Readiness and Release Gates](OPSPILOT_CUSTOMER_PILOT_HANDOFF_AND_RELEASE_GATES.md) for the current mandatory work and go/no-go criteria.
+
+
+## 10. Customer-owned deployment package — initial verification
+
+An initial Docker deployment path is now in the repository:
+
+- `Dockerfile` and `docker-compose.yml`
+- `server/self-host.js` Node.js HTTP adapter
+- `.env.example` with variable names only
+- [Customer-owned deployment guide](OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md)
+
+The exact checked PR head `e9c7393ea0a1f33bd6c51608defa53356c68c9a0` passed Website checks and PostgreSQL security regression on both push and PR events. CI also builds the Docker image and runs synthetic container/runtime smoke checks. This is not a clean installation in a buyer-owned environment and does not prove live Supabase email delivery, authenticated Gemini execution, or real customer acceptance.
+
+The container still depends on a customer-owned Supabase project and Gemini API account. It is not offline, and it does not implement the local-first / zero-persistent-storage architecture. The current Vercel Production deployment remains NO-GO. See the [customer-owned deployment guide](OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md) and [release gates](OPSPILOT_CUSTOMER_PILOT_HANDOFF_AND_RELEASE_GATES.md).
