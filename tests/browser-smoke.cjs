@@ -226,7 +226,7 @@ async function main() {
     await page.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
     }));
-    await page.route('**/api/specialist-runs', route => route.fulfill({
+    await page.route('**/api/specialist-runs**', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({runs:specialistRuns})
     }));
     await page.route('**/api/specialist-run', async route => {
