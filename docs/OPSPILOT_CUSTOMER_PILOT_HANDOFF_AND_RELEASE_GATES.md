@@ -5,7 +5,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Checked branch head:** `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`  
+**Latest checked branch head:** `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
@@ -14,9 +14,9 @@ This file is the current release and buyout checklist. A green CI run or READY P
 
 | Area | Evidence | Status |
 |---|---|---|
-| GitHub PR #13 | Current head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`; open, Draft, mergeable and unmerged | HOLD |
-| Website checks | Run `52146261638` passed; source/JS, browser and Docker checks completed | PASS |
-| PostgreSQL security regression | Run `52146261681` passed | PASS |
+| GitHub PR #13 | Current checked head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; open, Draft, mergeable and unmerged | HOLD |
+| Website checks | Run `52146843738` passed; source/JS, browser and Docker checks completed | PASS |
+| PostgreSQL security regression | Run `52146843745` passed | PASS |
 | Magic-link callback routing | Exact-host Preview map; unknown-host fail-closed tests; single-host callback preserved | CODE/CI PASS |
 | Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` contains exact PR #12 and PR #13 aliases | CONFIGURED |
 | Supabase Auth redirect allow-list | Both callbacks still require confirmation/addition in Development Auth settings | BLOCKED |
