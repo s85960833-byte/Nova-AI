@@ -185,9 +185,11 @@ async function main() {
     const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth') && response.request().method() === 'POST');
     await page.locator('#send-link').click();
     await signupResponse;
-    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('Check your inbox'));
-    assert.match(await page.locator('#auth-status').innerText(), /Check your inbox/);
+    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('Sign-in link sent'));
+    assert.match(await page.locator('#auth-status').innerText(), /Sign-in link sent/);
     assert.equal(await page.locator('#workspace').isVisible(), false, 'workspace must stay closed until the email link is verified');
+    assert.equal(await page.locator('#send-link').isDisabled(), true, 'resend must be throttled after a successful email request');
+    assert.match(await page.locator('#send-link').innerText(), /Resend in \\d+s/, 'resend cooldown must be visible to the user');
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
