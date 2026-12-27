@@ -3,7 +3,7 @@
 **Status:** Preliminary source inventory; NOT a final legal SBOM.  
 **Snapshot:** 27 December 2026  
 **Repository:** `s85960833-byte/Nova-AI`  
-**Branch:** `feature/opspilot-gemini-api`
+**Branch:** `feature/opspilot-buyout-hardening`
 
 ## Included application components
 
@@ -21,7 +21,7 @@
 
 - The checked repository tree has no root `package.json` or npm lockfile.
 - The self-host adapter imports Node.js built-in modules (`node:fs/promises`, `node:path`, `node:http`); API handlers use built-in Node.js APIs including `fetch`, `crypto`, and `AbortSignal`.
-- The Dockerfile pins Node 26 Alpine to digest `sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33`, which was observed in a successful CI Docker build. A final CI rerun after pinning remains pending. The final image's Alpine package list and individual licence texts still need to be captured from the exact release image using an SBOM tool.
+- The Dockerfile pins Node 26 Alpine to digest `sha256:5f34ae846dc28d3666d2929d94301a3cf79ca946c36f467525ee869dfb171e33`. Website checks run `52142637620` passed on PR #13 head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`; that workflow includes a clean Docker image build and synthetic self-host runtime smoke test. The final image's Alpine package list and licence metadata still need to be captured using a machine-readable SBOM tool.
 - CI downloads Playwright 1.56.1 into a temporary workflow directory for browser tests. It is not included in the customer runtime image.
 
 ## External services required by the current implementation
@@ -33,7 +33,7 @@
 | Docker host / HTTPS reverse proxy | Buyer's own compute, domain, TLS and ingress controls | No. Infrastructure accounts are buyer-owned |
 | Google OAuth / Gmail | Excluded from this work pass | Not included or represented as working |
 
-## Required before final buyout
+## Latest engineering verification — 27 December 2026\n\n- PR #13 `feature/opspilot-buyout-hardening` is Draft and unmerged at `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`. Website checks (`52142637620`) and PostgreSQL security regression (`52142637612`) passed on that exact head.\n- The Website checks job builds the customer-owned Docker image and runs a synthetic runtime health/auth/routing smoke test. It does not verify installation on a buyer-controlled host.\n- No Vercel Preview deployment record exists for this exact PR #13 head. Production remains on an older `main` deployment.\n- The inventory below remains preliminary; no complete image SBOM or final third-party licence report has been generated.\n\n## Required before final buyout
 
 1. Generate a machine-readable SBOM from the exact release image (including Alpine packages) and archive it with the release tag.
 2. Verify all bundled images, fonts, icons, snippets, code and documentation have clear provenance and licence compatibility.
