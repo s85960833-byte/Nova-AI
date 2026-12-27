@@ -93,7 +93,7 @@ async function serveStatic(req, res, url) {
 }
 
 function createServer() {
-  return http.createServer(async (req, res) => {
+  const server = http.createServer(async (req, res) => {
     applySecurityHeaders(res);
     let url;
     try {
@@ -151,6 +151,10 @@ function createServer() {
     }
     await serveStatic(req, res, url);
   });
+  server.headersTimeout = 10000;
+  server.requestTimeout = 30000;
+  server.keepAliveTimeout = 5000;
+  return server;
 }
 
 if (require.main === module) {
