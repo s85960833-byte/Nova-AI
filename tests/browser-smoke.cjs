@@ -192,11 +192,16 @@ async function main() {
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
     const qaTenantId = '00000000-0000-4000-8000-000000000099';
+    const qaTenantTwoId = '00000000-0000-4000-8000-000000000100';
+    const controlTenantRequests = [];
     const incidentRows = [];
     const incidentEvents = [];
     await page.route('**/api/tenants', route => route.fulfill({
       status:200, contentType:'application/json',
-      body:JSON.stringify({tenants:[{id:qaTenantId,name:'QA Company',role:'owner',status:'active'}]})
+      body:JSON.stringify({tenants:[
+        {id:qaTenantId,name:'QA Company',role:'owner',status:'active'},
+        {id:qaTenantTwoId,name:'QA Second Company',role:'owner',status:'active'}
+      ]})
     }));
     await page.route('**/api/ops-incidents**', async route => {
       const request = route.request();
@@ -249,14 +254,30 @@ async function main() {
         body:JSON.stringify({run,specialist:{id:requestBody.agent_id,name:requestBody.agent_id},humanReviewRequired:true,externalActionsPerformed:false})
       });
     });
-    await page.route('**/api/approvals', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({approvals:[{id:'approval-1',agent_id:'opspilot',action:'send_email',status:'pending',created_at:new Date().toISOString()}]})
-    }));
-    await page.route('**/api/audit-events', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({events:[{id:'event-1',agent_id:'marketing',event_type:'approval.requested',action:'publish_campaign',created_at:new Date().toISOString()}]})
-    }));
+    await page.route('**/api/approvals**', async route => {
+      const requestUrl = new URL(route.request().url());
+      const tenant = requestUrl.searchParams.get('tenant_id');
+      controlTenantRequests.push({path:'approvals',tenant});
+      if (![qaTenantId,qaTenantTwoId].includes(tenant)) {
+        return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'tenant_scope_required'})});
+      }
+      const approval = tenant===qaTenantId
+        ? {id:'approval-1',agent_id:'opspilot',action:'send_email',status:'pending'}
+        : {id:'approval-2',agent_id:'revops',action:'update_crm_record',status:'approved'};
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({approvals:[{...approval,tenant_id:tenant,created_at:new Date().toISOString()}]})});
+    });
+    await page.route('**/api/audit-events**', async route => {
+      const requestUrl = new URL(route.request().url());
+      const tenant = requestUrl.searchParams.get('tenant_id');
+      controlTenantRequests.push({path:'audit-events',tenant});
+      if (![qaTenantId,qaTenantTwoId].includes(tenant)) {
+        return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'tenant_scope_required'})});
+      }
+      const event = tenant===qaTenantId
+        ? {id:'event-1',agent_id:'marketing',event_type:'approval.requested',action:'publish_campaign'}
+        : {id:'event-2',agent_id:'opspilot',event_type:'incident.created',action:'triage_incident'};
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({events:[{...event,tenant_id:tenant,created_at:new Date().toISOString()}]})});
+    });
     const opsResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
     assert.equal(opsResponse.status(), 200, 'Ops Pilot workspace must return HTTP 200');
     await page.locator('#workspace').waitFor({state:'visible'});
@@ -287,6 +308,14 @@ async function main() {
     await page.getByText('opspilot · pending').waitFor();
     await page.locator('#refresh-audit').click();
     await page.getByText('marketing · approval.requested').waitFor();
+    await page.locator('#workspace-select').selectOption(qaTenantTwoId);
+    await page.getByText('opspilot · incident.created').waitFor();
+    assert.ok(controlTenantRequests.some(item=>item.path==='approvals'&&item.tenant===qaTenantId),'approval requests must include the active tenant');
+    assert.ok(controlTenantRequests.some(item=>item.path==='audit-events'&&item.tenant===qaTenantId),'audit requests must include the active tenant');
+    assert.ok(controlTenantRequests.some(item=>item.path==='audit-events'&&item.tenant===qaTenantTwoId),'audit view must refresh for the newly selected tenant');
+    await page.locator('#refresh-approvals').click();
+    await page.getByText('revops · approved').waitFor();
+    assert.ok(controlTenantRequests.some(item=>item.path==='approvals'&&item.tenant===qaTenantTwoId),'approval view must use the newly selected tenant');
     const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(opsDesktopOverflow, false, 'Ops Pilot desktop workspace must not overflow');
     await page.setViewportSize({width:390,height:844});
