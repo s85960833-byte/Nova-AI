@@ -1,0 +1,86 @@
+# OpsPilot Preview Operator Manual
+
+**Status:** Preview-only operating guide. This is not a production release or a promise of autonomous operations.  
+**Reviewed:** 27 December 2026
+
+## 1. What OpsPilot currently does
+
+OpsPilot is a three-specialist workspace:
+
+- **OpsPilot:** helps review operator-supplied operational notes and prepare incident or technician-escalation drafts.
+- **Marketing Agent:** prepares campaign briefs, content variants, audience hypotheses, and measurement plans.
+- **RevOps AI Studio:** reviews supplied sales context and prepares pipeline or follow-up drafts.
+
+The current product is **recommendation-only**. A human must review the output. The product does not control machinery, PLCs, robots, production systems, or external services. It does not send emails or publish campaigns. Approval and audit records document decisions; they do not perform external actions.
+
+The public demo uses fictional sample data. Do not interpret a demo result as a live customer integration.
+
+## 2. Access and account setup
+
+1. Open the authorized Vercel Preview URL supplied by the project owner. Preview access may also require the Vercel team's SSO.
+2. Sign in using an authorized test account. Where email confirmation is enabled, complete the confirmation from the mailbox before signing in.
+3. Create a company workspace with a clear name. Keep each company in its own workspace.
+4. Select the active workspace before running a specialist or reviewing its incidents.
+
+The CI browser tests cover signup states and workspace flows with isolated fixtures. A complete real-mailbox signup and email-confirmation journey has not yet been accepted as a customer test.
+
+## 3. Running a specialist
+
+1. Select **OpsPilot**, **Marketing Agent**, or **RevOps AI Studio**.
+2. Enter a specific task in the task field.
+3. Add only the context needed for that task.
+4. Submit the run and review the returned draft.
+5. Verify facts, dates, amounts, assumptions, and recommendations before relying on the result.
+
+Use synthetic or anonymized sample data during preview testing. Do not submit passwords, API keys, personal data, confidential customer documents, or production telemetry until the required customer authorization, data-processing terms, access controls, and retention rules have been agreed.
+
+## 4. Recording an incident
+
+1. Select the company workspace in the incident registry.
+2. Enter the asset reference, title, summary, source, and severity.
+3. Confirm that the customer has authorized the incident record before submitting it.
+4. Review the incident timeline and audit events after creation.
+5. Make status changes only when the evidence requirements shown in the interface have been met.
+
+P0/P1 resolution requires a qualified human confirmation. OpsPilot is not an emergency-response service and must not replace established safety procedures, an operator, or a qualified technician. The incident registry records information; it does not issue machine commands or dispatch personnel.
+
+## 5. Approvals and audit history
+
+Approval and audit panels show recorded decisions and events available to the signed-in user. They are evidence and governance records only. They do not send an email, publish content, alter a CRM, change equipment state, or trigger an external workflow.
+
+## 6. Gmail connection status
+
+Gmail OAuth is **not configured in the current Preview environment**. The live OAuth initiation endpoint currently returns `503 google_oauth_not_configured`. Do not tell a customer that Gmail is connected.
+
+Activation requires a Google Cloud OAuth client and the following server-side Vercel Preview variables:
+
+- `GOOGLE_OAUTH_CLIENT_ID`
+- `GOOGLE_OAUTH_CLIENT_SECRET`
+- `GOOGLE_OAUTH_REDIRECT_URI`
+
+The redirect URI must use HTTPS and the registered callback path `/api/google-oauth-callback`. Configure the exact authorized redirect URI in the Google Cloud OAuth client and the app's consent screen before testing. Never put these values in Git, browser code, a ticket, or chat. Once configured, test consent, callback state validation, owner binding, encrypted token storage, token refresh, and read-only Gmail retrieval with an authorized test mailbox.
+
+## 7. Current environment status
+
+The latest Preview health check reported account authentication, encrypted workspace, model configuration, and specialist-run readiness as configured. That health response is a configuration check; it does not replace a successful authenticated model-run acceptance test.
+
+Production is not configured for OpsPilot. Do not use the development Supabase project as a substitute for a production database. A separate production environment, its own Supabase project, its own encryption key, and a production model credential are release prerequisites.
+
+## 8. Safe-use and data boundaries
+
+- Use only accounts and workspaces you are authorized to access.
+- Keep credentials and encryption keys in server-side secret storage.
+- Use least-privilege access and do not share workspace invitation links publicly.
+- Treat unverified, stale, user-asserted, or incomplete evidence as unverified.
+- Do not connect real operational technology or customer systems without a signed scope, customer authorization, vendor-approved credentials, and a separately reviewed connector.
+- Keep qualified humans responsible for all safety-critical decisions.
+
+## 9. Known limitations
+
+- Gmail OAuth is not configured; no live Gmail mailbox connection has been demonstrated.
+- Outlook, CRM, ads-platform, and operational-technology connectors are not part of the verified Preview acceptance.
+- A real customer account, mailbox confirmation, two-account tenant-isolation journey, and authenticated application-level end-to-end run remain to be tested.
+- Monitoring, backup, and restore-drill evidence is incomplete.
+- Production readiness and customer acceptance have not been granted.
+
+For release status and customer handoff gates, see [OpsPilot Customer Pilot Handoff and Release Gates](OPSPILOT_CUSTOMER_PILOT_HANDOFF_AND_RELEASE_GATES.md).
