@@ -50,8 +50,15 @@ async function main() {
     assert.equal(response.status, 403);
     assert.equal((await response.json()).error, 'same_origin_required');
 
-    response = await fetch(base + '/api/audit-events');
-    assert.equal(response.status, 401, 'legacy audit rewrite must reach the protected approvals handler');
+    for (const alias of ['/api/audit-events', '/api/ops-incident-events', '/api/specialist-runs', '/api/runs']) {
+      response = await fetch(base + alias);
+      assert.equal(response.status, 401, alias + ' must reach its protected API handler');
+    }
+
+    response = await fetch(base + '/api/google-oauth-callback');
+    assert.equal(response.status, 503);
+    assert.equal((await response.json()).error, 'google_oauth_not_configured',
+      'OAuth callback rewrite must reach the callback handler without enabling OAuth');
 
     response = await fetch(base + '/docs/OPSPILOT_PREVIEW_OPERATOR_MANUAL.md');
     assert.equal(response.status, 404, 'private repository documents must not be served by the web runtime');
