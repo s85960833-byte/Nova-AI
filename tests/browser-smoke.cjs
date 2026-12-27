@@ -417,6 +417,10 @@ async function main() {
     await mobile.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
     }));
+    await mobile.route('**/api/tenants', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
+    }));
     await mobile.route('**/api/specialist-runs', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({runs:[]})
     }));
