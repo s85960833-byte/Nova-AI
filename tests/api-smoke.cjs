@@ -6,6 +6,7 @@ const {
   readSessionCookie,
   setSessionCookie
 } = require('../server/api/lib/http');
+const { getModelProviderConfig } = require('../server/api/core/model-provider');
 const {
   buildAgentMessages,
   validateAgentInput,
