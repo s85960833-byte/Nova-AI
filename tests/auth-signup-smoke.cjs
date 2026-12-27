@@ -40,7 +40,7 @@ async function main() {
 
     global.fetch = async (url, options) => {
       assert.equal(String(url), 'https://qa-project.supabase.co/auth/v1/user');
-      assert.equal(options.headers.Authorization, 'Bearer verified-access-token');
+      assert.equal(options.headers.Authorization, 'Bearer verified-access-token-123456789');
       return new Response(JSON.stringify({ id: 'verified-user', email: 'new@example.test' }), { status: 200 });
     };
     res = makeResponse();
