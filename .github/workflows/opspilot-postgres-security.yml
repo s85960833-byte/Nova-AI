@@ -10,6 +10,7 @@ on:
     paths:
       - "supabase/migrations/**"
       - "tests/postgres-security-regression.sql"
+      - "tests/postgres-tenant-isolation-transactional.sql"
       - ".github/workflows/opspilot-postgres-security.yml"
   workflow_dispatch:
 
@@ -40,7 +41,7 @@ jobs:
             exit 1
           fi
 
-      - name: Execute read-only PostgreSQL security regression assertions
+      - name: Execute PostgreSQL security and rollback-only tenant-isolation suites
         env:
           OPSPILOT_DEV_DATABASE_URL: ${{ secrets.OPSPILOT_DEV_DATABASE_URL }}
           PGCONNECT_TIMEOUT: "10"
