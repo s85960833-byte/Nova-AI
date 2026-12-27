@@ -15,9 +15,9 @@ for (const page of publicPages) {
   const gateEnd = source.indexOf('\n  }', gateIndex);
   assert.notEqual(gateEnd, -1, page + ': Preview gate must close');
   const gatedBlock = source.slice(gateIndex, gateEnd);
-  assert.match(gatedBlock, /window\\.va\\s*=/, page + ': analytics queue must be inside the Preview gate');
+  assert.match(gatedBlock, /window\.va\s*=/, page + ': analytics queue must be inside the Preview gate');
   assert.ok(gatedBlock.includes("/_vercel/insights/script.js"), page + ': analytics loader must be inside the Preview gate');
-  assert.equal((source.match(/_vercel\\/insights\\/script\\.js/g) || []).length, 1, page + ': exactly one analytics loader is expected');
+  assert.equal(source.split('/_vercel/insights/script.js').length - 1, 1, page + ': exactly one analytics loader is expected');
 }
 
-process.stdout.write('PASS public Web Analytics loads only on the canonical feature Preview host.\\n');
+process.stdout.write('PASS public Web Analytics loads only on the canonical feature Preview host.\n');
