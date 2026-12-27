@@ -13,8 +13,10 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    # Bind only to loopback. Put the HTTPS reverse proxy on the host and
+    # proxy to 127.0.0.1:${PORT:-3000}; do not expose the raw HTTP port publicly.
     ports:
-      - "${PORT:-3000}:3000"
+      - "127.0.0.1:${PORT:-3000}:3000"
     env_file:
       - .env
     environment:
