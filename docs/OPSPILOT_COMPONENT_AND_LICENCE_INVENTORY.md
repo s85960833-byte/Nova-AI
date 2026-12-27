@@ -35,9 +35,9 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- Current PR #13 source head: `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`; PR remains Draft, open and unmerged.
-- Website checks `52146261638` and PostgreSQL security regression `52146261681` passed on that exact head. Website CI completed source/JavaScript checks, desktop/mobile browser tests, Docker image build, and synthetic self-host runtime smoke checks.
-- Latest Vercel Preview deployment `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` is READY from the same source head in Mumbai (`bom1`); project SSO remains enabled.
+- Current PR #13 checked source/docs head: `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; PR remains Draft, open and unmerged.
+- Website checks `52146843738` and PostgreSQL security regression `52146843745` passed on that exact head. Website CI completed source/JavaScript checks, desktop/mobile browser tests, Docker image build, and synthetic self-host runtime smoke checks.
+- Latest Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from the same source head in Mumbai (`bom1`); project SSO remains enabled.
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for the exact PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callbacks and customer-capable SMTP is still required for actual email delivery.
 - Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
 - Development has the single Auth advisor warning `auth_leaked_password_protection` disabled. Supabase documents this setting as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP rather than password sign-in. This is disclosed, not marked remediated.
