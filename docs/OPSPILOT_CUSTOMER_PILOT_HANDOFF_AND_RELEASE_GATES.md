@@ -3,9 +3,9 @@
 **Decision:** NOT READY FOR SALE OR SOURCE-CODE HANDOVER  
 **Snapshot:** 27 December 2026  
 **Repository:** `s85960833-byte/Nova-AI`  
-**Working branch:** `feature/opspilot-gemini-api`  
-**PR:** [#12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12) — OPEN, UNMERGED  
-**Checked branch head:** `63a88863068be47bae180db0937cd218e9ab91d2`  
+**Working branch:** `feature/opspilot-buyout-hardening`  
+**PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
+**Checked branch head:** `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
@@ -14,21 +14,24 @@ This file is the current release and buyout checklist. A green CI run or READY P
 
 | Area | Evidence | Status |
 |---|---|---|
-| GitHub PR | PR #12 is open, mergeable, and unmerged; feature branch targets `main` | HOLD |
-| Website checks | Push run 52128772591 and PR run 52128777345 succeeded on checked head | PASS |
-| PostgreSQL security regression | Push run 52128772621 and PR run 52128777389 succeeded on checked head | PASS |
-| Preview deployment | Latest checked Preview deployment is READY; Preview is protected by Vercel SSO | PREVIEW ONLY |
-| Production | Older Production deployment still reports `setup_required`; OpsPilot production routes are not verified on the current feature source | NO-GO |
-| Database controls | Both dedicated Supabase projects have 11 OpsPilot tables with RLS and FORCE RLS; `anon` has no table privileges | SCHEMA CHECK PASS |
+| GitHub PR #13 | Current head `b0bae27a5cff6f9ecda1dfe120348f37db5e7257`, open, mergeable, Draft and unmerged | HOLD |
+| Website checks | Run `52144473612` passed on the current head | PASS |
+| PostgreSQL security regression | Run `52144473611` passed on the current head | PASS |
+| Docker runtime | CI builds the image and passes synthetic self-host health/auth/routing checks | CI ONLY |
+| Preview deployment | `dpl_5dJAGXmZEBWTDCC4X5qfEnwRfNAk` READY from current head in Mumbai; Preview protected by SSO | PREVIEW ONLY |
+| Preview access | Direct route verification returns `login_required`; no anonymous route or public buyer journey accepted | BLOCKED |
+| Preview auth redirect | Global `OPS_PILOT_AUTH_REDIRECT_URL` points to PR #12. Branch-specific override rejected because Vercel project has no connected Git repository; Supabase redirect allow-list not confirmed for PR #13 | BLOCKED |
+| Production | Older deployment from `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; health previously reported `setup_required` | NO-GO |
+| Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
 | Development Supabase | ACTIVE_HEALTHY; leaked-password protection warning remains | WARNING |
-| Production Supabase | ACTIVE_HEALTHY; no warning-or-higher advisor findings in latest recorded check | SCHEMA/ADVISOR CHECK PASS |
-| Customer authentication | Redirect allow-list, customer-capable email delivery, and real mailbox click-through are not accepted | BLOCKED |
-| Model execution | Gemini environment entry exists, but secret values are hidden and authenticated inference/run-history acceptance is outstanding | BLOCKED |
-| Tenant acceptance | Synthetic database isolation checks passed; two real authenticated company accounts have not completed the app-level journey | BLOCKED |
-| Operations | External uptime alert ownership, backup/restore drill, independent security/privacy review, and physical Android acceptance remain open | BLOCKED |
-| Branch protection | GitHub reports `main.protected=false`; required protection is not verified | BLOCKED |
+| Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | SCHEMA/ADVISOR CHECK PASS |
+| Customer authentication | Correct callback allow-list, customer-capable SMTP and real mailbox click-through remain unaccepted | BLOCKED |
+| Model execution | Gemini key entries are configured as sensitive variables but values are hidden; no authenticated Gemini request/run-history acceptance | BLOCKED |
+| Tenant acceptance | Synthetic database tests pass; two real authenticated company accounts have not completed end-to-end acceptance | BLOCKED |
+| Operations and legal/IP | Physical Android, backup/restore, monitoring owner, independent security/privacy review, SBOM and chain-of-title evidence remain open | BLOCKED |
+| Main branch protection | `main.protected=false`; required branch protection is not verified | BLOCKED |
 
-The four CI runs above are the latest checks fetched for commit `63a8886`. They do not replace the external acceptance gates below.
+The listed CI checks prove source-level, emulated browser, database-regression, and synthetic-container checks only. They do not replace buyer installation, authenticated customer acceptance, independent review, or legal transfer evidence.
 
 ## 2. Product boundaries that must be stated honestly
 
@@ -126,7 +129,7 @@ A buyout may be presented as ready only after:
 Do not advertise the current Preview as production-ready or claim the buyout package is complete.
 
 
-## Latest customer-owned deployment work — 27 December 2026
+## Historical customer-owned deployment snapshot — 27 December 2026 (superseded by the latest verification above)
 
 - Current PR #12 head: `e9c7393ea0a1f33bd6c51608defa53356c68c9a0`; PR remains open and unmerged.
 - Added an initial customer-owned Node.js/Docker runtime: `server/self-host.js`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, and `supabase/config.toml`.
