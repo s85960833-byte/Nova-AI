@@ -26,45 +26,53 @@ async function main() {
     let captured;
     global.fetch = async (url, options) => {
       captured = { url: String(url), options };
-      return new Response(JSON.stringify({ id: 'new-user-id', email: 'new@example.test' }), { status: 200 });
+      return new Response(JSON.stringify({}), { status: 200 });
     };
     let res = makeResponse();
-    await auth(request({ action: 'signup', email: 'New@Example.test', password: 'long-test-password' }), res);
-    assert.equal(res.statusCode, 202, 'email confirmation flow must be accepted');
-    assert.equal(json(res).message, 'email_confirmation_required');
-    assert.equal(captured.url, 'https://qa-project.supabase.co/auth/v1/signup');
-    assert.equal(JSON.parse(captured.options.body).email, 'new@example.test');
-    assert.equal(JSON.parse(captured.options.body).password, 'long-test-password');
-    assert.equal(res.headers['set-cookie'], undefined, 'unverified account must not receive a session cookie');
+    await auth(request({ action: 'request_magic_link', email: 'New@Example.test' }), res);
+    assert.equal(res.statusCode, 202);
+    assert.equal(json(res).sent, true);
+    assert.match(captured.url, /^https:\/\/qa-project\.supabase\.co\/auth\/v1\/otp\?redirect_to=/);
+    const payload = JSON.parse(captured.options.body);
+    assert.equal(payload.email, 'new@example.test');
+    assert.equal(payload.create_user, true);
+    assert.equal(res.headers['set-cookie'], undefined, 'requesting a link must not create a session');
 
-    global.fetch = async () => new Response(JSON.stringify({
-      access_token: 'access-token', refresh_token: 'refresh-token', user: { id: 'new-user-id' }
-    }), { status: 200 });
+    global.fetch = async (url, options) => {
+      assert.equal(String(url), 'https://qa-project.supabase.co/auth/v1/user');
+      assert.equal(options.headers.Authorization, 'Bearer verified-access-token');
+      return new Response(JSON.stringify({ id: 'verified-user', email: 'new@example.test' }), { status: 200 });
+    };
     res = makeResponse();
-    await auth(request({ action: 'signup', email: 'new@example.test', password: 'long-test-password' }), res);
-    assert.equal(res.statusCode, 201, 'signup without email confirmation must create an authenticated session');
+    await auth(request({
+      action: 'verify_magic_link_session',
+      access_token: 'verified-access-token-123456789',
+      refresh_token: 'verified-refresh-token-123'
+    }), res);
+    assert.equal(res.statusCode, 200);
     assert.equal(json(res).authenticated, true);
     assert.match(res.headers['set-cookie'], /HttpOnly/);
     assert.match(res.headers['set-cookie'], /Secure/);
 
-    global.fetch = async () => new Response(JSON.stringify({
-      access_token: 'login-access', refresh_token: 'login-refresh'
-    }), { status: 200 });
     res = makeResponse();
-    await auth(request({ action: 'login', email: 'new@example.test', password: 'long-test-password' }), res);
-    assert.equal(res.statusCode, 200);
-    assert.equal(json(res).authenticated, true);
-    assert.match(res.headers['set-cookie'], /NOVA_SESSION=/);
+    await auth(request({ action: 'request_magic_link', email: 'not-an-email' }), res);
+    assert.equal(res.statusCode, 400);
 
     res = makeResponse();
-    await auth(request({ action: 'signup', email: 'bad', password: 'short' }), res);
-    assert.equal(res.statusCode, 400, 'invalid signup details must be rejected');
+    await auth(request({ action: 'request_magic_link', email: 'user@example.test' }, 'https://evil.example'), res);
+    assert.equal(res.statusCode, 403);
 
+    global.fetch = async () => new Response(JSON.stringify({ message: 'invalid token' }), { status: 401 });
     res = makeResponse();
-    await auth(request({ action: 'signup', email: 'new@example.test', password: 'long-test-password' }, 'https://evil.example'), res);
-    assert.equal(res.statusCode, 403, 'cross-origin signup must be rejected');
+    await auth(request({
+      action: 'verify_magic_link_session',
+      access_token: 'invalid-access-token-123456789',
+      refresh_token: 'invalid-refresh-token-123'
+    }), res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(res.headers['set-cookie'], undefined, 'unverified tokens must never receive a session cookie');
 
-    process.stdout.write('PASS signup, email-confirmation state, session creation, login, validation, and same-origin guard.\\n');
+    process.stdout.write('PASS passwordless magic-link request, account creation flag, verified session cookie, invalid token, email validation, and same-origin guard.\\n');
   } finally {
     global.fetch = originalFetch;
     for (const name of names) {
