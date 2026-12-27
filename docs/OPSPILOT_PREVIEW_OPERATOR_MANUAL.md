@@ -52,14 +52,16 @@ Use only synthetic or anonymized data until customer authorization, data-process
 ## 7. Current technical status
 
 - Repository: `s85960833-byte/Nova-AI`.
-- PR #12 (`feature/opspilot-gemini-api`) remains open and unmerged; last checked head `fab8c72698ca61b8fe8200e12fc24189b563fd49`.
-- PR #13 (`feature/opspilot-buyout-hardening`) remains Draft, open and unmerged. Latest checked branch head: `304a0a72c41a5fe22acf3183b7743ad50865afc3`.
-- On that PR #13 head, Website checks (`52144180102`) and PostgreSQL security regression (`52144180101`) both completed successfully. Website CI includes static/API/browser smoke suites, Docker image build and synthetic self-host runtime smoke checks.
-- Vercel Preview deployment `dpl_AATYag1MyLrmySXPF7o3t7MAWBuv` built from PR #13 head `304a0a72c41a5fe22acf3183b7743ad50865afc3` reached `READY` in Mumbai (`bom1`). Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview; this build status is not an anonymous route test or customer acceptance.
-- Development and Production Supabase projects are ACTIVE_HEALTHY. Both have 11 OpsPilot tables with RLS + FORCE RLS and no `anon` table privileges. Development has one Auth Security warning: leaked-password protection disabled; Production has no warning-or-higher findings.
-- Production Vercel deployment remains on an older `main` commit. Do not use it for customer data or paid delivery.
-- Vercel global Preview `OPS_PILOT_AUTH_REDIRECT_URL` still points at PR #12. A branch-specific override for PR #13 could not be created because the Vercel project has no connected Git repository; the matching PR #13 URL is also not yet verified in Supabase Auth's redirect allow-list.
-- Authenticated Gemini inference, customer-capable SMTP/magic-link delivery and click-through, two real company-account acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, independent security/privacy review, and legal IP ownership verification remain outstanding.
+- PR #12 (`feature/opspilot-gemini-api`) remains open and unmerged.
+- PR #13 (`feature/opspilot-buyout-hardening`) remains Draft, open and unmerged at code/test head `3a1a943fbb43c9b98c801726ed13483176b04a7e`.
+- Website checks (`52146024411`) and PostgreSQL security regression (`52146024400`) both passed on that exact head. Website CI includes static/API/browser tests, Docker image build, and synthetic self-host runtime checks. The new magic-link regression test proves exact host-mapped callbacks, rejection for unmapped hosts, and backward-compatible single-host configuration.
+- Preview-only Vercel variable `OPS_PILOT_AUTH_REDIRECT_URLS` now contains exact callback mappings for the PR #12 and PR #13 Preview hostnames. Unknown hostnames fail closed. The latest code head still needs a fresh Vercel Preview deployment before the new server behavior is live there.
+- Supabase Development Auth must allow-list both exact Preview callback URLs before magic-link email verification can return to the correct workspace. Customer-capable SMTP and real mailbox click-through remain outstanding.
+- Vercel Preview SSO is enabled; the Preview requires authorized Vercel team access. It is not a public anonymous demo endpoint.
+- Both Supabase databases are ACTIVE_HEALTHY. Read-only verification confirms 11/11 OpsPilot tables in each have RLS + FORCE RLS, and `anon` has no SELECT/INSERT/UPDATE/DELETE table privileges.
+- Development Supabase reports `auth_leaked_password_protection` disabled. The connected Supabase organization is Free and Supabase documents this feature as Pro+. The application currently uses passwordless email OTP only, with no password field/password sign-in path; this warning is disclosed but does not protect an enabled OpsPilot password login. No plan upgrade was made.
+- Production Vercel still serves an older `main` deployment and its live health endpoint reports `setup_required`. Do not use it for customer data or paid delivery.
+- Authenticated Gemini inference, real two-company acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, independent security/privacy review, final SBOM, and legal IP ownership verification remain outstanding.
 - Gmail/Google OAuth is excluded from this work pass and must not be represented as connected.
 
 ## 8. Operator safety checklist
