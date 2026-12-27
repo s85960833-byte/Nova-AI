@@ -52,14 +52,14 @@ Use only synthetic or anonymized data until customer authorization, data-process
 ## 7. Current technical status
 
 - Repository: `s85960833-byte/Nova-AI`.
-- Working branch: `feature/opspilot-gemini-api`.
-- PR #12 remains open and unmerged.
-- Checked branch head: `63a88863068be47bae180db0937cd218e9ab91d2`.
-- Website checks and PostgreSQL security regression passed on the checked head for both push and PR events.
-- The feature Preview is protected by Vercel SSO. Preview configuration/anonymous route checks are not authenticated customer acceptance.
-- Development and Production Supabase each have 11 OpsPilot tables with RLS + FORCE RLS and no `anon` table privileges. Development still has a leaked-password-protection warning.
-- Production deployment is behind the current source and reports `setup_required`. Do not use it for customer data or paid delivery.
-- No authenticated Gemini end-to-end acceptance, real customer email click-through, two-company browser acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, or independent security/privacy review has been completed.
+- PR #12 (`feature/opspilot-gemini-api`) remains open and unmerged; checked head `fab8c72698ca61b8fe8200e12fc24189b563fd49`.
+- PR #13 (`feature/opspilot-buyout-hardening`) is the newer hardening branch; checked head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`. It remains Draft, open and unmerged.
+- Website checks and PostgreSQL security regression both passed on PR #13 head: runs `52142637620` and `52142637612`. Website CI includes static/API/browser smoke suites plus Docker build and synthetic self-host runtime checks.
+- No Vercel deployment record exists for the exact PR #13 branch/head. Do not interpret the earlier PR #12 Preview deployment as deployment of this newer hardening branch.
+- Development and Production Supabase projects are ACTIVE_HEALTHY. Current checks show 11 OpsPilot tables in each with RLS + FORCE RLS and no `anon` table privileges. Development still has one Auth Security warning: leaked-password protection disabled; Production has no warning-or-higher findings.
+- Production Vercel deployment remains on an older `main` commit. Do not use it for customer data or paid delivery.
+- Authenticated Gemini inference, customer-capable SMTP/magic-link delivery and click-through, two real company-account acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, independent security/privacy review, and legal IP ownership verification remain outstanding.
+- Gmail/Google OAuth is excluded from this work pass and must not be represented as connected.
 
 ## 8. Operator safety checklist
 
