@@ -41,9 +41,11 @@ async function main() {
     const page = await context.newPage();
     const pageErrors = [];
     const consoleErrors = [];
+    const failedHttpResponses = [];
     const externalRequests = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+    page.on('response', response => { if (response.status() >= 400) failedHttpResponses.push({status:response.status(),url:response.url()}); });
     page.on('request', request => {
       if (request.url().startsWith('http') && !request.url().startsWith(baseUrl)) externalRequests.push(request.url());
     });
@@ -290,7 +292,7 @@ async function main() {
     assert.equal(await page.locator('#incident-console').isVisible(), true, 'incident console must remain visible on mobile');
     await page.setViewportSize({width:1365,height:900});
     const opsErrors = [...pageErrors, ...consoleErrors];
-    assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors');
+    assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors; failed HTTP responses: '+JSON.stringify(failedHttpResponses));
 
     // OpsPilot public demo: tabs, local-only sample generator, language toggle, and disclosures.
     const demoResponse = await page.goto(baseUrl + '/ops-pilot-demo.html', {waitUntil:'networkidle'});
