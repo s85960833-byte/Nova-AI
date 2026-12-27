@@ -7,6 +7,7 @@ const { checkTenantAccess } = require('../server/api/lib/tenant-access');
 const { getAgentContract } = require('../server/api/core/agent-contracts');
 const { buildSpecialistMessages } = require('../server/api/core/specialist-runtime');
 const { encryptText, decryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
+const { getModelProviderConfig } = require('../server/api/core/model-provider');
 
 module.exports = async function specialistRun(req, res) {
   if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
@@ -34,7 +35,8 @@ module.exports = async function specialistRun(req, res) {
       const rows = await response.json();
       return sendJson(res, 200, { runs: rows.map((run) => Object.assign({}, run, { input: decryptText(run.input), output: decryptText(run.output) })) });
     }
-    if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) return sendJson(res, 503, { error: 'service_not_configured' });
+    const modelProvider = getModelProviderConfig();
+    if (!modelProvider) return sendJson(res, 503, { error: 'model_provider_not_configured' });
     const body = await readJson(req);
     const scope = getTenantScope(req, body);
     const contract = getAgentContract(body.agent_id);
@@ -68,13 +70,13 @@ module.exports = async function specialistRun(req, res) {
     const quotaAllowed = await quotaResponse.json().catch(() => false);
     if (quotaAllowed !== true) return sendJson(res, 429, { error: 'run_limit_reached' });
 
-    const response = await fetch('https://api.openai.com/v1/chat/completions', {
+    const response = await fetch(modelProvider.endpoint, {
       method: 'POST',
-      headers: { Authorization: 'Bearer ' + process.env.OPENAI_API_KEY, 'Content-Type': 'application/json' },
+      headers: { Authorization: 'Bearer ' + modelProvider.apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: process.env.OPENAI_MODEL,
+        model: modelProvider.model,
         messages,
-        max_completion_tokens: 1400,
+        max_tokens: 1400,
         temperature: 0.2,
         stream: false
       }),
@@ -99,7 +101,7 @@ module.exports = async function specialistRun(req, res) {
         agent_id: body.agent_id,
         input: encryptText(body.input),
         output: encryptText(output.slice(0, 12000)),
-        model: String(process.env.OPENAI_MODEL).slice(0, 120),
+        model: String(modelProvider.model).slice(0, 120),
         prompt_tokens: Number.isInteger(usage.prompt_tokens) ? usage.prompt_tokens : null,
         completion_tokens: Number.isInteger(usage.completion_tokens) ? usage.completion_tokens : null
       }),
