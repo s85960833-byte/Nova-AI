@@ -14,10 +14,10 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | PR run `52098993569`; push run `52098990771` | PASS |
-| PostgreSQL security regression | PR run `52098993540`; push run `52098990758` | PASS |
-| PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
-| Latest Preview deployment | `dpl_DHNKAakzzpj9py6jTEKN4Mm8H4aE`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; SSO-protected; Mumbai `bom1` |
+| Website CI | PR run `52099710921`; push run `52099706511` | PASS |
+| PostgreSQL security regression | PR run `52099710932`; push run `52099706515` | PASS |
+| PR review | OAuth smoke-test route finding is resolved; latest Codex code review at application-logic commit `13f9875` reported no major issues. A newer automated security-review request has no completed result recorded yet | CODE REVIEWED; SECURITY REVIEW PENDING |
+| Latest Preview deployment | `dpl_FspuwYyLknpf5watepvFwFuQihCT`, commit `ef6b281`, branch alias https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app | READY; SSO-protected; Mumbai `bom1` |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
 | Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
 | Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
@@ -25,9 +25,12 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
 
 Latest Preview URL:
+`https://nova-agent-studio-18sa4xrnn-shreyansh-a9b6.vercel.app`
+
+Stable branch alias (still SSO-protected):
 `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app`
 
-The current Preview deployment `dpl_DHNKAakzzpj9py6jTEKN4Mm8H4aE` is READY from branch `feature/opspilot-gemini-api` and is protected by Vercel SSO. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. Its serverless functions are deployed in Mumbai region `bom1`, matching the Supabase Mumbai region.
+The current Preview deployment `dpl_FspuwYyLknpf5watepvFwFuQihCT` is READY from branch `feature/opspilot-gemini-api` at commit `ef6b28194badc8b0f03ef683bd5d48d5077ebe74` and is protected by Vercel SSO. The stable branch alias is https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app. Its serverless functions are deployed in Mumbai region `bom1`, matching the Supabase Mumbai region.
 
 ## 2. Database security observations
 
