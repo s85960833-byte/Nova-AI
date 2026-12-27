@@ -172,3 +172,5 @@ An initial Node.js 22 + Docker Compose runtime is available in this feature bran
 - [Self-host runtime smoke test](tests/self-host-runtime-smoke.cjs)
 
 The container uses a buyer-owned Supabase project and buyer-owned Gemini API key. It does not bundle Supabase, provide offline inference, or transfer third-party accounts. The Docker image and end-to-end customer installation must pass CI and a clean customer-environment acceptance before this can be sold as a verified deployment option. PR #12 remains open and unmerged; Production remains unchanged.
+
+- [Preliminary component and licence inventory](docs/OPSPILOT_COMPONENT_AND_LICENCE_INVENTORY.md) (not a final legal SBOM).
