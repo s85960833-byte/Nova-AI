@@ -78,11 +78,7 @@ assert.ok(resolutionActorMigration.includes('auth.uid()'));
 assert.ok(resolutionActorMigration.includes('new.human_confirmed_by := v_actor'));
 assert.ok(resolutionActorMigration.includes('new.resolved_by := v_actor'));
 assert.ok(resolutionActorMigration.includes('ops_pilot_incident_resolution_actor'));
-assert.ok(resolutionActorMigration.includes('revoke update (human_confirmation_at, human_confirmed_by, resolved_by)'));
-assert.ok(resolutionActorMigration.includes('auth.uid()'));
-assert.ok(resolutionActorMigration.includes('new.human_confirmed_by := v_actor'));
-assert.ok(resolutionActorMigration.includes('new.resolved_by := v_actor'));
-assert.ok(resolutionActorMigration.includes('ops_pilot_incident_resolution_actor'));
+
 assert.ok(confirmationMigration.includes('human_confirmation_at'));
 assert.ok(confirmationMigration.includes('human_confirmed_by'));
 assert.ok(confirmationMigration.includes('on delete restrict'));
