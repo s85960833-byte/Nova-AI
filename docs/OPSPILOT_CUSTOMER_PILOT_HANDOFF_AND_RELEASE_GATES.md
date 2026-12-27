@@ -9,34 +9,51 @@ This document is the handoff checklist for a future controlled pilot. It must no
 
 ## 1. Verified work
 
-| Area | Evidence | Result |
+| Area | Current evidence | Result |
 |---|---|---|
-| GitHub Website checks | Run `52091077138` on commit `669e6ea` | PASS |
-| PostgreSQL security regression | Run `52091077134` on commit `669e6ea` | PASS |
-| Inline JavaScript and source validation | Website workflow | PASS |
-| Desktop/mobile browser fixtures | Playwright browser workflow | PASS |
-| PR review finding | OAuth smoke-test route finding fixed and thread resolved | RESOLVED |
-| Preview deployment | `dpl_J25xyd6EKmGdn6HXXFx9tppA5W8S` | READY |
-| Preview health | `/api/health` returns HTTP 200; account, encryption, model, and specialist readiness true | CONFIGURED |
-| Supabase project | `ops-pilot-official`, Mumbai, status `ACTIVE_HEALTHY` | HEALTHY |
-| Applied Supabase migrations | 32 recorded migrations through `20261227042847` | VERIFIED |
-| Supabase security advisor | Check completed with no security findings | CLEAN |
-| Supabase health advisor | Check completed with no health findings | CLEAN |
+| Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
+| Current integration PR | PR #12 on `feature/opspilot-gemini-api`, 26 commits ahead and 0 behind `main` | OPEN, NOT MERGED |
+| Website CI | Run `52094068249` on PR #12 head `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981` | PASS |
+| PostgreSQL security regression | Run `52094068228` on the same head | PASS |
+| PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
+| Latest Preview deployment | `dpl_EWPcnE4aFxrzEYPe2FmTi7qJg6dq`, commit `13f9875` | READY |
+| Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
+| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 32 migrations | VERIFIED |
+| Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
+| Production Vercel environment metadata | Supabase URL/publishable-key, encryption-key, and Gemini-key entries exist | ENTRIES PRESENT; SECRET VALUES NOT INSPECTED |
+| Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
 
-The preview URL verified for the deployment above is:
-`https://nova-agent-studio-cai3hammv-shreyansh-a9b6.vercel.app`
+Latest Preview URL:
+`https://nova-agent-studio-mab5096oo-shreyansh-a9b6.vercel.app`
 
-The preview health response confirms configuration readiness only. It does not prove that a real user's authenticated model run, Gmail connection, or full customer workflow has passed.
+The current Preview deployment is protected by Vercel SSO. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
 
 ## 2. Database security observations
 
-The dedicated Preview/development Supabase project contains 11 OpsPilot public tables. All 11 have RLS enabled, and the `anon` role has no SELECT privilege on any of them. Ten tables have FORCE RLS enabled. The Gmail connection table has RLS enabled with owner-scoped SELECT/INSERT/UPDATE/DELETE policies based on `auth.uid()`, but FORCE RLS is not enabled on that table. The database security advisor did not report a finding for it.
+### Development project
 
-The current database contains no operational customer rows in those tables. Therefore database structure and rollback-only security tests are verified, but real multi-customer data isolation has not yet been accepted through two separate authenticated application accounts.
+- The dedicated `ops-pilot-official` project has 32 recorded migrations and 11 OpsPilot public tables.
+- All 11 tables have RLS enabled. Ten have FORCE RLS; `ops_pilot_google_connections` has owner-scoped RLS policies but does not have FORCE RLS in the development project.
+- The `anon` role has no table grants on the OpsPilot tables.
+- Security and Health Advisors returned no findings.
+- The development OpsPilot tables contained zero operational rows at the verification snapshot.
 
-The Performance Advisor reports 21 informational unused-index observations on this fresh database. Do not remove indexes without production-like workload and query-plan evidence.
+### Production project
 
-## 3. Live Preview route checks
+- The separate `opspilot-production` project has 33 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`.
+- All 11 OpsPilot public tables have both RLS and FORCE RLS enabled.
+- The `anon` role has no table grants on the OpsPilot tables.
+- Production Security and Health Advisors returned no findings.
+- The OpsPilot public tables contained zero operational rows at the verification snapshot.
+- The production project also contains `nova_agents` and `nova_agent_runs` tables from the NOVA core migration. Confirm that this co-location is intentional and that the separate NOVA Agent Studio backend is not being enabled against the OpsPilot database.
+
+The database checks establish schema-level controls, not real-user isolation acceptance. Two separate authenticated company accounts still need to exercise the application-level tenant boundary.
+
+### Environment-variable evidence
+
+Vercel environment metadata shows Production entries for `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Preview entries exist for the OpsPilot development Supabase settings, encryption key, and Gemini key. Sensitive values were not decrypted or inspected; an entry's presence does not prove that its value is valid, loaded by the running deployment, or securely backed up.
+
+## 3. Previous Preview route checks (deployment `dpl_J25xyd6EKmGdn6HXXFx9tppA5W8S`, commit `669e6ea`)
 
 | Route | Observed result | Meaning |
 |---|---|---|
@@ -48,18 +65,19 @@ The Performance Advisor reports 21 informational unused-index observations on th
 | `/api/ops-incidents` without a session | HTTP 401 | Protected route rejects anonymous access |
 | `/api/google-oauth` | HTTP 503, `google_oauth_not_configured` | Google OAuth credentials are missing |
 
-The HTTP 401 responses are expected protection behavior, not authenticated acceptance tests.
+The HTTP 401 responses are expected protection behavior, not authenticated acceptance tests. These observations belong to the earlier Preview deployment above; they were not re-run against the latest SSO-protected Preview deployment.
 
 ## 4. Release blockers
 
 ### Environment and credentials
 
-- Production health currently reports `setup_required`, with database auth, schema, and model readiness false.
-- Production does not have the dedicated production Supabase URL/publishable key or a production encryption key configured.
-- A dedicated production Supabase project must be provisioned and its migrations/security posture verified. Do not point Production at the development project.
-- A separate, server-side production AES-256-GCM key must be generated and backed up securely.
-- A valid Gemini API key and supported model must be configured in the intended environment, then verified through a real authenticated model run.
-- Google OAuth is not configured. The required server-side variables are `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, and `GOOGLE_OAUTH_REDIRECT_URI`. Google Cloud consent-screen and exact HTTPS callback configuration are also required.
+- A dedicated Production Supabase project now exists and is `ACTIVE_HEALTHY`; its 33 migrations are recorded, all 11 OpsPilot tables have RLS and FORCE RLS, the `anon` role has no table grants, and Security/Health Advisors returned no findings. This is database-structure evidence only.
+- Vercel Production environment metadata contains entries for the Production Supabase URL/publishable key, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. The sensitive values were not decrypted or inspected. Verify that each value is valid and loaded by the target deployment; verify secure key backup and recovery before customer data is used.
+- Preview environment metadata contains the OpsPilot development Supabase settings, `OPS_PILOT_DATA_ENCRYPTION_KEY`, and `GEMINI_API_KEY`. Preview SSO remains enabled, so authenticated application acceptance has not been completed in this audit.
+- The latest Production-target Vercel deployment is still commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main` commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`. Production has not been updated to the current merged source. Do not promote or deploy until the release gates pass.
+- No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` environment entries were found. Gmail OAuth remains unconfigured; the earlier Preview route check returned `503 google_oauth_not_configured`.
+- A Gemini key environment entry exists in Preview and Production, but the secret value and a real authenticated model run have not been independently verified. A successful health/configuration response alone is not model-run acceptance.
+- The production encryption-key environment entry exists, but its value, backup, and restore procedure have not been verified.
 
 ### Real-user acceptance
 
