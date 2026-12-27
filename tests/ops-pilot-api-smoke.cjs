@@ -7,15 +7,17 @@ const originalFetch = global.fetch;
 const originalEnv = {
   NOVA_SUPABASE_URL: process.env.NOVA_SUPABASE_URL,
   NOVA_SUPABASE_ANON_KEY: process.env.NOVA_SUPABASE_ANON_KEY,
-  OPENAI_API_KEY: process.env.OPENAI_API_KEY,
-  OPENAI_MODEL: process.env.OPENAI_MODEL,
+  OPS_PILOT_MODEL_API_KEY: process.env.OPS_PILOT_MODEL_API_KEY,
+  OPS_PILOT_MODEL_BASE_URL: process.env.OPS_PILOT_MODEL_BASE_URL,
+  OPS_PILOT_MODEL_NAME: process.env.OPS_PILOT_MODEL_NAME,
   OPS_PILOT_DATA_ENCRYPTION_KEY: process.env.OPS_PILOT_DATA_ENCRYPTION_KEY
 };
 
 process.env.NOVA_SUPABASE_URL = 'https://project.example.supabase.co';
 process.env.NOVA_SUPABASE_ANON_KEY = 'test-anon-key';
-process.env.OPENAI_API_KEY = 'test-model-key';
-process.env.OPENAI_MODEL = 'test-model';
+process.env.OPS_PILOT_MODEL_API_KEY = 'test-model-key';
+process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
+process.env.OPS_PILOT_MODEL_NAME = 'test-model';
 process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = crypto.randomBytes(32).toString('base64url');
 const { decryptText, encryptText } = require('../server/api/core/data-encryption');
 
@@ -76,7 +78,7 @@ async function main() {
   }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
     if (url.includes('/rest/v1/rpc/ops_pilot_consume_run_quota')) return response(200, true);
-    if (url === 'https://api.openai.com/v1/chat/completions') {
+    if (url === 'https://api.example-provider.com/v1/chat/completions') {
       modelRequest = JSON.parse(options.body);
       return response(200, {
         choices: [{ message: { content: 'Priority: normal. Draft: review before sending.' } }],
