@@ -13,7 +13,7 @@ This document is the handoff checklist for a future controlled pilot. It must no
 |---|---|---|
 | Main integration | PR #10 merged in commit `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; premium interface PR #11 also merged | MERGED |
 | Current integration PR | PR #12 on `feature/opspilot-gemini-api`, ahead of `main` with 0 behind commits | OPEN, NOT MERGED |
-| Website CI | Run `52094068249` on PR #12 head `13f9875fbd07e7f0d45a3cd8ace3866f94e6f981` | PASS |
+| Website CI | Run `52098757573` on current PR #12 head | PASS |
 | PostgreSQL security regression | Run `52094068228` on the same head | PASS |
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
 | Latest Preview deployment | `dpl_BtDUzUqbU4Htb2a7sNLK2fADoFwh`, commit `1a9f447` | READY; SSO-protected |
@@ -26,21 +26,21 @@ This document is the handoff checklist for a future controlled pilot. It must no
 Latest Preview URL:
 `https://nova-agent-studio-8gc751ajr-shreyansh-a9b6.vercel.app`
 
-The current Preview deployment `dpl_BtDUzUqbU4Htb2a7sNLK2fADoFwh` is READY from branch `feature/opspilot-gemini-api` at commit `1a9f447`, and is protected by Vercel SSO. Subsequent commits after the last fully verified application-code commit `13f9875` changed only release documentation. The latest deployed application-code snapshot remains `13f9875`. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
+The current Preview deployment `dpl_BtDUzUqbU4Htb2a7sNLK2fADoFwh` is READY from branch `feature/opspilot-gemini-api` at commit `1a9f447`, and is protected by Vercel SSO. After application-logic commit `13f9875`, the branch adds an idempotent Google-connection FORCE RLS migration and release documentation. The latest Preview includes the SQL change; the migration filename now matches the development migration ledger. Its READY build state does not prove authenticated application acceptance. The Production-target deployment still points to an older commit than current `main`; no production promotion or deployment was performed.
 
 ## 2. Database security observations
 
 ### Development project
 
 - The dedicated `ops-pilot-official` project has 33 recorded migrations and 11 OpsPilot public tables.
-- All 11 tables have both RLS and FORCE RLS enabled. The Google connection table was hardened with the `ops_pilot_google_connections_force_rls` migration and verified afterward.
+- All 11 tables have both RLS and FORCE RLS enabled. The Google connection table was hardened with the `ops_pilot_google_connections_force_rls` migration and verified afterward. Development records version `20261227105633`.
 - The `anon` role has no table grants on the OpsPilot tables.
 - Security and Health Advisors returned no findings.
 - The development OpsPilot tables contained zero operational rows at the verification snapshot.
 
 ### Production project
 
-- The separate `opspilot-production` project has 34 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening` and the Google-connection FORCE RLS hardening.
+- The separate `opspilot-production` project has 34 recorded migrations, including `20261227020000_ops_pilot_production_rls_and_fk_index_hardening` and the Google-connection FORCE RLS hardening. The identical SQL is applied; Production's migration ledger recorded it under `20261227105644`, while the canonical repository file is `20261227105633_ops_pilot_google_connections_force_rls.sql`. A controlled migration sync should record the canonical version in Production before the release.
 - All 11 OpsPilot public tables have both RLS and FORCE RLS enabled.
 - The `anon` role has no table grants on the OpsPilot tables.
 - Production Security and Health Advisors returned no findings.
