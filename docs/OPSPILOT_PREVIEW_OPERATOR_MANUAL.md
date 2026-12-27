@@ -52,11 +52,11 @@ Use only synthetic or anonymized data until customer authorization, data-process
 ## 7. Current technical status
 
 - Repository: `s85960833-byte/Nova-AI`.
-- PR #12 (`feature/opspilot-gemini-api`) remains open and unmerged; checked head `fab8c72698ca61b8fe8200e12fc24189b563fd49`.
-- PR #13 (`feature/opspilot-buyout-hardening`) is the newer hardening branch. The last code-bearing head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff` passed Website checks (`52142637620`) and PostgreSQL security regression (`52142637612`); subsequent commits refresh documentation only. The PR remains Draft, open and unmerged.
-- GitHub Actions is rerunning after the documentation refresh. Website CI includes static/API/browser smoke suites plus Docker build and synthetic self-host runtime checks.
-- Vercel Preview deployment `dpl_FYT1dopJRJbVfAqNKLXiAYBuC6jS` built from PR #13 branch `feature/opspilot-buyout-hardening` at `690429c614a6e7b6e31598034ca59b517e5478c8` reached `READY` in `bom1`. Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview, so build readiness does not establish an anonymous route check or authenticated customer acceptance.
-- Development and Production Supabase projects are ACTIVE_HEALTHY. Current checks show 11 OpsPilot tables in each with RLS + FORCE RLS and no `anon` table privileges. Development still has one Auth Security warning: leaked-password protection disabled; Production has no warning-or-higher findings.
+- PR #12 (`feature/opspilot-gemini-api`) remains open and unmerged; last checked head `fab8c72698ca61b8fe8200e12fc24189b563fd49`.
+- PR #13 (`feature/opspilot-buyout-hardening`) remains Draft, open and unmerged. Latest checked branch head: `304a0a72c41a5fe22acf3183b7743ad50865afc3`.
+- On that PR #13 head, Website checks (`52144180102`) and PostgreSQL security regression (`52144180101`) both completed successfully. Website CI includes static/API/browser smoke suites, Docker image build and synthetic self-host runtime smoke checks.
+- Vercel Preview deployment `dpl_AATYag1MyLrmySXPF7o3t7MAWBuv` built from PR #13 head `304a0a72c41a5fe22acf3183b7743ad50865afc3` reached `READY` in Mumbai (`bom1`). Preview alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project-level SSO protection is enabled for Preview; this build status is not an anonymous route test or customer acceptance.
+- Development and Production Supabase projects are ACTIVE_HEALTHY. Both have 11 OpsPilot tables with RLS + FORCE RLS and no `anon` table privileges. Development has one Auth Security warning: leaked-password protection disabled; Production has no warning-or-higher findings.
 - Production Vercel deployment remains on an older `main` commit. Do not use it for customer data or paid delivery.
 - Authenticated Gemini inference, customer-capable SMTP/magic-link delivery and click-through, two real company-account acceptance, physical Android acceptance, backup/restore drill, external uptime alert ownership, independent security/privacy review, and legal IP ownership verification remain outstanding.
 - Gmail/Google OAuth is excluded from this work pass and must not be represented as connected.
@@ -79,13 +79,13 @@ See [OpsPilot Buyout Readiness and Release Gates](OPSPILOT_CUSTOMER_PILOT_HANDOF
 
 ## 10. Customer-owned deployment package — initial verification
 
-An initial Docker deployment path is now in the repository:
+The repository includes an initial Docker deployment path:
 
 - `Dockerfile` and `docker-compose.yml`
 - `server/self-host.js` Node.js HTTP adapter
 - `.env.example` with variable names only
-- [Customer-owned deployment guide](OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md)
+- `docs/OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md` deployment guide
 
-The exact checked PR head `e9c7393ea0a1f33bd6c51608defa53356c68c9a0` passed Website checks and PostgreSQL security regression on both push and PR events. CI also builds the Docker image and runs synthetic container/runtime smoke checks. This is not a clean installation in a buyer-owned environment and does not prove live Supabase email delivery, authenticated Gemini execution, or real customer acceptance.
+The latest PR #13 Website checks run `52144180102` passed on branch head `304a0a72c41a5fe22acf3183b7743ad50865afc3`; the workflow builds the Docker image and runs synthetic container/runtime smoke checks. This is not a clean installation in a buyer-owned environment and does not prove live Supabase email delivery, authenticated Gemini execution, or real customer acceptance.
 
-The container still depends on a customer-owned Supabase project and Gemini API account. It is not offline, and it does not implement the local-first / zero-persistent-storage architecture. The current Vercel Production deployment remains NO-GO. See the [customer-owned deployment guide](OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md) and [release gates](OPSPILOT_CUSTOMER_PILOT_HANDOFF_AND_RELEASE_GATES.md).
+The container depends on a customer-owned Supabase project and Gemini API account. It is not offline, and it does not implement the local-first / zero-persistent-storage architecture. Production remains NO-GO. Review `docs/OPSPILOT_CUSTOMER_OWNED_DEPLOYMENT.md` and `docs/OPSPILOT_COMPLETE_BUYOUT_READINESS.md` before any customer setup.
