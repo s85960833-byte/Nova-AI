@@ -18,8 +18,8 @@ This document is the handoff checklist for a future controlled pilot. It must no
 | PR review | OAuth smoke-test route finding is resolved; latest Codex code review reported no major issues | REVIEWED |
 | Latest Preview deployment | `dpl_EWPcnE4aFxrzEYPe2FmTi7qJg6dq`, commit `13f9875` | READY |
 | Latest Production-target deployment | `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11` | READY, BUT BEHIND CURRENT MAIN |
-| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
-| Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
+| Development Supabase | `ops-pilot-official`, Mumbai, `ACTIVE_HEALTHY`, 33 migrations | VERIFIED |
+| Production Supabase | `opspilot-production`, Mumbai, `ACTIVE_HEALTHY`, 34 migrations | VERIFIED |
 | Production Vercel environment metadata | Supabase URL/publishable-key, encryption-key, and Gemini-key entries exist | ENTRIES PRESENT; SECRET VALUES NOT INSPECTED |
 | Google OAuth environment | No `GOOGLE_OAUTH_CLIENT_ID`, `GOOGLE_OAUTH_CLIENT_SECRET`, or `GOOGLE_OAUTH_REDIRECT_URI` entries found | NOT CONFIGURED |
 
