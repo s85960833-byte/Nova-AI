@@ -25,6 +25,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin main
           if git merge -X ours --no-edit origin/main; then
+            # Keep the feature-side workflow file unchanged during this merge push;
+            # the integration app will apply the combined CI workflow after the merge.
+            git checkout HEAD^1 -- .github/workflows/site-check.yml
+            git add .github/workflows/site-check.yml
+            git commit --amend --no-edit
             git push origin HEAD:refs/heads/feature/opspilot-enterprise-operations
             echo "MAIN_RECONCILIATION=SUCCESS"
           else
