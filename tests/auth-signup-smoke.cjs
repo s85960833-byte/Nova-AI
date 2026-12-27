@@ -3,11 +3,15 @@
 const assert = require('node:assert/strict');
 const auth = require('../api/auth');
 
-const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_AUTH_REDIRECT_URL', 'VERCEL_ENV'];
+const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_AUTH_REDIRECT_URL', 'OPS_PILOT_AUTH_REDIRECT_URLS', 'VERCEL_ENV'];
 const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
 process.env.NOVA_SUPABASE_URL = 'https://qa-project.supabase.co';
 process.env.NOVA_SUPABASE_ANON_KEY = 'qa-publishable-key';
 process.env.OPS_PILOT_AUTH_REDIRECT_URL = 'https://ops-preview.example/ops-pilot.html';
+process.env.OPS_PILOT_AUTH_REDIRECT_URLS = JSON.stringify({
+  'ops.example': 'https://ops.example/ops-pilot.html',
+  'preview.example': 'https://preview.example/ops-pilot.html'
+});
 process.env.VERCEL_ENV = 'preview';
 
 function makeResponse() {
@@ -17,8 +21,8 @@ function makeResponse() {
     end(value) { this.body = value || ''; }
   };
 }
-function request(body, origin = 'https://ops.example') {
-  return { method: 'POST', headers: { host: 'ops.example', origin }, body };
+function request(body, origin = 'https://ops.example', host = 'ops.example') {
+  return { method: 'POST', headers: { host, origin }, body };
 }
 function json(res) { return JSON.parse(res.body); }
 
@@ -35,7 +39,34 @@ async function main() {
     assert.equal(res.statusCode, 202);
     assert.equal(json(res).sent, true);
     assert.match(captured.url, /^https:\/\/qa-project\.supabase\.co\/auth\/v1\/otp\?redirect_to=/);
-    assert.equal(new URL(captured.url).searchParams.get('redirect_to'), 'https://ops-preview.example/ops-pilot.html', 'preview auth must never fall back to localhost');
+    assert.equal(new URL(captured.url).searchParams.get('redirect_to'), 'https://ops.example/ops-pilot.html', 'exact host map must select the same-host callback');
+
+    // A second Vercel preview hostname must receive its own explicit callback.
+    res = makeResponse();
+    await auth(request({ action: 'request_magic_link', email: 'New@Example.test' }, 'https://preview.example', 'preview.example'), res);
+    assert.equal(res.statusCode, 202);
+    assert.equal(new URL(captured.url).searchParams.get('redirect_to'), 'https://preview.example/ops-pilot.html');
+
+    // An unknown host must fail closed even when a legacy fallback is configured.
+    let unexpectedFetch = false;
+    global.fetch = async () => { unexpectedFetch = true; return new Response('{}', { status: 200 }); };
+    res = makeResponse();
+    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }, 'https://unmapped.example', 'unmapped.example'), res);
+    assert.equal(res.statusCode, 503);
+    assert.equal(json(res).error, 'auth_redirect_not_configured');
+    assert.equal(unexpectedFetch, false, 'unknown preview host must never use another deployment callback');
+
+    // With the map unset, a customer-owned deployment retains the single explicit callback.
+    delete process.env.OPS_PILOT_AUTH_REDIRECT_URLS;
+    global.fetch = async (url, options) => { captured = { url: String(url), options }; return new Response('{}', { status: 200 }); };
+    res = makeResponse();
+    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }), res);
+    assert.equal(res.statusCode, 202);
+    assert.equal(new URL(captured.url).searchParams.get('redirect_to'), 'https://ops-preview.example/ops-pilot.html', 'legacy self-host callback remains supported');
+    process.env.OPS_PILOT_AUTH_REDIRECT_URLS = JSON.stringify({
+      'ops.example': 'https://ops.example/ops-pilot.html',
+      'preview.example': 'https://preview.example/ops-pilot.html'
+    });
     const payload = JSON.parse(captured.options.body);
     assert.equal(payload.email, 'new@example.test');
     assert.equal(payload.create_user, true);
@@ -44,7 +75,9 @@ async function main() {
     // Missing callback configuration must fail closed; never fall back to localhost
     // or an arbitrary request Origin for an email link opened on another device.
     const savedRedirect = process.env.OPS_PILOT_AUTH_REDIRECT_URL;
+    const savedRedirectMap = process.env.OPS_PILOT_AUTH_REDIRECT_URLS;
     delete process.env.OPS_PILOT_AUTH_REDIRECT_URL;
+    delete process.env.OPS_PILOT_AUTH_REDIRECT_URLS;
     let unexpectedFetch = false;
     global.fetch = async () => { unexpectedFetch = true; return new Response('{}', { status: 200 }); };
     res = makeResponse();
@@ -53,6 +86,7 @@ async function main() {
     assert.equal(json(res).error, 'auth_redirect_not_configured');
     assert.equal(unexpectedFetch, false, 'missing redirect configuration must not send a localhost-bound link');
     process.env.OPS_PILOT_AUTH_REDIRECT_URL = savedRedirect;
+    process.env.OPS_PILOT_AUTH_REDIRECT_URLS = savedRedirectMap;
 
     global.fetch = async (url, options) => {
       assert.equal(String(url), 'https://qa-project.supabase.co/auth/v1/user');
