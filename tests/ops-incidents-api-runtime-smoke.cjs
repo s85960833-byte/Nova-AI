@@ -47,6 +47,12 @@ async function main() {
     }
     if(target.includes('/ops_pilot_incidents?') && options.method==='PATCH') {
       incidentRow={...incidentRow,...JSON.parse(options.body)};
+      // Simulate the database BEFORE UPDATE trigger deriving identity from auth.uid().
+      if (incidentRow.status === 'resolved' && !incidentRow.human_confirmation_at) {
+        incidentRow.resolved_by = userId;
+        incidentRow.human_confirmation_at = '2026-12-27T04:00:00.000Z';
+        incidentRow.human_confirmed_by = userId;
+      }
       return response(200,[{id:incidentId,status:incidentRow.status,severity:'P0',
         human_confirmation_at:incidentRow.human_confirmation_at,
         human_confirmed_by:incidentRow.human_confirmed_by}]);
@@ -125,9 +131,14 @@ async function main() {
   assert.equal(resolved.body.incident.human_confirmed_by,userId);
   assert.ok(resolved.body.incident.human_confirmation_at);
   const patchCall=calls.find(call=>call.method==='PATCH');
-  assert.equal(patchCall.body.human_confirmed_by,userId);
-  assert.ok(patchCall.body.human_confirmation_at);
-  assert.equal(patchCall.body.resolved_by,userId);
+  assert.equal(Object.hasOwn(patchCall.body,'human_confirmed_by'),false,
+    'API must not be able to assert a caller-supplied confirmation identity');
+  assert.equal(Object.hasOwn(patchCall.body,'human_confirmation_at'),false,
+    'API must not be able to assert a caller-supplied confirmation timestamp');
+  assert.equal(Object.hasOwn(patchCall.body,'resolved_by'),false,
+    'API must not be able to assert a caller-supplied resolver identity');
+  assert.equal(resolved.body.incident.human_confirmed_by,userId,
+    'database trigger must derive confirmation identity from authenticated actor');
 
   process.stdout.write('PASS incident API runtime: tenant isolation, role-gated writes, P0 human confirmation persistence, and connector-source anti-spoofing.\\n');
 }
