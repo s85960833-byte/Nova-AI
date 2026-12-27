@@ -45,7 +45,21 @@ module.exports = async function auth(req, res) {
         return sendJson(res, 400, { error: 'invalid_email_format' });
       }
       const origin = new URL(req.headers.origin);
-      const redirectTo = new URL('/ops-pilot.html', origin).toString();
+      const configuredRedirect = String(process.env.OPS_PILOT_AUTH_REDIRECT_URL || '').trim();
+      if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'development' && !configuredRedirect) {
+        return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
+      }
+      let redirectUrl;
+      try {
+        redirectUrl = configuredRedirect ? new URL(configuredRedirect) : new URL('/ops-pilot.html', origin);
+      } catch {
+        return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
+      }
+      if ((redirectUrl.protocol !== 'https:' && redirectUrl.hostname !== 'localhost') ||
+          redirectUrl.pathname !== '/ops-pilot.html' || redirectUrl.search || redirectUrl.hash) {
+        return sendJson(res, 503, { error: 'auth_redirect_not_configured' });
+      }
+      const redirectTo = redirectUrl.toString();
       const response = await authRequest(
         'otp?redirect_to=' + encodeURIComponent(redirectTo),
         config,
@@ -53,10 +67,18 @@ module.exports = async function auth(req, res) {
         { email, create_user: true }
       );
       if (!response.ok) {
-        // Keep account-existence and provider details private; Supabase enforces OTP rate limits.
-        return sendJson(res, response.status === 429 ? 429 : 400, {
-          error: response.status === 429 ? 'email_rate_limited' : 'email_sign_in_unavailable'
-        });
+        const upstream = await response.clone().json().catch(() => ({}));
+        const upstreamCode = String(upstream.error_code || upstream.code || upstream.msg || upstream.message || '').toLowerCase();
+        if (response.status === 429 || upstreamCode.includes('rate_limit')) {
+          return sendJson(res, 429, { error: 'email_rate_limited' });
+        }
+        if (upstreamCode.includes('redirect') && upstreamCode.includes('not_allowed')) {
+          return sendJson(res, 503, { error: 'auth_redirect_not_allowed' });
+        }
+        if (upstreamCode.includes('smtp') || upstreamCode.includes('email_provider')) {
+          return sendJson(res, 503, { error: 'email_delivery_not_configured' });
+        }
+        return sendJson(res, 400, { error: 'email_sign_in_unavailable' });
       }
       return sendJson(res, 202, { sent: true, message: 'check_email_for_sign_in_link' });
     }
