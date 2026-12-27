@@ -41,6 +41,19 @@ async function main() {
     assert.equal(payload.create_user, true);
     assert.equal(res.headers['set-cookie'], undefined, 'requesting a link must not create a session');
 
+    // Missing callback configuration must fail closed; never fall back to localhost
+    // or an arbitrary request Origin for an email link opened on another device.
+    const savedRedirect = process.env.OPS_PILOT_AUTH_REDIRECT_URL;
+    delete process.env.OPS_PILOT_AUTH_REDIRECT_URL;
+    let unexpectedFetch = false;
+    global.fetch = async () => { unexpectedFetch = true; return new Response('{}', { status: 200 }); };
+    res = makeResponse();
+    await auth(request({ action: 'request_magic_link', email: 'new@example.test' }, 'http://localhost:3000'), res);
+    assert.equal(res.statusCode, 503);
+    assert.equal(json(res).error, 'auth_redirect_not_configured');
+    assert.equal(unexpectedFetch, false, 'missing redirect configuration must not send a localhost-bound link');
+    process.env.OPS_PILOT_AUTH_REDIRECT_URL = savedRedirect;
+
     global.fetch = async (url, options) => {
       assert.equal(String(url), 'https://qa-project.supabase.co/auth/v1/user');
       assert.equal(options.headers.Authorization, 'Bearer verified-access-token-123456789');
