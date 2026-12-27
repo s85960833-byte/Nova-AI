@@ -173,21 +173,21 @@ async function main() {
         return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:false})});
       }
       const body = route.request().postDataJSON();
-      assert.equal(body.action,'signup');
+      assert.equal(body.action,'request_magic_link');
       assert.equal(body.email,'new-user@example.test');
-      assert.equal(body.password,'valid-test-password');
-      return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({authenticated:false,message:'email_confirmation_required'})});
+      assert.equal(Object.hasOwn(body,'password'),false,'passwordless sign-in must never ask for or submit a password');
+      return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({sent:true,message:'check_email_for_sign_in_link'})});
     });
     await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
-    assert.equal(await page.locator('#auth').isVisible(), true, 'signup/login must be available when account auth is configured');
+    assert.equal(await page.locator('#auth').isVisible(), true, 'email sign-in must be available when account auth is configured');
+    assert.equal(await page.locator('#password').count(), 0, 'passwordless sign-in must not render a password field');
     await page.locator('#email').fill('new-user@example.test');
-    await page.locator('#password').fill('valid-test-password');
     const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth') && response.request().method() === 'POST');
-    await page.locator('#signup').click();
+    await page.locator('#send-link').click();
     await signupResponse;
-    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('Check your email'));
-    assert.match(await page.locator('#auth-status').innerText(), /Check your email/);
-    assert.equal(await page.locator('#workspace').isVisible(), false, 'unverified signup must not open the workspace');
+    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('Check your inbox'));
+    assert.match(await page.locator('#auth-status').innerText(), /Check your inbox/);
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'workspace must stay closed until the email link is verified');
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
