@@ -66,7 +66,11 @@ The latest Preview deployment is READY in the Mumbai (`bom1`) region, but SSO pr
 
 A separate `opspilot-production` Supabase project now exists in Mumbai and has the OpsPilot database schema with RLS and FORCE RLS enabled on all 11 OpsPilot tables; `anon` has no table privileges. This verifies database structure/security settings only. The Vercel Production deployment still runs an older `main` commit, and authenticated app/model acceptance, customer isolation, backups, and operational readiness remain outstanding. Do not treat Production as ready for customer data or paid use.
 
-## 8. Safe-use and data boundaries
+## 8. Public-page analytics
+
+Vercel Web Analytics is enabled for the public landing page, local builder, and public demo pages only. It measures page views and aggregate referrer/device/browser/country information without analytics cookies. Workspace, company-access, and admin pages are not tagged. This is visitor analytics, not uptime monitoring or an alerting service. See [Privacy Notice](../privacy.html) for details.
+
+## 9. Safe-use and data boundaries
 
 - Use only accounts and workspaces you are authorized to access.
 - Keep credentials and encryption keys in server-side secret storage.
@@ -75,7 +79,7 @@ A separate `opspilot-production` Supabase project now exists in Mumbai and has t
 - Do not connect real operational technology or customer systems without a signed scope, customer authorization, vendor-approved credentials, and a separately reviewed connector.
 - Keep qualified humans responsible for all safety-critical decisions.
 
-## 9. Known limitations
+## 10. Known limitations
 
 - Gmail OAuth is not configured; no live Gmail mailbox connection has been demonstrated.
 - Outlook, CRM, ads-platform, and operational-technology connectors are not part of the verified Preview acceptance.
