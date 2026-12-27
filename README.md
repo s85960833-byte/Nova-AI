@@ -4,17 +4,16 @@ This repository contains NOVA Agent Studio foundations and the isolated OpsPilot
 
 ## Branch and release safety
 
-- OpsPilot Enterprise's incident/security foundation was merged to `main` by PR #10; the premium black-and-gold interface was merged by PR #11.
-- Current `main` HEAD: `19c2bec79b97d41b15d0710b0c6ba121a0c28415` (PR #10 merge commit).
-- Current integration PR: [PR #12 — OpsPilot Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12), on `feature/opspilot-gemini-api`. The branch is ahead of `main` with no behind commits; PR #12 remains open and unmerged.
-- Latest verified application/test head: `4ab97744f160948bbfeea32e64e388a63d36ea1b`; the last runtime-code change is `32a4589a0f73b8fdc01e843f6dbe768ef1d09337` (Preview-only Analytics guard and tenant-scoped controls regression).
-- PR #12 Preview branch alias: https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app (SSO-protected). Latest verified deployment: `dpl_DU842wRvW1hkiA7KCuHbYwbtVoQc`, READY from head `4ab97744f160948bbfeea32e64e388a63d36ea1b` in Mumbai region `bom1`. Authenticated customer acceptance remains outstanding.
-- Latest Vercel Production-target deployment: `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, from older `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. It predates current `main` HEAD, so Production is not running the current merged source. Do not promote or deploy while release gates remain open.
-- No provider API key is committed or requested in source code.
-- Latest Preview `/api/health` returns `configured` with account auth, model configuration, and specialist data encryption flags true. Anonymous `/api/specialist-run` returns `authentication_required`; `/api/auth` returns `authenticated:false`; `/api/gmail-messages` returns `gmail_not_configured`. Public landing, builder, demo, privacy, terms, and analytics script return HTTP 200. These are route/configuration smoke tests, not an authenticated end-to-end customer run.
-- Live Production `/api/health` returned HTTP 200 but `status: setup_required`, `readyForAuthenticatedRuns: false`, and `databaseAuthConfigured`, `schemaReady`, `modelConfigured` all false. This endpoint identifies itself as `NOVA Agent Studio API`; it is not an authenticated OpsPilot acceptance test. Production remains on an older `main` deployment and has not been redeployed with the latest environment settings.
-
-- Vercel Web Analytics is enabled at project level; its loader is restricted by hostname to the canonical feature-branch Preview on public landing, builder, and demo pages only. Private workspace/admin pages are not tagged, and Production hostnames do not load the script. The Production deployment is still on an older main-branch build and does not yet include this instrumentation, so Production analytics collection is not verified. Hobby includes 50,000 events/month across the team; no overage is charged, collection pauses after a 3-day grace period for 7 days, and the reporting window is one month. This is visitor analytics, not uptime monitoring or an alert channel.
+- Production `main` remains at `19c2bec79b97d41b15d0710b0c6ba121a0c28415`; neither OpsPilot integration PR has been merged or deployed to Production.
+- PR #12 — [Gemini API integration](https://github.com/s85960833-byte/Nova-AI/pull/12) — remains open and unmerged on `feature/opspilot-gemini-api`; latest checked head: `fab8c72698ca61b8fe8200e12fc24189b563fd49`. Website checks and PostgreSQL security regression passed on this head (PR runs `52140911646` and `52140911555`).
+- PR #13 — [buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — is the newer hardening branch `feature/opspilot-buyout-hardening`, head `8d3f20be9a84ea5f315f0a1602ab72a47d9dbaff`. It remains **Draft**, open and unmerged. Website checks run `52142637620` and PostgreSQL security regression run `52142637612` both completed successfully on that exact head. Website CI includes the Docker image build and synthetic self-host runtime smoke test.
+- The PR #13 Docker configuration binds the published HTTP port to loopback, documents the canonical HTTPS auth callback, and includes fail-closed runtime tests. These are CI checks—not a buyer-host installation, reverse-proxy/TLS acceptance, or customer sign-in.
+- No Vercel deployment record exists for the exact PR #13 branch/head. The latest Production-target deployment is still `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a`, from `main` commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, which predates current `main`. Do not promote or deploy Production while release gates remain open.
+- Development Supabase (`ops-pilot-official`) and Production Supabase (`opspilot-production`) are `ACTIVE_HEALTHY`. Both have 11 OpsPilot public tables with RLS + FORCE RLS and no `anon` table privileges. Current issue checks show one Development Security warning (`auth_leaked_password_protection` disabled) and no warning-or-higher findings for Production.
+- The Development and Production migration ledgers differ. Do not edit Supabase's internal migration history or blindly push migrations to either environment.
+- No provider API key is committed in source. A healthy route or a successful CI placeholder-key smoke test does not prove live authenticated Gemini inference.
+- The local-first / zero-persistent-storage architecture is **not implemented**: current operational records persist in Supabase and server-assisted prompts are transmitted to the configured model provider.
+- Gmail/Google OAuth is excluded from this work pass and is not a verified feature. OpsPilot remains recommendation-only: it does not control machinery/OT, send email, publish campaigns, or write to CRM.
 
 ## OpsPilot privacy architecture decision
 
@@ -126,7 +125,7 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 - Never enable autonomous control of operational technology through this product.
 
 
-## Latest verification update — 27 December 2026
+## Historical verification snapshot — 27 December 2026 (superseded by Branch and release safety above)
 
 - Current checked branch head at this snapshot: `4ab97744f160948bbfeea32e64e388a63d36ea1b`. PR #12 remains open and unmerged; Production has not been promoted.
 - Website checks passed for PR run `52113808181` and push run `52113802237`. PostgreSQL security regression passed for PR run `52113808092` and push run `52113802275`.
@@ -138,7 +137,7 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 
 **Decision remains NO-GO for paid Production delivery.** Do not merge or promote until the relevant acceptance gates are evidenced.
 
-## Latest OpsPilot verification snapshot — 27 December 2026
+## Historical OpsPilot verification snapshot — 27 December 2026 (superseded by Branch and release safety above)
 
 - Current checked PR #12 head: `4ab97744f160948bbfeea32e64e388a63d36ea1b`. Website checks passed (PR `52115852860`, push `52115845765`); PostgreSQL security regression passed (PR `52115852851`, push `52115845868`). All three existing PR review threads are resolved.
 - Current Preview deployment `dpl_DU842wRvW1hkiA7KCuHbYwbtVoQc` is READY. Homepage, builder, demo and OpsPilot workspace return HTTP 200; workspace sign-in UI is email-only with no password field; anonymous `/api/auth` returns 401; `/api/gmail-messages` returns `gmail_not_configured`. No real magic-link delivery/click-through or authenticated Gemini inference is accepted.
@@ -148,7 +147,7 @@ Some gates depend on customer-owned systems, credentials, legal approvals, and i
 - Production is still on older commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`, and its `/api/health` reports `setup_required`. PR #12 remains open and unmerged. Paid Production remains NO-GO until Auth/SMTP, authenticated customer acceptance, Google OAuth if Gmail is in scope, physical Android, monitoring/backup/restore, independent review, migration reconciliation, and branch protection gates pass.
 
 
-## Current OpsPilot release status — 27 December 2026
+## Historical OpsPilot release status — 27 December 2026 (superseded by Branch and release safety above)
 
 - PR #12 head: `db6063becc1153b58c120c28d7bffc36ee6a04d7`; still open and unmerged.
 - Latest Website checks and PostgreSQL security regression pass on both push and pull-request events for the preceding checked application/docs head. Browser tests cover desktop/mobile UI, workspace setup gate, templates, exports and security smoke checks.
