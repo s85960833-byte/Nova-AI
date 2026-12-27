@@ -53,8 +53,8 @@ jobs:
             --no-psqlrc \
             --set ON_ERROR_STOP=1 \
             --file tests/postgres-security-regression.sql
-          psql "${OPSPILOT_DEV_DATABASE_URL}" \\
-            --no-psqlrc \\
-            --set ON_ERROR_STOP=1 \\
-            --single-transaction \\
+          psql "${OPSPILOT_DEV_DATABASE_URL}" \
+            --no-psqlrc \
+            --set ON_ERROR_STOP=1 \
+            --single-transaction \
             --file tests/postgres-tenant-isolation-transactional.sql
