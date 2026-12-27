@@ -1,13 +1,13 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on current PR #13 head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Status:** Self-host runtime and container recipe pass CI Docker build/runtime smoke checks on latest checked PR #13 source/docs head `1533f30b3aec191c1c8aa3ca7012c0e468c15aa4`; clean installation and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
 ## Latest CI and Preview boundary
 
-On PR #13 source head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`, Website checks `52146261638` and PostgreSQL security regression `52146261681` both passed. Website CI includes source/API/JavaScript checks, desktop/mobile Playwright tests, Docker image build, and synthetic health/auth/routing smoke tests.
+On PR #13 source head `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`, Website checks `52146843738` and PostgreSQL security regression `52146843745` both passed. Website CI includes source/API/JavaScript checks, desktop/mobile Playwright tests, Docker image build, and synthetic health/auth/routing smoke tests.
 
-Vercel Preview deployment `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` is READY from that exact head in Mumbai (`bom1`). Branch alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project SSO protects Preview, so it is not a public anonymous endpoint.
+Vercel Preview deployment `dpl_FRDV1by4R7Yf1R8HauGXNn1ZJ82c` is READY from that exact head in Mumbai (`bom1`). Branch alias: https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app. Project SSO protects Preview, so it is not a public anonymous endpoint.
 
 Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the exact PR #12 and PR #13 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list both exact callback URLs; SMTP/Auth Hook setup and real mailbox click-through remain open. CI and Preview do not exercise a buyer-controlled host, live Gemini key, real Supabase user, or a real reverse proxy/TLS configuration.
 
