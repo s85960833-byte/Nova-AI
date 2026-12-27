@@ -84,15 +84,14 @@ test('health endpoint fails closed until backend configuration is complete', () 
   const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'OPS_PILOT_DATA_ENCRYPTION_KEY'];
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
   function invoke() {
-    let statusCode = 0;
-    let payload;
     const res = {
-      status(code) { statusCode = code; return this; },
-      json(value) { payload = value; return this; },
-      setHeader() {}
+      statusCode: 0,
+      headers: {},
+      setHeader(name, value) { this.headers[name] = value; },
+      end(value) { this.body = value; }
     };
     health({ method: 'GET' }, res);
-    return { statusCode, payload };
+    return { statusCode: res.statusCode, payload: JSON.parse(res.body), headers: res.headers };
   }
   try {
     for (const name of names) delete process.env[name];
