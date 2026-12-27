@@ -35,14 +35,14 @@
 
 ## Latest engineering verification — 27 December 2026
 
-- Current PR #13 code/test head: `3a1a943fbb43c9b98c801726ed13483176b04a7e`; PR remains Draft, open and unmerged.
-- Website checks `52146024411` and PostgreSQL security regression `52146024400` passed on that exact head. The Website workflow completed source/JavaScript checks, desktop/mobile browser coverage, Docker image build, and synthetic self-host runtime checks.
-- Magic-link callback routing now supports an explicit exact-host JSON map; automated tests cover PR-style multiple hostnames, unknown-host rejection, legacy single-host callback, and verified session cookie behavior.
-- Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` was created for the exact PR #12 and #13 Preview hostnames. Supabase Development Auth still needs both URLs in its Redirect URLs allow-list and custom SMTP for public mailbox delivery.
+- Current PR #13 source head: `27c8e85b9b9e74da7e8bfdef289a46ee74b22571`; PR remains Draft, open and unmerged.
+- Website checks `52146261638` and PostgreSQL security regression `52146261681` passed on that exact head. Website CI completed source/JavaScript checks, desktop/mobile browser tests, Docker image build, and synthetic self-host runtime smoke checks.
+- Latest Vercel Preview deployment `dpl_287WeThBaG8HogqpHRDzaMw6S9m5` is READY from the same source head in Mumbai (`bom1`); project SSO remains enabled.
+- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured for the exact PR #12 and PR #13 Preview hostnames. Supabase Development Auth must still allow-list both callbacks and customer-capable SMTP is still required for actual email delivery.
 - Both Supabase projects pass read-only RLS verification: all 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges.
-- Development's only current issue is `auth_leaked_password_protection` disabled. Supabase documents this as Pro+; the linked organization is Free. OpsPilot's current sign-in is passwordless email OTP, so this setting is not part of the enabled sign-in flow. No plan upgrade was made.
-- Latest PR #13 code head still needs a fresh Vercel Preview deployment. SSO stays enabled. Production is still on an older `main` build and has not been promoted.
-- Final image SBOM, third-party licence review, buyer-host installation, authenticated inference/tenant acceptance, backup/restore, physical Android, independent security review and legal title evidence remain outstanding.
+- Development has the single Auth advisor warning `auth_leaked_password_protection` disabled. Supabase documents this setting as Pro+; the connected org is on Free. OpsPilot uses passwordless OTP rather than password sign-in. This is disclosed, not marked remediated.
+- Secret values were not decrypted; environment variable entries alone do not confirm valid provider credentials or successful authenticated Gemini execution.
+- Final container-image SBOM and licence inventory, buyer-host installation, authenticated tenant acceptance, backup/restore, physical Android, independent security/privacy review, main branch protection and legal title evidence remain outstanding.
 
 ## Required before final buyout
 
