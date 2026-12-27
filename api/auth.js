@@ -75,6 +75,9 @@ module.exports = async function auth(req, res) {
         if (/redirect.*not[_ ]allowed/.test(upstreamCode)) {
           return sendJson(res, 503, { error: 'auth_redirect_not_allowed' });
         }
+        if (upstreamCode.includes('email_address_not_authorized')) {
+          return sendJson(res, 503, { error: 'email_provider_restricted' });
+        }
         if (upstreamCode.includes('smtp') || upstreamCode.includes('email_provider')) {
           return sendJson(res, 503, { error: 'email_delivery_not_configured' });
         }
