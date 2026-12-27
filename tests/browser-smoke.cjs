@@ -191,6 +191,33 @@ async function main() {
     assert.equal(await page.locator('#send-link').isDisabled(), true, 'resend must be throttled after a successful email request');
     assert.ok((await page.locator('#send-link').innerText()).startsWith('Resend in '), 'resend cooldown must be visible to the user');
 
+    
+    // Simulate the Supabase email-link callback: hash tokens must be verified
+    // server-side, then session introspection must unlock the workspace.
+    await page.unroute('**/api/auth');
+    let verifiedMagicLink = false;
+    await page.route('**/api/auth', async route => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'qa-user',email:'new-user@example.test'}})});
+      }
+      const body = route.request().postDataJSON();
+      assert.equal(body.action,'verify_magic_link_session');
+      assert.equal(body.access_token,'qa-access-token');
+      assert.equal(body.refresh_token,'qa-refresh-token');
+      verifiedMagicLink = true;
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'qa-user',email:'new-user@example.test'}})});
+    });
+    await page.route('**/api/tenants', route => route.fulfill({
+      status:200,contentType:'application/json',body:JSON.stringify({tenants:[]})
+    }));
+    await page.goto(baseUrl + '/ops-pilot.html#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
+    await page.waitForFunction(() => document.getElementById('workspace-setup').classList.contains('hidden') === false);
+    assert.equal(verifiedMagicLink,true,'email callback must submit tokens for server-side verification');
+    assert.equal(await page.locator('#auth').isVisible(),false,'verified session must hide sign-in form');
+    assert.equal(await page.locator('#logout').isVisible(),true,'verified session must expose logout');
+    assert.equal(await page.locator('#workspace-setup').isVisible(),true,'verified session with no tenant must reach workspace creation');
+    assert.equal(await page.locator('#workspace').isVisible(),false,'workspace run panel must not appear before a tenant exists');
+
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
     const qaTenantId = '00000000-0000-4000-8000-000000000099';
