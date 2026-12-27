@@ -1,0 +1,70 @@
+name: OpsPilot PostgreSQL security regression
+
+on:
+  push:
+    branches:
+      - feature/opspilot-enterprise-operations
+  pull_request:
+    branches:
+      - feature/ops-pilot-integrated
+    paths:
+      - "supabase/migrations/**"
+      - "tests/postgres-security-regression.sql"
+      - "tests/postgres-tenant-isolation-transactional.sql"
+      - ".github/workflows/opspilot-postgres-security.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-security-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+
+      - name: Require dedicated development database secret
+        env:
+          OPSPILOT_DEV_DATABASE_URL: ${{ secrets.OPSPILOT_DEV_DATABASE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${OPSPILOT_DEV_DATABASE_URL}" ]]; then
+            echo "::error::Configure OPSPILOT_DEV_DATABASE_URL with the dedicated ops-pilot-official development database connection string. Do not use a production database URL."
+            exit 1
+          fi
+
+      - name: Execute PostgreSQL security and rollback-only tenant-isolation suites
+        env:
+          OPSPILOT_DEV_DATABASE_URL: ${{ secrets.OPSPILOT_DEV_DATABASE_URL }}
+          PGCONNECT_TIMEOUT: "10"
+          PGSSLMODE: require
+        shell: bash
+        run: |
+          set -euo pipefail
+          db_url="${OPSPILOT_DEV_DATABASE_URL}"
+          # Supabase shared-pooler URLs require postgres.<project-ref> as the
+          # username. Correct legacy postgres-only URLs without exposing secrets.
+          if [[ "${db_url}" == *".pooler.supabase.com:"* ]]; then
+            normalized_url="$(printf '%s' "${db_url}" | sed -E 's#^(postgres(ql)?://)postgres(:)#\1postgres.smmwxcqxgcpmoaivzafz\3#')"
+            if [[ "${normalized_url}" != "${db_url}" ]]; then
+              echo "::notice::Normalized the shared-pooler database username for the dedicated OpsPilot development project."
+              db_url="${normalized_url}"
+            fi
+          fi
+          echo "::add-mask::${db_url}"
+          psql "${db_url}" \
+            --no-psqlrc \
+            --set ON_ERROR_STOP=1 \
+            --file tests/postgres-security-regression.sql
+          psql "${db_url}" \
+            --no-psqlrc \
+            --set ON_ERROR_STOP=1 \
+            --file tests/postgres-tenant-isolation-transactional.sql

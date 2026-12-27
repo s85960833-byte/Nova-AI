@@ -1,69 +1,106 @@
-# OpsPilot
+# NOVA Agent Studio and OpsPilot
 
-OpsPilot is an India-first, mobile-first no-code workspace concept with a premium dark-and-champagne visual identity and English/Hindi support.
+This repository contains NOVA Agent Studio foundations and the isolated OpsPilot Enterprise development branch. The OpsPilot branch is not a production service and must not be represented as ready for sale.
 
-## Website and builder
+## Branch and release safety
 
-- \`index.html\` — responsive bilingual product landing page.
-- \`builder.html\` — browser-local workflow specification preview with six templates. This page remains a local draft tool and does not run an AI model.
-- \`ops-pilot-demo.html\` — bilingual, mobile-first customer walkthrough using fictional real-estate examples. It has a local-only follow-up draft generator, no live Gmail/Outlook/CRM connection, no message sending, and no price or delivery commitment.
-- \`studio.html\` — bilingual workspace UI for account access, agent creation, model runs, and run history. It remains gated until the backend configuration is completed.
-- \`vercel.json\` — baseline response security headers.
+- OpsPilot work is isolated on `feature/opspilot-enterprise-operations`.
+- The open pull request is [PR #10](https://github.com/s85960833-byte/Nova-AI/pull/10), targeting `main`, Ready for review, and not yet merged.
+- `main` has been merged into this feature branch without rewriting history. Current comparison: 394 commits ahead, 0 behind `main`; GitHub reports the PR mergeable.
+- Latest merged-candidate verification: Website checks run 711 (PR) PASS and run 710 (push) PASS; PostgreSQL security regression run 110 (push) PASS.
+- Production `main` and production deployment remain untouched. Merge readiness does not imply production release approval.
+- No provider API key is committed or requested in source code.
 
-## Agent runtime foundation
+## NOVA Agent Studio
 
-The serverless API source now includes:
+- `index.html`: responsive bilingual landing page.
+- `builder.html`: browser-local workflow specification preview; it does not run an AI model.
+- `studio.html`: account and agent workspace; it remains gated until the NOVA backend is configured.
+- `api/`: serverless API entry points.
+- `server/api/`: shared authentication, validation, encryption, policy, and runtime modules.
 
-- \`GET /api/health\` — reports whether required backend settings are present without revealing their values.
-- \`GET/POST /api/auth\` — Supabase email/password sign-up and sign-in, with a Secure, HttpOnly, SameSite cookie and refresh-token support.
-- \`GET/POST/DELETE /api/agents\` — list, create, and delete agents using the signed-in user's JWT and database row-level security.
-- \`POST /api/agent-run\` — runs a saved agent through a server-side OpenAI-compatible Chat Completions request; no provider key is sent to the browser.
-- \`GET /api/runs\` — returns the signed-in user's recent run history.
-- \`api/lib/\` — bounded input handling, same-origin checks, session validation, and fixed system policy for text-only agent runs.
-- \`supabase/migrations/20261223130000_nova_agent_studio_core.sql\` — owner-scoped agent and run tables with RLS, constraints, indexes, and an update timestamp trigger.
+The NOVA Agent Studio core requires its own dedicated Supabase project and its own provider configuration. Do not point it at the OpsPilot development database. Its account lifecycle, provider execution, and production configuration have not been certified by the OpsPilot CI results.
 
-The initial engine deliberately prepares text and analysis only. It does not send messages, make purchases, access external accounts, or modify third-party systems. Outputs require human review. Each authenticated account has a hard database-backed limit of 10 run attempts per UTC day; a claim is consumed before a provider call to prevent retry loops from bypassing the limit.
+## OpsPilot Enterprise scope
 
-## Configuration required before activation
+OpsPilot is an asset and service operations workspace, not an inbox-monitoring product. The feature branch includes:
 
-The runtime is not yet a live service. Before enabling it, choose a **dedicated OpsPilot Supabase project** and apply the migration above. Do not apply it to an existing OpsPilot Business Intelligence or unrelated database.
+- Specialist runtimes for asset/service operations, marketing analysis, and revenue-operations analysis.
+- Tenant registry, invitation and membership administration, active-tenant checks, and tenant-scoped data access.
+- Incident intake and lifecycle APIs, incident audit history, and human-confirmation requirements.
+- Approval records, append-only audit events, encrypted specialist run history, and per-owner model usage quotas.
+- Mobile-first workspace and fictional-data walkthrough.
+- Deterministic fail-closed policies for P0/P1, safety-critical, OT/control, and unknown-context incidents.
 
-Set these variables in the Vercel project as encrypted/sensitive values where applicable:
+The runtime is recommendation-only. It does not control machines, PLCs, SCADA, robots, alarms, interlocks, or physical repairs. It does not send email, publish campaigns, or write to CRM systems. Resolution evidence is operator/customer attestation unless a future verified connector provides independent evidence.
 
-- \`NOVA_SUPABASE_URL\` — URL of the dedicated Supabase project.
-- \`NOVA_SUPABASE_ANON_KEY\` — that project's publishable key (or legacy anon key). Never use a service-role key here.
-- \`OPENAI_API_KEY\` — provider secret, server-side only.
-- \`OPENAI_MODEL\` — a model enabled for the provider account.
+## OpsPilot development environment
 
-The account must also have email authentication configured in Supabase. Review email confirmation and password-reset settings before onboarding users. No keys are committed to the repository.
+- Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai region.
+- 32 migrations are recorded in the dedicated development project (verified against the live development project's migration history on 2026-12-27).
+- Latest completed GitHub Actions verification on merged candidate commit `d4605ee8a01aff399c33cfc2efaeff63d290940a`: PR Website checks run 709 PASS and push Website checks run 708 PASS (source/security-header validation, JavaScript syntax, API/auth/OAuth/encryption/model-provider/tenant/incident/specialist smoke suites, and desktop/mobile Playwright tests); PostgreSQL security regression run 109 PASS (all 18 SQL security assertions plus rollback-only tenant-isolation transaction suite).
+- Latest Supabase Security and Health Advisor checks returned zero findings. The Performance Advisor has informational unused-index observations; do not remove indexes without representative workload and query-plan evidence.
+- The latest READY staging deployment still points to earlier code commit `cca114ca06dc28f5162fee06d12792b043a58572`: `dpl_4MN7tgufkwqTEjijQPum9XjZ5KAL`, URL `https://nova-agent-studio-7ci1dqpzj-shreyansh-a9b6.vercel.app`. The merged candidate has not been deployed to staging; the current Vercel integration returned 403 for deployment/environment reads. A fresh 256-bit `OPS_PILOT_DATA_ENCRYPTION_KEY` is configured as a sensitive Preview-only variable (not Production); dedicated Supabase URL and publishable key are also Preview-only. Preview SSO remains enabled, so authenticated API acceptance is not verified. Provider base URL, model name, and provider API key remain unconfigured.
 
-Until all required settings and the migration are in place, \`/api/health\` reports \`setup_required\`, and the Studio UI keeps sign-in and execution disabled.
+These results establish source, smoke-test, browser-test, and development-database regression status only. They are not a penetration test, customer acceptance test, or production-readiness certification.
 
-## Local development and tests
+## Server-side configuration
 
-The frontend pages can be served using any static HTTP server, but serverless API routes require a Vercel-compatible runtime and the environment variables above. Do not use a plain static server to infer that backend features work.
+OpsPilot specialist execution supports providers implementing the OpenAI-compatible Chat Completions protocol. It does not require an OpenAI account or `OPENAI_API_KEY`.
 
-Run pure API validation tests with:
+Configure these values only in the protected Vercel environment when the selected provider and release plan are confirmed:
 
-\`\`\`bash
+- `OPS_PILOT_MODEL_BASE_URL`: HTTPS provider API base URL.
+- `OPS_PILOT_MODEL_NAME`: exact model identifier.
+- `OPS_PILOT_MODEL_API_KEY`: provider-issued secret; server-side only.
+- `OPS_PILOT_DATA_ENCRYPTION_KEY`: 32-byte base64url key; server-side only.
+- `NOVA_SUPABASE_URL` and `NOVA_SUPABASE_ANON_KEY`: only if enabling the separate NOVA Agent Studio backend against its own dedicated database.
+
+Never paste credentials into source files, GitHub issues, chat messages, or browser code. The provider key is intentionally a final configuration step. Providers using a different API protocol require a separately reviewed adapter.
+
+## Validation commands
+
+Run the focused source checks in a Node.js environment:
+
+```bash
 node tests/api-smoke.cjs
-\`\`\`
+node tests/ops-pilot-official-smoke.cjs
+node tests/ops-pilot-api-smoke.cjs
+node tests/specialist-runtime-smoke.cjs
+node tests/enterprise-ops-security-smoke.cjs
+node tests/incident-lifecycle-smoke.cjs
+node tests/ops-incidents-api-smoke.cjs
+node tests/ops-incidents-api-runtime-smoke.cjs
+node tests/tenant-registry-foundation-smoke.cjs
+node tests/tenant-api-smoke.cjs
+node tests/tenant-invitations-smoke.cjs
+node tests/operational-tenant-isolation-smoke.cjs
+node tests/tenant-active-access-smoke.cjs
+```
 
-The GitHub Actions workflow also checks API JavaScript syntax and runs the API smoke tests, in addition to the desktop/mobile browser suite.
+GitHub Actions also validates source structure, JavaScript syntax, and desktop/mobile browser behavior. The PostgreSQL workflow runs security assertions and rollback-only tenant-isolation tests against the dedicated development database.
 
-These automated tests do not replace end-to-end testing against the selected Supabase project and configured AI provider, an independent penetration test, a load test, or a privacy/legal review.
+## Release gates — still required
 
-## Hosting
+1. Obtain customer-approved API specifications, test tenants, scopes, credentials, and data-processing authorization for each real SaaS/OT/IoT connector.
+2. Implement and verify each connector against its vendor/customer sandbox; do not simulate a live connector as if it were connected.
+3. Design, sign, deploy, and independently review any customer-controlled edge gateway before collecting customer telemetry.
+4. Define telemetry schemas, freshness/quality rules, idempotency, retention, tenant boundaries, and failure handling with the customer.
+5. Connect notification delivery and technician/manager assignment only after delivery channels, identity, escalation rules, and customer consent are supplied.
+6. Run authenticated end-to-end tests in the protected Preview using authorized test accounts.
+7. Complete independent penetration testing and privacy/compliance review.
+8. Configure monitoring, alert ownership, backup and restore drills, incident response, and load/capacity tests.
+9. Complete customer acceptance against real authorized systems.
+10. Complete provider and encryption-key configuration in the final release environment, then run final regression and operational verification.
+11. Obtain explicit release approval before merging or deploying production.
 
-Vercel hosts the website and serverless routes. The current Vercel project uses explicit source uploads; automatic GitHub-to-Vercel deployment is not configured in this repository. A deployment must include the \`api/\`, \`studio.html\`, and \`supabase/\` files as well as the static pages.
+Some gates depend on customer-owned systems, credentials, legal approvals, and independent reviewers. They cannot be truthfully marked complete using repository-only changes or synthetic fixtures.
 
-## Release gates still required
+## Security and privacy
 
-1. Confirm and configure the dedicated Supabase project; apply and verify the migration and RLS policies.
-2. Configure the AI provider account, encrypted key, and supported model; verify usage and cost limits.
-3. Run live account lifecycle tests: sign-up, email confirmation, sign-in, token refresh, logout, and account isolation.
-4. Run end-to-end tests for agent creation, owner-only access, run execution, history, deletion, and failure handling.
-5. Complete security, accessibility, privacy, support, abuse-prevention, and operational reviews.
-6. Set up monitoring, alerts, backup/recovery, and production ownership.
-
-No production-readiness or paid-launch claim should be made until these gates have passed with recorded evidence.
+- Use least-privilege customer credentials and explicit admin consent.
+- Keep provider credentials and encryption keys in encrypted server-side environment variables.
+- Revoke connector access promptly when a customer disconnects.
+- Treat unknown, stale, user-asserted, or untrusted evidence as unverified.
+- Require qualified human review for safety-critical and high-severity incidents.
+- Never enable autonomous control of operational technology through this product.

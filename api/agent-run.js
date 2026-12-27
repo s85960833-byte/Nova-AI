@@ -1,15 +1,15 @@
 'use strict';
 
-const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/lib/http');
-const { getSupabaseConfig, getUserSession } = require('../server/lib/auth');
-const { buildAgentMessages, validateRunInput } = require('../server/lib/validation');
+const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { buildAgentMessages, validateRunInput } = require('../server/api/lib/validation');
 
 module.exports = async function agentRun(req, res) {
-  if (req.method !== 'POST') return methodNotAllowed(res, ['POST']);
-  if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
+  if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
+  if (req.method === 'POST' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
-  if (!config || !process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) {
+  if (!config) {
     return sendJson(res, 503, { error: 'service_not_configured' });
   }
 
@@ -17,6 +17,15 @@ module.exports = async function agentRun(req, res) {
   if (!state.user) return sendJson(res, state.configured ? 401 : 503, { error: state.configured ? 'authentication_required' : 'service_not_configured' });
 
   try {
+    if (req.method === 'GET') {
+      const response = await fetch(config.url + '/rest/v1/nova_agent_runs?select=id,agent_id,input,output,status,model,prompt_tokens,completion_tokens,created_at&order=created_at.desc&limit=20', {
+        headers: { apikey: config.key, Authorization: 'Bearer ' + state.session.access_token },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!response.ok) return sendJson(res, response.status === 401 ? 401 : 502, { error: 'run_history_unavailable' });
+      return sendJson(res, 200, { runs: await response.json() });
+    }
+    if (!process.env.OPENAI_API_KEY || !process.env.OPENAI_MODEL) return sendJson(res, 503, { error: 'service_not_configured' });
     const body = await readJson(req);
     const validated = validateRunInput(body);
     if (validated.error) return sendJson(res, 400, { error: validated.error });
@@ -33,32 +42,6 @@ module.exports = async function agentRun(req, res) {
     const agents = await agentResponse.json();
     const agent = agents[0];
     if (!agent || !agent.is_active) return sendJson(res, 404, { error: 'agent_not_found' });
-
-
-    const quotaResponse = await fetch(config.url + '/rest/v1/rpc/nova_claim_agent_run', {
-      method: 'POST',
-      headers: {
-        apikey: config.key,
-        Authorization: 'Bearer ' + state.session.access_token,
-        'Content-Type': 'application/json'
-      },
-      body: '{}',
-      signal: AbortSignal.timeout(10000)
-    });
-    if (!quotaResponse.ok) return sendJson(res, 502, { error: 'usage_limit_unavailable' });
-    const quotaRows = await quotaResponse.json().catch(() => []);
-    const quota = Array.isArray(quotaRows) ? quotaRows[0] : quotaRows;
-    if (!quota || typeof quota.allowed !== 'boolean') {
-      return sendJson(res, 502, { error: 'usage_limit_unavailable' });
-    }
-    if (!quota.allowed) {
-      return sendJson(res, 429, {
-        error: 'daily_run_limit_reached',
-        runsUsed: Number(quota.runs_used) || 10,
-        dailyLimit: 10,
-        resetsAt: '00:00 UTC'
-      });
-    }
 
     const modelResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',

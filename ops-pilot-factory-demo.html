@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#10100e">
+<title>OpsPilot — Synthetic Factory Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#10100e;--panel:#191914;--panel2:#222119;--ink:#f4f0e7;--muted:#aaa596;--gold:#c9aa70;--line:rgba(201,170,112,.25);--red:#df8c7f;--green:#9fc69b;--amber:#e0bd77;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -30%,#353022 0,transparent 55%),var(--bg);color:var(--ink)}button,select,input{font:inherit}.top{height:3px;background:linear-gradient(90deg,transparent,var(--gold),transparent)}header{border-bottom:1px solid #ffffff16;background:#11110fee}.nav,main{width:min(1180px,calc(100% - 30px));margin:auto}.nav{height:66px;display:flex;align-items:center;justify-content:space-between}.brand{letter-spacing:.14em;font-size:11px;font-weight:800}.brand span{color:var(--gold)}.nav a{color:var(--gold);text-decoration:none;font-size:12px}main{padding:34px 0 60px}.eyebrow{font-size:10px;letter-spacing:.2em;color:var(--gold);font-weight:800}.hero h1{font:clamp(36px,6vw,60px)/1.04 Georgia,serif;margin:12px 0}.hero p{max-width:800px;color:var(--muted);line-height:1.7}.notice{border:1px solid var(--line);background:#c9aa700c;padding:13px 15px;color:#d9d0bd;line-height:1.6;font-size:12px;margin:18px 0}.notice strong{color:var(--gold)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:18px 0}.btn,select{border:1px solid var(--line);background:#11110e;color:var(--gold);padding:10px 13px;cursor:pointer;border-radius:2px}.btn.primary{background:var(--gold);color:#17150f;font-weight:800}.btn:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}.btn:disabled{opacity:.5;cursor:not-allowed}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px}.panel{border:1px solid var(--line);background:linear-gradient(145deg,#1d1c16,#151511);padding:17px;min-width:0}.panel h2{font:24px Georgia;margin:0 0 12px}.muted{color:var(--muted);font-size:12px;line-height:1.65}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:14px 0}.metric{background:#10100e;border:1px solid #ffffff16;padding:12px}.metric b{display:block;font:25px Georgia;color:var(--gold)}.metric small{font-size:10px;color:var(--muted)}.machine-list,.incident-list,.timeline{display:grid;gap:8px}.machine,.incident,.event{border:1px solid #ffffff18;background:#10100e;padding:11px;display:flex;justify-content:space-between;align-items:center;gap:12px}.machine strong,.incident strong{font-size:12px}.machine small,.incident small{display:block;color:var(--muted);font-size:10px;margin-top:4px}.state{font-size:10px;padding:5px 7px;border:1px solid var(--line);white-space:nowrap}.state.ok{color:var(--green);border-color:#9fc69b55}.state.warn{color:var(--amber);border-color:#e0bd7755}.state.bad{color:var(--red);border-color:#df8c7f66}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}.event{display:block}.event time{font-size:10px;color:var(--gold)}.event p{font-size:11px;color:var(--muted);margin:5px 0 0;line-height:1.5}.field{display:grid;gap:7px;margin:12px 0}.field label{font-size:11px;color:#d8cfbd}.field input,.field select{width:100%;color:var(--ink)}.answer{white-space:pre-wrap;overflow-wrap:anywhere;background:#0d0d0b;border:1px solid #ffffff1c;padding:14px;min-height:112px;line-height:1.65;font-size:12px}.status{min-height:20px;color:var(--muted);font-size:11px;margin-top:8px}.footer{margin-top:24px;color:#8f8a7e;font-size:10px;line-height:1.7}.hidden{display:none!important}
+@media(max-width:760px){.nav,main{width:calc(100% - 22px)}main{padding-top:24px}.grid,.two{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.panel{padding:14px}.hero h1{font-size:40px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body><div class="top"></div><header><nav class="nav"><div class="brand"><span>◈</span> OPSPILOT ENTERPRISE</div><a href="/ops-pilot.html">Workspace ↗</a></nav></header>
+<main>
+<section class="hero"><div class="eyebrow">CONTROLLED PRODUCT DEMONSTRATION · SYNTHETIC DATA</div><h1>Factory operations,<br>made understandable.</h1><p>See how OpsPilot could turn machine-health signals into incident explanations, safe next steps, and manager escalation—without pretending to connect to a real factory.</p></section>
+<div class="notice"><strong>SIMULATION ONLY.</strong> Every machine, reading, event, timestamp, and incident on this page is fictional and generated in your browser. No customer system, PLC, SCADA, machine, technician, or notification service is connected. No physical or external action is performed.</div>
+<div class="toolbar"><button class="btn primary" id="next-event">Simulate next event</button><button class="btn" id="reset">Reset factory</button><label class="muted" for="scenario" style="align-self:center">Scenario</label><select id="scenario"><option value="mixed">Mixed factory day</option><option value="sensor">Sensor anomaly</option><option value="critical">Safety-critical alert</option><option value="offline">Machine offline</option></select></div>
+<section class="metrics" aria-label="Factory summary">
+<div class="metric"><b id="metric-machines">4</b><small>SIMULATED ASSETS</small></div><div class="metric"><b id="metric-healthy">3</b><small>HEALTHY</small></div><div class="metric"><b id="metric-incidents">1</b><small>OPEN INCIDENTS</small></div><div class="metric"><b id="metric-escalations">0</b><small>HUMAN ESCALATIONS</small></div>
+</section>
+<section class="grid">
+<div class="panel"><div class="eyebrow">ASSET MONITOR</div><h2>Machine health</h2><p class="muted">Illustrative readings only. Select a scenario or advance the event stream.</p><div id="machines" class="machine-list"></div></div>
+<div class="panel"><div class="eyebrow">INCIDENT COMMAND</div><h2>Detected incidents</h2><p class="muted">Severity is classified conservatively. Unknown or safety-critical context is routed to human review.</p><div id="incidents" class="incident-list" aria-live="polite"></div><div id="incident-status" class="status"></div></div>
+</section>
+<section class="two">
+<div class="panel"><div class="eyebrow">EVIDENCE TIMELINE</div><h2>What happened?</h2><div id="timeline" class="timeline"></div></div>
+<div class="panel"><div class="eyebrow">MANAGER COPILOT</div><h2>Ask about the factory</h2><p class="muted">Ask a question about the simulated assets and incidents. Answers are generated from this page's sample state—not an AI model or live telemetry.</p><div class="field"><label for="question">Your question</label><input id="question" maxlength="180" value="What happened to Line 4?"></div><div class="toolbar"><button class="btn primary" id="ask">Ask OpsPilot</button><button class="btn" id="escalate">Prepare manager escalation</button></div><div id="answer" class="answer" aria-live="polite">Ask a question to see a source-based sample status answer.</div><div id="manager-status" class="status"></div></div>
+</section>
+<footer class="footer">DEVELOPMENT DEMO · Synthetic events are deterministic examples, not predictive maintenance or industrial safety advice. Real deployment requires customer-admin authorization, a customer-controlled gateway, read-only connectors, validated telemetry, security review, and qualified human procedures. OpsPilot does not control machinery.</footer>
+</main>
+<script>
+(() => {
+'use strict';
+const $=id=>document.getElementById(id);
+const baseAssets=[
+{id:'M-01',name:'Conveyor Motor A',line:'Line 1',state:'healthy',temp:61,vibration:2.1,detail:'Within illustrative operating band.'},
+{id:'M-02',name:'Packaging Unit B',line:'Line 2',state:'healthy',temp:58,vibration:1.8,detail:'No sample alert.'},
+{id:'M-03',name:'Cooling Pump C',line:'Utilities',state:'healthy',temp:54,vibration:1.6,detail:'No sample alert.'},
+{id:'M-04',name:'Assembly Line 4',line:'Line 4',state:'warning',temp:78,vibration:5.7,detail:'Temperature and vibration exceed demo thresholds.'}
+];
+const scenarios={
+mixed:[
+{asset:'M-04',type:'telemetry',severity:'P2',title:'Temperature and vibration elevated',detail:'Sample temperature 78°C and vibration 5.7 mm/s exceed this demo profile. Independent inspection is not available.',action:'diagnostics_only'},
+{asset:'M-02',type:'health',severity:'P3',title:'Packaging cycle completed',detail:'A fictional cycle-complete event was received.',action:'read_only'},
+{asset:'M-04',type:'connectivity',severity:'P1',title:'Line 4 telemetry became stale',detail:'Sample telemetry timestamp is outside the demo freshness window. Current machine state is unknown.',action:'human_review_only'}
+],
+sensor:[{asset:'M-01',type:'telemetry',severity:'P2',title:'Vibration anomaly detected',detail:'Sample vibration 6.2 mm/s is above the demo threshold. No root cause is confirmed.',action:'diagnostics_only'}],
+critical:[{asset:'M-03',type:'safety',severity:'P0',title:'Safety-zone alert received',detail:'A fictional safety signal indicates possible people-at-risk context. Automation stops and the site emergency procedure must be followed by people.',action:'stop_and_escalate'}],
+offline:[{asset:'M-02',type:'connectivity',severity:'P1',title:'Machine heartbeat missing',detail:'No sample heartbeat received within the simulated window. Asset state is unknown; a technician must verify locally.',action:'human_review_only'}]
+};
+let assets,events,incidents,escalations,eventIndex,clock;
+function reset(){assets=baseAssets.map(x=>({...x}));events=[];incidents=[];escalations=0;eventIndex=0;clock=0;render();$('answer').textContent='Factory reset. Ask a question to inspect the current sample state.';$('manager-status').textContent='';}
+function severityClass(s){return s==='P0'||s==='P1'?'bad':s==='P2'?'warn':'ok';}
+function render(){
+$('metric-machines').textContent=assets.length;
+$('metric-healthy').textContent=assets.filter(x=>x.state==='healthy').length;
+$('metric-incidents').textContent=incidents.filter(x=>!x.resolved).length;
+$('metric-escalations').textContent=escalations;
+const machines=$('machines');machines.replaceChildren();
+assets.forEach(a=>{const el=document.createElement('div');el.className='machine';const left=document.createElement('div');const name=document.createElement('strong');name.textContent=a.name;const meta=document.createElement('small');meta.textContent=a.id+' · '+a.line+' · '+a.temp+'°C · vibration '+a.vibration+' mm/s';left.append(name,meta);const tag=document.createElement('span');tag.className='state '+(a.state==='healthy'?'ok':a.state==='critical'?'bad':'warn');tag.textContent=a.state.toUpperCase();el.append(left,tag);machines.append(el);});
+const root=$('incidents');root.replaceChildren();
+if(!incidents.length){root.textContent='No incidents in this simulation.';}else incidents.slice().reverse().forEach(i=>{const el=document.createElement('div');el.className='incident';const left=document.createElement('div');const name=document.createElement('strong');name.textContent=i.title;const meta=document.createElement('small');meta.textContent=i.id+' · '+i.asset+' · '+i.time;left.append(name,meta);const tag=document.createElement('span');tag.className='state '+severityClass(i.severity);tag.textContent=i.severity;el.append(left,tag);root.append(el);});
+const tl=$('timeline');tl.replaceChildren();if(!events.length){tl.textContent='Waiting for the first simulated event.';}else events.slice().reverse().forEach(e=>{const el=document.createElement('div');el.className='event';const time=document.createElement('time');time.textContent=e.time+' · '+e.asset;const p=document.createElement('p');p.textContent=e.title+' — '+e.detail;el.append(time,p);tl.append(el);});
+}
+function addEvent(def){clock++;const asset=assets.find(a=>a.id===def.asset);if(!asset)return;
+if(def.severity==='P0')asset.state='critical';else if(def.severity==='P1'||def.severity==='P2')asset.state='warning';else asset.state='healthy';
+if(def.type==='telemetry'){asset.temp=Math.max(asset.temp,78);asset.vibration=Math.max(asset.vibration,5.7);}
+const time='T+'+String(clock).padStart(2,'0')+' min';
+const id='INC-'+String(1000+incidents.length+1);
+const incident={id,asset:def.asset,title:def.title,severity:def.severity,detail:def.detail,action:def.action,time,resolved:false};
+incidents.push(incident);events.push({asset:def.asset,title:def.title,detail:def.detail,time});
+if(def.severity==='P0'||def.severity==='P1'){escalations++;$('incident-status').textContent='Human escalation required. No machine action was attempted.';}else $('incident-status').textContent='Read-only diagnostic recommendations only. No remediation executed.';
+render();
+}
+function runScenario(){reset();$('incident-status').textContent='Scenario selected. Simulate the next event to advance the sample timeline.';}
+function ask(){const q=$('question').value.trim().toLowerCase();if(!q){$('answer').textContent='Enter a question first.';return;}
+const line4=assets.find(a=>a.line.toLowerCase().includes('line 4')||a.name.toLowerCase().includes('line 4'));
+const target=assets.find(a=>q.includes(a.id.toLowerCase())||q.includes(a.line.toLowerCase())||q.includes(a.name.toLowerCase()))||line4;
+const related=incidents.filter(i=>!target||i.asset===target.id);
+if(/how many|कितने|number of/.test(q)){$('answer').textContent='There are '+incidents.filter(i=>!i.resolved).length+' open simulated incident(s), across '+assets.length+' fictional assets. Source: current in-browser demo state.';return;}
+if(/safety|सुरक्षा|people|person/.test(q)){const critical=incidents.filter(i=>i.severity==='P0');$('answer').textContent=critical.length?'P0 safety signal exists. Automation is stopped. Follow the site emergency procedure and contact the designated human response team. Source: '+critical.map(i=>i.id+' ('+i.asset+')').join(', ')+'.':'No P0 safety signal exists in the current sample events. This is not proof of real-world safety; sample data only.';return;}
+if(!target){$('answer').textContent='No matching asset found in the fictional factory inventory. Try Line 4, M-01, M-02, M-03 or M-04.';return;}
+const latest=related[related.length-1];const state=target.state.toUpperCase();
+let text='Asset: '+target.name+' ('+target.id+'), '+target.line+'.\nCurrent simulated state: '+state+'.\nLatest sample reading: '+target.temp+'°C; vibration '+target.vibration+' mm/s.\n';
+if(latest){text+='Latest incident: '+latest.id+' — '+latest.title+' ('+latest.severity+').\nEvidence: '+latest.detail+'\nPolicy: '+latest.action+'.\n';}else text+='No incident recorded for this asset in the current sample window.\n';
+text+='Actions actually performed: none.\nNext step: '+(latest&&(latest.severity==='P0'||latest.severity==='P1')?'designated manager/qualified technician must review; verify locally using approved site procedures.':'review the read-only evidence and arrange human inspection if the alert persists.')+'\nSource: fictional in-browser simulation; not live telemetry.';
+$('answer').textContent=text;
+}
+function escalate(){const open=incidents.filter(i=>!i.resolved);if(!open.length){$('manager-status').textContent='No open sample incident to include.';return;}
+const highest=open.find(i=>i.severity==='P0')||open.find(i=>i.severity==='P1')||open[0];const report='SIMULATED ESCALATION DRAFT\nIncident: '+highest.id+'\nAsset: '+highest.asset+'\nPriority: '+highest.severity+'\nIssue: '+highest.title+'\nEvidence: '+highest.detail+'\nAgent action: no physical or external action performed.\nRequested human next step: acknowledge, assign a qualified technician, and follow approved site procedure.\n\nThis is a local draft only. It was not sent to anyone.';$('answer').textContent=report;$('manager-status').textContent='Escalation draft prepared locally. Nothing was sent; no manager was contacted.';}
+$('next-event').addEventListener('click',()=>{const list=scenarios[$('scenario').value]||scenarios.mixed;if(eventIndex>=list.length){$('incident-status').textContent='Scenario events complete. Reset to replay.';return;}addEvent(list[eventIndex++]);});
+$('reset').addEventListener('click',reset);
+$('scenario').addEventListener('change',runScenario);
+$('ask').addEventListener('click',ask);
+$('escalate').addEventListener('click',escalate);
+reset();
+})();
+</script>
+</body></html>

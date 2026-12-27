@@ -5,9 +5,9 @@ const {
   methodNotAllowed,
   readJson,
   sendJson
-} = require('../server/lib/http');
-const { getSupabaseConfig, getUserSession } = require('../server/lib/auth');
-const { validateAgentInput } = require('../server/lib/validation');
+} = require('../server/api/lib/http');
+const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
+const { validateAgentInput } = require('../server/api/lib/validation');
 
 function restHeaders(config, token, extra) {
   return Object.assign({

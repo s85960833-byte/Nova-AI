@@ -1,26 +1,21 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
-
-const migration = fs.readFileSync(path.join(__dirname, '..', 'supabase/migrations/20261223130000_nova_agent_studio_core.sql'), 'utf8');
-const runHandler = fs.readFileSync(path.join(__dirname, '..', 'api/agent-run.js'), 'utf8');
-const healthHandler = fs.readFileSync(path.join(__dirname, '..', 'api/health.js'), 'utf8');
 const {
   isSameOrigin,
   readSessionCookie,
   setSessionCookie
-} = require('../server/lib/http');
+} = require('../server/api/lib/http');
+const { getModelProviderConfig } = require('../server/api/core/model-provider');
 const {
   buildAgentMessages,
   validateAgentInput,
   validateRunInput
-} = require('../server/lib/validation');
+} = require('../server/api/lib/validation');
 
 function test(name, fn) {
   fn();
-  process.stdout.write('PASS ' + name + '\n');
+  process.stdout.write('PASS ' + name + '\\n');
 }
 
 test('agent definition validation accepts a bounded, supported specification', () => {
@@ -84,17 +79,80 @@ test('session cookie is HttpOnly, Secure, and round-trips without exposing it to
   assert.deepEqual(readSessionCookie(req), {access_token:'access',refresh_token:'refresh'});
 });
 
+test('health endpoint distinguishes usable encrypted workspace from model-key readiness', () => {
+  const health = require('../api/health');
+  const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_MODEL_API_KEY', 'OPS_PILOT_MODEL_BASE_URL', 'OPS_PILOT_MODEL_NAME', 'OPS_PILOT_DATA_ENCRYPTION_KEY'];
+  const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  function invoke() {
+    const res = {
+      statusCode: 0,
+      headers: {},
+      setHeader(name, value) { this.headers[name] = value; },
+      end(value) { this.body = value; }
+    };
+    health({ method: 'GET' }, res);
+    return { statusCode: res.statusCode, payload: JSON.parse(res.body), headers: res.headers };
+  }
+  try {
+    for (const name of names) delete process.env[name];
+    let result = invoke();
+    assert.equal(result.statusCode, 503);
+    assert.equal(result.payload.status, 'setup_required');
+    assert.equal(result.payload.readyForAccountFeatures, false);
+    assert.equal(result.payload.readyForSpecialistRuns, false);
 
-test('database migration enforces owner-only RLS and private atomic daily run quota', () => {
-  assert.match(migration, /alter table public\.nova_agents enable row level security/i);
-  assert.match(migration, /alter table public\.nova_agent_runs enable row level security/i);
-  assert.match(migration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
-  assert.match(migration, /private\.nova_agent_daily_usage/i);
-  assert.match(migration, /run_count < 10/i);
-  assert.match(migration, /revoke all on function public\.nova_claim_agent_run\(\) from public, anon/i);
-  assert.match(runHandler, /rpc\/nova_claim_agent_run/);
-  assert.match(runHandler, /daily_run_limit_reached/);
-  assert.match(healthHandler, /rpc\/nova_agent_studio_health/);
+    process.env.NOVA_SUPABASE_URL = 'https://example.supabase.co';
+    process.env.NOVA_SUPABASE_ANON_KEY = 'test-publishable-key';
+    process.env.OPS_PILOT_MODEL_API_KEY = 'test-provider-key';
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
+    process.env.OPS_PILOT_MODEL_NAME = 'test-model';
+    result = invoke();
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.payload.status, 'degraded_model_configuration_pending');
+    assert.equal(result.payload.readyForAccountFeatures, true);
+    assert.equal(result.payload.readyForEncryptedWorkspace, false);
+    assert.equal(result.payload.readyForAuthenticatedRuns, false);
+    assert.equal(result.payload.readyForSpecialistRuns, false);
+    assert.equal(result.payload.capabilities.modelRuns, false);
+
+    process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = require('node:crypto').randomBytes(32).toString('base64url');
+    result = invoke();
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.payload.status, 'configured');
+    assert.equal(result.payload.readyForAuthenticatedRuns, true);
+    assert.equal(result.payload.readyForSpecialistRuns, true);
+    assert.equal(JSON.stringify(result.payload).includes('test-provider-key'), false);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
 });
 
-process.stdout.write('PASS all NOVA API smoke tests.\n');
+test('model provider accepts HTTPS OpenAI-compatible endpoints without requiring OpenAI credentials', () => {
+  const names = ['OPS_PILOT_MODEL_API_KEY', 'OPS_PILOT_MODEL_BASE_URL', 'OPS_PILOT_MODEL_NAME'];
+  const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
+  try {
+    for (const name of names) delete process.env[name];
+    assert.equal(getModelProviderConfig(), null);
+    process.env.OPS_PILOT_MODEL_API_KEY = 'provider-secret';
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
+    process.env.OPS_PILOT_MODEL_NAME = 'example-model';
+    const config = getModelProviderConfig();
+    assert.equal(config.endpoint, 'https://api.example-provider.com/v1/chat/completions');
+    assert.equal(config.model, 'example-model');
+    assert.equal(config.apiKey, 'provider-secret');
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'http://insecure.example';
+    assert.equal(getModelProviderConfig(), null);
+    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://user:pass@example.com/v1';
+    assert.equal(getModelProviderConfig(), null);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
+process.stdout.write('PASS all NOVA API smoke tests.\\n');

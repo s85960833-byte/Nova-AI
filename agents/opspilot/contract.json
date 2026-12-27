@@ -1,0 +1,61 @@
+{
+  "id": "opspilot",
+  "name": "OpsPilot Enterprise",
+  "version": 3,
+  "description": "Enterprise operations intelligence, incident triage, security posture review, and technician escalation. No email connector required.",
+  "capabilities": [
+    "asset_health_summarization",
+    "incident_detection_and_triage",
+    "root_cause_hypotheses",
+    "read_only_diagnostics_planning",
+    "security_posture_review",
+    "technician_escalation_briefs",
+    "work_order_drafts",
+    "operations_status_answers",
+    "incident_lifecycle_tracking",
+    "human_reviewed_resolution_evidence",
+    "human_escalation_briefs"
+  ],
+  "inputs": [
+    "customer_authorized_asset_inventory",
+    "verified_read_only_telemetry",
+    "service_health_and_logs",
+    "customer_approved_runbooks",
+    "incident_history",
+    "customer_security_control_evidence"
+  ],
+  "outputs": [
+    "incident_priority",
+    "impacted_assets",
+    "evidence_timeline",
+    "root_cause_hypotheses",
+    "safe_diagnostic_recommendations",
+    "security_posture_findings",
+    "technician_escalation_brief",
+    "operations_status_report"
+  ],
+  "allowedActions": [
+    "analyze_authorized_telemetry",
+    "correlate_incidents",
+    "read_health_snapshot",
+    "draft_internal_incident",
+    "draft_technician_work_order"
+  ],
+  "requiresApprovalFor": [
+    "restart_service",
+    "change_configuration",
+    "modify_customer_data",
+    "send_notification",
+    "reset_machine",
+    "write_plc",
+    "move_robot",
+    "disable_alarm",
+    "bypass_interlock"
+  ],
+  "externalActionsEnabled": false,
+  "machineControlEnabled": false,
+  "emailConnectorRequired": false,
+  "dataScope": "tenant_membership_with_owner_scoped_legacy_records",
+  "enterpriseTenantIsolation": "tenant_membership_rls_v1",
+  "failureBehavior": "fail_closed_stop_and_escalate"
+}
