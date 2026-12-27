@@ -126,11 +126,8 @@ module.exports = async function opsIncidents(req, res) {
     if (transition.value.status === 'resolved') {
       patch.verified_at = transition.value.verifiedAt;
       patch.resolution_evidence_ref = transition.value.resolutionEvidenceRef;
-      patch.resolved_by = state.user.id;
-      if (current.severity === 'P0' || current.severity === 'P1') {
-        patch.human_confirmation_at = new Date().toISOString();
-        patch.human_confirmed_by = state.user.id;
-      }
+      // The database trigger derives the authenticated resolver/acknowledger from auth.uid().
+      // Never accept actor identity or confirmation timestamps from API-supplied column values.
     }
     const updated = await fetch(config.url + '/rest/v1/ops_pilot_incidents?id=eq.' + encodeURIComponent(body.id) +
       '&' + scope.filter + '&status=eq.' + encodeURIComponent(current.status) + '&select=id,status,severity,verified_at,human_confirmation_at,human_confirmed_by,updated_at', {
