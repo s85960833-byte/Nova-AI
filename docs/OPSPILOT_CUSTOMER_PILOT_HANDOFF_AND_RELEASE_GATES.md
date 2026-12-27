@@ -140,3 +140,14 @@ A release may move to GO only after:
 - the customer has approved the pilot scope and acceptance criteria.
 
 Do not merge this PR or promote/deploy the feature to Production merely because Preview is healthy or CI is green.
+
+## Passwordless sign-in correction — 27 December 2026
+
+- Root-cause evidence from Development Supabase Auth logs: the earlier OTP requests were being made from `http://localhost:3000`; Supabase recorded a magic-link send and a successful `/verify` redirect (HTTP 303) back to that local origin. That flow cannot open the hosted OpsPilot Preview. Repeated requests also hit Supabase's email-send rate limit (HTTP 429).
+- The application now uses a server-side canonical redirect variable, `OPS_PILOT_AUTH_REDIRECT_URL`, for hosted Preview requests; hosted Vercel deployments fail closed if it is missing rather than falling back to localhost.
+- Vercel Preview variable `OPS_PILOT_AUTH_REDIRECT_URL` is set to:
+  `https://nova-agent-studio-git-feature-opspilot-ge-1c60c5-shreyansh-a9b6.vercel.app/ops-pilot.html`
+- The UI now displays a resend cooldown, maps Supabase rate-limit errors to a visible wait message, and distinguishes an unapproved redirect URL from an email-provider configuration issue.
+- Browser coverage verifies the passwordless email-only form, absence of a password field, link-request confirmation, closed workspace until verification, and visible resend cooldown. API coverage verifies the canonical hosted redirect, rate-limit mapping, and redirect allow-list error mapping.
+- **External Auth setting still needs confirmation:** in the Development Supabase project `smmwxcqxgcpmoaivzafz`, Authentication → URL Configuration → Redirect URLs must include the exact Preview URL above. The connected Supabase database tool does not expose Auth URL Configuration writes, and no authenticated Supabase Dashboard browser session is available in this workflow. Until that allow-list entry is verified and an actual mailbox click-through opens the Preview, do not claim end-to-end sign-in acceptance.
+- No Production Auth settings, Production deployment, or PR merge were changed.
