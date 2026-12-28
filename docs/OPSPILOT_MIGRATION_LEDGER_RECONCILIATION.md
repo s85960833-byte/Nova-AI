@@ -88,7 +88,35 @@ The flat `supabase/migrations` directory mixes schema changes for different proj
 
 **Do not run an unfiltered `supabase db push` from this mixed directory against Development.** Depending on the local/remote ledger state, the CLI could propose creating NOVA core tables in the OpsPilot Development project, or a Production-specific migration could fail because `public.nova_agent_runs` is absent. Production's Nova core tables must not be treated as proof that the same scope belongs in Development.
 
-Before a future release, establish explicit NOVA-vs-OpsPilot migration profiles (or a clearly documented project-specific migration selection) and validate them with the pinned CLI against disposable projects for both scopes. Keep this scope split separate from the recorded-version reconciliation; solving one does not solve the other.
+The repository now includes `scripts/opspilot-migration-profile.mjs`, which stages isolated workdirs for four explicit profiles: `opspilot-fresh` (33 OpsPilot-only migrations using canonical source timestamps), `nova-fresh` (NOVA core only), `development-ledger` (the 33 Development-recorded version IDs), and `production-ledger` (the 33 shared Development/Production logical migrations remapped to Production IDs plus the two Production-only entries). The helper has no apply, push, migration-repair, or deletion command. It supports staging, read-only `supabase migration list`, and `supabase db push --dry-run` only for the two known shared environment ledgers. Its manifest self-test is wired into Website CI. This is a code-level scope split and ledger mapping aid—not evidence that either remote database was changed or that a clean customer migration was rehearsed.
+
+Keep profile selection separate from schema/ledger verification. Run the local self-test first, then review the complete output from each remote `migration list` and `db push --dry-run`. Any unexpected migration is a stop condition. A clean customer OpsPilot install must be rehearsed in a disposable database using the `opspilot-fresh` profile before a buyer is given an apply procedure.
+
+## Implemented migration profile helper
+
+Run the profile manifest self-test from the repository root:
+
+```bash
+node scripts/opspilot-migration-profile.mjs self-test
+```
+
+Stage a fresh project profile:
+
+```bash
+node scripts/opspilot-migration-profile.mjs stage opspilot-fresh
+node scripts/opspilot-migration-profile.mjs stage nova-fresh
+```
+
+For the shared existing environments, first compare the local profile to the recorded remote ledger, then preview—not apply—what the CLI proposes:
+
+```bash
+node scripts/opspilot-migration-profile.mjs list development-ledger smmwxcqxgcpmoaivzafz
+node scripts/opspilot-migration-profile.mjs dry-run development-ledger smmwxcqxgcpmoaivzafz
+node scripts/opspilot-migration-profile.mjs list production-ledger snnwcnfhajxqtbpwrixa
+node scripts/opspilot-migration-profile.mjs dry-run production-ledger snnwcnfhajxqtbpwrixa
+```
+
+The profile helper writes only a disposable workdir under the operating system temp directory. The `list` and `dry-run` commands remove their generated workdir after completion. The staging command prints its generated path. No credential is written to a file by this helper. The helper does not perform backups, schema diffs, migration repairs, migrations, or production changes. Pin and record the Supabase CLI release used for the actual rehearsal; the current CLI v3 documentation confirms `--workdir`, explicit `--remote`, migration listing and dry-run behavior.
 
 ## Safe reconciliation procedure
 
