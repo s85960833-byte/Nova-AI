@@ -5,12 +5,13 @@ const DEFAULT_API_URI = 'https://api.us.nylas.com';
 function getNylasConfig() {
   const apiKey = String(process.env.NYLAS_API_KEY || '').trim();
   const grantId = String(process.env.NYLAS_GRANT_ID || '').trim();
+  const ownerEmail = String(process.env.NYLAS_OWNER_EMAIL || '').trim().toLowerCase();
   const apiUri = String(process.env.NYLAS_API_URI || DEFAULT_API_URI).trim().replace(/\/$/, '');
-  if (!apiKey || !grantId) return null;
+  if (!apiKey || !grantId || !ownerEmail) return null;
   let parsed;
   try { parsed = new URL(apiUri); } catch { return null; }
   if (parsed.protocol !== 'https:' || !['api.us.nylas.com', 'api.eu.nylas.com'].includes(parsed.hostname)) return null;
-  return { apiKey, grantId, apiUri };
+  return { apiKey, grantId, ownerEmail, apiUri };
 }
 
 async function nylasRequest(config, path, options = {}) {
