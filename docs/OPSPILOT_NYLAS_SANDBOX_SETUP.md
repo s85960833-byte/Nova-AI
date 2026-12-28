@@ -1,6 +1,6 @@
 # OpsPilot Nylas Email Preview
 
-**Status:** Preview-only backend scaffold. Not production-ready.
+**Status:** Preview-only Nylas v3 integration implemented on PR #17, with CI smoke coverage and a READY Vercel Preview. It remains unaccepted: the mailbox owner has not completed a live valid-grant/inbox-read test, and no email has been sent. Not production-ready.
 
 ## Purpose
 
@@ -23,7 +23,18 @@ Configure these only in the deployment's encrypted environment-variable settings
 - `NYLAS_API_URI`: `https://api.us.nylas.com` by default; EU applications use `https://api.eu.nylas.com`.
 - `NYLAS_SEND_ENABLED`: keep `false` until the Sandbox read test and an explicit send test are separately approved.
 
-Never place the API key or grant ID in browser code, Git, chat, screenshots, or a public issue. Do not use a production mailbox for this preview.
+Never place the API key or grant ID in browser code, Git, chat, screenshots, or a public issue. Do not use a production mailbox for this preview. The Preview environment contains Nylas key/grant entries, but the API key remains masked and environment-variable presence does not establish that the grant is valid.
+
+## Owner-controlled Preview acceptance
+
+1. Approve access to the Vercel team and open the SSO-protected PR #17 Preview.
+2. Confirm the exact callback `https://nova-agent-studio-git-feature-opspilot-ny-ce5974-shreyansh-a9b6.vercel.app/ops-pilot.html` is in Supabase Development → Auth → URL Configuration → Redirect URLs.
+3. Sign in with an authorized OpsPilot test account and have the mailbox owner authorize the Nylas Sandbox mailbox using only the scopes required for reading and separately approved sending.
+4. Store the Nylas API key and grant ID only in the Vercel Preview Secret/environment settings; never paste them into chat or source control.
+5. With `NYLAS_SEND_ENABLED=false`, verify an authenticated GET to the Nylas inbox route returns only the owner-bound mailbox's bounded message summaries and that the grant is reported as valid. A failed/expired grant must be re-authenticated.
+6. Keep sending disabled. Any future test send requires separate explicit approval and a human-confirmed recipient, subject, and body.
+
+Supabase's hosted Auth allow-list is distinct from the Vercel app-level callback map. The latter is configured, but hosted Auth acceptance remains outstanding.
 
 ## Preview API
 
@@ -55,5 +66,5 @@ Do not request Contacts or Calendar scopes. Do not request Gmail modify or Micro
 - Single owner-bound grant only; this is not multi-tenant mailbox storage.
 - No automatic sending, bulk sending, attachments, mailbox modification, deletion, calendar, or contacts.
 - No customer data should be used until security/privacy review and provider terms are approved.
-- Sandbox acceptance requires an owner-controlled test mailbox, a valid Nylas grant (`grant_status: valid`), successful owner-authenticated read verification, and a separate explicitly approved send to a test recipient. If Nylas reports `grant_status: invalid`, re-authenticate the same grant; do not delete it as a recovery shortcut.
+- Sandbox acceptance requires an owner-controlled test mailbox, a valid Nylas grant (`grant_status: valid`) and successful owner-authenticated read verification. A test send is not required for the current read-only Preview acceptance; sending stays disabled unless a separate explicit approval is recorded. If Nylas reports `grant_status: invalid`, re-authenticate the same grant; do not delete it as a recovery shortcut.
 - Production deployment, remote database migrations, and paid customer use remain out of scope.

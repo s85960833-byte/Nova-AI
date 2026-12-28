@@ -1,15 +1,15 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Self-host runtime, container build, desktop/mobile browser checks, isolated NOVA/OpsPilot migration-profile self-tests and SPDX image SBOM pass on PR #13 head `41a09083ae99e9355630b5de79e8a28f7ef4bc25`; remote CLI dry-run, clean buyer installation, backup/restore and customer acceptance are NOT YET VERIFIED.  
+**Status:** CI verifies the self-host runtime, container build, desktop/mobile browser checks, isolated migration profiles, PostgreSQL security tests and SPDX image SBOM on the current PR #17 branch. A clean buyer installation, remote CLI dry-run, backup/restore, real provider inference and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
 ## Latest CI and Preview boundary
 
-The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates SPDX 2.3 SBOM from that exact image and archives it as a GitHub Actions artifact. The latest checked SBOM-enabled CI run passed. The SBOM is a technical component inventory, not a legal licence opinion or proof of exclusive ownership. See PR #13 for the exact run and artifact.
+The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates SPDX 2.3 SBOM from that exact image and archives it as a GitHub Actions artifact. The current PR #17 branch checks have passed this workflow. The SBOM is a technical component inventory, not a legal licence opinion or proof of exclusive ownership. See PR #17 for the latest run and artifact.
 
-A READY, SSO-protected Vercel Preview exists for the current buyout-hardening branch. The exact latest deployment URL is maintained in PR #13. Preview is not a public anonymous endpoint.
+A READY, SSO-protected Vercel Preview exists for the `feature/opspilot-nylas-email` branch. Current Preview URL and deployment evidence are maintained in PR #17. Preview is not a public anonymous endpoint.
 
-Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps exact PR #12 and PR #13 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list both exact callback URLs; SMTP/Auth Hook setup and real mailbox click-through remain open. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real Supabase user or a real reverse-proxy/TLS setup.
+Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the active PR #13 and PR #17 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list the exact active PR #17 callback; customer-capable SMTP and real magic-link click-through remain open. Nylas Sandbox environment entries exist in Preview, but a mailbox owner has not yet completed grant validation or inbox-read acceptance. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real customer Supabase user or a real reverse-proxy/TLS setup.
 
 ## What this package provides
 
@@ -46,7 +46,7 @@ supabase migration list --linked
 
 5. **STOP — do not run `supabase db push` from the current flat migration directory.** The repository contains a NOVA-only core baseline and a Production-specific hardening migration that references `public.nova_agent_runs`, which is absent from an OpsPilot-only project. The Development and Production ledgers also use different recorded IDs for all 33 shared logical operations.
 
-6. The repository now provides isolated profiles through `scripts/opspilot-migration-profile.mjs`. For a new OpsPilot-only buyer project, run `node scripts/opspilot-migration-profile.mjs stage opspilot-fresh` and use the printed workdir for a read-only migration list and `db push --dry-run` against a disposable buyer-owned project. Use `nova-fresh` only for a dedicated NOVA project. For the two existing shared databases, use the `development-ledger` and `production-ledger` profiles documented in `docs/OPSPILOT_MIGRATION_LEDGER_RECONCILIATION.md`. The helper has no apply/repair command. Inspect all proposed SQL, verify managed backups and complete the disposable forward/rollback rehearsal before any separately approved apply. This runbook does not currently authorize a customer database migration.
+6. The repository now provides isolated profiles through `scripts/opspilot-migration-profile.mjs`. For a new OpsPilot-only buyer project, run `node scripts/opspilot-migration-profile.mjs stage opspilot-fresh` (38 reviewed migrations) and use the printed workdir for a read-only migration list and `db push --dry-run` against a disposable buyer-owned project. Use `nova-fresh` only for a dedicated NOVA project. For the two existing shared databases, use the `development-ledger` (38 versions) and `production-ledger` (35 versions) profiles documented in `docs/OPSPILOT_MIGRATION_LEDGER_RECONCILIATION.md`. The helper has no apply/repair command. Inspect all proposed SQL, verify managed backups and complete the disposable forward/rollback rehearsal before any separately approved apply. This runbook does not currently authorize a customer database migration.
 7. Run the repository's PostgreSQL security regression and tenant-isolation tests against a disposable test database before enabling customer use. Do not run synthetic destructive tests against a customer's live operational data.
 8. In Supabase Auth, configure the buyer's canonical HTTPS Site URL and exact redirect allow-list entry:
 
@@ -68,7 +68,7 @@ For the Vercel Preview project, `OPS_PILOT_AUTH_REDIRECT_URLS` may be set as a J
 
 The server only uses a callback whose hostname exactly matches the request `Host`; it never trusts `Origin` or an unconfigured host. Every callback must also be added to Supabase Auth → URL Configuration → Redirect URLs. Keep the single `OPS_PILOT_AUTH_REDIRECT_URL` variable for a normal customer-owned deployment with one canonical HTTPS hostname. A host-map environment value is Vercel deployment configuration, not a customer secret.
 
-The current Preview project has mappings for PR #12 and PR #13. Supabase Auth allow-list configuration and custom SMTP delivery remain separate external setup steps; the presence of the Vercel map alone does not send or verify emails.
+The current Preview project has mappings for PR #13 and PR #17. Supabase Auth allow-list configuration and custom SMTP delivery remain separate owner-controlled setup steps; the presence of the Vercel map alone does not send or verify emails.
 
 ## 2. Prepare runtime secrets
 
