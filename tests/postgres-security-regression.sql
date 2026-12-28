@@ -351,10 +351,43 @@ begin
     failures := array_append(failures, 'Tenant-admin SECURITY DEFINER RPCs must require active tenant membership and fixed search_path');
   end if;
 
+  -- 24. All exposed tenant SECURITY DEFINER RPCs are intentional, authenticated-only,
+  -- pin an empty search_path, and contain explicit identity/role authorization.
+  if exists (
+       select 1
+       from (values
+         ('public.ops_pilot_create_tenant_invitation(uuid,text,text,text,timestamptz)'::regprocedure, 'tenant_admin_required'),
+         ('public.ops_pilot_revoke_tenant_invitation(uuid)'::regprocedure, 'tenant_admin_required'),
+         ('public.ops_pilot_change_tenant_member_role(uuid,uuid,text)'::regprocedure, 'role_change_not_permitted'),
+         ('public.ops_pilot_remove_tenant_member(uuid,uuid)'::regprocedure, 'member_removal_not_permitted'),
+         ('public.ops_pilot_record_approval_signoff(uuid,text)'::regprocedure, 'owner_or_manager_signoff_required')
+       ) expected(proc, guard)
+       join pg_proc p on p.oid = expected.proc
+       where not p.prosecdef
+          or not (p.proconfig @> array['search_path=""'])
+          or p.prosrc not like '%auth.uid()%'
+          or p.prosrc not like '%' || expected.guard || '%'
+          or not has_function_privilege('authenticated', p.oid, 'EXECUTE')
+          or has_function_privilege('anon', p.oid, 'EXECUTE')
+          or has_function_privilege('public', p.oid, 'EXECUTE')
+     )
+     or (select count(*) from pg_proc p
+         join pg_namespace n on n.oid = p.pronamespace
+         where n.nspname = 'public'
+           and p.proname in (
+             'ops_pilot_create_tenant_invitation',
+             'ops_pilot_revoke_tenant_invitation',
+             'ops_pilot_change_tenant_member_role',
+             'ops_pilot_remove_tenant_member',
+             'ops_pilot_record_approval_signoff'
+           )) <> 5 then
+    failures := array_append(failures, 'Tenant SECURITY DEFINER RPCs must have fixed search_path, auth/role guards and authenticated-only execute grants');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 23 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 24 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
