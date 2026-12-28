@@ -369,6 +369,7 @@
     }
     const cryptoImpl = getCrypto(config.crypto);
     const storage = config.storage || createIndexedDbStorage(config);
+    let wroteMetadata = false;
     try {
       if (await storage.getMeta()) throw new Error('device_vault_already_exists');
       const meta = {
@@ -397,10 +398,11 @@
         records.push(row);
       }
       await storage.putMeta(meta);
+      wroteMetadata = true;
       for (const row of records) await storage.putRecord(row);
       return createVaultInstance(storage, key, cryptoImpl, config);
     } catch (error) {
-      await storage.clearAll().catch(() => {});
+      if (wroteMetadata) await storage.clearAll().catch(() => {});
       await storage.close();
       throw error;
     }
