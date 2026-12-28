@@ -36,15 +36,15 @@ begin
     failures := array_append(failures, 'Anonymous role has direct table privileges');
   end if;
 
-  -- 4. Approval updates must be limited to decision columns.
+  -- 4. Clients must not directly update approvals; state changes go through the dual-signoff RPC.
   if has_table_privilege('authenticated', 'public.ops_pilot_approvals', 'UPDATE')
-     or not has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'status', 'UPDATE')
-     or not has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'decided_at', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'status', 'UPDATE')
+     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'decided_at', 'UPDATE')
      or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'owner_id', 'UPDATE')
      or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'action', 'UPDATE')
      or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'payload_sha256', 'UPDATE')
      or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'expires_at', 'UPDATE') then
-    failures := array_append(failures, 'Approval UPDATE grants exceed status/decided_at');
+    failures := array_append(failures, 'Authenticated role can directly update approval rows or decision columns');
   end if;
 
   -- 5. Approval policies must scope reads/writes to auth.uid().
@@ -56,8 +56,10 @@ begin
   select count(*) into v_count from pg_policies
   where schemaname = 'public' and tablename = 'ops_pilot_approvals'
     and roles @> array['authenticated']::name[]
-    and cmd = 'INSERT' and coalesce(with_check, '') like '%auth.uid()%';
-  if v_count <> 1 then failures := array_append(failures, 'Approval owner-only INSERT policy is missing'); end if;
+    and cmd = 'INSERT'
+    and coalesce(with_check, '') like '%auth.uid()%'
+    and coalesce(with_check, '') like '%active%';
+  if v_count <> 1 then failures := array_append(failures, 'Approval INSERT policy must enforce owner identity and active tenant membership'); end if;
 
   -- 6. Specialist run policies must enforce owner scope for SELECT and INSERT.
   select count(*) into v_count from pg_policies
