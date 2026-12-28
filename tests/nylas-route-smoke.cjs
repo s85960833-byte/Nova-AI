@@ -5,6 +5,7 @@ const assert = require('node:assert/strict');
 let sessionState = { configured: true, user: { id: 'owner-1', email: 'owner@example.test' }, session: { access_token: 'session-token' } };
 let grantOwner = 'owner@example.test';
 let readCount = 0;
+let grantLookupCount = 0;
 let sendCount = 0;
 
 const authPath = require.resolve('../server/api/lib/auth');
@@ -21,7 +22,7 @@ require.cache[nylasPath] = {
   id: nylasPath, filename: nylasPath, loaded: true,
   exports: {
     getNylasConfig: () => ({ apiKey: 'test-only', grantId: 'grant-test' }),
-    getGrantOwnerEmail: async () => grantOwner,
+    getGrantOwnerEmail: async () => { grantLookupCount += 1; return grantOwner; },
     listRecentMessages: async () => {
       readCount += 1;
       return [{ id: 'msg-1', subject: 'Sandbox test', from: [], date: 1700000000, snippet: 'safe', unread: true }];
@@ -82,9 +83,11 @@ async function main() {
     assert.equal(readCount, 1, 'a mismatched owner must not read mailbox messages');
     grantOwner = 'owner@example.test';
 
+    const ownerLookupsBeforeCrossOrigin = grantLookupCount;
     result = await invoke(request('POST', { confirm_send: true }, 'https://evil.example', 'preview.example'));
     assert.equal(result.status, 403);
     assert.equal(result.payload.error, 'same_origin_required');
+    assert.equal(grantLookupCount, ownerLookupsBeforeCrossOrigin, 'cross-origin posts must be rejected before contacting Nylas');
     assert.equal(sendCount, 0, 'cross-origin posts must not send');
 
     result = await invoke(request('POST', { confirm_send: true }));
@@ -101,7 +104,14 @@ async function main() {
 
     result = await invoke(request('DELETE'));
     assert.equal(result.status, 405);
-    process.stdout.write('PASS Nylas route authentication, owner isolation, read-only response, same-origin send guard, disabled-send enforcement, explicit send path, and method restrictions.\n');
+    const fs = require('node:fs');
+    const path = require('node:path');
+    const workspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot-workspace.html'), 'utf8');
+    for (const id of ['nylas-to', 'nylas-subject', 'nylas-body', 'nylas-confirm-send', 'nylas-send']) {
+      assert.match(workspace, new RegExp('id="' + id + '"[^>]*disabled'), id + ' must start disabled');
+    }
+    assert.match(workspace, /setNylasSendEnabled\\(d\\.sendEnabled===true\\)/, 'UI send controls must follow the server send flag');
+    process.stdout.write('PASS Nylas route authentication, owner isolation, read-only response, early same-origin rejection, disabled-send enforcement, explicit send path, method restrictions, and disabled-by-default UI.\\n');
   } finally {
     if (previousSendEnabled === undefined) delete process.env.NYLAS_SEND_ENABLED;
     else process.env.NYLAS_SEND_ENABLED = previousSendEnabled;
