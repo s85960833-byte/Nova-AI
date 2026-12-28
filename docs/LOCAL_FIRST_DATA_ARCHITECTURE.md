@@ -1,6 +1,6 @@
 # OpsPilot Local-First and Zero-Persistent-Storage Architecture
 
-Status: **architecture decision / implementation gate — NOT YET IMPLEMENTED**
+Status: **partial feature-branch implementation; complete local-first requirement NOT YET IMPLEMENTED**
 
 This document records the product requirement approved for OpsPilot: the public demo opens without sign-in, while customer information is kept on the customer's own device wherever technically possible. OpsPilot must not retain customer business content in its own database, object storage, logs, analytics, or backups.
 
@@ -59,6 +59,17 @@ The current feature branch is not local-first:
 - The current model runtime is server-assisted and sends the task to a configured external model provider.
 
 These paths must not be described as satisfying the no-persistent-customer-storage requirement until redesigned and verified. Existing auth and tenant checks must remain in place until an alternative customer access-control design has passed security review.
+
+## Verified implementation slice — feature branch only (28 December 2026)
+
+The branch `feature/opspilot-device-vault` now contains a first, limited device-local history slice. It is not merged to the parent branch or deployed to Production.
+
+- `device-vault.js` stores specialist run records in IndexedDB after AES-256-GCM encryption. A passphrase-derived key uses PBKDF2-HMAC-SHA-256 (310,000 iterations); the key is not stored in Supabase. Each record gets a fresh 96-bit IV and authenticated record identity/type.
+- The vault supports passphrase unlock, five-minute inactivity lock, encrypted JSON backup, passphrase-protected restore into an empty vault, and local erase.
+- `api/specialist-run.js` no longer inserts specialist prompt/result content into `ops_pilot_specialist_runs`; its history GET returns an empty device-local marker. The client retains history in the encrypted vault.
+- The UI requires an explicit acknowledgement that task/context text is sent to the configured external model provider. Server-side per-user quota counters and tenant authorization checks remain metadata operations.
+- This does **not** make all OpsPilot data local-first. Company workspaces, approval payloads/sign-offs, audit events, incident records, tenant memberships/invitations and Nylas mailbox access still use remote services. Historical specialist run records created by earlier preview versions have not been deleted. This code does not inspect or delete them.
+- Automated Node tests use an in-memory storage adapter. Real Android browser IndexedDB, browser eviction, backup file handling, multi-tab locking, XSS review, provider retention terms and customer acceptance still require separate tests/review.
 
 ## Release acceptance gates
 
