@@ -73,7 +73,7 @@ module.exports = async function auth(req, res) {
 
     if (action === 'request_magic_link') {
       const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
-      if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
         return sendJson(res, 400, { error: 'invalid_email' });
       }
       const redirectTo = getVerificationRedirectUrl(req);
