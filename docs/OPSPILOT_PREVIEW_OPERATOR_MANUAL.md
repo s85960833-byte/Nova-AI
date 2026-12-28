@@ -1,3 +1,5 @@
+> **Latest exact-head status — 28 December 2026:** PR #13 head `b7d4027d74fadfae2612b044e81fb161756a1af8` includes the Owner+Manager approval workflow, role-before-status authorization hardening, a 12-function Vercel CI guard, and updated release documentation. Latest verified code commit `ed50ac398c25261909e9922bfe770b9af48e6057`: Website CI `52244002411` and PostgreSQL security CI `52244002341` PASS; Vercel Preview `dpl_3bNxAXuLsmcYroNa4P6JqCDJNqsG` READY. A rollback-only migration/dual-approval rehearsal passed against both existing Supabase environments and left no schema/data changes. Current shared databases do not yet contain the new sign-off table. Gemini/encryption secrets remain empty, so live authenticated AI/run-history acceptance is still blocked. Release remains HOLD.
+>
 # OpsPilot Preview Operator Manual
 
 **Status:** Preview-only instructions; not a production customer manual.  
@@ -31,11 +33,13 @@ Customer-capable passwordless email delivery and a real mailbox click-through ha
 5. Review the returned draft and independently verify facts, dates, amounts, and assumptions.
 6. Do not treat a model response as an approved business or safety decision.
 
-Authenticated Gemini inference and owner-only encrypted run-history acceptance remain outstanding.
+Authenticated Gemini inference and encrypted run-history acceptance remain outstanding. The current Vercel Preview and Production `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` entries are empty; do not claim live model or encrypted-history acceptance.
 
 ## 4. Incidents, approvals, and audit
 
 Incident records, approvals, and audit events are governance records. They do not dispatch technicians, send notifications, execute external actions, or change equipment state.
+
+Sensitive tenant-scoped proposals remain pending until two different people sign off: one tenant Owner and one Manager. A rejection by either role rejects the proposal; Viewers cannot approve. The same user cannot satisfy both roles. These records do not trigger email, campaigns, CRM writes, technician dispatch, or machine actions.
 
 P0/P1 and safety-critical decisions require qualified human confirmation. OpsPilot is not an emergency-response service and must not replace established safety procedures or a qualified technician.
 
@@ -53,16 +57,16 @@ Use only synthetic or anonymized data until customer authorization, data-process
 
 - Repository: `s85960833-byte/Nova-AI`.
 - PR #12 and PR #14 are closed as superseded. PR #13 is the single consolidated buyout-hardening candidate and remains Draft, open and unmerged; review the full candidate in PR #13.
-- Latest checked PR #13 head: `41f67abd48ae0cada8c2e3e11b969e2db23d1452`. Website checks run `52217112055` and PostgreSQL security regression run `52217112036` passed. CI includes auth regression, desktop/mobile Playwright tests, all 33 OpsPilot migrations on disposable PostgreSQL 17, Docker build/runtime smoke and SPDX SBOM generation/archive. The disposable database probe now uses TCP readiness and passed on this exact head.
+- Latest verified code commit: `ed50ac398c25261909e9922bfe770b9af48e6057`. Website checks run `52244002411` and PostgreSQL security regression run `52244002341` passed. CI includes auth regression, desktop/mobile Playwright tests, all 34 OpsPilot-only migrations on disposable PostgreSQL 17, dual-approval tests, Docker build/runtime smoke and SPDX SBOM generation/archive.
 - The image SBOM is SPDX 2.3 with 165 packages and 439 relationships. It records declared licence metadata, but every package's `licenseConcluded` is `NOASSERTION`; legal third-party licence review remains necessary.
-- A READY, SSO-protected Preview exists at `https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app` from head `41f67abd48ae0cada8c2e3e11b969e2db23d1452`. Authorized Vercel team access is required.
+- A READY, SSO-protected Preview deployment `dpl_3bNxAXuLsmcYroNa4P6JqCDJNqsG` exists from code head `ed50ac398c25261909e9922bfe770b9af48e6057` in Mumbai (`bom1`). Authorized Vercel team access is required.
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps only the active PR #13 hostname. The Production callback mapping for `nova-agent-studio-six.vercel.app` is staged in Vercel. The server uses only an exact configured Host and rejects unknown hosts. Supabase Development and Production Auth redirect allow-lists, customer-capable SMTP/Auth Hook and real mailbox click-through remain outstanding.
 - Earlier Preview route QA recorded HTTP 200 for the homepage, builder, demo and email-only workspace. The current Preview is SSO-protected and unauthenticated inspection returns `login_required`; authenticated customer sign-in and Gemini acceptance remain outstanding.
 - Both Supabase databases are ACTIVE_HEALTHY. All 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both databases; no test users, tenants or incidents persisted. Production additionally contains `nova_agents` and `nova_agent_runs`; both are RLS-enabled but not FORCE RLS and have no `anon` table privileges.
 - Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine hash difference is formatting/whitespace in the quota function; its executable logic is the same. Migration ledger version identifiers still differ; do not edit internal history or blindly apply migrations. Live migration lists show 33 Development and 35 Production rows; all 33 shared logical operations have different recorded IDs. Production has two extra entries and two NOVA tables absent from Development. The flat migration directory mixes NOVA-only and OpsPilot scopes; no unfiltered `supabase db push` is authorized until profiles are split and rehearsed.
 - Development Supabase reports `auth_leaked_password_protection` disabled. The organization is Free and Supabase documents this feature as Pro+. OpsPilot currently uses passwordless email OTP and no password sign-in UI/path; no plan upgrade was made.
 - Production Vercel still serves an older `main` deployment; its live health endpoint reports `setup_required`. Do not use it for customer data or paid delivery.
-- Sensitive model/database/encryption environment values were not decrypted. `modelConfigured=true` is not proof of a live Gemini request.
+- Vercel environment inventory was read without decrypting secrets. `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` entries are present but empty in Preview and Production. Google OAuth client ID/secret and SMTP configuration are absent. A configured variable name alone is not proof of live inference.
 - Gmail/Google OAuth is excluded from this work pass. Authenticated Gemini inference, real two-company acceptance, buyer-host install, physical Android, backup/restore, monitoring owner, independent security/privacy review, main branch protection, licence compatibility review and legal chain-of-title remain outstanding.
 
 ## 8. Operator safety checklist
