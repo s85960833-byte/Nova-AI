@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-workspace.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-workspace.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8','/device-vault.js':'application/javascript; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-workspace.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-workspace.html','ops-pilot-demo.html','tenant-admin.html','device-vault.js'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -344,12 +344,41 @@ async function main() {
     await page.locator('[data-agent="revops"]').click();
     assert.equal(await page.locator('#agent-title').innerText(), 'RevOps AI Studio');
     await page.locator('[data-agent="opspilot"]').click();
+    await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
+    await page.locator('#device-vault-open').click();
+    await page.getByText(/Device vault created on this device/).waitFor();
+    await page.locator('#inference-consent').check();
+    assert.equal(await page.locator('#run').isEnabled(), true, 'run requires an unlocked local device vault');
     await page.locator('#task').fill('Summarize this harmless sample inbox item.');
     await page.locator('#context').fill('Automated browser test');
     await page.locator('#run').click();
     await page.locator('#output:not(.hidden)').waitFor();
     assert.match(await page.locator('#output').innerText(), /QA draft/);
     assert.match(await page.locator('#run-status').innerText(), /Analysis prepared/);
+    await page.getByText(/Run history encrypted and saved on this device only/).waitFor();
+    const localDesktopRuns = await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('opspilot-device-vault-v1', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const rows = await new Promise((resolve, reject) => {
+        const tx = db.transaction('records', 'readonly');
+        const request = tx.objectStore('records').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return rows;
+    });
+    assert.equal(localDesktopRuns.length, 1, 'specialist history must be persisted in local IndexedDB');
+    assert.equal(JSON.stringify(localDesktopRuns).includes('Summarize this harmless sample inbox item.'), false,
+      'IndexedDB must contain encrypted run content, not plaintext prompt');
+    await page.locator('#device-vault-export').click();
+    const downloadedBackup = await page.waitForEvent('download');
+    assert.match(downloadedBackup.suggestedFilename(), /opspilot-device-vault-backup\.json$/);
+    await page.locator('#device-vault-lock').click();
+    assert.equal(await page.locator('#run').isDisabled(), true, 'locking the vault must disable specialist runs');
     await page.locator('#refresh-approvals').click();
     await page.getByText('opspilot · pending').waitFor();
     await page.locator('#refresh-audit').click();
@@ -518,10 +547,18 @@ async function main() {
     assert.equal(await mobile.locator('.agent').count(), 3, 'mobile workspace must show all three specialists');
     await mobile.locator('[data-agent="marketing"]').click();
     assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
+    await mobile.locator('#device-vault-passphrase').fill('mobile-browser-device-vault-passphrase');
+    await mobile.locator('#device-vault-open').click();
+    await mobile.getByText(/Device vault created on this device/).waitFor();
+    await mobile.locator('#inference-consent').check();
     await mobile.locator('#task').fill('Prepare a harmless sample campaign outline.');
     await mobile.locator('#run').click();
     await mobile.locator('#output:not(.hidden)').waitFor();
     assert.match(await mobile.locator('#output').innerText(), /Mobile QA draft/);
+    await mobile.getByText(/Run history encrypted and saved on this device only/).waitFor();
+    await mobile.locator('#device-vault-export').click();
+    const mobileBackup = await mobile.waitForEvent('download');
+    assert.match(mobileBackup.suggestedFilename(), /opspilot-device-vault-backup\.json$/);
 
 
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
