@@ -9,7 +9,7 @@ The Supabase migration-list API returned:
 | Environment | Applied ledger rows | First observed entries | Last observed entries |
 |---|---:|---|---|
 | Development `ops-pilot-official` | 33 | `20261224140110 ops_pilot_shared_approvals_audit` | `20261227105633 ops_pilot_google_connections_force_rls` |
-| Production `opspilot-production` | 34 | `20261227101518 20261223130000_nova_agent_studio_core` | `20261227105644 ops_pilot_google_connections_force_rls` |
+| Production `opspilot-production` | 35 | `20261227101518 20261223130000_nova_agent_studio_core` | `20261227105644 ops_pilot_google_connections_force_rls` |
 
 This is not simply a one-row difference. Production's API-applied migration history uses generated `2026122710...` version timestamps for a number of entries while retaining the original migration filename in the recorded name; it also includes a Nova Agent Studio core baseline and a production-specific RLS/FK-index hardening migration.
 
