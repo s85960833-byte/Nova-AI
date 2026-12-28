@@ -64,6 +64,7 @@ async function main() {
     const ownerEmail = await nylas.getGrantOwnerEmail(config);
     assert.equal(ownerEmail, 'owner@example.test');
     assert.equal(grantRequest.options.headers.Authorization, 'Bearer test-api-key');
+    assert.equal(grantRequest.options.redirect, 'error', 'Nylas requests must not follow redirects with the API key');
 
     process.env.NYLAS_OWNER_EMAIL = 'someone-else@example.test';
     const pinnedConfig = nylas.getNylasConfig();
@@ -92,8 +93,21 @@ async function main() {
     assert.match(sentRequest.url, /\/v3\/grants\/test-grant-id\/messages\/send$/);
     assert.equal(sentRequest.options.method, 'POST');
 
-    process.env.NYLAS_API_URI = 'http://api.us.nylas.com';
-    assert.equal(nylas.getNylasConfig(), null, 'non-HTTPS API URI must fail closed');
+    const rejectedUris = [
+      'http://api.us.nylas.com',
+      'https://api.us.nylas.com:8443',
+      'https://api.us.nylas.com/proxy',
+      'https://user@api.us.nylas.com',
+      'https://api.us.nylas.com?debug=1',
+      'https://api.us.nylas.com#fragment',
+      'https://api.attacker.example'
+    ];
+    for (const uri of rejectedUris) {
+      process.env.NYLAS_API_URI = uri;
+      assert.equal(nylas.getNylasConfig(), null, 'untrusted Nylas API URI must fail closed: ' + uri);
+    }
+    process.env.NYLAS_API_URI = 'https://api.eu.nylas.com';
+    assert.equal(nylas.getNylasConfig().apiUri, 'https://api.eu.nylas.com', 'official EU endpoint must remain supported');
     process.stdout.write('PASS Nylas configuration, grant-derived owner validation, bounded message listing, explicit send confirmation, and server-side API authorization.\n');
   } finally {
     restore();
