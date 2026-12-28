@@ -194,7 +194,7 @@ $('nylas-send-form').addEventListener('submit',async e=>{
  const button=$('nylas-send');button.disabled=true;message('nylas-status','Submitting the explicitly approved Sandbox test email…');
  try{const d=await api('/api/gmail-messages?provider=nylas',{method:'POST',body:JSON.stringify({confirm_send:true,to:$('nylas-to').value,subject:$('nylas-subject').value,body:$('nylas-body').value})});message('nylas-status','Sandbox email accepted by Nylas. Message ID: '+String(d.messageId||'not returned'));$('nylas-send-form').reset();}
  catch(error){const states={nylas_not_configured:'Nylas server settings are not configured yet.',nylas_owner_only:'Only the configured owner can send from this Sandbox mailbox.',nylas_send_disabled:'Sending is disabled in server settings. No email was sent.',explicit_send_confirmation_required:'Explicit confirmation is required.'};message('nylas-status',states[error.message]||'Send failed. No success is assumed; verify the Sandbox grant and permissions.');}
- finally{button.disabled=false;}
+ finally{button.disabled=$('nylas-confirm-send').disabled;}
 });
 
 $('refresh-approvals').addEventListener('click',()=>loadControls('/api/approvals'));
