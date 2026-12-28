@@ -11,7 +11,7 @@ The Supabase migration-list API returned:
 | Development `ops-pilot-official` | 33 | `20261224140110 ops_pilot_shared_approvals_audit` | `20261227105633 ops_pilot_google_connections_force_rls` |
 | Production `opspilot-production` | 35 | `20261227101518 20261223130000_nova_agent_studio_core` | `20261227105644 ops_pilot_google_connections_force_rls` |
 
-This is not simply a one-row difference. Production's API-applied migration history uses generated `2026122710...` version timestamps for a number of entries while retaining the original migration filename in the recorded name; it also includes a Nova Agent Studio core baseline and a production-specific RLS/FK-index hardening migration.
+This is not simply a one-row difference. Both Development and Production record shared logical migrations under environment-specific version IDs that differ from the original SQL filenames and from each other. For example, the shared approvals/audit migration is recorded as `20261224140110` in Development and `20261227101521` in Production, although its source file is `20261224120000_ops_pilot_shared_approvals_audit.sql`. Production also includes a Nova Agent Studio core baseline and a Production-specific RLS/FK-index hardening migration.
 
 The repository contains both:
 - `20261227105633_ops_pilot_google_connections_force_rls.sql` — recorded by Development as version `20261227105633`.
@@ -21,7 +21,7 @@ Both statements perform the same idempotent `ALTER TABLE public.ops_pilot_google
 
 ## Exact source-to-ledger mapping — read-only API snapshot, 28 December 2026
 
-The migration directory contains 36 SQL files. Of these, 34 logical source migrations have records in both environments; the recorded version IDs differ for 34 shared migration entries. These recorded IDs are not the original source-file timestamps.
+The migration directory contains 36 SQL files representing 35 distinct logical migration names. 33 logical migrations are recorded in both environments, and all 33 shared logical migration records use different recorded version IDs. Those remote IDs are not the original source-file timestamps.
 
 | Source migration filename (without .sql omitted) | Development recorded version | Production recorded version |
 |---|---|---|
@@ -58,14 +58,13 @@ The migration directory contains 36 SQL files. Of these, 34 logical source migra
 | `20261226175919_ops_pilot_tenant_invitation_token_hash_select_revoke` | `20261226175919` | `20261227101925` |
 | `20261227000100_ops_pilot_derive_incident_resolution_actor` | `20261227042847` | `20261227101930` |
 | `20261227105633_ops_pilot_google_connections_force_rls` | `20261227105633` | `20261227105644` |
-| `20261227105644_ops_pilot_google_connections_force_rls` | `20261227105633` | `20261227105644` |
 
 Additional source/ledger differences:
-- Production-only source migration: `20261223130000_nova_agent_studio_core`, `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`; Development does not record it.
-- Development-only source migration: ``; Production does not record it.
+- Production-only source migrations: `20261223130000_nova_agent_studio_core`, `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`; Development has no ledger rows for these.
+- Development-only source migrations: none by logical migration name.
 - The two local FORCE-RLS files `20261227105633_ops_pilot_google_connections_force_rls.sql` and `20261227105644_ops_pilot_google_connections_force_rls.sql` contain the same idempotent ALTER statement but exist as two separate source timestamps. Development records the operation as `20261227105633`; Production records it as `20261227105644`. Each environment therefore has the other source timestamp unrecorded. Do not interpret this as two distinct schema changes.
-- The source folder includes the Nova core baseline and Production-only hardening migration, while Development does not have ledger rows for them. Production has rows for both.
-- The exact source-to-ledger comparison was built by matching migration names from the live read-only API responses to the SQL filenames. It is a ledger/name reconciliation aid, not a schema diff or proof that replay is safe.
+- Production additionally records a Nova Agent Studio core baseline and a Production-specific RLS/FK-index hardening migration. Development has no corresponding ledger entries.
+- This comparison matches migration-name strings from the live read-only API responses to local SQL filenames. It is a ledger/name reconciliation aid, not a schema diff or proof that replay is safe.
 
 ## What has already been verified
 
