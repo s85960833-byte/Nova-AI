@@ -2,24 +2,25 @@
 
 This repository contains NOVA Agent Studio foundations and the isolated OpsPilot Enterprise development branch. The OpsPilot branch is not a production service and must not be represented as ready for sale.
 
-## Branch and release safety
+## Branch and release safety — current verified state (28 December 2026)
 
-- Production `main` remains untouched. No OpsPilot PR has been merged or promoted to Production.
-- PR #12 (Gemini integration) and PR #14 (duplicate magic-link draft) are closed as superseded. PR #13 is the single consolidated buyout-hardening candidate; it remains open, Draft and unmerged. Do not merge the closed branches independently.
-- Latest exact PR #13 head: `41f67abd48ae0cada8c2e3e11b969e2db23d1452`. Website checks `52217112055` and PostgreSQL security regression `52217112036` both PASS. Website CI includes a disposable PostgreSQL 17 rehearsal applying all 33 OpsPilot-only migrations, then verifying all 11 OpsPilot tables have RLS + FORCE RLS and `anon` has no table privileges, desktop/mobile browser tests, Docker smoke and exact-image SPDX SBOM.
-- The generated image SBOM is SPDX 2.3, with 165 packages and 439 relationships. It contains declared licence metadata, but all package `licenseConcluded` fields are `NOASSERTION` and two packages have no declared licence assertion. This is not a final legal licence compatibility assessment.
-- Latest READY Preview: `https://nova-agent-studio-git-feature-opspilot-bu-fac322-shreyansh-a9b6.vercel.app` from commit `41f67abd48ae0cada8c2e3e11b969e2db23d1452`; Preview SSO protection remains enabled.
-- Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps only the active PR #13 hostname to its HTTPS `/ops-pilot.html` callback. A Production callback mapping for `nova-agent-studio-six.vercel.app` is staged in Vercel. The server selects only an exact configured Host, rejects unknown hosts and never constructs callbacks from incoming Origin. Supabase Development and Production Auth redirect allow-lists, custom SMTP/Auth Hook and real mailbox click-through remain outstanding.
-- Earlier Preview route QA recorded HTTP 200 for the homepage, builder, demo and email-only workspace, with protected APIs returning 401. The latest Preview is SSO-protected; unauthenticated inspection returns `login_required`, so current authenticated/customer route acceptance is not claimed. No successful authenticated Gemini request or customer login is claimed.
-- Development and Production Supabase are ACTIVE_HEALTHY. Both have 11/11 OpsPilot tables with RLS + FORCE RLS and no `anon` table-level SELECT/INSERT/UPDATE/DELETE privileges. Read-only rollback-only security and tenant-isolation tests passed in both; follow-up checks found zero synthetic users, tenants or incidents persisted. Separately, CI applied all 33 OpsPilot migrations on disposable PostgreSQL 17; this did not change either remote project or replace buyer-owned acceptance.
-- OpsPilot schema comparison: both environments match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes; 14 OpsPilot routines were compared and the only raw hash difference is whitespace in `public.ops_pilot_consume_run_quota()`. Fresh migration lists show 33 Development rows and 35 Production rows; all 33 shared logical operations use different recorded IDs between environments and from source filenames. Production also has two extra migration entries: the NOVA core baseline and Production-specific hardening. The flat source folder mixes both product scopes; do not run unfiltered `supabase db push` against Development.
-- Development has one Auth advisor warning: `auth_leaked_password_protection` disabled. The connected Supabase organization is Free; Supabase documents this as Pro+. OpsPilot uses passwordless email OTP and has no password sign-in path. No plan upgrade was made.
-- Vercel Preview runtime aggregation showed no error clusters in the checked 24-hour window, and no warning/error/fatal entries in the checked 30-minute window. The Vercel Security Review endpoint returned 404 on this Hobby project; no Vercel Security Review pass is claimed.
-- Sensitive Vercel environment entries exist for database, encryption and Gemini configuration, but secret values were not decrypted or independently tested. `modelConfigured=true` is not proof of a successful authenticated Gemini inference.
-- Production Vercel still runs old deployment `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a` from commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; `/api/health` reports `setup_required`. Its legacy health route expects OpenAI variable names and a health RPC absent from Production. Current `main` head `19c2bec79b97d41b15d0710b0c6ba121a0c28415` uses the provider adapter and encryption key, but is not deployed. No Production merge, promotion or deployment was performed.
-- The local-first / zero-persistent-storage architecture is **not implemented**: customer records persist in Supabase and server-assisted prompts are sent to the configured model provider.
-- Gmail/Google OAuth is excluded from this work pass and is not a verified feature. OpsPilot remains recommendation-only; it does not control machinery/OT, send email, publish campaigns or write to CRM.
-- GitHub reports `main.protected=false` with no repository rulesets. The connected GitHub tools expose no branch-protection write operation; this remains an administrative release gate.
+- OpsPilot remains an isolated development/Preview branch and is **not approved for paid production use**.
+- [PR #17](https://github.com/s85960833-byte/Nova-AI/pull/17) is the current Nylas Sandbox integration candidate. It targets `feature/opspilot-buyout-hardening`, remains open, Draft and unmerged, and is based on head `86aade0d6d45a2c7be0176440dc4fc7ffa3264cc`. Do not merge or promote without the required owner acceptance and explicit release approval.
+- Exact-head GitHub Actions both PASS: Website checks run `52283900808` and PostgreSQL security regression run `52283900767`. Website CI passed source checks, clean 38-migration PostgreSQL 17 rehearsal, JavaScript syntax, desktop/mobile Playwright browser tests, customer-owned Docker build/runtime smoke, SPDX SBOM generation and archive. PostgreSQL CI passed the security regression and rollback-only tenant-isolation suite.
+- The 24-point read-only PostgreSQL security regression also passed directly against Development. Authenticated RPC-wrapper smoke tests passed inside a rollback transaction.
+- Latest exact-head Vercel Preview deployment `dpl_D4SCaFUjFJUuLfbwrGthcJWianBJ` is READY in Mumbai (`bom1`) from the same commit. Preview URL: https://nova-agent-studio-d37f71c35-shreyansh-a9b6.vercel.app. Branch alias: https://nova-agent-studio-git-feature-opspilot-ny-ce5974-shreyansh-a9b6.vercel.app. Preview SSO remains enabled. The last checked 30-minute runtime-error query and deployment-filtered warning/error logs returned no entries.
+- Development Supabase `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`) is ACTIVE_HEALTHY with 38 migrations. It has 12 OpsPilot public tables; all 12 have RLS + FORCE RLS and none grants `anon` SELECT/INSERT/UPDATE/DELETE.
+- Production Supabase `opspilot-production` (`snnwcnfhajxqtbpwrixa`) is ACTIVE_HEALTHY with 35 migrations. It has 11 OpsPilot public tables; all 11 have RLS + FORCE RLS and none grants `anon` SELECT/INSERT/UPDATE/DELETE. Its Security Advisor returned no findings. None of the five PR #17 migrations has been applied to Production.
+- Five tenant-admin/dual-approval privileged implementations were moved to the non-exposed `private` schema. Their existing public RPC names remain as authenticated `SECURITY INVOKER` wrappers. Live catalog checks confirm fixed empty `search_path`, authenticated-only execution, and preserved `auth.uid()`/tenant-role/active-tenant guards. The five SECURITY DEFINER linter warnings are gone; they were structurally remediated, not suppressed.
+- Development Security Advisor now reports only `auth_leaked_password_protection` (leaked-password protection disabled). The linked Supabase organization is on the Free plan; Supabase documents this feature as Pro and above. No plan upgrade or billing change was made. Development Health Advisor returned no findings. Performance Advisor no longer reports an unindexed foreign key; 23 unused-index notices remain INFO-only and indexes were not dropped without workload evidence.
+- Vercel Preview app-level callback map and fallback contain the exact callback below, but the separate hosted Supabase Auth Redirect URLs allow-list still needs owner confirmation:
+  `https://nova-agent-studio-git-feature-opspilot-ny-ce5974-shreyansh-a9b6.vercel.app/ops-pilot.html`
+- Preview-only Nylas Sandbox API-key and grant-ID environment entries exist; the API key is masked and its validity and grant status have not been proven by a live owner-authenticated read. `NYLAS_SEND_ENABLED=false`; no email has been sent. The mailbox owner must authorize the Sandbox connection and complete inbox-read acceptance.
+- Sensitive Vercel environment entries exist for database, encryption and Gemini configuration, but secret values were not decrypted or independently tested. An environment entry or `modelConfigured=true` is not proof of a successful authenticated Gemini inference.
+- Vercel Production remains READY on `main` at commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`; the PR #17 code is not deployed there. No Production deployment or database write was performed.
+- The local-first / zero-persistent-storage architecture is **not implemented**: customer-related records still persist in Supabase and server-assisted prompts are sent to the configured model provider. Do not claim customer data remains only on-device.
+- Google OAuth/Gmail and real SaaS/OT/IoT connectors are not accepted as live integrations in this PR. The Nylas addition is a Preview-only Sandbox email integration; it does not make the overall OpsPilot enterprise connector layer production-ready.
+- GitHub repository ruleset enumeration returned an empty list; the connected integration cannot read branch-protection settings (403) or write branch protection. Treat protection of `main` as an owner/admin release gate.
 
 ## OpsPilot privacy architecture decision
 
@@ -41,7 +42,7 @@ The NOVA Agent Studio core requires its own dedicated Supabase project and its o
 
 ## OpsPilot Enterprise scope
 
-OpsPilot is an asset and service operations workspace, not an inbox-monitoring product. The feature branch includes:
+OpsPilot's primary scope is an asset and service operations workspace, not an inbox-monitoring product. PR #17 adds a separate Preview-only Nylas Sandbox mailbox integration; it is not a live customer connector. The feature branch includes:
 
 - Specialist runtimes for asset/service operations, marketing analysis, and revenue-operations analysis.
 - Tenant registry, invitation and membership administration, active-tenant checks, and tenant-scoped data access.
@@ -50,18 +51,18 @@ OpsPilot is an asset and service operations workspace, not an inbox-monitoring p
 - Mobile-first workspace and fictional-data walkthrough.
 - Deterministic fail-closed policies for P0/P1, safety-critical, OT/control, and unknown-context incidents.
 
-The runtime is recommendation-only. It does not control machines, PLCs, SCADA, robots, alarms, interlocks, or physical repairs. It does not send email, publish campaigns, or write to CRM systems. Resolution evidence is operator/customer attestation unless a future verified connector provides independent evidence.
+The operational runtime is recommendation-only. It does not control machines, PLCs, SCADA, robots, alarms, interlocks, or physical repairs. It does not publish campaigns or write to CRM systems. The Nylas Preview can read one explicitly configured Sandbox mailbox after owner authentication; sending remains disabled in the current Preview. Resolution evidence is operator/customer attestation unless a future verified connector provides independent evidence.
 
 ## OpsPilot development and production environments
 
-- Development Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai, ACTIVE_HEALTHY; 33 migrations recorded.
+- Development Supabase project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai, ACTIVE_HEALTHY; 38 migrations recorded.
 - Production Supabase project: `opspilot-production` (`snnwcnfhajxqtbpwrixa`), Mumbai, ACTIVE_HEALTHY; 35 migrations recorded.
-- Both environments have 11 OpsPilot public tables with RLS + FORCE RLS and no `anon` table grants. Production additionally has `nova_agents` and `nova_agent_runs`, absent from Development; these have RLS enabled but not FORCE RLS, no `anon` table privileges, and authenticated owner-scoped policies. The 11-table OpsPilot fingerprints match; this is not full public-schema parity.
+- Development has 12 OpsPilot public tables and Production has 11. Every OpsPilot public table in each environment has RLS + FORCE RLS and no `anon` SELECT/INSERT/UPDATE/DELETE privileges. Production additionally has `nova_agents` and `nova_agent_runs`, absent from Development; these have RLS enabled but not FORCE RLS, no `anon` table privileges, and authenticated owner-scoped policies. This is not full public-schema parity.
 - Read-only security regression and rollback-only two-tenant isolation tests passed in both environments. Follow-up queries confirmed zero synthetic auth users, tenants or incidents persisted.
-- Development Supabase has one Auth Advisor warning: `auth_leaked_password_protection` disabled. The connected organization is Free; Supabase documents that password-security feature as Pro+. The app uses passwordless email OTP and has no password sign-in path.
+- Development Security Advisor has one warning: `auth_leaked_password_protection` disabled. The organization is Free; Supabase documents this feature as Pro+. The five prior exposed SECURITY DEFINER warnings have been removed by private-schema implementations and SECURITY INVOKER wrappers. The app uses passwordless email OTP and has no password sign-in path.
 - The Dev and Production migration ledger IDs differ. Do not edit Supabase internal migration history or blindly push migrations; use a reviewed CLI reconciliation for any new buyer environment.
 - The live Preview health endpoint reports database auth, model and specialist-data encryption configuration present. This is not a live Gemini inference acceptance test; secret values are not disclosed or independently verified.
-- Customer-capable SMTP, exact Supabase Auth redirect allow-listing and real mailbox click-through remain outstanding. Production deployment remains behind current reviewed source and its health endpoint reports `setup_required`.
+- Customer-capable custom SMTP, exact hosted Supabase Auth redirect allow-listing, owner-authenticated Preview login, Nylas Sandbox inbox acceptance, and real magic-link click-through remain outstanding. Production remains on the reviewed `main` deployment; this Preview branch has not been promoted.
 
 ## Server-side configuration
 
@@ -77,6 +78,7 @@ Configure these values only in the protected Vercel environment when the selecte
 - `GEMINI_MODEL`: optional model override; the current default is `gemini-helium`.
 - `OPS_PILOT_AUTH_REDIRECT_URL`: exact canonical HTTPS sign-in callback, for example `https://YOUR_DOMAIN/ops-pilot.html`. It must also be allow-listed in the buyer's Supabase Auth URL Configuration. Do not derive it from an incoming request Origin.
 - `OPS_PILOT_AUTH_REDIRECT_URLS`: optional Vercel Preview JSON map of exact hostnames to their exact HTTPS `/ops-pilot.html` callback URLs. It takes precedence over the single callback variable and rejects unknown hosts. Every mapped URL must also appear in Supabase Auth's redirect allow-list. For a single customer-owned host, keep using `OPS_PILOT_AUTH_REDIRECT_URL`.
+- Nylas Sandbox Preview only: `NYLAS_API_KEY` and `NYLAS_GRANT_ID` are server-side secrets/identifiers; `NYLAS_API_URI` selects the US/EU API origin; `NYLAS_SEND_ENABLED` must remain `false` until owner-authenticated inbox acceptance and a separately approved test-send plan. See [Nylas Sandbox setup](docs/OPSPILOT_NYLAS_SANDBOX_SETUP.md).
 
 The Gemini server-side model defaults to `gemini-helium` and can be pinned with `GEMINI_MODEL`; confirm provider access and run a real authenticated inference test before accepting a pilot.
 - `NOVA_SUPABASE_URL` and `NOVA_SUPABASE_ANON_KEY`: legacy variable names used by the OpsPilot server-side auth/data layer. Preview must point to the dedicated `ops-pilot-official` project; Production must point to the separate `opspilot-production` project. Use only the project's publishable/anon key, never a service-role key. The separate NOVA Agent Studio backend still requires its own isolated project and configuration.
@@ -101,6 +103,10 @@ node tests/tenant-api-smoke.cjs
 node tests/tenant-invitations-smoke.cjs
 node tests/operational-tenant-isolation-smoke.cjs
 node tests/tenant-active-access-smoke.cjs
+node tests/nylas-email-smoke.cjs
+node tests/nylas-route-smoke.cjs
+node scripts/opspilot-migration-profile.mjs self-test
+bash tests/opspilot-fresh-migration-smoke.sh
 ```
 
 GitHub Actions also validates source structure, JavaScript syntax, and desktop/mobile browser behavior. The PostgreSQL workflow runs security assertions and rollback-only tenant-isolation tests against the dedicated development database.
