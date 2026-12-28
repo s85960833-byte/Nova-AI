@@ -61,6 +61,15 @@ async function main() {
   assert.equal(backupStore.state.meta, null);
   assert.equal(backupStore.state.records.size, 0);
 
+  const protectedStore = memoryStorage();
+  await vaultApi.create({ passphrase, storage: protectedStore, crypto: webcrypto, autoLockMs: 60000 });
+  await assert.rejects(
+    () => vaultApi.importBackup({ backupText: backup, passphrase, storage: protectedStore, crypto: webcrypto }),
+    /device_vault_already_exists/
+  );
+  assert.ok(protectedStore.state.meta, 'failed import must not erase a pre-existing vault');
+  assert.equal(protectedStore.state.records.size, 0);
+
   const invalidStore = memoryStorage();
   await assert.rejects(
     () => vaultApi.importBackup({ backupText: backup, passphrase: 'incorrect-passphrase', storage: invalidStore, crypto: webcrypto }),
