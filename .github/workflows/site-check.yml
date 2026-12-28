@@ -24,7 +24,8 @@ jobs:
           set -euo pipefail
           test -s scripts/opspilot-migration-profile.mjs
           test -s tests/opspilot-fresh-migration-smoke.sh
-          test -s supabase/migrations/20261228100000_ops_pilot_owner_manager_dual_approval.sql
+          test -s supabase/migrations/20261228095258_ops_pilot_owner_manager_dual_approval.sql
+          test -s supabase/migrations/20261228095913_ops_pilot_active_tenant_approval_insert_guard.sql
           node scripts/opspilot-migration-profile.mjs self-test
           test -s index.html
           test -s builder.html
