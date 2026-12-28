@@ -10,13 +10,17 @@ function getNylasConfig() {
   if (!apiKey || !grantId) return null;
   let parsed;
   try { parsed = new URL(apiUri); } catch { return null; }
-  if (parsed.protocol !== 'https:' || !['api.us.nylas.com', 'api.eu.nylas.com'].includes(parsed.hostname)) return null;
-  return { apiKey, grantId, ownerEmail, apiUri };
+  const allowedOrigins = new Set(['https://api.us.nylas.com', 'https://api.eu.nylas.com']);
+  if (!allowedOrigins.has(parsed.origin) ||
+      parsed.username || parsed.password ||
+      parsed.pathname !== '/' || parsed.search || parsed.hash) return null;
+  return { apiKey, grantId, ownerEmail, apiUri: parsed.origin };
 }
 
 async function nylasRequest(config, path, options = {}) {
   const response = await fetch(config.apiUri + '/v3/grants/' + encodeURIComponent(config.grantId) + path, {
     method: options.method || 'GET',
+    redirect: 'error',
     headers: {
       Accept: 'application/json',
       Authorization: 'Bearer ' + config.apiKey,
