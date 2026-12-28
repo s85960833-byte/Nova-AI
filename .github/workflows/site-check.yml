@@ -54,6 +54,7 @@ jobs:
           test -s api/gmail-messages.js
           test -s server/api/core/nylas-email.js
           test -s tests/nylas-email-smoke.cjs
+          test -s tests/nylas-route-smoke.cjs
           test -s server/api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
           test -s tests/google-oauth-smoke.cjs
@@ -364,6 +365,7 @@ jobs:
           node tests/api-smoke.cjs
           node tests/auth-signup-smoke.cjs
           node tests/nylas-email-smoke.cjs
+          node tests/nylas-route-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/analytics-preview-scope-smoke.cjs
           node tests/ops-pilot-api-smoke.cjs
