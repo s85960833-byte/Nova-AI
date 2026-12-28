@@ -29,7 +29,7 @@ docker run --detach --name "$container" \
 
 ready=0
 for _ in $(seq 1 40); do
-  if docker exec "$container" pg_isready -U postgres -d postgres >/dev/null 2>&1; then
+  if docker exec "$container" pg_isready -h 127.0.0.1 -U postgres -d postgres >/dev/null 2>&1; then
     ready=1
     break
   fi
@@ -43,7 +43,7 @@ fi
 
 # Minimal Supabase Auth contract for migration-time DDL only. No real users,
 # credentials, auth service, or remote Supabase project are contacted.
-docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
 DO $roles$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
@@ -98,7 +98,7 @@ applied=0
 for migration in "$stage_root"/supabase/migrations/*.sql; do
   [[ -f "$migration" ]] || continue
   printf 'Applying %s\n' "$(basename "$migration")"
-  docker exec -i "$container" psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 < "$migration"
+  docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 < "$migration"
   applied=$((applied + 1))
 done
 
@@ -107,7 +107,7 @@ if [[ "$applied" -ne 33 ]]; then
   exit 1
 fi
 
-table_count="$(docker exec "$container" psql -X -U postgres -d postgres -Atqc "
+table_count="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc "
   SELECT count(*)
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -120,7 +120,7 @@ if [[ "$table_count" != "11" ]]; then
   exit 1
 fi
 
-rls_violations="$(docker exec "$container" psql -X -U postgres -d postgres -Atqc "
+rls_violations="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc "
   SELECT count(*)
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -134,7 +134,7 @@ if [[ "$rls_violations" != "0" ]]; then
   exit 1
 fi
 
-anon_privilege_violations="$(docker exec "$container" psql -X -U postgres -d postgres -Atqc "
+anon_privilege_violations="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -Atqc "
   SELECT count(*)
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
