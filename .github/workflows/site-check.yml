@@ -23,6 +23,7 @@ jobs:
         run: |
           set -euo pipefail
           test -s scripts/opspilot-migration-profile.mjs
+          test -s tests/opspilot-fresh-migration-smoke.sh
           node scripts/opspilot-migration-profile.mjs self-test
           test -s index.html
           test -s builder.html
@@ -334,6 +335,10 @@ jobs:
               raise SystemExit(1)
           print("PASS: all source-level website, builder, and security-header checks.")
           PY
+
+      - name: Rehearse clean OpsPilot migrations on disposable PostgreSQL 17
+        shell: bash
+        run: bash tests/opspilot-fresh-migration-smoke.sh
 
       - name: Check inline JavaScript syntax
         shell: bash
