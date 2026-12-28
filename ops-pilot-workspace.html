@@ -45,8 +45,22 @@
 <label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6;margin-top:8px"><input id="incident-human-confirmed" type="checkbox"> Qualified human responder confirms the P0/P1 incident resolution.</label>
 <div id="incident-status" class="status" role="status" aria-live="polite"></div>
 <div id="incident-list" class="history"><p style="color:var(--muted)">Choose a company workspace to load incidents.</p></div><h3 style="font:20px Georgia;margin-top:22px">Incident audit trail</h3><div id="incident-events" class="history"><p style="color:var(--muted)">No events loaded.</p></div>
-</div></section>
-</section>
+</div>
+<section id="nylas-email-panel" style="margin-top:28px;border-top:1px solid var(--line);padding-top:22px">
+<h2>Nylas Email Preview</h2>
+<p style="color:var(--muted);line-height:1.7">Owner-only Sandbox mailbox. Inbox previews are limited to 10 recent messages. Sending stays disabled until the owner enables it in server-side settings and confirms each message.</p>
+<div class="row"><button class="btn" id="nylas-refresh" type="button">Refresh inbox</button><span class="pill">SANDBOX · OWNER ONLY</span></div>
+<div id="nylas-status" class="status" role="status" aria-live="polite">Email integration is not checked yet.</div>
+<div id="nylas-messages" class="history"><p style="color:var(--muted)">No messages loaded.</p></div>
+<form id="nylas-send-form">
+<h3 style="font:20px Georgia;margin-top:22px">Send a test email</h3>
+<div class="field"><label for="nylas-to">Recipient email</label><input id="nylas-to" type="email" maxlength="254" required placeholder="your-test-address@example.com" style="min-height:auto"></div>
+<div class="field"><label for="nylas-subject">Subject</label><input id="nylas-subject" maxlength="180" required style="min-height:auto"></div>
+<div class="field"><label for="nylas-body">Message</label><textarea id="nylas-body" maxlength="10000" required style="min-height:100px"></textarea></div>
+<label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6"><input id="nylas-confirm-send" type="checkbox" required> I reviewed the recipient, subject, and message and explicitly approve sending this one Sandbox test email.</label>
+<div class="row" style="margin-top:12px"><button class="btn primary" id="nylas-send" type="submit">Send approved test email</button></div>
+</form>
+</section></section>
 <p class="footer">Ops Pilot Official is in feature-preview stage. Specialist runs require a configured Supabase project and server-side model credentials. Approval records document decisions only and do not trigger external actions.</p>
 </main>
 <script>
@@ -164,6 +178,20 @@ $('workspace-select').addEventListener('change',async()=>{tenantId=$('workspace-
 document.querySelectorAll('.agent').forEach(b=>b.addEventListener('click',()=>selectAgent(b.dataset.agent)));
 $('run-form').addEventListener('submit',async e=>{e.preventDefault();$('run').disabled=true;message('run-status','Preparing specialist analysis…');$('output').classList.add('hidden');try{const d=await api('/api/specialist-run',{method:'POST',body:JSON.stringify({agent_id:active,tenant_id:tenantId,input:$('task').value,context:{notes:$('context').value}})});$('output').textContent=(d.run&&d.run.output||'')+'\n\nHuman review required. No external action was performed.';$('output').classList.remove('hidden');message('run-status','Analysis prepared.');await loadHistory();}catch{message('run-status','Run failed. Check model configuration, migrations, and account session.');}finally{$('run').disabled=false;}});
 $('history-refresh').addEventListener('click',loadHistory);
+async function loadNylasInbox(){
+ const root=$('nylas-messages');root.replaceChildren();message('nylas-status','Checking the owner-bound Nylas Sandbox connection…');
+ try{const d=await api('/api/gmail-messages?provider=nylas');const rows=Array.isArray(d.messages)?d.messages:[];if(!rows.length){root.textContent='No messages returned from the connected Sandbox mailbox.';}rows.forEach(item=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=String(item.subject||'(No subject)');const sender=document.createElement('small');sender.textContent=(item.from||[]).map(x=>String(x.name||'')+' <'+String(x.email||'')+'>').join(', ');const snippet=document.createElement('small');snippet.textContent=String(item.snippet||'');el.append(title,sender,snippet);root.append(el);});message('nylas-status','Connected. Loaded '+rows.length+' recent message(s).');}
+ catch(error){const states={nylas_not_configured:'Nylas server settings are not configured yet.',nylas_owner_only:'This mailbox is restricted to its configured owner account.',authentication_required:'Sign in to OpsPilot first.'};message('nylas-status',states[error.message]||'Could not load Nylas Sandbox messages. Check the server configuration and grant.');}
+}
+$('nylas-refresh').addEventListener('click',loadNylasInbox);
+$('nylas-send-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!$('nylas-send-form').reportValidity()||!$('nylas-confirm-send').checked)return;
+ const button=$('nylas-send');button.disabled=true;message('nylas-status','Submitting the explicitly approved Sandbox test email…');
+ try{const d=await api('/api/gmail-messages?provider=nylas',{method:'POST',body:JSON.stringify({confirm_send:true,to:$('nylas-to').value,subject:$('nylas-subject').value,body:$('nylas-body').value})});message('nylas-status','Sandbox email accepted by Nylas. Message ID: '+String(d.messageId||'not returned'));$('nylas-send-form').reset();}
+ catch(error){const states={nylas_not_configured:'Nylas server settings are not configured yet.',nylas_owner_only:'Only the configured owner can send from this Sandbox mailbox.',nylas_send_disabled:'Sending is disabled in server settings. No email was sent.',explicit_send_confirmation_required:'Explicit confirmation is required.'};message('nylas-status',states[error.message]||'Send failed. No success is assumed; verify the Sandbox grant and permissions.');}
+ finally{button.disabled=false;}
+});
+
 $('refresh-approvals').addEventListener('click',()=>loadControls('/api/approvals'));
 $('refresh-audit').addEventListener('click',()=>loadControls('/api/audit-events'));
 
