@@ -141,7 +141,7 @@ assert.ok(opsWorkspace.includes('synthetic test data only'));
 assert.ok(opsWorkspace.includes('configured external AI provider'));
 assert.ok(opsWorkspace.includes('id="device-vault-passphrase"'));
 assert.ok(opsWorkspace.includes('id="inference-consent"'));
-assert.ok(opsWorkspace.includes('device_local'));
+assert.ok(opsWorkspace.includes("deviceVault.list('specialist_run')"));
 assert.ok(opsWorkspace.includes('OpsPilotDeviceVault'));
 assert.ok(opsWorkspace.includes('historical run records from earlier preview versions remain untouched in Supabase'));
 assert.ok(opsWorkspace.includes('Download encrypted backup'));
