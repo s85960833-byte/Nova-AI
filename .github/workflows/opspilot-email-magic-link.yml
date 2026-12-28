@@ -1,0 +1,36 @@
+name: OpsPilot email magic-link verification
+
+on:
+  push:
+    branches:
+      - feature/opspilot-email-magic-link
+  pull_request:
+    paths:
+      - "api/auth.js"
+      - "auth-callback.html"
+      - "studio.html"
+      - "tests/ops-pilot-magic-link-auth-smoke.cjs"
+      - ".github/workflows/opspilot-email-magic-link.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  magic-link-auth:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check auth implementation
+        run: |
+          node --check api/auth.js
+          node --check tests/ops-pilot-magic-link-auth-smoke.cjs
+      - name: Run magic-link authentication tests
+        run: node tests/ops-pilot-magic-link-auth-smoke.cjs
+      - name: Run existing API smoke tests
+        run: node tests/api-smoke.cjs
