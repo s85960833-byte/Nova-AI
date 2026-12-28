@@ -135,6 +135,11 @@ assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\\n');
 
 const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot-workspace.html'), 'utf8');
+assert.ok(opsWorkspace.includes('id="data-handling-warning"'));
+assert.ok(opsWorkspace.includes('PREVIEW DATA-HANDLING WARNING — NOT LOCAL-FIRST YET.'));
+assert.ok(opsWorkspace.includes('synthetic test data only'));
+assert.ok(opsWorkspace.includes('configured external AI provider'));
+assert.ok(opsWorkspace.includes('Nylas Sandbox mailbox'));
 assert.ok(opsWorkspace.includes('id="incident-console"'));
 assert.ok(opsWorkspace.includes('/api/ops-incidents'));
 assert.ok(opsWorkspace.includes('/api/ops-incident-events'));
