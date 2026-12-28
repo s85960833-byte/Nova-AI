@@ -19,6 +19,54 @@ The repository contains both:
 
 Both statements perform the same idempotent `ALTER TABLE public.ops_pilot_google_connections FORCE ROW LEVEL SECURITY`. The second source file documents that it was added to represent Production's existing versioned operation. Keeping the duplicate SQL in source does **not** by itself normalize the full remote history: migration-list compares timestamps, and the other Production version IDs remain different.
 
+## Exact source-to-ledger mapping — read-only API snapshot, 28 December 2026
+
+The migration directory contains 36 SQL files. Of these, 34 logical source migrations have records in both environments; the recorded version IDs differ for 34 shared migration entries. These recorded IDs are not the original source-file timestamps.
+
+| Source migration filename (without .sql omitted) | Development recorded version | Production recorded version |
+|---|---|---|
+| `20261224120000_ops_pilot_shared_approvals_audit` | `20261224140110` | `20261227101521` |
+| `20261224130000_ops_pilot_specialist_runs` | `20261224140113` | `20261227101523` |
+| `20261224140000_ops_pilot_approval_column_permissions` | `20261224140117` | `20261227101526` |
+| `20261224150000_ops_pilot_database_generated_audit` | `20261224140120` | `20261227101530` |
+| `20261224160000_ops_pilot_audit_privacy_and_function_hardening` | `20261224140123` | `20261227101532` |
+| `20261224170000_ops_pilot_encrypted_run_size_limits` | `20261224140127` | `20261227101535` |
+| `20261224180000_ops_pilot_encrypted_approval_payloads` | `20261224140130` | `20261227101538` |
+| `20261224190000_ops_pilot_run_usage_limits` | `20261224163920` | `20261227101541` |
+| `20261224200000_ops_pilot_google_gmail_connections` | `20261224164948` | `20261227101545` |
+| `20261225151000_ops_pilot_quota_counter_saturation` | `20261225150021` | `20261227101735` |
+| `20261225211500_ops_pilot_quota_rpc_invoker_rls` | `20261225154641` | `20261227101739` |
+| `20261225220000_ops_pilot_tenant_registry_foundation` | `20261225155406` | `20261227101744` |
+| `20261225221500_ops_pilot_tenant_fk_indexes` | `20261225155435` | `20261227101749` |
+| `20261225223000_ops_pilot_create_tenant_rpc` | `20261225155543` | `20261227101753` |
+| `20261225230000_ops_pilot_operational_tenant_isolation` | `20261225155940` | `20261227101759` |
+| `20261225231000_ops_pilot_tenant_bootstrap_rls_fix` | `20261225160041` | `20261227101803` |
+| `20261225232000_ops_pilot_tenant_invitations_and_member_admin` | `20261225160722` | `20261227101808` |
+| `20261225233000_ops_pilot_tenant_rpc_invoker_rls` | `20261225160936` | `20261227101812` |
+| `20261225234000_ops_pilot_invitation_verified_email_invoker_fix` | `20261225161129` | `20261227101825` |
+| `20261226001000_ops_pilot_incident_registry` | `20261225163035` | `20261227101829` |
+| `20261226002000_ops_pilot_incident_audit` | `20261225163040` | `20261227101834` |
+| `20261226003000_ops_pilot_incident_fk_indexes` | `20261225163054` | `20261227101839` |
+| `20261226004000_ops_pilot_human_confirmation_and_audit_retention` | `20261225163808` | `20261227101843` |
+| `20261226004500_ops_pilot_rls_policy_consolidation_and_fk_indexes` | `20261225164552` | `20261227101851` |
+| `20261226005000_ops_pilot_manual_incident_scope_provenance` | `20261225182945` | `20261227101856` |
+| `20261226010000_ops_pilot_active_tenant_rls_guard` | `20261225184106` | `20261227101901` |
+| `20261226011000_ops_pilot_active_tenant_rls_extended` | `20261225184135` | `20261227101906` |
+| `20261226012000_ops_pilot_private_schema_usage_restore` | `20261225184254` | `20261227101910` |
+| `20261226174711_optimize_ops_pilot_invitation_rls_auth_lookups` | `20261226174711` | `20261227101917` |
+| `20261226175859_ops_pilot_tenant_invitation_read_column_grants` | `20261226175859` | `20261227101921` |
+| `20261226175919_ops_pilot_tenant_invitation_token_hash_select_revoke` | `20261226175919` | `20261227101925` |
+| `20261227000100_ops_pilot_derive_incident_resolution_actor` | `20261227042847` | `20261227101930` |
+| `20261227105633_ops_pilot_google_connections_force_rls` | `20261227105633` | `20261227105644` |
+| `20261227105644_ops_pilot_google_connections_force_rls` | `20261227105633` | `20261227105644` |
+
+Additional source/ledger differences:
+- Production-only source migration: `20261223130000_nova_agent_studio_core`, `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`; Development does not record it.
+- Development-only source migration: ``; Production does not record it.
+- The two local FORCE-RLS files `20261227105633_ops_pilot_google_connections_force_rls.sql` and `20261227105644_ops_pilot_google_connections_force_rls.sql` contain the same idempotent ALTER statement but exist as two separate source timestamps. Development records the operation as `20261227105633`; Production records it as `20261227105644`. Each environment therefore has the other source timestamp unrecorded. Do not interpret this as two distinct schema changes.
+- The source folder includes the Nova core baseline and Production-only hardening migration, while Development does not have ledger rows for them. Production has rows for both.
+- The exact source-to-ledger comparison was built by matching migration names from the live read-only API responses to the SQL filenames. It is a ledger/name reconciliation aid, not a schema diff or proof that replay is safe.
+
 ## What has already been verified
 
 - Both projects are `ACTIVE_HEALTHY`.
