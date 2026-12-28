@@ -161,13 +161,17 @@ BEGIN;
 INSERT INTO auth.users (id, email, email_confirmed_at) VALUES
   ('10000000-0000-4000-8000-000000000001', 'owner@example.test', now()),
   ('10000000-0000-4000-8000-000000000002', 'manager@example.test', now()),
-  ('10000000-0000-4000-8000-000000000003', 'viewer@example.test', now());
+  ('10000000-0000-4000-8000-000000000003', 'viewer@example.test', now()),
+  ('10000000-0000-4000-8000-000000000004', 'admin@example.test', now()),
+  ('10000000-0000-4000-8000-000000000005', 'operator@example.test', now());
 INSERT INTO public.ops_pilot_tenants (id, name, created_by, status)
 VALUES ('20000000-0000-4000-8000-000000000001', 'Dual Approval Smoke', '10000000-0000-4000-8000-000000000001', 'active');
 INSERT INTO public.ops_pilot_tenant_memberships (tenant_id, user_id, role) VALUES
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'owner'),
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'manager'),
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'viewer');
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'viewer'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000004', 'admin'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000005', 'operator');
 INSERT INTO public.ops_pilot_approvals
   (id, owner_id, tenant_id, agent_id, action, payload_sha256, payload_ciphertext, status, expires_at)
 VALUES
@@ -184,7 +188,7 @@ VALUES
    'v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAA.',
    'pending', now() + interval '1 hour');
 DO $dual_approval$
-DECLARE v_result jsonb; v_status text; v_signoffs integer;
+DECLARE v_result jsonb; v_status text; v_signoffs integer; v_manager_invitation uuid; v_operator_invitation uuid;
 BEGIN
   PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
   v_result := public.ops_pilot_record_approval_signoff('30000000-0000-4000-8000-000000000001', 'approved');
@@ -225,6 +229,73 @@ BEGIN
   IF (SELECT status FROM public.ops_pilot_approvals
       WHERE id='30000000-0000-4000-8000-000000000002') <> 'pending' THEN
     RAISE EXCEPTION 'Unauthorized Viewer changed the approval state.';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+  v_manager_invitation := public.ops_pilot_create_tenant_invitation(
+    '20000000-0000-4000-8000-000000000001',
+    'new-manager@example.test', 'manager', repeat('d',64), now()+interval '1 day'
+  );
+
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
+  BEGIN
+    PERFORM public.ops_pilot_create_tenant_invitation(
+      '20000000-0000-4000-8000-000000000001',
+      'blocked-manager@example.test', 'manager', repeat('e',64), now()+interval '1 day'
+    );
+    RAISE EXCEPTION 'Admin unexpectedly invited a Manager.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  v_operator_invitation := public.ops_pilot_create_tenant_invitation(
+    '20000000-0000-4000-8000-000000000001',
+    'new-operator@example.test', 'operator', repeat('f',64), now()+interval '1 day'
+  );
+  BEGIN
+    PERFORM public.ops_pilot_revoke_tenant_invitation(v_manager_invitation);
+    RAISE EXCEPTION 'Admin unexpectedly revoked a Manager invitation.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+  IF NOT public.ops_pilot_revoke_tenant_invitation(v_manager_invitation) THEN
+    RAISE EXCEPTION 'Owner could not revoke Manager invitation.';
+  END IF;
+  IF NOT public.ops_pilot_change_tenant_member_role(
+    '20000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000003',
+    'manager'
+  ) THEN
+    RAISE EXCEPTION 'Owner could not promote Viewer to Manager.';
+  END IF;
+
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000004', true);
+  BEGIN
+    PERFORM public.ops_pilot_change_tenant_member_role(
+      '20000000-0000-4000-8000-000000000001',
+      '10000000-0000-4000-8000-000000000005',
+      'admin'
+    );
+    RAISE EXCEPTION 'Admin unexpectedly granted Admin role.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+  BEGIN
+    PERFORM public.ops_pilot_remove_tenant_member(
+      '20000000-0000-4000-8000-000000000001',
+      '10000000-0000-4000-8000-000000000003'
+    );
+    RAISE EXCEPTION 'Admin unexpectedly removed Manager.';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+  IF NOT public.ops_pilot_remove_tenant_member(
+    '20000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000003'
+  ) THEN
+    RAISE EXCEPTION 'Owner could not remove Manager.';
+  END IF;
+  IF v_operator_invitation IS NULL THEN
+    RAISE EXCEPTION 'Admin operator invitation was not created.';
   END IF;
 END
 $dual_approval$;
