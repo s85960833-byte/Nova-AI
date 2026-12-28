@@ -54,11 +54,11 @@
 <div id="nylas-messages" class="history"><p style="color:var(--muted)">No messages loaded.</p></div>
 <form id="nylas-send-form">
 <h3 style="font:20px Georgia;margin-top:22px">Send a test email</h3>
-<div class="field"><label for="nylas-to">Recipient email</label><input id="nylas-to" type="email" maxlength="254" required placeholder="your-test-address@example.com" style="min-height:auto"></div>
-<div class="field"><label for="nylas-subject">Subject</label><input id="nylas-subject" maxlength="180" required style="min-height:auto"></div>
-<div class="field"><label for="nylas-body">Message</label><textarea id="nylas-body" maxlength="10000" required style="min-height:100px"></textarea></div>
-<label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6"><input id="nylas-confirm-send" type="checkbox" required> I reviewed the recipient, subject, and message and explicitly approve sending this one Sandbox test email.</label>
-<div class="row" style="margin-top:12px"><button class="btn primary" id="nylas-send" type="submit">Send approved test email</button></div>
+<div class="field"><label for="nylas-to">Recipient email</label><input id="nylas-to" disabled type="email" maxlength="254" required placeholder="your-test-address@example.com" style="min-height:auto"></div>
+<div class="field"><label for="nylas-subject">Subject</label><input id="nylas-subject" disabled maxlength="180" required style="min-height:auto"></div>
+<div class="field"><label for="nylas-body">Message</label><textarea id="nylas-body" disabled maxlength="10000" required style="min-height:100px"></textarea></div>
+<label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6"><input id="nylas-confirm-send" disabled type="checkbox" required> I reviewed the recipient, subject, and message and explicitly approve sending this one Sandbox test email.</label>
+<div class="row" style="margin-top:12px"><button class="btn primary" id="nylas-send" disabled type="submit">Send approved test email</button></div>
 </form>
 </section></section>
 <p class="footer">Ops Pilot Official is in feature-preview stage. Specialist runs require a configured Supabase project and server-side model credentials. Approval records document decisions only and do not trigger external actions.</p>
@@ -178,10 +178,15 @@ $('workspace-select').addEventListener('change',async()=>{tenantId=$('workspace-
 document.querySelectorAll('.agent').forEach(b=>b.addEventListener('click',()=>selectAgent(b.dataset.agent)));
 $('run-form').addEventListener('submit',async e=>{e.preventDefault();$('run').disabled=true;message('run-status','Preparing specialist analysis…');$('output').classList.add('hidden');try{const d=await api('/api/specialist-run',{method:'POST',body:JSON.stringify({agent_id:active,tenant_id:tenantId,input:$('task').value,context:{notes:$('context').value}})});$('output').textContent=(d.run&&d.run.output||'')+'\n\nHuman review required. No external action was performed.';$('output').classList.remove('hidden');message('run-status','Analysis prepared.');await loadHistory();}catch{message('run-status','Run failed. Check model configuration, migrations, and account session.');}finally{$('run').disabled=false;}});
 $('history-refresh').addEventListener('click',loadHistory);
+function setNylasSendEnabled(enabled){
+ const available=enabled===true;
+ ['nylas-to','nylas-subject','nylas-body','nylas-confirm-send','nylas-send'].forEach(id=>{$(id).disabled=!available;});
+ $('nylas-send').textContent=available?'Send approved test email':'Sending disabled by server';
+}
 async function loadNylasInbox(){
- const root=$('nylas-messages');root.replaceChildren();message('nylas-status','Checking the owner-bound Nylas Sandbox connection…');
- try{const d=await api('/api/gmail-messages?provider=nylas');const rows=Array.isArray(d.messages)?d.messages:[];if(!rows.length){root.textContent='No messages returned from the connected Sandbox mailbox.';}rows.forEach(item=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=String(item.subject||'(No subject)');const sender=document.createElement('small');sender.textContent=(item.from||[]).map(x=>String(x.name||'')+' <'+String(x.email||'')+'>').join(', ');const snippet=document.createElement('small');snippet.textContent=String(item.snippet||'');el.append(title,sender,snippet);root.append(el);});message('nylas-status','Connected. Loaded '+rows.length+' recent message(s).');}
- catch(error){const states={nylas_not_configured:'Nylas server settings are not configured yet.',nylas_owner_only:'This mailbox is restricted to its configured owner account.',authentication_required:'Sign in to OpsPilot first.'};message('nylas-status',states[error.message]||'Could not load Nylas Sandbox messages. Check the server configuration and grant.');}
+ const root=$('nylas-messages');root.replaceChildren();setNylasSendEnabled(false);message('nylas-status','Checking the owner-bound Nylas Sandbox connection…');
+ try{const d=await api('/api/gmail-messages?provider=nylas');const rows=Array.isArray(d.messages)?d.messages:[];if(!rows.length){root.textContent='No messages returned from the connected Sandbox mailbox.';}rows.forEach(item=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=String(item.subject||'(No subject)');const sender=document.createElement('small');sender.textContent=(item.from||[]).map(x=>String(x.name||'')+' <'+String(x.email||'')+'>').join(', ');const snippet=document.createElement('small');snippet.textContent=String(item.snippet||'');el.append(title,sender,snippet);root.append(el);});setNylasSendEnabled(d.sendEnabled===true);message('nylas-status','Connected. Loaded '+rows.length+' recent message(s). '+(d.sendEnabled===true?'Sandbox sending is enabled by server settings and still requires explicit confirmation.':'Sending is disabled by server settings.')); }
+ catch(error){setNylasSendEnabled(false);const states={nylas_not_configured:'Nylas server settings are not configured yet.',nylas_owner_only:'This mailbox is restricted to its configured owner account.',authentication_required:'Sign in to OpsPilot first.'};message('nylas-status',states[error.message]||'Could not load Nylas Sandbox messages. Check the server configuration and grant.');}
 }
 $('nylas-refresh').addEventListener('click',loadNylasInbox);
 $('nylas-send-form').addEventListener('submit',async e=>{
