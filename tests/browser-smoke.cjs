@@ -547,7 +547,7 @@ async function main() {
     assert.equal(await mobile.locator('.agent').count(), 3, 'mobile workspace must show all three specialists');
     await mobile.locator('[data-agent="marketing"]').click();
     assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
-    await mobile.locator('#device-vault-passphrase').fill('mobile-browser-device-vault-passphrase');
+    await mobile.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
     assert.equal(await mobile.evaluate(() => typeof window.OpsPilotDeviceVault), 'object',
       'mobile workspace must load the encrypted device vault module');
     await mobile.locator('#device-vault-open').click();
