@@ -7,6 +7,7 @@ declare
   failures text[] := array[]::text[];
   v_count integer;
   v_proc oid;
+  v_private_proc oid;
 begin
   -- 1. RLS must be enabled on every application table.
   select count(*) into v_count
@@ -288,11 +289,12 @@ begin
     failures := array_append(failures, 'Dual-approval sign-off SELECT policy must require authenticated active tenant membership');
   end if;
 
-  -- 21. The guarded dual-signoff RPC is an intentional SECURITY DEFINER endpoint.
-  -- It must stay authenticated-only, pin an empty search_path, and enforce auth.uid()/Owner/Manager checks.
+  -- 21. The exposed dual-signoff endpoint is an authenticated SECURITY INVOKER wrapper.
+  -- Its privileged implementation is internal to the non-exposed private schema.
   v_proc := to_regprocedure('public.ops_pilot_record_approval_signoff(uuid,text)');
+  v_private_proc := to_regprocedure('private.ops_pilot_record_approval_signoff(uuid,text)');
   if v_proc is null
-     or not (select prosecdef from pg_proc where oid = v_proc)
+     or (select prosecdef from pg_proc where oid = v_proc)
      or not has_function_privilege('authenticated', v_proc, 'EXECUTE')
      or has_function_privilege('anon', v_proc, 'EXECUTE')
      or has_function_privilege('public', v_proc, 'EXECUTE')
@@ -300,11 +302,24 @@ begin
        select 1 from pg_proc p
        where p.oid = v_proc
          and p.proconfig @> array['search_path=""']
+         and p.prosrc like '%private.ops_pilot_record_approval_signoff%'
+     )
+     or v_private_proc is null
+     or not (select prosecdef from pg_proc where oid = v_private_proc)
+     or not has_function_privilege('authenticated', v_private_proc, 'EXECUTE')
+     or has_function_privilege('anon', v_private_proc, 'EXECUTE')
+     or has_function_privilege('public', v_private_proc, 'EXECUTE')
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = v_private_proc
+         and p.proconfig @> array['search_path=""']
          and p.prosrc like '%auth.uid()%'
          and p.prosrc like '%owner%'
          and p.prosrc like '%manager%'
-     ) then
-    failures := array_append(failures, 'Dual-signoff RPC must be authenticated-only with explicit identity/role guards and fixed search_path');
+     )
+     or not has_schema_privilege('authenticated', 'private', 'USAGE')
+     or has_schema_privilege('anon', 'private', 'USAGE') then
+    failures := array_append(failures, 'Dual-signoff endpoint must expose only an authenticated invoker wrapper over a guarded private implementation');
   end if;
 
   -- 22. Sign-off uniqueness must prevent duplicate role or same-user approvals.
@@ -323,10 +338,10 @@ begin
     failures := array_append(failures, 'Dual-signoff role and approver uniqueness constraints are missing');
   end if;
 
-  -- 23. SECURITY DEFINER tenant-admin RPCs must fail closed for suspended tenants.
+  -- 23. Private tenant-admin implementations must fail closed for suspended tenants.
   if not exists (
        select 1 from pg_proc p
-       where p.oid = to_regprocedure('public.ops_pilot_revoke_tenant_invitation(uuid)')
+       where p.oid = to_regprocedure('private.ops_pilot_revoke_tenant_invitation(uuid)')
          and p.proconfig @> array['search_path=""']
          and p.prosrc like '%ops_pilot_tenants%'
          and p.prosrc like '%status = ''active''%'
@@ -334,7 +349,7 @@ begin
      )
      or not exists (
        select 1 from pg_proc p
-       where p.oid = to_regprocedure('public.ops_pilot_change_tenant_member_role(uuid,uuid,text)')
+       where p.oid = to_regprocedure('private.ops_pilot_change_tenant_member_role(uuid,uuid,text)')
          and p.proconfig @> array['search_path=""']
          and p.prosrc like '%ops_pilot_tenants%'
          and p.prosrc like '%status = ''active''%'
@@ -342,27 +357,27 @@ begin
      )
      or not exists (
        select 1 from pg_proc p
-       where p.oid = to_regprocedure('public.ops_pilot_remove_tenant_member(uuid,uuid)')
+       where p.oid = to_regprocedure('private.ops_pilot_remove_tenant_member(uuid,uuid)')
          and p.proconfig @> array['search_path=""']
          and p.prosrc like '%ops_pilot_tenants%'
          and p.prosrc like '%status = ''active''%'
          and p.prosrc like '%auth.uid()%'
      ) then
-    failures := array_append(failures, 'Tenant-admin SECURITY DEFINER RPCs must require active tenant membership and fixed search_path');
+    failures := array_append(failures, 'Private tenant-admin implementations must require active tenant membership and fixed search_path');
   end if;
 
-  -- 24. All exposed tenant SECURITY DEFINER RPCs are intentional, authenticated-only,
-  -- pin an empty search_path, and contain explicit identity/role authorization.
+  -- 24. Privileged implementations live in private; exposed RPCs are invoker wrappers.
   if exists (
        select 1
        from (values
-         ('public.ops_pilot_create_tenant_invitation(uuid,text,text,text,timestamptz)'::regprocedure, 'tenant_admin_required'),
-         ('public.ops_pilot_revoke_tenant_invitation(uuid)'::regprocedure, 'tenant_admin_required'),
-         ('public.ops_pilot_change_tenant_member_role(uuid,uuid,text)'::regprocedure, 'role_change_not_permitted'),
-         ('public.ops_pilot_remove_tenant_member(uuid,uuid)'::regprocedure, 'member_removal_not_permitted'),
-         ('public.ops_pilot_record_approval_signoff(uuid,text)'::regprocedure, 'owner_or_manager_signoff_required')
-       ) expected(proc, guard)
-       join pg_proc p on p.oid = expected.proc
+         ('private.ops_pilot_create_tenant_invitation(uuid,text,text,text,timestamptz)'::regprocedure, 'public.ops_pilot_create_tenant_invitation(uuid,text,text,text,timestamptz)'::regprocedure, 'tenant_admin_required', 'private.ops_pilot_create_tenant_invitation'),
+         ('private.ops_pilot_revoke_tenant_invitation(uuid)'::regprocedure, 'public.ops_pilot_revoke_tenant_invitation(uuid)'::regprocedure, 'tenant_admin_required', 'private.ops_pilot_revoke_tenant_invitation'),
+         ('private.ops_pilot_change_tenant_member_role(uuid,uuid,text)'::regprocedure, 'public.ops_pilot_change_tenant_member_role(uuid,uuid,text)'::regprocedure, 'role_change_not_permitted', 'private.ops_pilot_change_tenant_member_role'),
+         ('private.ops_pilot_remove_tenant_member(uuid,uuid)'::regprocedure, 'public.ops_pilot_remove_tenant_member(uuid,uuid)'::regprocedure, 'member_removal_not_permitted', 'private.ops_pilot_remove_tenant_member'),
+         ('private.ops_pilot_record_approval_signoff(uuid,text)'::regprocedure, 'public.ops_pilot_record_approval_signoff(uuid,text)'::regprocedure, 'owner_or_manager_signoff_required', 'private.ops_pilot_record_approval_signoff')
+       ) expected(private_proc, public_proc, guard, delegate)
+       join pg_proc p on p.oid = expected.private_proc
+       join pg_proc w on w.oid = expected.public_proc
        where not p.prosecdef
           or not (p.proconfig @> array['search_path=""'])
           or p.prosrc not like '%auth.uid()%'
@@ -370,7 +385,23 @@ begin
           or not has_function_privilege('authenticated', p.oid, 'EXECUTE')
           or has_function_privilege('anon', p.oid, 'EXECUTE')
           or has_function_privilege('public', p.oid, 'EXECUTE')
+          or w.prosecdef
+          or not (w.proconfig @> array['search_path=""'])
+          or w.prosrc not like '%' || expected.delegate || '%'
+          or not has_function_privilege('authenticated', w.oid, 'EXECUTE')
+          or has_function_privilege('anon', w.oid, 'EXECUTE')
+          or has_function_privilege('public', w.oid, 'EXECUTE')
      )
+     or (select count(*) from pg_proc p
+         join pg_namespace n on n.oid = p.pronamespace
+         where n.nspname = 'private'
+           and p.proname in (
+             'ops_pilot_create_tenant_invitation',
+             'ops_pilot_revoke_tenant_invitation',
+             'ops_pilot_change_tenant_member_role',
+             'ops_pilot_remove_tenant_member',
+             'ops_pilot_record_approval_signoff'
+           )) <> 5
      or (select count(*) from pg_proc p
          join pg_namespace n on n.oid = p.pronamespace
          where n.nspname = 'public'
@@ -380,8 +411,10 @@ begin
              'ops_pilot_change_tenant_member_role',
              'ops_pilot_remove_tenant_member',
              'ops_pilot_record_approval_signoff'
-           )) <> 5 then
-    failures := array_append(failures, 'Tenant SECURITY DEFINER RPCs must have fixed search_path, auth/role guards and authenticated-only execute grants');
+           )) <> 5
+     or not has_schema_privilege('authenticated', 'private', 'USAGE')
+     or has_schema_privilege('anon', 'private', 'USAGE') then
+    failures := array_append(failures, 'Privileged RPCs must use private SECURITY DEFINER implementations and authenticated-only public invoker wrappers');
   end if;
 
   if cardinality(failures) > 0 then

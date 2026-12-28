@@ -12,7 +12,24 @@ const verifiedEmailMigration = fs.readFileSync(path.join(root, 'supabase', 'migr
 const invitationReadGrants = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175859_ops_pilot_tenant_invitation_read_column_grants.sql'), 'utf8');
 const tokenHashRevoke = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175919_ops_pilot_tenant_invitation_token_hash_select_revoke.sql'), 'utf8');
 const dualApprovalMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261228095258_ops_pilot_owner_manager_dual_approval.sql'), 'utf8');
+const privateAdminRpcBoundary = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261228130000_ops_pilot_private_admin_rpc_boundary.sql'), 'utf8');
 const tenantAdminPage = fs.readFileSync(path.join(root, 'tenant-admin.html'), 'utf8');
+
+for (const value of [
+  'alter function public.ops_pilot_create_tenant_invitation(uuid,text,text,text,timestamptz) set schema private',
+  'alter function public.ops_pilot_revoke_tenant_invitation(uuid) set schema private',
+  'alter function public.ops_pilot_change_tenant_member_role(uuid,uuid,text) set schema private',
+  'alter function public.ops_pilot_remove_tenant_member(uuid,uuid) set schema private',
+  'alter function public.ops_pilot_record_approval_signoff(uuid,text) set schema private',
+  'language sql security invoker set search_path =',
+  'select private.ops_pilot_create_tenant_invitation',
+  'select private.ops_pilot_revoke_tenant_invitation',
+  'select private.ops_pilot_change_tenant_member_role',
+  'select private.ops_pilot_remove_tenant_member',
+  'select private.ops_pilot_record_approval_signoff',
+  'revoke all on schema private from public, anon',
+  'grant usage on schema private to authenticated'
+]) assert.ok(privateAdminRpcBoundary.toLowerCase().includes(value.toLowerCase()), 'missing private RPC boundary: ' + value);
 
 for (const value of [
   'getUserSession(req, res)',

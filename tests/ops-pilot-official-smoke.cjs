@@ -71,6 +71,7 @@ const encryptedApprovalMigration = fs.readFileSync(path.join(__dirname, '../supa
 const runQuotaMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224190000_ops_pilot_run_usage_limits.sql'), 'utf8');
 const gmailConnectionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql'), 'utf8');
 const dualApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261228095258_ops_pilot_owner_manager_dual_approval.sql'), 'utf8');
+const privateAdminRpcBoundary = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261228130000_ops_pilot_private_admin_rpc_boundary.sql'), 'utf8');
 assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
 assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
 assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
@@ -120,6 +121,11 @@ assert.ok(dualApprovalMigration.includes('alter table public.ops_pilot_approval_
 assert.ok(dualApprovalMigration.includes("'approval.signoff_recorded'"));
 assert.ok(dualApprovalMigration.includes('ops_pilot_record_approval_signoff'));
 assert.ok(dualApprovalMigration.includes('if v_owner_approved and v_manager_approved then'));
+assert.match(privateAdminRpcBoundary, /alter function public\.ops_pilot_record_approval_signoff\(uuid,text\) set schema private/i);
+assert.match(privateAdminRpcBoundary, /create or replace function public\.ops_pilot_record_approval_signoff[\s\S]*?language sql security invoker/i);
+assert.match(privateAdminRpcBoundary, /select private\.ops_pilot_record_approval_signoff\(\$1, \$2\)/i);
+assert.match(privateAdminRpcBoundary, /revoke all on function private\.ops_pilot_record_approval_signoff\(uuid,text\) from public, anon, authenticated/i);
+assert.match(privateAdminRpcBoundary, /grant execute on function private\.ops_pilot_record_approval_signoff\(uuid,text\) to authenticated/i);
 assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/i);
 assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
 assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
