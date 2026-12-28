@@ -6,8 +6,8 @@ function getNylasConfig() {
   const apiKey = String(process.env.NYLAS_API_KEY || '').trim();
   const grantId = String(process.env.NYLAS_GRANT_ID || '').trim();
   const ownerEmail = String(process.env.NYLAS_OWNER_EMAIL || '').trim().toLowerCase();
-  const apiUri = String(process.env.NYLAS_API_URI || DEFAULT_API_URI).trim().replace(/\/$/, '');
-  if (!apiKey || !grantId || !ownerEmail) return null;
+  const apiUri = String(process.env.NYLAS_API_URI || DEFAULT_API_URI).trim().replace(/\\/$/, '');
+  if (!apiKey || !grantId) return null;
   let parsed;
   try { parsed = new URL(apiUri); } catch { return null; }
   if (parsed.protocol !== 'https:' || !['api.us.nylas.com', 'api.eu.nylas.com'].includes(parsed.hostname)) return null;
@@ -34,6 +34,22 @@ async function nylasRequest(config, path, options = {}) {
   return payload;
 }
 
+async function getGrantOwnerEmail(config) {
+  const result = await nylasRequest(config, '');
+  const email = String((result.data && result.data.email) || '').trim().toLowerCase();
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) {
+    const error = new Error('nylas_grant_owner_unavailable');
+    error.status = 502;
+    throw error;
+  }
+  if (config.ownerEmail && config.ownerEmail !== email) {
+    const error = new Error('nylas_owner_mismatch');
+    error.status = 403;
+    throw error;
+  }
+  return email;
+}
+
 async function listRecentMessages(config, limit = 10) {
   const safeLimit = Math.min(10, Math.max(1, Number.isInteger(limit) ? limit : 10));
   const query = new URLSearchParams({ limit: String(safeLimit) });
@@ -57,7 +73,7 @@ function validateSendRequest(input) {
   const to = String(input.to || '').trim().toLowerCase();
   const subject = String(input.subject || '').trim();
   const body = String(input.body || '').trim();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) return { ok: false, error: 'valid_recipient_required' };
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) return { ok: false, error: 'valid_recipient_required' };
   if (!subject || subject.length > 180) return { ok: false, error: 'valid_subject_required' };
   if (!body || body.length > 10000) return { ok: false, error: 'valid_body_required' };
   return { ok: true, payload: { to: [{ email: to }], subject, body } };
@@ -73,4 +89,4 @@ async function sendMessage(config, input) {
   return nylasRequest(config, '/messages/send', { method: 'POST', body: validated.payload });
 }
 
-module.exports = { getNylasConfig, listRecentMessages, sendMessage, validateSendRequest };
+module.exports = { getNylasConfig, getGrantOwnerEmail, listRecentMessages, sendMessage, validateSendRequest };
