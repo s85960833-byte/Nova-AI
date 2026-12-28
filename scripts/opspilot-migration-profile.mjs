@@ -98,7 +98,7 @@ function operationsFor(profile) {
     return [{ source: NOVA_CORE, version: NOVA_CORE.slice(0, 14) }];
   }
   if (profile === "development-ledger") {
-    return [...OPSPILOT.map(([source, dev]) => ({ source, version: dev })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }, { source: ACTIVE_TENANT_APPROVAL_GUARD, version: ACTIVE_TENANT_APPROVAL_GUARD.slice(0, 14) }, { source: ACTIVE_TENANT_ADMIN_RPCS, version: ACTIVE_TENANT_ADMIN_RPCS.slice(0, 14) }];
+    return [...OPSPILOT.map(([source, dev]) => ({ source, version: dev })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }, { source: ACTIVE_TENANT_APPROVAL_GUARD, version: ACTIVE_TENANT_APPROVAL_GUARD.slice(0, 14) }, { source: ACTIVE_TENANT_ADMIN_RPCS, version: "20261228102920" }];
   }
   const production = OPSPILOT.map(([source, , prod]) => ({ source, version: prod }));
   // Production recorded the duplicate idempotent FORCE-RLS operation at 20261227105644.
