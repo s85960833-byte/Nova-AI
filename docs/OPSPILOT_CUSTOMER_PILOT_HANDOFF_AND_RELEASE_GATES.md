@@ -94,7 +94,7 @@ This is a target design. It has not yet been implemented or tested as a clean cu
 
 - Development project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai.
 - Production project: `opspilot-production` (`snnwcnfhajxqtbpwrixa`), Mumbai.
-- Both currently contain OpsPilot schema with RLS + FORCE RLS on all 11 OpsPilot tables; `anon` has no table-level data privileges.
+- Both currently contain OpsPilot schema with RLS + FORCE RLS on all 11 OpsPilot tables; `anon` has no table-level data privileges. Production additionally contains `nova_agents` and `nova_agent_runs`, absent from Development; both have RLS enabled, FORCE RLS disabled, no `anon` table privileges and authenticated owner-scoped policies. Do not call the entire public schemas identical.
 - Development has a leaked-password-protection warning. The connected integration does not expose the Auth dashboard setting needed to change it.
 - A fresh read-only migration-list check on 28 December shows 33 Development rows and 35 Production rows. Production uses remapped `2026122710...` version identifiers and includes the Nova core baseline plus production RLS/FK hardening; its FORCE-RLS entry is recorded as `20261227105644`. Do not edit internal migration history or blindly push migrations. Reconcile with the controlled CLI procedure documented in `docs/OPSPILOT_MIGRATION_LEDGER_RECONCILIATION.md`.
 - The current Production deployment is behind the reviewed source and reports `setup_required`. Do not promote the feature branch or accept customer data there.
