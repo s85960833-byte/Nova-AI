@@ -6,6 +6,7 @@ let sessionState = { configured: true, user: { id: 'owner-1', email: 'owner@exam
 let grantOwner = 'owner@example.test';
 let readCount = 0;
 let grantLookupCount = 0;
+let grantLookupError = null;
 let sendCount = 0;
 
 const authPath = require.resolve('../server/api/lib/auth');
@@ -22,7 +23,7 @@ require.cache[nylasPath] = {
   id: nylasPath, filename: nylasPath, loaded: true,
   exports: {
     getNylasConfig: () => ({ apiKey: 'test-only', grantId: 'grant-test' }),
-    getGrantOwnerEmail: async () => { grantLookupCount += 1; return grantOwner; },
+    getGrantOwnerEmail: async () => { grantLookupCount += 1; if (grantLookupError) throw grantLookupError; return grantOwner; },
     listRecentMessages: async () => {
       readCount += 1;
       return [{ id: 'msg-1', subject: 'Sandbox test', from: [], date: 1700000000, snippet: 'safe', unread: true }];
@@ -83,6 +84,13 @@ async function main() {
     assert.equal(readCount, 1, 'a mismatched owner must not read mailbox messages');
     grantOwner = 'owner@example.test';
 
+    grantLookupError = Object.assign(new Error('nylas_grant_invalid'), { status: 409 });
+    result = await invoke(request('GET'));
+    assert.equal(result.status, 409);
+    assert.equal(result.payload.error, 'nylas_grant_invalid');
+    assert.equal(readCount, 1, 'an invalid/expired grant must not read mailbox messages');
+    grantLookupError = null;
+
     const ownerLookupsBeforeCrossOrigin = grantLookupCount;
     result = await invoke(request('POST', { confirm_send: true }, 'https://evil.example', 'preview.example'));
     assert.equal(result.status, 403);
@@ -111,7 +119,7 @@ async function main() {
       assert.match(workspace, new RegExp('id="' + id + '"[^>]*disabled'), id + ' must start disabled');
     }
     assert.ok(workspace.includes('setNylasSendEnabled(d.sendEnabled===true)'), 'UI send controls must follow the server send flag');
-    process.stdout.write('PASS Nylas route authentication, owner isolation, read-only response, early same-origin rejection, disabled-send enforcement, explicit send path, method restrictions, and disabled-by-default UI.\n');
+    process.stdout.write('PASS Nylas route authentication, owner isolation, invalid-grant rejection, read-only response, early same-origin rejection, disabled-send enforcement, explicit send path, method restrictions, and disabled-by-default UI.\n');
   } finally {
     if (previousSendEnabled === undefined) delete process.env.NYLAS_SEND_ENABLED;
     else process.env.NYLAS_SEND_ENABLED = previousSendEnabled;
