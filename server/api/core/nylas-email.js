@@ -40,6 +40,12 @@ async function nylasRequest(config, path, options = {}) {
 
 async function getGrantOwnerEmail(config) {
   const result = await nylasRequest(config, '');
+  const grantStatus = String((result.data && result.data.grant_status) || '').trim().toLowerCase();
+  if (grantStatus !== 'valid') {
+    const error = new Error('nylas_grant_invalid');
+    error.status = 409;
+    throw error;
+  }
   const email = String((result.data && result.data.email) || '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     const error = new Error('nylas_grant_owner_unavailable');
