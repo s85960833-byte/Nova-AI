@@ -358,6 +358,9 @@ jobs:
             echo "Checking $js"
             node --check "$js"
           done
+          node --check device-vault.js
+          node --check tests/device-vault-smoke.cjs
+          node tests/device-vault-smoke.cjs
           node --check tests/browser-smoke.cjs
           node --check server/self-host.js
           node tests/self-host-runtime-smoke.cjs
