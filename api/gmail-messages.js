@@ -49,6 +49,9 @@ async function handleNylas(req, res, session) {
     if (error.message === 'nylas_owner_mismatch' || error.message === 'nylas_grant_owner_unavailable') {
       return sendJson(res, 403, { error: 'nylas_owner_only' });
     }
+    if (error.message === 'nylas_grant_invalid') {
+      return sendJson(res, 409, { error: 'nylas_grant_invalid' });
+    }
     const status = Number.isInteger(error.status) ? error.status : 502;
     return sendJson(res, status >= 400 && status <= 599 ? status : 502, {
       error: error.message === 'explicit_send_confirmation_required' ||
