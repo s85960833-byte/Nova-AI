@@ -256,10 +256,77 @@ begin
     failures := array_append(failures, 'Incident resolution actor can be client-spoofed or database actor trigger is missing');
   end if;
 
+  -- 19. Dual-approval sign-offs must be FORCE-RLS protected and client read-only.
+  if not exists (
+       select 1 from pg_class c
+       join pg_namespace n on n.oid = c.relnamespace
+       where n.nspname = 'public'
+         and c.relname = 'ops_pilot_approval_signoffs'
+         and c.relkind = 'r'
+         and c.relrowsecurity
+         and c.relforcerowsecurity
+     )
+     or not has_table_privilege('authenticated', 'public.ops_pilot_approval_signoffs', 'SELECT')
+     or has_table_privilege('authenticated', 'public.ops_pilot_approval_signoffs', 'INSERT')
+     or has_table_privilege('authenticated', 'public.ops_pilot_approval_signoffs', 'UPDATE')
+     or has_table_privilege('authenticated', 'public.ops_pilot_approval_signoffs', 'DELETE')
+     or has_table_privilege('authenticated', 'public.ops_pilot_approval_signoffs', 'TRUNCATE')
+     or has_table_privilege('anon', 'public.ops_pilot_approval_signoffs', 'SELECT')
+     or has_table_privilege('anon', 'public.ops_pilot_approval_signoffs', 'INSERT') then
+    failures := array_append(failures, 'Dual-approval sign-off table is not FORCE-RLS protected and client read-only');
+  end if;
+
+  -- 20. Sign-off reads must be restricted to authenticated members of active tenants.
+  select count(*) into v_count from pg_policies
+  where schemaname = 'public'
+    and tablename = 'ops_pilot_approval_signoffs'
+    and roles @> array['authenticated']::name[]
+    and cmd = 'SELECT'
+    and coalesce(qual, '') like '%auth.uid()%'
+    and coalesce(qual, '') like '%active%';
+  if v_count <> 1 then
+    failures := array_append(failures, 'Dual-approval sign-off SELECT policy must require authenticated active tenant membership');
+  end if;
+
+  -- 21. The guarded dual-signoff RPC is an intentional SECURITY DEFINER endpoint.
+  -- It must stay authenticated-only, pin an empty search_path, and enforce auth.uid()/Owner/Manager checks.
+  v_proc := to_regprocedure('public.ops_pilot_record_approval_signoff(uuid,text)');
+  if v_proc is null
+     or not (select prosecdef from pg_proc where oid = v_proc)
+     or not has_function_privilege('authenticated', v_proc, 'EXECUTE')
+     or has_function_privilege('anon', v_proc, 'EXECUTE')
+     or has_function_privilege('public', v_proc, 'EXECUTE')
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = v_proc
+         and p.proconfig @> array['search_path=""']
+         and p.prosrc like '%auth.uid()%'
+         and p.prosrc like '%owner%'
+         and p.prosrc like '%manager%'
+     ) then
+    failures := array_append(failures, 'Dual-signoff RPC must be authenticated-only with explicit identity/role guards and fixed search_path');
+  end if;
+
+  -- 22. Sign-off uniqueness must prevent duplicate role or same-user approvals.
+  if not exists (
+       select 1 from pg_constraint
+       where conrelid = 'public.ops_pilot_approval_signoffs'::regclass
+         and contype = 'u'
+         and pg_get_constraintdef(oid) like '%(approval_id, approver_role)%'
+     )
+     or not exists (
+       select 1 from pg_constraint
+       where conrelid = 'public.ops_pilot_approval_signoffs'::regclass
+         and contype = 'u'
+         and pg_get_constraintdef(oid) like '%(approval_id, approver_id)%'
+     ) then
+    failures := array_append(failures, 'Dual-signoff role and approver uniqueness constraints are missing');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 18 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 22 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
