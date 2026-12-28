@@ -1,6 +1,6 @@
 # OpsPilot Supabase migration-ledger reconciliation
 
-**Current release pointer (28 December 2026):** PR #13 is the active open Draft candidate at `0ce0824bdadf26030dfcaced1367d0b2cd573793`; PR #12 and PR #14 are closed as superseded. Website run `52216450784` and PostgreSQL security run `52216450745` passed. Website CI now includes a clean 33-migration PostgreSQL 17 rehearsal. Historical PR #12 status references describe older snapshots only. Production has not been promoted.
+**Current release pointer (28 December 2026):** PR #13 is the active open Draft candidate at `41f67abd48ae0cada8c2e3e11b969e2db23d1452`; PR #12 and PR #14 are closed as superseded. Website run `52217112055` and PostgreSQL security run `52217112036` passed. Website CI includes a clean 33-migration PostgreSQL 17 rehearsal with TCP readiness. Historical PR #12 status references describe older snapshots only. Production has not been promoted.
 
 **Decision: HOLD.** Do not run `supabase db push`, `supabase migration repair`, or direct SQL changes to the internal migration ledger against either shared environment until the local/remote comparison and schema diff are reviewed.
 

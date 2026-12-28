@@ -5,7 +5,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Latest checked branch head:** `0ce0824bdadf26030dfcaced1367d0b2cd573793` — Website run `52216450784` PASS; PostgreSQL security run `52216450745` PASS. Website CI includes the disposable PostgreSQL 17 clean-install rehearsal. See [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
+**Latest checked branch head:** `41f67abd48ae0cada8c2e3e11b969e2db23d1452` — Website run `52217112055` PASS; PostgreSQL security run `52217112036` PASS. Website CI includes the disposable PostgreSQL 17 clean-install rehearsal with TCP readiness. See [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
