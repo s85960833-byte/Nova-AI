@@ -149,7 +149,7 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 ### Current external release gates
 
 - Development Supabase remains `ACTIVE_HEALTHY` with one Security warning: `auth_leaked_password_protection` is disabled. Production Supabase remains `ACTIVE_HEALTHY` with no warning-or-higher issue. Both checks are complete; Development warning must be assessed and resolved or explicitly accepted by the buyer's qualified security reviewer.
-- Development and Production migration ledgers differ by environment-specific baseline/hardening history. Do not blindly push migrations or edit internal history. A clean buyer project must receive a reviewed migration plan.
+- Development and Production migration ledgers differ by environment-specific baseline/hardening history. Do not blindly push migrations or edit internal history. A clean buyer project must receive a reviewed migration plan. The flat migration folder mixes a NOVA-only core baseline and Production-specific hardening that references `public.nova_agent_runs`, a table absent from Development. Do not run an unfiltered `supabase db push` on Development; split/rehearse project-specific migration profiles first.
 - Customer-capable SMTP/Auth redirect configuration and real mailbox click-through are not complete.
 - Authenticated Gemini inference and encrypted owner-only run-history acceptance are not complete.
 - Two separate real authenticated company accounts have not completed end-to-end browser acceptance.
