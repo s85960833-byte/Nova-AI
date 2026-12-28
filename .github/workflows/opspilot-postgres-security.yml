@@ -5,10 +5,12 @@ on:
     branches:
       - feature/opspilot-enterprise-operations
       - feature/opspilot-gemini-api
+      - feature/opspilot-nylas-email
   pull_request:
     branches:
       - main
       - feature/ops-pilot-integrated
+      - feature/opspilot-buyout-hardening
     paths:
       - "supabase/migrations/**"
       - "tests/postgres-security-regression.sql"
