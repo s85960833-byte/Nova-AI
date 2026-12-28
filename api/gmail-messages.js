@@ -4,7 +4,7 @@ const { methodNotAllowed, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 const { decryptText, encryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
 const { getOAuthConfig, refreshAccessToken } = require('../server/api/core/google-oauth');
-const { getNylasConfig, listRecentMessages, sendMessage } = require('../server/api/core/nylas-email');
+const { getNylasConfig, getGrantOwnerEmail, listRecentMessages, sendMessage } = require('../server/api/core/nylas-email');
 
 function dbHeaders(config, token) {
   return { apikey: config.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
@@ -18,10 +18,11 @@ function queryProvider(req) {
 async function handleNylas(req, res, session) {
   const config = getNylasConfig();
   if (!config) return sendJson(res, 503, { error: 'nylas_not_configured' });
-  if (String(session.user.email || '').trim().toLowerCase() !== config.ownerEmail) {
-    return sendJson(res, 403, { error: 'nylas_owner_only' });
-  }
   try {
+    const grantOwnerEmail = await getGrantOwnerEmail(config);
+    if (String(session.user.email || '').trim().toLowerCase() !== grantOwnerEmail) {
+      return sendJson(res, 403, { error: 'nylas_owner_only' });
+    }
     if (req.method === 'GET') {
       const messages = await listRecentMessages(config, 10);
       return sendJson(res, 200, { provider: 'nylas', messages, readOnly: true });
@@ -39,6 +40,9 @@ async function handleNylas(req, res, session) {
     }
     return methodNotAllowed(res, ['GET', 'POST']);
   } catch (error) {
+    if (error.message === 'nylas_owner_mismatch' || error.message === 'nylas_grant_owner_unavailable') {
+      return sendJson(res, 403, { error: 'nylas_owner_only' });
+    }
     const status = Number.isInteger(error.status) ? error.status : 502;
     return sendJson(res, status >= 400 && status <= 599 ? status : 502, {
       error: error.message === 'explicit_send_confirmation_required' ||
