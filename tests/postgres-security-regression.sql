@@ -323,10 +323,38 @@ begin
     failures := array_append(failures, 'Dual-signoff role and approver uniqueness constraints are missing');
   end if;
 
+  -- 23. SECURITY DEFINER tenant-admin RPCs must fail closed for suspended tenants.
+  if not exists (
+       select 1 from pg_proc p
+       where p.oid = to_regprocedure('public.ops_pilot_revoke_tenant_invitation(uuid)')
+         and p.proconfig @> array['search_path=""']
+         and p.prosrc like '%ops_pilot_tenants%'
+         and p.prosrc like '%status = ''active''%'
+         and p.prosrc like '%auth.uid()%'
+     )
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = to_regprocedure('public.ops_pilot_change_tenant_member_role(uuid,uuid,text)')
+         and p.proconfig @> array['search_path=""']
+         and p.prosrc like '%ops_pilot_tenants%'
+         and p.prosrc like '%status = ''active''%'
+         and p.prosrc like '%auth.uid()%'
+     )
+     or not exists (
+       select 1 from pg_proc p
+       where p.oid = to_regprocedure('public.ops_pilot_remove_tenant_member(uuid,uuid)')
+         and p.proconfig @> array['search_path=""']
+         and p.prosrc like '%ops_pilot_tenants%'
+         and p.prosrc like '%status = ''active''%'
+         and p.prosrc like '%auth.uid()%'
+     ) then
+    failures := array_append(failures, 'Tenant-admin SECURITY DEFINER RPCs must require active tenant membership and fixed search_path');
+  end if;
+
   if cardinality(failures) > 0 then
     raise exception 'OpsPilot PostgreSQL security checks failed: %', array_to_string(failures, '; ');
   end if;
 
-  raise notice 'PASS: all 22 OpsPilot PostgreSQL security regression checks passed';
+  raise notice 'PASS: all 23 OpsPilot PostgreSQL security regression checks passed';
 end
 $opspilot_security_tests$;
