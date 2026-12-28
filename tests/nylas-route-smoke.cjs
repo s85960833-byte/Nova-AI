@@ -119,7 +119,8 @@ async function main() {
       assert.match(workspace, new RegExp('id="' + id + '"[^>]*disabled'), id + ' must start disabled');
     }
     assert.ok(workspace.includes('setNylasSendEnabled(d.sendEnabled===true)'), 'UI send controls must follow the server send flag');
-    process.stdout.write('PASS Nylas route authentication, owner isolation, invalid-grant rejection, read-only response, early same-origin rejection, disabled-send enforcement, explicit send path, method restrictions, and disabled-by-default UI.\n');
+    assert.doesNotMatch(workspace, /NYLAS_API_KEY|Bearer\s+|api\.(?:us|eu)\.nylas\.com/i, 'Nylas secrets and provider API origins must stay server-side');
+    process.stdout.write('PASS Nylas route authentication, owner isolation, invalid-grant rejection, read-only response, early same-origin rejection, disabled-send enforcement, explicit send path, method restrictions, disabled-by-default UI, and frontend secret-isolation checks.\n');
   } finally {
     if (previousSendEnabled === undefined) delete process.env.NYLAS_SEND_ENABLED;
     else process.env.NYLAS_SEND_ENABLED = previousSendEnabled;
