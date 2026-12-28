@@ -32,12 +32,19 @@ async function main() {
     let grantRequest;
     let messageRequest;
     let sentRequest;
+    let grantHttpStatus = 200;
+    let grantStatus = 'valid';
     global.fetch = async (url, options) => {
       const target = String(url);
       if (target.endsWith('/v3/grants/test-grant-id')) {
         grantRequest = { url: target, options };
+        if (grantHttpStatus !== 200) {
+          return new Response(JSON.stringify({ error: 'grant_request_failed' }), {
+            status: grantHttpStatus, headers: { 'Content-Type': 'application/json' }
+          });
+        }
         return new Response(JSON.stringify({
-          data: { id: 'test-grant-id', email: 'Owner@Example.Test', grant_status: 'valid' }
+          data: { id: 'test-grant-id', email: 'Owner@Example.Test', grant_status: grantStatus }
         }), { status: 200, headers: { 'Content-Type': 'application/json' } });
       }
       if (target.endsWith('/messages?limit=10')) {
@@ -65,6 +72,22 @@ async function main() {
     assert.equal(ownerEmail, 'owner@example.test');
     assert.equal(grantRequest.options.headers.Authorization, 'Bearer test-api-key');
     assert.equal(grantRequest.options.redirect, 'error', 'Nylas requests must not follow redirects with the API key');
+
+    grantStatus = 'invalid';
+    await assert.rejects(
+      () => nylas.getGrantOwnerEmail(config),
+      (error) => error.message === 'nylas_grant_invalid' && error.status === 409
+    );
+    grantStatus = 'valid';
+
+    for (const status of [401, 404]) {
+      grantHttpStatus = status;
+      await assert.rejects(
+        () => nylas.getGrantOwnerEmail(config),
+        (error) => error.message === 'nylas_request_failed' && error.status === status
+      );
+    }
+    grantHttpStatus = 200;
 
     process.env.NYLAS_OWNER_EMAIL = 'someone-else@example.test';
     const pinnedConfig = nylas.getNylasConfig();
