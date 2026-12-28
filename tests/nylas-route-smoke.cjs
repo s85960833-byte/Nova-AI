@@ -101,7 +101,7 @@ async function main() {
 
     result = await invoke(request('DELETE'));
     assert.equal(result.status, 405);
-    process.stdout.write('PASS Nylas route authentication, owner isolation, read-only response, same-origin send guard, disabled-send enforcement, explicit send path, and method restrictions.\\n');
+    process.stdout.write('PASS Nylas route authentication, owner isolation, read-only response, same-origin send guard, disabled-send enforcement, explicit send path, and method restrictions.\n');
   } finally {
     if (previousSendEnabled === undefined) delete process.env.NYLAS_SEND_ENABLED;
     else process.env.NYLAS_SEND_ENABLED = previousSendEnabled;
@@ -109,6 +109,6 @@ async function main() {
 }
 
 main().catch((error) => {
-  process.stderr.write(String(error.stack || error) + '\\n');
+  process.stderr.write(String(error.stack || error) + '\n');
   process.exitCode = 1;
 });
