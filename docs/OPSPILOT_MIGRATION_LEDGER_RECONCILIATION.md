@@ -69,6 +69,7 @@ Additional source/ledger differences:
 ## What has already been verified
 
 - Both projects are `ACTIVE_HEALTHY`.
+- A separate public-object inventory on 28 December found 11 OpsPilot tables in Development and 13 matching-scope tables in Production: the same 11 OpsPilot tables plus `nova_agents` and `nova_agent_runs` in Production. Those two `nova_*` tables are Production-only under the current project layout; they have RLS enabled, FORCE RLS disabled, no `anon` SELECT/INSERT/UPDATE/DELETE privileges, and authenticated owner-scoped policies. They are outside the 11-table OpsPilot fingerprint, so the matching OpsPilot fingerprint must not be described as full public-schema parity.
 - All 11 OpsPilot public tables have RLS and FORCE RLS enabled in both projects.
 - Role `anon` has no SELECT, INSERT, UPDATE or DELETE table privileges on those OpsPilot tables.
 - Schema fingerprints match for 109 OpsPilot columns, 32 policies, 87 constraints, 5 triggers and 41 indexes.
