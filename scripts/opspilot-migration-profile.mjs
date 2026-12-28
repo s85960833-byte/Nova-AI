@@ -68,6 +68,7 @@ const OPSPILOT = [
 
 const NOVA_CORE = "20261223130000_nova_agent_studio_core.sql";
 const PRODUCTION_HARDENING = "20261227020000_ops_pilot_production_rls_and_fk_index_hardening.sql";
+const PRODUCTION_FORCE_RLS = "20261227105644_ops_pilot_google_connections_force_rls.sql";
 
 function fail(message) {
   console.error("ERROR: " + message);
@@ -97,6 +98,8 @@ function operationsFor(profile) {
     return OPSPILOT.map(([source, dev]) => ({ source, version: dev }));
   }
   const production = OPSPILOT.map(([source, , prod]) => ({ source, version: prod }));
+  // Production recorded the duplicate idempotent FORCE-RLS operation at 20261227105644.
+  production[production.length - 1].source = PRODUCTION_FORCE_RLS;
   production.push({ source: NOVA_CORE, version: "20261227101518" });
   production.push({ source: PRODUCTION_HARDENING, version: "20261227102037" });
   return production;
@@ -145,7 +148,8 @@ function validateManifest() {
   }
   ensureSource(NOVA_CORE);
   ensureSource(PRODUCTION_HARDENING);
-  if (expectedSources.has(NOVA_CORE) || expectedSources.has(PRODUCTION_HARDENING)) {
+  ensureSource(PRODUCTION_FORCE_RLS);
+  if (expectedSources.has(NOVA_CORE) || expectedSources.has(PRODUCTION_HARDENING) || expectedSources.has(PRODUCTION_FORCE_RLS)) {
     throw new Error("NOVA or production-only migration leaked into OpsPilot manifest");
   }
 }
@@ -173,7 +177,7 @@ function selfTest() {
         throw new Error(profile + " contains a project-specific migration that must be excluded");
       }
       if (profile === "production-ledger" &&
-          (!files.some(file => file.startsWith("20261227101518_")) || !files.some(file => file.startsWith("20261227102037_")))) {
+          (!files.some(file => file.startsWith("20261227101518_")) || !files.some(file => file.startsWith("20261227102037_")) || !files.some(file => file.startsWith("20261227105644_")))) {
         throw new Error("Production ledger profile is missing its two Production-only entries");
       }
       console.log("PASS " + profile + ": " + count + " isolated migration files");
