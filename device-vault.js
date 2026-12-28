@@ -240,6 +240,9 @@
       return true;
     }
 
+    // Start the inactivity window immediately after vault creation/unlock.
+    touch();
+
     return {
       isUnlocked: () => Boolean(activeKey),
       touch,
