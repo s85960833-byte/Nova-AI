@@ -4,17 +4,61 @@ const { methodNotAllowed, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 const { decryptText, encryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
 const { getOAuthConfig, refreshAccessToken } = require('../server/api/core/google-oauth');
+const { getNylasConfig, listRecentMessages, sendMessage } = require('../server/api/core/nylas-email');
 
 function dbHeaders(config, token) {
   return { apikey: config.key, Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
 }
 
+function queryProvider(req) {
+  try { return new URL(req.url || '/', 'https://local.invalid').searchParams.get('provider') || 'google'; }
+  catch { return 'google'; }
+}
+
+async function handleNylas(req, res, session) {
+  const config = getNylasConfig();
+  if (!config) return sendJson(res, 503, { error: 'nylas_not_configured' });
+  if (String(session.user.email || '').trim().toLowerCase() !== config.ownerEmail) {
+    return sendJson(res, 403, { error: 'nylas_owner_only' });
+  }
+  try {
+    if (req.method === 'GET') {
+      const messages = await listRecentMessages(config, 10);
+      return sendJson(res, 200, { provider: 'nylas', messages, readOnly: true });
+    }
+    if (req.method === 'POST') {
+      if (String(process.env.NYLAS_SEND_ENABLED || '').toLowerCase() !== 'true') {
+        return sendJson(res, 403, { error: 'nylas_send_disabled' });
+      }
+      const sent = await sendMessage(config, req.body || {});
+      return sendJson(res, 200, {
+        provider: 'nylas',
+        sent: true,
+        messageId: String((sent.data && sent.data.id) || '').slice(0, 200)
+      });
+    }
+    return methodNotAllowed(res, ['GET', 'POST']);
+  } catch (error) {
+    const status = Number.isInteger(error.status) ? error.status : 502;
+    return sendJson(res, status >= 400 && status <= 599 ? status : 502, {
+      error: error.message === 'explicit_send_confirmation_required' ||
+        error.message === 'valid_recipient_required' ||
+        error.message === 'valid_subject_required' ||
+        error.message === 'valid_body_required'
+        ? error.message : 'nylas_request_failed'
+    });
+  }
+}
+
 module.exports = async function gmailMessages(req, res) {
+  const provider = queryProvider(req);
+  if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
+  const session = await getUserSession(req, res);
+  if (!session.user) return sendJson(res, session.configured ? 401 : 503, { error: session.configured ? 'authentication_required' : 'service_not_configured' });
+  if (provider === 'nylas') return handleNylas(req, res, session);
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
   const config = getSupabaseConfig();
   if (!config || !getEncryptionKey() || !getOAuthConfig()) return sendJson(res, 503, { error: 'gmail_not_configured' });
-  const session = await getUserSession(req, res);
-  if (!session.user) return sendJson(res, session.configured ? 401 : 503, { error: session.configured ? 'authentication_required' : 'service_not_configured' });
   try {
     const headers = dbHeaders(config, session.session.access_token);
     const stored = await fetch(config.url + '/rest/v1/ops_pilot_google_connections?select=google_email,access_token_ciphertext,refresh_token_ciphertext,token_expires_at&owner_id=eq.' + encodeURIComponent(session.user.id), {
