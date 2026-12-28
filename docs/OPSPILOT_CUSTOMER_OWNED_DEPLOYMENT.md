@@ -1,6 +1,6 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** Self-host runtime, container build, browser checks and SPDX image SBOM pass on the latest checked PR #13 snapshot; clean installation and customer acceptance are NOT YET VERIFIED.  
+**Status:** Self-host runtime, container build, desktop/mobile browser checks, isolated NOVA/OpsPilot migration-profile self-tests and SPDX image SBOM pass on PR #13 head `41a09083ae99e9355630b5de79e8a28f7ef4bc25`; remote CLI dry-run, clean buyer installation, backup/restore and customer acceptance are NOT YET VERIFIED.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
 ## Latest CI and Preview boundary
