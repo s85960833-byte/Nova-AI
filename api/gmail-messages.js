@@ -16,6 +16,9 @@ function queryProvider(req) {
 }
 
 async function handleNylas(req, res, session) {
+  if (req.method === 'POST' && !isSameOrigin(req)) {
+    return sendJson(res, 403, { error: 'same_origin_required' });
+  }
   const config = getNylasConfig();
   if (!config) return sendJson(res, 503, { error: 'nylas_not_configured' });
   try {
@@ -31,7 +34,6 @@ async function handleNylas(req, res, session) {
       });
     }
     if (req.method === 'POST') {
-      if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
       if (String(process.env.NYLAS_SEND_ENABLED || '').toLowerCase() !== 'true') {
         return sendJson(res, 403, { error: 'nylas_send_disabled' });
       }
