@@ -158,6 +158,8 @@ with check (
 );
 
 -- Direct PostgREST updates must not bypass the sign-off RPC.
+-- Revoke prior column-level grants as well as any table-level grant.
+revoke update (status, decided_at) on public.ops_pilot_approvals from public, anon, authenticated;
 revoke update on public.ops_pilot_approvals from public, anon, authenticated;
 
 create table if not exists public.ops_pilot_approval_signoffs (

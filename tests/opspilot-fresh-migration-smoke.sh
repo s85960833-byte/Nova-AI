@@ -197,8 +197,10 @@ BEGIN
   IF v_status <> 'approved' OR v_signoffs <> 2 THEN
     RAISE EXCEPTION 'Dual approval should record two signoffs and final approved status.';
   END IF;
-  IF has_table_privilege('authenticated', 'public.ops_pilot_approvals', 'UPDATE') THEN
-    RAISE EXCEPTION 'Authenticated clients must not bypass the sign-off RPC.';
+  IF has_table_privilege('authenticated', 'public.ops_pilot_approvals', 'UPDATE')
+     OR has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'status', 'UPDATE')
+     OR has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'decided_at', 'UPDATE') THEN
+    RAISE EXCEPTION 'Authenticated clients must not bypass the sign-off RPC through table or column-level UPDATE grants.';
   END IF;
   IF (SELECT count(*) FROM public.ops_pilot_audit_events
       WHERE approval_id='30000000-0000-4000-8000-000000000001'

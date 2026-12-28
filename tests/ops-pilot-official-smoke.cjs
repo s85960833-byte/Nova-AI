@@ -32,18 +32,18 @@ assert.equal(requiresApproval(null, 'anything'), true);
 assert.equal(requiresApproval(getAgentContract('opspilot'), 'read_health_snapshot'), false);
 assert.equal(requiresApproval(getAgentContract('opspilot'), 'unknown_future_action'), true);
 const singleApproval = {
-  status: 'approved', action: 'send_email', owner_id: 'owner-1',
+  status: 'approved', action: 'restart_service', owner_id: 'owner-1',
   expires_at: new Date(Date.now() + 60000).toISOString(),
   signoffs: [{ approver_role: 'owner', approver_id: 'owner-1', decision: 'approved' }]
 };
 assert.equal(hasDualApproval(singleApproval), false);
-assert.equal(canExecuteExternalAction({ ...getAgentContract('opspilot'), externalActionsEnabled: true }, 'send_email', singleApproval), false);
+assert.equal(canExecuteExternalAction({ ...getAgentContract('opspilot'), externalActionsEnabled: true }, 'restart_service', singleApproval), false);
 const dualApproval = { ...singleApproval, signoffs: [
   { approver_role: 'owner', approver_id: 'owner-1', decision: 'approved' },
   { approver_role: 'manager', approver_id: 'manager-1', decision: 'approved' }
 ]};
 assert.equal(hasDualApproval(dualApproval), true);
-assert.equal(canExecuteExternalAction({ ...getAgentContract('opspilot'), externalActionsEnabled: true }, 'send_email', dualApproval), true);
+assert.equal(canExecuteExternalAction({ ...getAgentContract('opspilot'), externalActionsEnabled: true }, 'restart_service', dualApproval), true);
 assert.equal(hasDualApproval({ ...dualApproval, signoffs: [
   { approver_role: 'owner', approver_id: 'same-user', decision: 'approved' },
   { approver_role: 'manager', approver_id: 'same-user', decision: 'approved' }
