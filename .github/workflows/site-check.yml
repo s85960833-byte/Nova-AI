@@ -309,6 +309,9 @@ jobs:
               "/api/audit-events": "/api/approvals?view=audit",
           }
           rewrites = {item.get("source"): item.get("destination") for item in config.get("rewrites", [])}
+          api_function_count = len([path for path in Path("api").glob("*.js") if path.is_file()])
+          if api_function_count > 12:
+              failures.append(f"vercel.json:serverless_function_limit_exceeded:{api_function_count}")
           for source, destination in required_rewrites.items():
               if rewrites.get(source) != destination:
                   failures.append("vercel.json:missing_rewrite:" + source)
