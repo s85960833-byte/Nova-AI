@@ -1,7 +1,7 @@
 # OpsPilot Preview Operator Manual
 
 **Status:** Preview-only instructions; not a production customer manual.  
-**Reviewed:** 27 December 2026  
+**Reviewed:** 28 December 2026  
 **Release decision:** NO-GO for paid delivery or buyout handover.
 
 ## 1. What the Preview contains
@@ -52,14 +52,14 @@ Use only synthetic or anonymized data until customer authorization, data-process
 ## 7. Current technical status
 
 - Repository: `s85960833-byte/Nova-AI`.
-- PR #12 remains open, non-draft and unmerged. PR #13 is the consolidated buyout-hardening candidate and remains Draft, open and unmerged; review the full candidate in PR #13, not the two overlapping branches independently.
+- PR #12 is now open, Draft, unmerged and marked superseded by PR #13. PR #13 is the consolidated buyout-hardening candidate and remains Draft, open and unmerged; review the full candidate in PR #13, not the two overlapping branches independently.
 - The latest PR #13 Website checks and PostgreSQL security regression passed. Website CI covers static/API/JavaScript validation, desktop/mobile Playwright tests, customer-owned Docker build/runtime smoke, SPDX image SBOM generation and artifact upload. Exact run and artifact references are kept in PR #13.
 - The image SBOM is SPDX 2.3 with 165 packages and 439 relationships. It records declared licence metadata, but every package's `licenseConcluded` is `NOASSERTION`; legal third-party licence review remains necessary.
 - A READY, SSO-protected Preview exists for the current buyout-hardening branch. The exact latest URL is maintained in PR #13. Authorized Vercel team access is required.
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the exact PR #12 and PR #13 hostnames. The server uses only an exact configured Host and rejects unknown hosts. Supabase Development Auth still needs both callback URLs in its Redirect URLs allow-list; customer-capable SMTP/Auth Hook and real mailbox click-through remain outstanding.
 - Live Preview QA: homepage, builder, public demo and email-only workspace return HTTP 200; workspace has no password input; anonymous auth returns 401; protected tenant, approval, audit, incident and specialist-run routes return 401. Health reports database/model/encryption configuration present; that does not prove a successful authenticated Gemini run or customer sign-in.
-- Both Supabase databases are ACTIVE_HEALTHY. All 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both databases; no test users, tenants or incidents persisted.
-- Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine hash difference is formatting/whitespace in the quota function; its executable logic is the same. Migration ledger version identifiers still differ; do not edit internal history or blindly apply migrations.
+- Both Supabase databases are ACTIVE_HEALTHY. All 11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both databases; no test users, tenants or incidents persisted. Production additionally contains `nova_agents` and `nova_agent_runs`; both are RLS-enabled but not FORCE RLS and have no `anon` table privileges.
+- Schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine hash difference is formatting/whitespace in the quota function; its executable logic is the same. Migration ledger version identifiers still differ; do not edit internal history or blindly apply migrations. Live migration lists show 33 Development and 35 Production rows; all 33 shared logical operations have different recorded IDs. Production has two extra entries and two NOVA tables absent from Development. The flat migration directory mixes NOVA-only and OpsPilot scopes; no unfiltered `supabase db push` is authorized until profiles are split and rehearsed.
 - Development Supabase reports `auth_leaked_password_protection` disabled. The organization is Free and Supabase documents this feature as Pro+. OpsPilot currently uses passwordless email OTP and no password sign-in UI/path; no plan upgrade was made.
 - Production Vercel still serves an older `main` deployment; its live health endpoint reports `setup_required`. Do not use it for customer data or paid delivery.
 - Sensitive model/database/encryption environment values were not decrypted. `modelConfigured=true` is not proof of a live Gemini request.
