@@ -91,7 +91,7 @@ async function main() {
     global.fetch = async (url, options) => {
       assert.equal(String(url), 'https://qa-project.supabase.co/auth/v1/user');
       assert.equal(options.headers.Authorization, 'Bearer verified-access-token-123456789');
-      return new Response(JSON.stringify({ id: 'verified-user', email: 'new@example.test' }), { status: 200 });
+      return new Response(JSON.stringify({ id: 'verified-user', email: 'new@example.test', email_confirmed_at: '2026-12-28T00:00:00.000Z' }), { status: 200 });
     };
     res = makeResponse();
     await auth(request({
@@ -103,6 +103,18 @@ async function main() {
     assert.equal(json(res).authenticated, true);
     assert.match(res.headers['set-cookie'], /HttpOnly/);
     assert.match(res.headers['set-cookie'], /Secure/);
+
+    // A live access token for an unconfirmed user must never create a session.
+    global.fetch = async () => new Response(JSON.stringify({ id: 'unconfirmed-user', email: 'new@example.test', email_confirmed_at: null }), { status: 200 });
+    res = makeResponse();
+    await auth(request({
+      action: 'verify_magic_link_session',
+      access_token: 'unconfirmed-access-token-123456789',
+      refresh_token: 'unconfirmed-refresh-token-123'
+    }), res);
+    assert.equal(res.statusCode, 403);
+    assert.equal(json(res).error, 'email_not_verified');
+    assert.equal(res.headers['set-cookie'], undefined, 'unconfirmed users must never receive a session cookie');
 
     global.fetch = async () => new Response(JSON.stringify({ error_code: 'over_email_send_rate_limit' }), { status: 429 });
     res = makeResponse();

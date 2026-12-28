@@ -142,6 +142,11 @@ module.exports = async function auth(req, res) {
       if (!user || typeof user.id !== 'string' || typeof user.email !== 'string') {
         return sendJson(res, 401, { error: 'magic_link_invalid_or_expired' });
       }
+      // A valid access token alone is not enough: only a confirmed email may
+      // be exchanged for the application session cookie.
+      if (!user.email_confirmed_at) {
+        return sendJson(res, 403, { error: 'email_not_verified' });
+      }
       setSessionCookie(res, { access_token: accessToken, refresh_token: refreshToken });
       return sendJson(res, 200, {
         authenticated: true,
