@@ -232,10 +232,6 @@ begin
   if v_approval.tenant_id is null then
     raise exception 'company_workspace_required_for_dual_approval' using errcode = '22023';
   end if;
-  if v_approval.status <> 'pending' or v_approval.expires_at <= pg_catalog.now() then
-    raise exception 'approval_not_pending_or_expired' using errcode = '23514';
-  end if;
-
   select m.role into v_actor_role
   from public.ops_pilot_tenant_memberships m
   join public.ops_pilot_tenants t on t.id = m.tenant_id
@@ -244,6 +240,11 @@ begin
     and t.status = 'active'
   for share of m, t;
   if v_actor_role is null then raise exception 'tenant_membership_required' using errcode = '42501'; end if;
+
+  -- Authorize the caller before disclosing whether a known approval is pending or expired.
+  if v_approval.status <> 'pending' or v_approval.expires_at <= pg_catalog.now() then
+    raise exception 'approval_not_pending_or_expired' using errcode = '23514';
+  end if;
   if p_decision in ('approved', 'rejected') and v_actor_role not in ('owner', 'manager') then
     raise exception 'owner_or_manager_signoff_required' using errcode = '42501';
   end if;

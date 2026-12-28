@@ -160,12 +160,14 @@ docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_E
 BEGIN;
 INSERT INTO auth.users (id, email, email_confirmed_at) VALUES
   ('10000000-0000-4000-8000-000000000001', 'owner@example.test', now()),
-  ('10000000-0000-4000-8000-000000000002', 'manager@example.test', now());
+  ('10000000-0000-4000-8000-000000000002', 'manager@example.test', now()),
+  ('10000000-0000-4000-8000-000000000003', 'viewer@example.test', now());
 INSERT INTO public.ops_pilot_tenants (id, name, created_by, status)
 VALUES ('20000000-0000-4000-8000-000000000001', 'Dual Approval Smoke', '10000000-0000-4000-8000-000000000001', 'active');
 INSERT INTO public.ops_pilot_tenant_memberships (tenant_id, user_id, role) VALUES
   ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'owner'),
-  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'manager');
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'manager'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000003', 'viewer');
 INSERT INTO public.ops_pilot_approvals
   (id, owner_id, tenant_id, agent_id, action, payload_sha256, payload_ciphertext, status, expires_at)
 VALUES
@@ -173,6 +175,12 @@ VALUES
    '10000000-0000-4000-8000-000000000001',
    '20000000-0000-4000-8000-000000000001',
    'opspilot', 'send_notification', repeat('a', 64),
+   'v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAA.',
+   'pending', now() + interval '1 hour'),
+  ('30000000-0000-4000-8000-000000000002',
+   '10000000-0000-4000-8000-000000000001',
+   '20000000-0000-4000-8000-000000000001',
+   'opspilot', 'send_notification', repeat('b', 64),
    'v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAA.',
    'pending', now() + interval '1 hour');
 DO $dual_approval$
@@ -206,6 +214,17 @@ BEGIN
       WHERE approval_id='30000000-0000-4000-8000-000000000001'
         AND event_type='approval.signoff_recorded') <> 2 THEN
     RAISE EXCEPTION 'Each sign-off must create an audit event.';
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000003', true);
+  BEGIN
+    PERFORM public.ops_pilot_record_approval_signoff('30000000-0000-4000-8000-000000000002', 'approved');
+    RAISE EXCEPTION 'Viewer unexpectedly signed off a pending approval.';
+  EXCEPTION WHEN insufficient_privilege THEN
+    NULL;
+  END;
+  IF (SELECT status FROM public.ops_pilot_approvals
+      WHERE id='30000000-0000-4000-8000-000000000002') <> 'pending' THEN
+    RAISE EXCEPTION 'Unauthorized Viewer changed the approval state.';
   END IF;
 END
 $dual_approval$;
