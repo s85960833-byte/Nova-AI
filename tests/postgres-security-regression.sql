@@ -334,6 +334,12 @@ begin
        where conrelid = 'public.ops_pilot_approval_signoffs'::regclass
          and contype = 'u'
          and pg_get_constraintdef(oid) like '%(approval_id, approver_id)%'
+     )
+     or not exists (
+       select 1 from pg_indexes
+       where schemaname = 'public'
+         and tablename = 'ops_pilot_approval_signoffs'
+         and indexname = 'ops_pilot_approval_signoffs_approver_id_idx'
      ) then
     failures := array_append(failures, 'Dual-signoff role and approver uniqueness constraints are missing');
   end if;

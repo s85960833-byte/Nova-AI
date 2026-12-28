@@ -102,8 +102,8 @@ for migration in "$stage_root"/supabase/migrations/*.sql; do
   applied=$((applied + 1))
 done
 
-if [[ "$applied" -ne 37 ]]; then
-  echo "ERROR: Expected 37 OpsPilot migrations, applied $applied." >&2
+if [[ "$applied" -ne 38 ]]; then
+  echo "ERROR: Expected 38 OpsPilot migrations, applied $applied." >&2
   exit 1
 fi
 
@@ -153,7 +153,7 @@ if [[ "$anon_privilege_violations" != "0" ]]; then
   exit 1
 fi
 
-echo "PASS: all 37 OpsPilot-only migrations apply to a fresh disposable PostgreSQL 17 database."
+echo "PASS: all 38 OpsPilot-only migrations apply to a fresh disposable PostgreSQL 17 database."
 echo "PASS: all 12 OpsPilot tables have RLS + FORCE RLS; anon has no SELECT/INSERT/UPDATE/DELETE privileges."
  
 docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'

@@ -27,6 +27,7 @@ jobs:
           test -s supabase/migrations/20261228095258_ops_pilot_owner_manager_dual_approval.sql
           test -s supabase/migrations/20261228095913_ops_pilot_active_tenant_approval_insert_guard.sql
           test -s supabase/migrations/20261228130000_ops_pilot_private_admin_rpc_boundary.sql
+          test -s supabase/migrations/20261228133000_ops_pilot_approval_signoffs_approver_index.sql
           node scripts/opspilot-migration-profile.mjs self-test
           test -s index.html
           test -s builder.html
