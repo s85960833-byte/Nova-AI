@@ -46,6 +46,10 @@
     {
       "source": "/api/audit-events",
       "destination": "/api/approvals?view=audit"
+    },
+    {
+      "source": "/api/google-oauth-callback",
+      "destination": "/api/google-oauth?action=callback"
     }
   ]
 }
