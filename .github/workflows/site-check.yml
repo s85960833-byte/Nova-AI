@@ -44,7 +44,7 @@ jobs:
           test -s api/ops-incidents.js
           test -s tenant-admin.html
           test -s api/google-oauth.js
-          test -s api/google-oauth-callback.js
+          test -s server/api/core/google-oauth-callback.js
           test -s api/gmail-messages.js
           test -s server/api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
@@ -299,8 +299,12 @@ jobs:
               "/api/specialist-runs": "/api/specialist-run",
               "/api/runs": "/api/agent-run",
               "/api/audit-events": "/api/approvals?view=audit",
+              "/api/google-oauth-callback": "/api/google-oauth?action=callback",
           }
           rewrites = {item.get("source"): item.get("destination") for item in config.get("rewrites", [])}
+          api_function_count = len([path for path in Path("api").glob("*.js") if path.is_file()])
+          if api_function_count > 12:
+              failures.append(f"vercel.json:serverless_function_limit_exceeded:{api_function_count}")
           for source, destination in required_rewrites.items():
               if rewrites.get(source) != destination:
                   failures.append("vercel.json:missing_rewrite:" + source)
