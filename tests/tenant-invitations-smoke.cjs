@@ -11,7 +11,7 @@ const invokerMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations
 const verifiedEmailMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261225234000_ops_pilot_invitation_verified_email_invoker_fix.sql'), 'utf8');
 const invitationReadGrants = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175859_ops_pilot_tenant_invitation_read_column_grants.sql'), 'utf8');
 const tokenHashRevoke = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175919_ops_pilot_tenant_invitation_token_hash_select_revoke.sql'), 'utf8');
-const dualApprovalMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261228100000_ops_pilot_owner_manager_dual_approval.sql'), 'utf8');
+const dualApprovalMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261228095258_ops_pilot_owner_manager_dual_approval.sql'), 'utf8');
 const tenantAdminPage = fs.readFileSync(path.join(root, 'tenant-admin.html'), 'utf8');
 
 for (const value of [
