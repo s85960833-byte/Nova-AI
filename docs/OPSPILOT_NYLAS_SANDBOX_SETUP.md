@@ -8,6 +8,7 @@ This integration uses the Nylas v3 Messages API for one explicitly configured Sa
 
 Official API references:
 - Get grant: https://developer.nylas.com/docs/reference/api/manage-grants/get_grant_by_id/
+- Grant lifecycle and expired-grant recovery: https://developer.nylas.com/docs/dev-guide/best-practices/grant-lifecycle/
 - List messages: https://developer.nylas.com/docs/reference/api/messages/get-messages/
 - Send message: https://developer.nylas.com/docs/reference/api/messages/send-message/
 - Dashboard quickstart: https://developer.nylas.com/docs/v3/getting-started/dashboard/
@@ -26,7 +27,7 @@ Never place the API key or grant ID in browser code, Git, chat, screenshots, or 
 
 ## Preview API
 
-- `GET /api/gmail-messages?provider=nylas`: returns at most 10 recent message summaries for the configured grant. Access is restricted by comparing the authenticated OpsPilot session email with the email returned by Nylas for that grant.
+- `GET /api/gmail-messages?provider=nylas`: verifies the Nylas grant reports `grant_status: valid`, compares the authenticated OpsPilot session email with the grant email, then returns at most 10 recent message summaries. Invalid/expired grants fail closed with `409 nylas_grant_invalid`; the owner must re-authenticate the mailbox before reading again.
 - `POST /api/gmail-messages?provider=nylas`: sends only when `NYLAS_SEND_ENABLED=true`, the authenticated account matches the grant owner, and the request includes `confirm_send: true` plus a valid recipient, subject, and body.
 
 Example request body (do not send automatically from an AI model):
@@ -54,5 +55,5 @@ Do not request Contacts or Calendar scopes. Do not request Gmail modify or Micro
 - Single owner-bound grant only; this is not multi-tenant mailbox storage.
 - No automatic sending, bulk sending, attachments, mailbox modification, deletion, calendar, or contacts.
 - No customer data should be used until security/privacy review and provider terms are approved.
-- Sandbox acceptance requires an owner-controlled test mailbox, successful read verification, and a separate explicitly approved send to a test recipient.
+- Sandbox acceptance requires an owner-controlled test mailbox, a valid Nylas grant (`grant_status: valid`), successful owner-authenticated read verification, and a separate explicitly approved send to a test recipient. If Nylas reports `grant_status: invalid`, re-authenticate the same grant; do not delete it as a recovery shortcut.
 - Production deployment, remote database migrations, and paid customer use remain out of scope.
