@@ -64,6 +64,7 @@ Run the focused source checks in a Node.js environment:
 
 ```bash
 node tests/api-smoke.cjs
+node tests/ops-pilot-magic-link-auth-smoke.cjs
 node tests/ops-pilot-official-smoke.cjs
 node tests/ops-pilot-api-smoke.cjs
 node tests/specialist-runtime-smoke.cjs
