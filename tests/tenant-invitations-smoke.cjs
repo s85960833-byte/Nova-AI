@@ -11,6 +11,7 @@ const invokerMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations
 const verifiedEmailMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261225234000_ops_pilot_invitation_verified_email_invoker_fix.sql'), 'utf8');
 const invitationReadGrants = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175859_ops_pilot_tenant_invitation_read_column_grants.sql'), 'utf8');
 const tokenHashRevoke = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261226175919_ops_pilot_tenant_invitation_token_hash_select_revoke.sql'), 'utf8');
+const dualApprovalMigration = fs.readFileSync(path.join(root, 'supabase', 'migrations', '20261228100000_ops_pilot_owner_manager_dual_approval.sql'), 'utf8');
 const tenantAdminPage = fs.readFileSync(path.join(root, 'tenant-admin.html'), 'utf8');
 
 for (const value of [
@@ -89,6 +90,8 @@ for (const value of [
   'copyInvite'
 ]) assert.ok(tenantAdminPage.includes(value), 'missing mobile admin UI contract: ' + value);
 
+assert.ok(api.includes("['admin', 'manager', 'operator', 'viewer']"), 'Manager role must be supported by invitation API');
+assert.ok(dualApprovalMigration.includes("role in ('owner', 'admin', 'manager', 'operator', 'viewer')"));
 assert.ok(!api.includes('service_role'), 'tenant invitation API must not use a service-role key');
 
 console.log('PASS: secure tenant invitations, verified-email acceptance, member role gates, audit contract, and least-privilege read grants');

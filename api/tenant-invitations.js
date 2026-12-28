@@ -63,7 +63,7 @@ module.exports = async function tenantInvitations(req, res) {
     const body = await readJson(req);
     if (body.action === 'create') {
       if (!validUuid(body.tenant_id) || typeof body.email !== 'string' || !EMAIL_RE.test(body.email.trim()) ||
-          !['admin', 'operator', 'viewer'].includes(body.role)) {
+          !['admin', 'manager', 'operator', 'viewer'].includes(body.role)) {
         return sendJson(res, 400, { error: 'invalid_invitation_request' });
       }
       const token = crypto.randomBytes(32).toString('base64url');
@@ -108,7 +108,7 @@ module.exports = async function tenantInvitations(req, res) {
 
     if (body.action === 'change_role') {
       if (!validUuid(body.tenant_id) || !validUuid(body.user_id) ||
-          !['admin', 'operator', 'viewer'].includes(body.role)) {
+          !['admin', 'manager', 'operator', 'viewer'].includes(body.role)) {
         return sendJson(res, 400, { error: 'invalid_role_change' });
       }
       const response = await rpc('ops_pilot_change_tenant_member_role', {

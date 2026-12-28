@@ -58,7 +58,7 @@ footer{max-width:1080px;margin:auto;padding:0 18px 28px;color:var(--muted);font-
         <h2>Invite an employee</h2>
         <form id="inviteForm">
           <label for="inviteEmail">Employee verified email</label><input id="inviteEmail" type="email" required maxlength="254">
-          <label for="inviteRole">Access role</label><select id="inviteRole"><option value="viewer">Viewer — read only</option><option value="operator">Operator — run permitted workflows</option><option value="admin">Admin — manage team</option></select>
+          <label for="inviteRole">Access role</label><select id="inviteRole"><option value="viewer">Viewer — read only</option><option value="operator">Operator — run permitted workflows</option><option value="manager">Manager — second approval authority</option><option value="admin">Admin — manage team</option></select>
           <button class="primary" type="submit" style="margin-top:14px">Create invitation</button>
         </form>
         <div id="inviteTokenPane" class="hidden"><p class="small">One-time invitation token. Share it privately with the invited employee; it will not be shown again.</p><div id="inviteToken" class="token"></div><button id="copyInvite" type="button" style="margin-top:10px">Copy invitation link</button></div>
@@ -134,7 +134,7 @@ async function loadMembers() {
     const title=el('strong',(member.email||member.user_id)+' · '+member.role);item.append(title);
     if(member.role!=='owner' && member.user_id!==state.user.id){
       const controls=el('div');controls.className='row';
-      const role=el('select');for(const r of ['viewer','operator','admin']){const o=el('option',r);o.value=r;o.selected=r===member.role;role.append(o);}
+      const role=el('select');for(const r of ['viewer','operator','manager','admin']){const o=el('option',r);o.value=r;o.selected=r===member.role;role.append(o);}
       const save=el('button','Update role');save.addEventListener('click',async()=>{try{await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'change_role',tenant_id:state.tenant.id,user_id:member.user_id,role:role.value})});await chooseTenant(state.tenant.id);}catch(e){showStatus('tenantStatus',e.message,true);}});
       const remove=el('button','Remove');remove.className='danger';remove.addEventListener('click',async()=>{if(!confirm('Remove this member from the workspace?'))return;try{await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'remove_member',tenant_id:state.tenant.id,user_id:member.user_id})});await chooseTenant(state.tenant.id);}catch(e){showStatus('tenantStatus',e.message,true);}});
       controls.append(role,save,remove);item.append(controls);

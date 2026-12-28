@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const { getAgentContract, listAgentContracts } = require('../server/api/core/agent-contracts');
-const { canExecuteExternalAction, requiresApproval, transitionApproval } = require('../server/api/core/approval-policy');
+const { canExecuteExternalAction, hasDualApproval, requiresApproval, transitionApproval } = require('../server/api/core/approval-policy');
 const { buildAuditEvent } = require('../server/api/core/audit');
 
 const expected = ['marketing', 'opspilot', 'revops'];
@@ -31,11 +31,25 @@ assert.equal(requiresApproval(getAgentContract('revops'), 'update_crm_record'), 
 assert.equal(requiresApproval(null, 'anything'), true);
 assert.equal(requiresApproval(getAgentContract('opspilot'), 'read_health_snapshot'), false);
 assert.equal(requiresApproval(getAgentContract('opspilot'), 'unknown_future_action'), true);
-assert.equal(canExecuteExternalAction(getAgentContract('opspilot'), 'send_email', {
+const singleApproval = {
   status: 'approved', action: 'send_email', owner_id: 'owner-1',
-  expires_at: new Date(Date.now() + 60000).toISOString()
-}), false);
-assert.equal(transitionApproval({ status: 'pending' }, 'approved').value.status, 'approved');
+  expires_at: new Date(Date.now() + 60000).toISOString(),
+  signoffs: [{ approver_role: 'owner', approver_id: 'owner-1', decision: 'approved' }]
+};
+assert.equal(hasDualApproval(singleApproval), false);
+assert.equal(canExecuteExternalAction({ ...getAgentContract('opspilot'), externalActionsEnabled: true }, 'send_email', singleApproval), false);
+const dualApproval = { ...singleApproval, signoffs: [
+  { approver_role: 'owner', approver_id: 'owner-1', decision: 'approved' },
+  { approver_role: 'manager', approver_id: 'manager-1', decision: 'approved' }
+]};
+assert.equal(hasDualApproval(dualApproval), true);
+assert.equal(canExecuteExternalAction({ ...getAgentContract('opspilot'), externalActionsEnabled: true }, 'send_email', dualApproval), true);
+assert.equal(hasDualApproval({ ...dualApproval, signoffs: [
+  { approver_role: 'owner', approver_id: 'same-user', decision: 'approved' },
+  { approver_role: 'manager', approver_id: 'same-user', decision: 'approved' }
+]}), false);
+assert.equal(transitionApproval({ status: 'pending' }, 'approved').error, 'dual_approval_required');
+assert.equal(transitionApproval({ ...dualApproval, status: 'pending' }, 'approved').value.status, 'approved');
 assert.equal(transitionApproval({ status: 'approved' }, 'rejected').error, 'approval_not_pending');
 assert.equal(transitionApproval({ status: 'pending' }, 'executed').error, 'invalid_approval_transition');
 const audit = buildAuditEvent({ agentId: 'opspilot', eventType: 'approval.requested', approvalId: '00000000-0000-4000-8000-000000000001', action: 'send_email' });
@@ -56,6 +70,7 @@ const encryptedRunMigration = fs.readFileSync(path.join(__dirname, '../supabase/
 const encryptedApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224180000_ops_pilot_encrypted_approval_payloads.sql'), 'utf8');
 const runQuotaMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224190000_ops_pilot_run_usage_limits.sql'), 'utf8');
 const gmailConnectionMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql'), 'utf8');
+const dualApprovalMigration = fs.readFileSync(path.join(__dirname, '../supabase/migrations/20261228100000_ops_pilot_owner_manager_dual_approval.sql'), 'utf8');
 assert.match(approvalMigration, /alter table public\.ops_pilot_approvals enable row level security/i);
 assert.match(approvalMigration, /alter table public\.ops_pilot_audit_events enable row level security/i);
 assert.match(approvalMigration, /using \(\(select auth\.uid\(\)\) = owner_id\)/i);
@@ -95,6 +110,16 @@ assert.match(gmailConnectionMigration, /access_token_ciphertext text not null/i)
 assert.match(gmailConnectionMigration, /refresh_token_ciphertext text/i);
 assert.match(runsMigration, /alter table public\.ops_pilot_specialist_runs enable row level security/i);
 assert.match(runsMigration, /grant select, insert on public\.ops_pilot_specialist_runs to authenticated/i);
+assert.ok(dualApprovalMigration.includes("role in ('owner', 'admin', 'manager', 'operator', 'viewer')"));
+assert.ok(dualApprovalMigration.includes("role in ('admin', 'manager', 'operator', 'viewer')"));
+assert.ok(dualApprovalMigration.includes('unique (approval_id, approver_role)'));
+assert.ok(dualApprovalMigration.includes('unique (approval_id, approver_id)'));
+assert.ok(dualApprovalMigration.includes('revoke update on public.ops_pilot_approvals from public, anon, authenticated'));
+assert.ok(dualApprovalMigration.includes('create table if not exists public.ops_pilot_approval_signoffs'));
+assert.ok(dualApprovalMigration.includes('alter table public.ops_pilot_approval_signoffs force row level security'));
+assert.ok(dualApprovalMigration.includes("'approval.signoff_recorded'"));
+assert.ok(dualApprovalMigration.includes('ops_pilot_record_approval_signoff'));
+assert.ok(dualApprovalMigration.includes('if v_owner_approved and v_manager_approved then'));
 assert.match(runsMigration, /with check \(\(select auth\.uid\(\)\) = owner_id\)/i);
 assert.match(runsMigration, /check \(char_length\(input\) between 2 and 8000\)/i);
 assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)/i);
@@ -106,6 +131,9 @@ assert.ok(opsWorkspace.includes('id="incident-console"'));
 assert.ok(opsWorkspace.includes('/api/ops-incidents'));
 assert.ok(opsWorkspace.includes('/api/ops-incident-events'));
 assert.ok(opsWorkspace.includes('Incident audit trail'));
+assert.ok(opsWorkspace.includes('recordApprovalSignoff'));
+assert.ok(opsWorkspace.includes("s.approver_role==='owner'"));
+assert.ok(opsWorkspace.includes("s.approver_role==='manager'"));
 assert.ok(opsWorkspace.includes('customerConsent:true'));
 assert.ok(opsWorkspace.includes('humanConfirmed=true'));
 assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));

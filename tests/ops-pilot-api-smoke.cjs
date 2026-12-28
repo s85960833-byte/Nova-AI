@@ -4,6 +4,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 
 const originalFetch = global.fetch;
+let currentUser = { id: 'owner-1', email: 'owner@example.test' };
 const originalEnv = {
   NOVA_SUPABASE_URL: process.env.NOVA_SUPABASE_URL,
   NOVA_SUPABASE_ANON_KEY: process.env.NOVA_SUPABASE_ANON_KEY,
@@ -59,7 +60,7 @@ async function invoke(handler, method, body, fetchMock, url) {
 }
 
 function authFetch(url) {
-  if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1', email: 'owner@example.test' });
+  if (url.includes('/auth/v1/user')) return response(200, currentUser);
   throw new Error('Unexpected fetch URL: ' + url);
 }
 
@@ -68,6 +69,7 @@ async function main() {
   const agentRun = require('../api/agent-run');
   const approvals = require('../api/approvals');
   const approvalId = '00000000-0000-4000-8000-000000000001';
+  const tenantId = '00000000-0000-4000-8000-000000000010';
   let modelRequest;
   let savedRun;
 
@@ -151,11 +153,14 @@ async function main() {
   });
   assert.equal(result.status, 400);
   result = await invoke(approvals, 'POST', {
+    tenant_id: tenantId,
     agent_id: 'opspilot',
     action: 'restart_service',
     payload: 'Restart request for approval.'
   }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_tenants?')) return response(200, [{ id: tenantId, status: 'active' }]);
+    if (url.includes('/rest/v1/ops_pilot_tenant_memberships?')) return response(200, [{ role: 'owner' }]);
     if (url.includes('/rest/v1/ops_pilot_approvals')) {
       approvalPayload = JSON.parse(options.body);
       return response(201, [{
@@ -176,17 +181,20 @@ async function main() {
 
   result = await invoke(approvals, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_tenants?')) return response(200, [{ id: tenantId, status: 'active' }]);
+    if (url.includes('/rest/v1/ops_pilot_tenant_memberships?')) return response(200, [{ role: currentUser.id === 'manager-1' ? 'manager' : 'owner' }]);
     if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, [{
-      id: approvalId, agent_id: 'opspilot', action: 'restart_service',
+      id: approvalId, tenant_id: tenantId, signoffs: [], agent_id: 'opspilot', action: 'restart_service',
       payload_sha256: approvalPayload.payload_sha256,
       payload_ciphertext: approvalPayload.payload_ciphertext,
       status: 'pending', expires_at: approvalPayload.expires_at,
       created_at: new Date().toISOString()
     }]);
     throw new Error('Unexpected fetch URL: ' + url);
-  });
+  }, '/api/approvals?tenant_id=' + tenantId);
   assert.equal(result.status, 200);
   assert.equal(result.body.approvals[0].payload, 'Restart request for approval.');
+  assert.deepEqual(result.body.approvals[0].signoffs, []);
 
   result = await invoke(approvals, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
@@ -202,36 +210,70 @@ async function main() {
   assert.equal(result.status, 502);
   assert.equal(result.body.error, 'approval_request_failed');
 
-  let patchBody;
-  result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url, options = {}) => {
+  let signoffRpcBody;
+  result = await invoke(approvals, 'PATCH', {
+    tenant_id: tenantId, id: approvalId, decision: 'approved'
+  }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
-    if (url.includes('/rest/v1/ops_pilot_approvals')) {
-      patchBody = JSON.parse(options.body);
-      return response(200, [{
-        id: approvalId, agent_id: 'opspilot', action: 'restart_service',
-        status: 'approved', expires_at: new Date(Date.now() + 60000).toISOString(),
-        decided_at: patchBody.decided_at
-      }]);
+    if (url.includes('/rest/v1/ops_pilot_tenants?')) return response(200, [{ id: tenantId, status: 'active' }]);
+    if (url.includes('/rest/v1/ops_pilot_tenant_memberships?')) return response(200, [{ role: 'owner' }]);
+    if (url.includes('/rest/v1/rpc/ops_pilot_record_approval_signoff')) {
+      signoffRpcBody = JSON.parse(options.body);
+      return response(200, { approval_id: approvalId, status: 'pending', approver_role: 'owner',
+        signoffs_required: 2, signoffs: { owner_approved: true, manager_approved: false }, external_action_performed: false });
     }
-    if (url.includes('/rest/v1/ops_pilot_audit_events')) {
-      auditEndpointCalled = true;
-      throw new Error('Audit writes must be database-triggered');
-    }
-    throw new Error('Unexpected fetch URL: ' + url);
-  });
+    throw new Error('Approval must use dual-signoff RPC: ' + url);
+  }, '/api/approvals?tenant_id=' + tenantId);
   assert.equal(result.status, 200);
-  assert.deepEqual(Object.keys(patchBody).sort(), ['decided_at', 'status']);
+  assert.equal(result.body.approval.status, 'pending');
+  assert.equal(result.body.approval.approver_role, 'owner');
   assert.equal(result.body.externalActionPerformed, false);
-  assert.equal(auditEndpointCalled, false);
+  assert.deepEqual(signoffRpcBody, { p_approval_id: approvalId, p_decision: 'approved' });
 
-  result = await invoke(approvals, 'PATCH', { id: approvalId, decision: 'approved' }, async (url) => {
+  currentUser = { id: 'manager-1', email: 'manager@example.test' };
+  result = await invoke(approvals, 'PATCH', {
+    tenant_id: tenantId, id: approvalId, decision: 'approved'
+  }, async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
-    if (url.includes('/rest/v1/ops_pilot_approvals')) return response(200, []);
-    throw new Error('Audit must not be written for an expired or non-pending approval');
-  });
-  assert.equal(result.status, 409);
-  assert.equal(result.body.error, 'approval_not_pending_or_expired_or_out_of_scope');
+    if (url.includes('/rest/v1/ops_pilot_tenants?')) return response(200, [{ id: tenantId, status: 'active' }]);
+    if (url.includes('/rest/v1/ops_pilot_tenant_memberships?')) return response(200, [{ role: 'manager' }]);
+    if (url.includes('/rest/v1/rpc/ops_pilot_record_approval_signoff')) {
+      return response(200, { approval_id: approvalId, status: 'approved', approver_role: 'manager',
+        signoffs_required: 2, signoffs: { owner_approved: true, manager_approved: true }, external_action_performed: false });
+    }
+    throw new Error('Manager sign-off must use dual-signoff RPC: ' + url);
+  }, '/api/approvals?tenant_id=' + tenantId);
+  assert.equal(result.status, 200);
+  assert.equal(result.body.approval.status, 'approved');
+  assert.equal(result.body.approval.approver_role, 'manager');
+  assert.equal(result.body.externalActionPerformed, false);
 
+  currentUser = { id: 'viewer-1', email: 'viewer@example.test' };
+  let viewerReachedRpc = false;
+  result = await invoke(approvals, 'PATCH', {
+    tenant_id: tenantId, id: approvalId, decision: 'approved'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_tenants?')) return response(200, [{ id: tenantId, status: 'active' }]);
+    if (url.includes('/rest/v1/ops_pilot_tenant_memberships?')) return response(200, [{ role: 'viewer' }]);
+    if (url.includes('/rest/v1/rpc/ops_pilot_record_approval_signoff')) viewerReachedRpc = true;
+    throw new Error('Viewer must not sign off approvals: ' + url);
+  }, '/api/approvals?tenant_id=' + tenantId);
+  assert.equal(result.status, 403);
+  assert.equal(viewerReachedRpc, false);
+
+  currentUser = { id: 'owner-1', email: 'owner@example.test' };
+  result = await invoke(approvals, 'PATCH', {
+    tenant_id: tenantId, id: approvalId, decision: 'approved'
+  }, async (url) => {
+    if (url.includes('/auth/v1/user')) return authFetch(url);
+    if (url.includes('/rest/v1/ops_pilot_tenants?')) return response(200, [{ id: tenantId, status: 'active' }]);
+    if (url.includes('/rest/v1/ops_pilot_tenant_memberships?')) return response(200, [{ role: 'owner' }]);
+    if (url.includes('/rest/v1/rpc/ops_pilot_record_approval_signoff')) return response(409, { message: 'approval_not_pending_or_expired' });
+    throw new Error('Expected a closed approval to be rejected by sign-off RPC: ' + url);
+  }, '/api/approvals?tenant_id=' + tenantId);
+  assert.equal(result.status, 409);
+  assert.equal(result.body.error, 'approval_not_pending_or_signoff_conflict');
 
   result = await invoke(specialistRun, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);

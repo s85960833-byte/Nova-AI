@@ -69,6 +69,7 @@ const OPSPILOT = [
 const NOVA_CORE = "20261223130000_nova_agent_studio_core.sql";
 const PRODUCTION_HARDENING = "20261227020000_ops_pilot_production_rls_and_fk_index_hardening.sql";
 const PRODUCTION_FORCE_RLS = "20261227105644_ops_pilot_google_connections_force_rls.sql";
+const DUAL_APPROVAL = "20261228100000_ops_pilot_owner_manager_dual_approval.sql";
 
 function fail(message) {
   console.error("ERROR: " + message);
@@ -89,7 +90,7 @@ function operationsFor(profile) {
     throw new Error("Unknown profile. Choose: " + Object.keys(PROFILES).join(", "));
   }
   if (profile === "opspilot-fresh") {
-    return OPSPILOT.map(([source]) => ({ source, version: source.slice(0, 14) }));
+    return [...OPSPILOT.map(([source]) => ({ source, version: source.slice(0, 14) })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }];
   }
   if (profile === "nova-fresh") {
     return [{ source: NOVA_CORE, version: NOVA_CORE.slice(0, 14) }];
@@ -139,7 +140,7 @@ function runSupabase(workdir, args) {
 }
 
 function validateManifest() {
-  if (OPSPILOT.length !== 33) throw new Error("Expected 33 OpsPilot logical migrations; found " + OPSPILOT.length);
+  if (OPSPILOT.length !== 33) throw new Error("Expected 33 previously recorded OpsPilot logical migrations; found " + OPSPILOT.length);
   const expectedSources = new Set(OPSPILOT.map(([source]) => source));
   if (expectedSources.size !== OPSPILOT.length) throw new Error("Duplicate OpsPilot source migration");
   for (const [source, dev, prod] of OPSPILOT) {
@@ -149,6 +150,7 @@ function validateManifest() {
   ensureSource(NOVA_CORE);
   ensureSource(PRODUCTION_HARDENING);
   ensureSource(PRODUCTION_FORCE_RLS);
+  ensureSource(DUAL_APPROVAL);
   if (expectedSources.has(NOVA_CORE) || expectedSources.has(PRODUCTION_HARDENING) || expectedSources.has(PRODUCTION_FORCE_RLS)) {
     throw new Error("NOVA or production-only migration leaked into OpsPilot manifest");
   }
@@ -157,7 +159,7 @@ function validateManifest() {
 function selfTest() {
   validateManifest();
   const expected = {
-    "opspilot-fresh": 33,
+    "opspilot-fresh": 34,
     "nova-fresh": 1,
     "development-ledger": 33,
     "production-ledger": 35

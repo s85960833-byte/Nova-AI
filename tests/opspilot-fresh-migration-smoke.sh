@@ -102,8 +102,8 @@ for migration in "$stage_root"/supabase/migrations/*.sql; do
   applied=$((applied + 1))
 done
 
-if [[ "$applied" -ne 33 ]]; then
-  echo "ERROR: Expected 33 OpsPilot migrations, applied $applied." >&2
+if [[ "$applied" -ne 34 ]]; then
+  echo "ERROR: Expected 34 OpsPilot migrations, applied $applied." >&2
   exit 1
 fi
 
@@ -115,8 +115,8 @@ table_count="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d post
     AND c.relkind = 'r'
     AND c.relname LIKE 'ops_pilot_%';
 ")"
-if [[ "$table_count" != "11" ]]; then
-  echo "ERROR: Expected 11 OpsPilot tables after clean migration; found $table_count." >&2
+if [[ "$table_count" != "12" ]]; then
+  echo "ERROR: Expected 12 OpsPilot tables after clean migration; found $table_count." >&2
   exit 1
 fi
 
@@ -153,5 +153,60 @@ if [[ "$anon_privilege_violations" != "0" ]]; then
   exit 1
 fi
 
-echo "PASS: all 33 OpsPilot-only migrations apply to a fresh disposable PostgreSQL 17 database."
-echo "PASS: all 11 OpsPilot tables have RLS + FORCE RLS; anon has no SELECT/INSERT/UPDATE/DELETE privileges."
+echo "PASS: all 34 OpsPilot-only migrations apply to a fresh disposable PostgreSQL 17 database."
+echo "PASS: all 12 OpsPilot tables have RLS + FORCE RLS; anon has no SELECT/INSERT/UPDATE/DELETE privileges."
+ 
+docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+BEGIN;
+INSERT INTO auth.users (id, email, email_confirmed_at) VALUES
+  ('10000000-0000-4000-8000-000000000001', 'owner@example.test', now()),
+  ('10000000-0000-4000-8000-000000000002', 'manager@example.test', now());
+INSERT INTO public.ops_pilot_tenants (id, name, created_by, status)
+VALUES ('20000000-0000-4000-8000-000000000001', 'Dual Approval Smoke', '10000000-0000-4000-8000-000000000001', 'active');
+INSERT INTO public.ops_pilot_tenant_memberships (tenant_id, user_id, role) VALUES
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000001', 'owner'),
+  ('20000000-0000-4000-8000-000000000001', '10000000-0000-4000-8000-000000000002', 'manager');
+INSERT INTO public.ops_pilot_approvals
+  (id, owner_id, tenant_id, agent_id, action, payload_sha256, payload_ciphertext, status, expires_at)
+VALUES
+  ('30000000-0000-4000-8000-000000000001',
+   '10000000-0000-4000-8000-000000000001',
+   '20000000-0000-4000-8000-000000000001',
+   'opspilot', 'send_notification', repeat('a', 64),
+   'v1.AAAAAAAAAAAAAAAA.AAAAAAAAAAAAAAAAAAAAAA.',
+   'pending', now() + interval '1 hour');
+DO $dual_approval$
+DECLARE v_result jsonb; v_status text; v_signoffs integer;
+BEGIN
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000001', true);
+  v_result := public.ops_pilot_record_approval_signoff('30000000-0000-4000-8000-000000000001', 'approved');
+  IF v_result->>'status' <> 'pending'
+     OR (v_result->'signoffs'->>'owner_approved') <> 'true'
+     OR (v_result->'signoffs'->>'manager_approved') <> 'false' THEN
+    RAISE EXCEPTION 'First Owner sign-off must leave approval pending: %', v_result;
+  END IF;
+  PERFORM set_config('request.jwt.claim.sub', '10000000-0000-4000-8000-000000000002', true);
+  v_result := public.ops_pilot_record_approval_signoff('30000000-0000-4000-8000-000000000001', 'approved');
+  IF v_result->>'status' <> 'approved'
+     OR (v_result->'signoffs'->>'owner_approved') <> 'true'
+     OR (v_result->'signoffs'->>'manager_approved') <> 'true' THEN
+    RAISE EXCEPTION 'Second Manager sign-off must complete dual approval: %', v_result;
+  END IF;
+  SELECT status INTO v_status FROM public.ops_pilot_approvals WHERE id='30000000-0000-4000-8000-000000000001';
+  SELECT count(*) INTO v_signoffs FROM public.ops_pilot_approval_signoffs WHERE approval_id='30000000-0000-4000-8000-000000000001';
+  IF v_status <> 'approved' OR v_signoffs <> 2 THEN
+    RAISE EXCEPTION 'Dual approval should record two signoffs and final approved status.';
+  END IF;
+  IF has_table_privilege('authenticated', 'public.ops_pilot_approvals', 'UPDATE') THEN
+    RAISE EXCEPTION 'Authenticated clients must not bypass the sign-off RPC.';
+  END IF;
+  IF (SELECT count(*) FROM public.ops_pilot_audit_events
+      WHERE approval_id='30000000-0000-4000-8000-000000000001'
+        AND event_type='approval.signoff_recorded') <> 2 THEN
+    RAISE EXCEPTION 'Each sign-off must create an audit event.';
+  END IF;
+END
+$dual_approval$;
+ROLLBACK;
+SQL
+echo "PASS: separate Owner and Manager approvals are both required and audited."

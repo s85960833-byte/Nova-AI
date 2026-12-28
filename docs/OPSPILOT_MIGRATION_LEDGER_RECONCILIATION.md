@@ -2,6 +2,8 @@
 
 **Current release pointer (28 December 2026):** PR #13 is the active open Draft candidate at `41f67abd48ae0cada8c2e3e11b969e2db23d1452`; PR #12 and PR #14 are closed as superseded. Website run `52217112055` and PostgreSQL security run `52217112036` passed. Website CI includes a clean 33-migration PostgreSQL 17 rehearsal with TCP readiness. Historical PR #12 status references describe older snapshots only. Production has not been promoted.
 
+**New source-only addition after the recorded 28 December snapshot:** PR #13 now includes `20261228100000_ops_pilot_owner_manager_dual_approval.sql` for fresh OpsPilot customer installs. It is not added to Development/Production historical ledger profiles because those remote ledgers have not been changed. The fresh-install rehearsal now expects 34 migrations; read-only shared-environment profiles remain 33 Development / 35 Production until a separately reviewed and approved migration plan is carried out.
+
 **Decision: HOLD.** Do not run `supabase db push`, `supabase migration repair`, or direct SQL changes to the internal migration ledger against either shared environment until the local/remote comparison and schema diff are reviewed.
 
 ## Current read-only evidence
