@@ -553,7 +553,7 @@ async function main() {
     await mobile.locator('#device-vault-open').click();
     await mobile.waitForFunction(() => {
       const status = document.querySelector('#device-vault-status');
-      return status && !status.textContent.startsWith('Vault locked.');
+      return status && !status.textContent.startsWith('Opening the encrypted device vault');
     }, {timeout:10000});
     const mobileVaultStatus = await mobile.locator('#device-vault-status').innerText();
     assert.match(mobileVaultStatus, /Device vault created on this device|Device vault unlocked/,
