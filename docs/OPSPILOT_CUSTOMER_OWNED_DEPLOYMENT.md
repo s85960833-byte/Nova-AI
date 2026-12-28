@@ -38,27 +38,23 @@ This is not a fully offline bundle. The current app requires a reachable Supabas
 supabase link --project-ref YOUR_CUSTOMER_PROJECT_REF
 ```
 
-4. Review the migration plan before applying it:
+4. Inspect the remote history without applying migrations:
 
 ```bash
 supabase migration list --linked
-supabase db push --dry-run
 ```
 
-5. Inspect the proposed migration order and SQL, confirm the target is the buyer's new empty project, take a pre-migration backup if applicable, then apply:
+5. **STOP — do not run `supabase db push` from the current flat migration directory.** The repository currently mixes a NOVA-only core baseline with OpsPilot migrations, and a Production-specific hardening migration references `public.nova_agent_runs`, which is absent from the Development OpsPilot database. The 33 Development vs 35 Production migration ledgers also use environment-specific recorded IDs for all 33 shared logical operations. There is not yet a validated customer migration profile for this mixed directory.
 
-```bash
-supabase db push
-```
-
-6. Run the repository's PostgreSQL security regression and tenant-isolation tests against a disposable test database before enabling customer use. Do not run synthetic destructive tests against a customer's live operational data.
-7. In Supabase Auth, configure the buyer's canonical HTTPS Site URL and exact redirect allow-list entry:
+6. Before any database apply, split or explicitly select the NOVA and OpsPilot migration profiles, rehearse each profile against disposable projects, inspect the full dry-run and generated SQL, and obtain a verified backup/restore plan. Only after this is completed may an approved project-specific `supabase db push --dry-run` and subsequent apply be used. This runbook does not currently authorize a customer database migration.
+7. Run the repository's PostgreSQL security regression and tenant-isolation tests against a disposable test database before enabling customer use. Do not run synthetic destructive tests against a customer's live operational data.
+8. In Supabase Auth, configure the buyer's canonical HTTPS Site URL and exact redirect allow-list entry:
 
 `https://YOUR_DOMAIN/ops-pilot.html`
 
-8. Configure a verified custom SMTP sender and test a real mailbox sign-in from an authorized test account. The built-in Supabase sender is not accepted as customer email delivery.
+9. Configure a verified custom SMTP sender and test a real mailbox sign-in from an authorized test account. The built-in Supabase sender is not accepted as customer email delivery.
 
-**Important:** The migration set includes the shared NOVA foundation schema and OpsPilot tables. Review all migration SQL, including the environment-specific RLS hardening, before applying it to any existing database. Do not edit Supabase's internal migration history tables manually.
+**Important:** `20261223130000_nova_agent_studio_core.sql` explicitly says it is for a dedicated NOVA Agent Studio project only. The Production-specific migration `20261227020000_ops_pilot_production_rls_and_fk_index_hardening.sql` also references the NOVA `nova_agent_runs` table. Do not apply the whole folder to an OpsPilot-only project. Do not edit Supabase's internal migration history tables manually.
 
 ## Preview authentication callback configuration
 
@@ -135,7 +131,7 @@ A healthy configuration response is not a substitute for a real sign-in, authent
 
 ## 5. Current limitations
 
-- This first self-host adapter has not yet passed GitHub CI or a clean Docker build in a customer environment.
+- The current self-host adapter has passed GitHub CI Docker build/runtime smoke tests; it has not passed a clean installation in a customer-owned environment.
 - Supabase and Gemini remain external dependencies; this is not an offline or all-in-one Docker image.
 - Supabase migrations and Auth/SMTP configuration are buyer-operated steps; they have not been executed for a new customer tenant.
 - A custom SMTP sender, authenticated customer acceptance, and live Gemini acceptance remain outstanding.
