@@ -21,7 +21,7 @@ const SOURCE_DIR = path.join(ROOT, "supabase", "migrations");
 const PROFILES = Object.freeze({
   "opspilot-fresh": "A clean OpsPilot-only customer project; canonical source timestamps.",
   "nova-fresh": "A clean NOVA Agent Studio-only project; NOVA core baseline only.",
-  "development-ledger": "Read-only reconciliation profile matching the 33 recorded Development versions.",
+  "development-ledger": "Read-only reconciliation profile matching the 35 recorded Development versions.",
   "production-ledger": "Read-only reconciliation profile matching the 35 recorded Production versions."
 });
 
@@ -69,7 +69,8 @@ const OPSPILOT = [
 const NOVA_CORE = "20261223130000_nova_agent_studio_core.sql";
 const PRODUCTION_HARDENING = "20261227020000_ops_pilot_production_rls_and_fk_index_hardening.sql";
 const PRODUCTION_FORCE_RLS = "20261227105644_ops_pilot_google_connections_force_rls.sql";
-const DUAL_APPROVAL = "20261228100000_ops_pilot_owner_manager_dual_approval.sql";
+const DUAL_APPROVAL = "20261228095258_ops_pilot_owner_manager_dual_approval.sql";
+const ACTIVE_TENANT_APPROVAL_GUARD = "20261228095913_ops_pilot_active_tenant_approval_insert_guard.sql";
 
 function fail(message) {
   console.error("ERROR: " + message);
@@ -90,13 +91,13 @@ function operationsFor(profile) {
     throw new Error("Unknown profile. Choose: " + Object.keys(PROFILES).join(", "));
   }
   if (profile === "opspilot-fresh") {
-    return [...OPSPILOT.map(([source]) => ({ source, version: source.slice(0, 14) })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }];
+    return [...OPSPILOT.map(([source]) => ({ source, version: source.slice(0, 14) })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }, { source: ACTIVE_TENANT_APPROVAL_GUARD, version: ACTIVE_TENANT_APPROVAL_GUARD.slice(0, 14) }];
   }
   if (profile === "nova-fresh") {
     return [{ source: NOVA_CORE, version: NOVA_CORE.slice(0, 14) }];
   }
   if (profile === "development-ledger") {
-    return OPSPILOT.map(([source, dev]) => ({ source, version: dev }));
+    return [...OPSPILOT.map(([source, dev]) => ({ source, version: dev })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }, { source: ACTIVE_TENANT_APPROVAL_GUARD, version: ACTIVE_TENANT_APPROVAL_GUARD.slice(0, 14) }];
   }
   const production = OPSPILOT.map(([source, , prod]) => ({ source, version: prod }));
   // Production recorded the duplicate idempotent FORCE-RLS operation at 20261227105644.
@@ -151,6 +152,7 @@ function validateManifest() {
   ensureSource(PRODUCTION_HARDENING);
   ensureSource(PRODUCTION_FORCE_RLS);
   ensureSource(DUAL_APPROVAL);
+  ensureSource(ACTIVE_TENANT_APPROVAL_GUARD);
   if (expectedSources.has(NOVA_CORE) || expectedSources.has(PRODUCTION_HARDENING) || expectedSources.has(PRODUCTION_FORCE_RLS)) {
     throw new Error("NOVA or production-only migration leaked into OpsPilot manifest");
   }
@@ -159,9 +161,9 @@ function validateManifest() {
 function selfTest() {
   validateManifest();
   const expected = {
-    "opspilot-fresh": 34,
+    "opspilot-fresh": 35,
     "nova-fresh": 1,
-    "development-ledger": 33,
+    "development-ledger": 35,
     "production-ledger": 35
   };
   const created = [];
