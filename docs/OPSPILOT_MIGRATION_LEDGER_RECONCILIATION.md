@@ -78,6 +78,18 @@ Additional source/ledger differences:
 
 Matching schema fingerprints and passing regression tests do not prove that migration histories are interchangeable or that every repository migration can safely be replayed.
 
+## Mixed-product migration scope — stop condition
+
+The flat `supabase/migrations` directory mixes schema changes for different project scopes:
+
+- `20261223130000_nova_agent_studio_core.sql` starts with the explicit instruction: apply only to a dedicated NOVA Agent Studio Supabase project. It creates `public.nova_agents` and `public.nova_agent_runs`.
+- `20261227020000_ops_pilot_production_rls_and_fk_index_hardening.sql` is labelled Production-specific and creates an index on `public.nova_agent_runs`, in addition to forcing RLS on the OpsPilot Google-connections table.
+- The Development `ops-pilot-official` database currently has the 11 OpsPilot tables and no `nova_agents` / `nova_agent_runs` tables. Production has those two additional NOVA tables.
+
+**Do not run an unfiltered `supabase db push` from this mixed directory against Development.** Depending on the local/remote ledger state, the CLI could propose creating NOVA core tables in the OpsPilot Development project, or a Production-specific migration could fail because `public.nova_agent_runs` is absent. Production's Nova core tables must not be treated as proof that the same scope belongs in Development.
+
+Before a future release, establish explicit NOVA-vs-OpsPilot migration profiles (or a clearly documented project-specific migration selection) and validate them with the pinned CLI against disposable projects for both scopes. Keep this scope split separate from the recorded-version reconciliation; solving one does not solve the other.
+
 ## Safe reconciliation procedure
 
 1. Take and verify managed backups for both environments; perform the first rehearsal against disposable Supabase projects, never against Production.
