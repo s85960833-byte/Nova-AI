@@ -2,7 +2,7 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated, feature/opspilot-enterprise-operations, feature/opspilot-gemini-api]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated, feature/opspilot-enterprise-operations, feature/opspilot-gemini-api, feature/opspilot-nylas-email]
   pull_request:
     branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-integrated]
   workflow_dispatch:
@@ -52,6 +52,8 @@ jobs:
           test -s api/google-oauth.js
           test -s server/api/routes/google-oauth-callback.js
           test -s api/gmail-messages.js
+          test -s server/api/core/nylas-email.js
+          test -s tests/nylas-email-smoke.cjs
           test -s server/api/core/google-oauth.js
           test -s supabase/migrations/20261224200000_ops_pilot_google_gmail_connections.sql
           test -s tests/google-oauth-smoke.cjs
@@ -361,6 +363,7 @@ jobs:
           done < <(find api server/api -type f -name '*.js' -print0)
           node tests/api-smoke.cjs
           node tests/auth-signup-smoke.cjs
+          node tests/nylas-email-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/analytics-preview-scope-smoke.cjs
           node tests/ops-pilot-api-smoke.cjs
