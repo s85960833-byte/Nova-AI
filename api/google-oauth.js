@@ -1,11 +1,14 @@
 'use strict';
 
 const crypto = require('node:crypto');
+const googleOAuthCallback = require('../server/api/core/google-oauth-callback');
 const { getUserSession } = require('../server/api/lib/auth');
 const { sendJson, methodNotAllowed } = require('../server/api/lib/http');
 const { buildAuthorizationUrl, getOAuthConfig, randomToken, setOAuthCookie } = require('../server/api/core/google-oauth');
 
 module.exports = async function googleOAuth(req, res) {
+  const url = new URL(req.url, 'https://local.invalid');
+  if (url.searchParams.get('action') === 'callback') return googleOAuthCallback(req, res);
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
   const config = getOAuthConfig();
   if (!config) return sendJson(res, 503, { error: 'google_oauth_not_configured' });
