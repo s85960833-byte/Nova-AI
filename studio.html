@@ -83,7 +83,7 @@
       en: {
         title:'Your work, shaped into an agent.',
         intro:'Create a focused assistant, describe one real task, and review its output. The first runtime prepares text and analysis only; it does not send messages or change external systems.',
-        setup:'The NOVA runtime is not configured yet. Account sign-in, saved agents, and model runs stay disabled until a dedicated Supabase project is selected, its database migration is applied, and server-side model credentials are configured.',
+        setup:'OpsPilot account access is not configured yet. Sign-in requires the dedicated Supabase project and its database setup. AI runs may remain unavailable until a model provider is configured.',
         auth:'Sign in to OpsPilot', authCopy:'Enter your email and we’ll send a secure, one-time sign-in link. Open it to verify your email and enter your workspace.',
         email:'Email address', login:'Send verification email',
         create:'Create an agent', name:'Agent name', template:'Starting point', task:'What should it help with?', audience:'Who uses the result?', guardrail:'What must it never do?', save:'Save agent',
@@ -98,7 +98,7 @@
       hi: {
         title:'अपने काम के लिए AI एजेंट बनाएँ।',
         intro:'एक काम चुनें, एजेंट को निर्देश दें और उसके परिणाम की समीक्षा करें। शुरुआती रनटाइम केवल टेक्स्ट और विश्लेषण तैयार करता है; यह संदेश नहीं भेजता और बाहरी सिस्टम नहीं बदलता।',
-        setup:'NOVA रनटाइम अभी कॉन्फ़िगर नहीं है। लॉगिन, सेव किए गए एजेंट और AI रन तब तक बंद रहेंगे जब तक अलग Supabase प्रोजेक्ट चुना न जाए, डेटाबेस माइग्रेशन लागू न हो और सर्वर मॉडल क्रेडेंशियल सेट न हों।',
+        setup:'OpsPilot अकाउंट एक्सेस अभी कॉन्फ़िगर नहीं है। साइन इन के लिए अलग Supabase प्रोजेक्ट और डेटाबेस सेटअप चाहिए। मॉडल प्रोवाइडर सेट होने तक AI रन उपलब्ध नहीं हो सकते।',
         auth:'OpsPilot में साइन इन करें', authCopy:'अपना ईमेल डालें। हम एक सुरक्षित, एक बार इस्तेमाल होने वाला लॉगिन लिंक भेजेंगे। ईमेल में Verify बटन दबाएँ और सीधे अपने वर्कस्पेस में जाएँ।',
         email:'ईमेल पता', login:'वेरिफिकेशन ईमेल भेजें',
         create:'एजेंट बनाएँ', name:'एजेंट का नाम', template:'शुरुआती प्रकार', task:'यह किस काम में मदद करे?', audience:'नतीजा कौन इस्तेमाल करेगा?', guardrail:'इसे क्या नहीं करना चाहिए?', save:'एजेंट सेव करें',
@@ -184,7 +184,7 @@
 
     async function loadWorkspace() {
       const health = await request('/api/health');
-      if (!health.readyForAuthenticatedRuns) {
+      if (!health.readyForAccountFeatures) {
         showSetup(t('setup')); return;
       }
       $('setup-notice').classList.add('hidden');
