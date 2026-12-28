@@ -548,8 +548,16 @@ async function main() {
     await mobile.locator('[data-agent="marketing"]').click();
     assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
     await mobile.locator('#device-vault-passphrase').fill('mobile-browser-device-vault-passphrase');
+    assert.equal(await mobile.evaluate(() => typeof window.OpsPilotDeviceVault), 'object',
+      'mobile workspace must load the encrypted device vault module');
     await mobile.locator('#device-vault-open').click();
-    await mobile.getByText(/Device vault created on this device/).waitFor();
+    await mobile.waitForFunction(() => {
+      const status = document.querySelector('#device-vault-status');
+      return status && !status.textContent.startsWith('Vault locked.');
+    }, {timeout:10000});
+    const mobileVaultStatus = await mobile.locator('#device-vault-status').innerText();
+    assert.match(mobileVaultStatus, /Device vault created on this device|Device vault unlocked/,
+      'mobile vault must open successfully; current status: '+mobileVaultStatus);
     await mobile.locator('#inference-consent').check();
     await mobile.locator('#task').fill('Prepare a harmless sample campaign outline.');
     await mobile.locator('#run').click();
