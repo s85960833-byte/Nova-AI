@@ -22,6 +22,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          test -s scripts/opspilot-migration-profile.mjs
+          node scripts/opspilot-migration-profile.mjs self-test
           test -s index.html
           test -s builder.html
           test -s vercel.json
