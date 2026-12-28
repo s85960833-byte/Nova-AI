@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated, feature/opspilot-enterprise-operations, feature/opspilot-gemini-api, feature/opspilot-nylas-email]
   pull_request:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-integrated, feature/opspilot-buyout-hardening]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-integrated, feature/opspilot-buyout-hardening, feature/opspilot-nylas-email]
   workflow_dispatch:
 
 permissions:
