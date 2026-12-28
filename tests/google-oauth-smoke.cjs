@@ -71,7 +71,7 @@ async function main() {
   assert.equal(Array.isArray(startRes.headers['set-cookie']), true);
   assert.match(startRes.headers['set-cookie'][0], /HttpOnly/);
 
-  const callback = require('../api/google-oauth-callback');
+  const callback = require('../api/google-oauth');
   const nonce = 'test-state';
   const verifier = 'test-verifier';
   const stateCookie = Buffer.from(JSON.stringify({
@@ -98,7 +98,7 @@ async function main() {
     }
     throw new Error('Unexpected callback fetch URL: ' + url);
   };
-  await callback(request('GET', '/api/google-oauth-callback?code=auth-code&state=' + nonce,
+  await callback(request('GET', '/api/google-oauth?action=callback&code=auth-code&state=' + nonce,
     'OPS_PILOT_GOOGLE_OAUTH=' + encodeURIComponent(stateCookie)), callbackRes);
   assert.equal(callbackRes.statusCode, 302);
   assert.equal(callbackRes.headers.location, '/ops-pilot.html?gmail=connected');
@@ -119,7 +119,7 @@ async function main() {
     if (url.includes('/rest/v1/ops_pilot_google_connections?on_conflict=')) { reconnectPayload = JSON.parse(options.body); return response(201, []); }
     throw new Error('Unexpected reconnect fetch URL: ' + url);
   };
-  await callback(request('GET', '/api/google-oauth-callback?code=auth-code-2&state=' + nonce,
+  await callback(request('GET', '/api/google-oauth?action=callback&code=auth-code-2&state=' + nonce,
     'OPS_PILOT_GOOGLE_OAUTH=' + encodeURIComponent(stateCookie)), reconnectRes);
   assert.equal(reconnectRes.headers.location, '/ops-pilot.html?gmail=connected');
   assert.equal(Object.hasOwn(reconnectPayload, 'refresh_token_ciphertext'), false);
@@ -129,7 +129,7 @@ async function main() {
     if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1' });
     throw new Error('Invalid state must stop before token exchange: ' + url);
   };
-  await callback(request('GET', '/api/google-oauth-callback?code=auth-code&state=wrong',
+  await callback(request('GET', '/api/google-oauth?action=callback&code=auth-code&state=wrong',
     'OPS_PILOT_GOOGLE_OAUTH=' + encodeURIComponent(stateCookie)), invalidRes);
   assert.equal(invalidRes.statusCode, 302);
   assert.equal(invalidRes.headers.location, '/ops-pilot.html?gmail=state_invalid');
