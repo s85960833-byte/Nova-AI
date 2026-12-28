@@ -136,9 +136,13 @@ process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval
 
 const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot-workspace.html'), 'utf8');
 assert.ok(opsWorkspace.includes('id="data-handling-warning"'));
-assert.ok(opsWorkspace.includes('PREVIEW DATA-HANDLING WARNING — NOT LOCAL-FIRST YET.'));
+assert.ok(opsWorkspace.includes('PREVIEW DATA-HANDLING WARNING — NOT FULLY LOCAL-FIRST.'));
 assert.ok(opsWorkspace.includes('synthetic test data only'));
 assert.ok(opsWorkspace.includes('configured external AI provider'));
+assert.ok(opsWorkspace.includes('id="device-vault-passphrase"'));
+assert.ok(opsWorkspace.includes('id="inference-consent"'));
+assert.ok(opsWorkspace.includes('device_local'));
+assert.ok(opsWorkspace.includes('OpsPilotDeviceVault'));
 assert.ok(opsWorkspace.includes('Nylas Sandbox mailbox'));
 assert.ok(opsWorkspace.includes('id="incident-console"'));
 assert.ok(opsWorkspace.includes('/api/ops-incidents'));
