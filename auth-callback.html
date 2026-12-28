@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10100e">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Verifying your email · OpsPilot</title>
+  <style>
+    :root{color-scheme:dark;--bg:#10100e;--panel:#191813;--ink:#f2efe7;--muted:#aaa69a;--gold:#c9aa70;--line:rgba(201,170,112,.28)}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 50% 15%,#292316 0,transparent 48%),var(--bg);color:var(--ink);font:14px/1.65 Inter,ui-sans-serif,system-ui,sans-serif}
+    main{width:min(100%,480px);padding:34px;border:1px solid var(--line);background:var(--panel);text-align:center}
+    .mark{width:48px;height:48px;margin:0 auto 20px;display:grid;place-items:center;border:1px solid var(--gold);color:var(--gold);font:28px Georgia,serif;transform:rotate(45deg)}.mark span{transform:rotate(-45deg)}
+    h1{font:34px/1.1 Georgia,serif;margin:0 0 14px}p{color:var(--muted);margin:0 0 18px}.status{min-height:28px;color:#d8d0bf}.status.error{color:#ef9b87}
+    a{color:var(--gold)}.hidden{display:none!important}
+    @media(max-width:480px){main{padding:26px 20px}h1{font-size:29px}}
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark"><span>O</span></div>
+    <h1 id="title">Verifying your email</h1>
+    <p id="copy">Please wait while we securely verify your sign-in link and open your OpsPilot workspace.</p>
+    <div class="status" id="status" role="status" aria-live="polite">Checking verification…</div>
+    <p id="fallback" class="hidden"><a href="/studio.html">Return to sign in</a></p>
+  </main>
+  <script>
+  (() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const params = new URLSearchParams(location.hash.slice(1));
+    const accessToken = params.get('access_token') || '';
+    const refreshToken = params.get('refresh_token') || '';
+    const error = params.get('error_description') || params.get('error') || '';
+    // Remove credentials from the visible URL before making the session request.
+    history.replaceState(null, document.title, location.pathname);
+    const fail = message => {
+      $('title').textContent = 'Verification could not be completed';
+      $('copy').textContent = 'The link may have expired or already been used. Return to sign in and request a new email.';
+      $('status').textContent = message || 'Verification failed.';
+      $('status').classList.add('error');
+      $('fallback').classList.remove('hidden');
+    };
+    if (error || !accessToken || !refreshToken) {
+      fail(error ? 'The verification provider rejected this link.' : 'No valid verification session was received.');
+      return;
+    }
+    fetch('/api/auth', {
+      method:'POST',
+      credentials:'same-origin',
+      cache:'no-store',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        action:'verify_magic_link_session',
+        access_token:accessToken,
+        refresh_token:refreshToken,
+        expires_in:Number(params.get('expires_in')) || 3600
+      })
+    }).then(async response => {
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.authenticated) throw new Error(result.error || 'verification_failed');
+      $('title').textContent = 'Email verified';
+      $('copy').textContent = 'Your email is verified. Opening your OpsPilot workspace…';
+      $('status').textContent = 'Secure sign-in complete.';
+      location.replace('/studio.html');
+    }).catch(() => fail('This link is invalid, expired, or already used. Request a fresh verification email.'));
+  })();
+  </script>
+</body>
+</html>
