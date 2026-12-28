@@ -1,5 +1,7 @@
 # OpsPilot Supabase migration-ledger reconciliation
 
+**Current release pointer (28 December 2026):** PR #13 is the active open Draft candidate at `edcadf57acbad4660bfaed04a0a04fa6511c4e0d`; PR #12 and PR #14 are closed as superseded. Website run `52215497150` and PostgreSQL security run `52215497178` passed. Historical PR #12 status references in this document describe older snapshots only. Production has not been promoted.
+
 **Decision: HOLD.** Do not run `supabase db push`, `supabase migration repair`, or direct SQL changes to the internal migration ledger against either shared environment until the local/remote comparison and schema diff are reviewed.
 
 ## Current read-only evidence

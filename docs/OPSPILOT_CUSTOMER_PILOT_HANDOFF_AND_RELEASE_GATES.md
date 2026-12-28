@@ -5,7 +5,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Latest checked branch head:** See the current PR #13 head and green required checks in [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
+**Latest checked branch head:** `edcadf57acbad4660bfaed04a0a04fa6511c4e0d` — Website run `52215497150` PASS; PostgreSQL security run `52215497178` PASS. See [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
@@ -18,8 +18,8 @@ This file is the current release and buyout checklist. A green CI run or READY P
 | Website CI | Source/API/JS checks, desktop/mobile browser tests, customer Docker build/runtime smoke | PASS |
 | PostgreSQL security regression | Current required regression suite | PASS |
 | Container SBOM | SPDX 2.3 generated from the built customer image and archived as a workflow artifact; 165 packages | PASS — legal licence review OPEN |
-| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps exact PR #12 and PR #13 callback hosts | CONFIGURED |
-| Supabase Auth redirect allow-list | Both exact callbacks still require confirmation/addition in Development Auth settings | BLOCKED |
+| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps only the active PR #13 callback host; Production callback mapping is staged for `nova-agent-studio-six.vercel.app` | CONFIGURED |
+| Supabase Auth redirect allow-list | Development and Production Auth must both allow-list their exact `/ops-pilot.html` callbacks | BLOCKED |
 | Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
 | Preview live routes | Homepage, builder, demo and email-only workspace HTTP 200; anonymous auth 401; protected tenant/approval/audit/incident/specialist APIs 401 | ROUTE CHECK PASS |
 | Preview health | Database, model and encryption configuration present; live authenticated Gemini request not completed | CONFIG ONLY |
@@ -99,7 +99,7 @@ This is a target design. It has not yet been implemented or tested as a clean cu
 - A fresh read-only migration-list check on 28 December shows 33 Development rows and 35 Production rows. Both environments record the 33 shared logical migration operations under different version identifiers from each other and from the source filenames. Production additionally includes the Nova core baseline and Production RLS/FK hardening; the shared FORCE-RLS operation is recorded as `20261227105633` in Development and `20261227105644` in Production. Do not edit internal migration history or blindly push migrations. Reconcile with the controlled CLI procedure documented in `docs/OPSPILOT_MIGRATION_LEDGER_RECONCILIATION.md`.
 - The current Production deployment is behind the reviewed source and reports `setup_required`. Do not promote the feature branch or accept customer data there.
 - Diagnostic on 28 December: Production deployment `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a` is commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. Its health route expects legacy `OPENAI_API_KEY`/`OPENAI_MODEL` and a `public.nova_agent_studio_health()` RPC. The Production env inventory uses Gemini variable names, and read-only SQL confirms that RPC is absent. Current `main` HEAD `19c2bec79b97d41b15d0710b0c6ba121a0c28415` has a newer health route that uses the configured provider adapter and encryption key. This diagnosis is not permission to deploy; keep Production unchanged until Auth, migrations, authenticated acceptance and operational gates pass.
-- Keep PR #12 unmerged and Production unchanged until all applicable gates pass.
+- PR #12 and PR #14 are closed as superseded; keep PR #13 Draft/unmerged and Production unchanged until all applicable gates pass.
 
 ## 6. Buyout handover package
 
@@ -134,7 +134,7 @@ Do not advertise the current Preview as production-ready or claim the buyout pac
 
 ## Historical customer-owned deployment snapshot — 27 December 2026 (superseded by the latest verification above)
 
-- Current PR #12 head: `e9c7393ea0a1f33bd6c51608defa53356c68c9a0`; PR remains open and unmerged.
+- Historical PR #12 head: `e9c7393ea0a1f33bd6c51608defa53356c68c9a0`; PR #12 was subsequently closed as superseded.
 - Added an initial customer-owned Node.js/Docker runtime: `server/self-host.js`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, and `supabase/config.toml`.
 - The adapter allow-lists public files, maps the five existing Vercel API rewrites, mirrors the current security headers, bounds HTTP request/header timeouts, and does not expose repository docs, tests, or environment files as static content.
 - Added a runtime smoke test for static routes, security headers, configured health, anonymous auth rejection, same-origin rejection, all legacy API rewrites, private-file denial, unknown routes, and method handling.
