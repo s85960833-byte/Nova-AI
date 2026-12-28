@@ -31,11 +31,10 @@
 
     <section id="auth-panel" class="panel hidden">
       <h2 id="auth-title">Sign in to NOVA</h2>
-      <p id="auth-copy">Use your email address. New accounts may need to confirm their email before signing in.</p>
+      <p id="auth-copy">Enter your email and we’ll send a secure, one-time sign-in link. Open it to verify your email and enter your workspace.</p>
       <form id="auth-form">
         <div class="field"><label for="email" id="email-label">Email address</label><input id="email" type="email" maxlength="254" autocomplete="email" required></div>
-        <div class="field"><label for="password" id="password-label">Password (10 characters minimum)</label><input id="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required></div>
-        <div class="actions"><button class="btn primary" id="login" type="submit">Sign in</button><button class="btn" id="signup" type="button">Create account</button></div>
+        <div class="actions"><button class="btn primary" id="login" type="submit">Send verification email</button></div>
       </form>
       <div class="status" id="auth-status" role="status" aria-live="polite"></div>
     </section>
@@ -85,13 +84,13 @@
         title:'Your work, shaped into an agent.',
         intro:'Create a focused assistant, describe one real task, and review its output. The first runtime prepares text and analysis only; it does not send messages or change external systems.',
         setup:'The NOVA runtime is not configured yet. Account sign-in, saved agents, and model runs stay disabled until a dedicated Supabase project is selected, its database migration is applied, and server-side model credentials are configured.',
-        auth:'Sign in to NOVA', authCopy:'Use your email address. New accounts may need to confirm their email before signing in.',
-        email:'Email address', password:'Password (10 characters minimum)', login:'Sign in', signup:'Create account',
+        auth:'Sign in to OpsPilot', authCopy:'Enter your email and we’ll send a secure, one-time sign-in link. Open it to verify your email and enter your workspace.',
+        email:'Email address', login:'Send verification email',
         create:'Create an agent', name:'Agent name', template:'Starting point', task:'What should it help with?', audience:'Who uses the result?', guardrail:'What must it never do?', save:'Save agent',
         agents:'Your agents', run:'Run for human review', runLabel:'What should this agent work on?', runButton:'Prepare result', history:'Recent runs',
         noAgents:'No agents yet.', noRuns:'No runs yet.', selected:'Selected', saved:'Agent saved.', select:'Select',
         signOut:'Sign out', privacy:'Do not submit passwords, payment details, confidential records, or sensitive customer data as agent prompts. Account data is private to the signed-in account under row-level security. You can sign out at any time.',
-        busy:'Working…', loginFailed:'Sign-in failed. Check your details and try again.', signupDone:'Check your email if confirmation is enabled.', savedFailed:'Could not save the agent. Check database setup and try again.',
+        busy:'Sending…', loginFailed:'Could not send the verification email. Check the address and try again.', signupDone:'Check your inbox and tap the Verify Your Email button. The link expires and can only be used once.', savedFailed:'Could not save the agent. Check database setup and try again.',
         runFailed:'The run could not be completed. Check model configuration and try again.', needAgent:'Select an agent first.', outputNote:'Prepared for human review. No external actions were performed.',
         customerSupport:'Customer support', sales:'Sales', research:'Research', operations:'Operations', content:'Content', custom:'Custom',
         emptyTask:'Prepare helpful replies for customer questions.', audienceDefault:'Internal team'
@@ -100,13 +99,13 @@
         title:'अपने काम के लिए AI एजेंट बनाएँ।',
         intro:'एक काम चुनें, एजेंट को निर्देश दें और उसके परिणाम की समीक्षा करें। शुरुआती रनटाइम केवल टेक्स्ट और विश्लेषण तैयार करता है; यह संदेश नहीं भेजता और बाहरी सिस्टम नहीं बदलता।',
         setup:'NOVA रनटाइम अभी कॉन्फ़िगर नहीं है। लॉगिन, सेव किए गए एजेंट और AI रन तब तक बंद रहेंगे जब तक अलग Supabase प्रोजेक्ट चुना न जाए, डेटाबेस माइग्रेशन लागू न हो और सर्वर मॉडल क्रेडेंशियल सेट न हों।',
-        auth:'NOVA में साइन इन करें', authCopy:'अपना ईमेल इस्तेमाल करें। नए अकाउंट को साइन इन करने से पहले ईमेल कन्फर्म करना पड़ सकता है।',
-        email:'ईमेल पता', password:'पासवर्ड (कम से कम 10 अक्षर)', login:'साइन इन', signup:'अकाउंट बनाएँ',
+        auth:'OpsPilot में साइन इन करें', authCopy:'अपना ईमेल डालें। हम एक सुरक्षित, एक बार इस्तेमाल होने वाला लॉगिन लिंक भेजेंगे। ईमेल में Verify बटन दबाएँ और सीधे अपने वर्कस्पेस में जाएँ।',
+        email:'ईमेल पता', login:'वेरिफिकेशन ईमेल भेजें',
         create:'एजेंट बनाएँ', name:'एजेंट का नाम', template:'शुरुआती प्रकार', task:'यह किस काम में मदद करे?', audience:'नतीजा कौन इस्तेमाल करेगा?', guardrail:'इसे क्या नहीं करना चाहिए?', save:'एजेंट सेव करें',
         agents:'आपके एजेंट', run:'मानवीय समीक्षा के लिए रन करें', runLabel:'एजेंट को किस काम पर चलाना है?', runButton:'नतीजा तैयार करें', history:'हाल के रन',
         noAgents:'अभी कोई एजेंट नहीं है।', noRuns:'अभी कोई रन नहीं है।', selected:'चुना गया', saved:'एजेंट सेव हो गया।', select:'चुनें',
         signOut:'साइन आउट', privacy:'पासवर्ड, भुगतान जानकारी, गोपनीय रिकॉर्ड या संवेदनशील ग्राहक डेटा प्रॉम्प्ट में न डालें। अकाउंट डेटा RLS के तहत केवल साइन-इन अकाउंट के लिए उपलब्ध है।',
-        busy:'काम जारी है…', loginFailed:'साइन इन नहीं हुआ। जानकारी जाँचकर फिर कोशिश करें।', signupDone:'ईमेल कन्फर्मेशन चालू है तो अपना ईमेल देखें।', savedFailed:'एजेंट सेव नहीं हुआ। डेटाबेस कॉन्फ़िगरेशन जाँचें।',
+        busy:'ईमेल भेजा जा रहा है…', loginFailed:'वेरिफिकेशन ईमेल नहीं भेजा जा सका। ईमेल पता जाँचें और फिर कोशिश करें।', signupDone:'अपना इनबॉक्स खोलें और Verify Your Email बटन दबाएँ। लिंक समय-सीमित और एक बार इस्तेमाल होने वाला है।', savedFailed:'एजेंट सेव नहीं हुआ। डेटाबेस कॉन्फ़िगरेशन जाँचें।',
         runFailed:'रन पूरा नहीं हुआ। मॉडल कॉन्फ़िगरेशन जाँचें।', needAgent:'पहले एजेंट चुनें।', outputNote:'मानवीय समीक्षा के लिए तैयार। कोई बाहरी कार्रवाई नहीं हुई।',
         customerSupport:'कस्टमर सपोर्ट', sales:'सेल्स', research:'रिसर्च', operations:'ऑपरेशंस', content:'कंटेंट', custom:'कस्टम',
         emptyTask:'ग्राहकों के सवालों के उपयोगी जवाब तैयार करें।', audienceDefault:'आंतरिक टीम'
@@ -124,8 +123,8 @@
       $('language').textContent = lang === 'en' ? 'EN / हिं' : 'हिं / EN';
       $('page-title').textContent=t('title'); $('page-copy').textContent=t('intro');
       $('auth-title').textContent=t('auth'); $('auth-copy').textContent=t('authCopy');
-      $('email-label').textContent=t('email'); $('password-label').textContent=t('password');
-      $('login').textContent=t('login'); $('signup').textContent=t('signup');
+      $('email-label').textContent=t('email');
+      $('login').textContent=t('login');
       $('logout').textContent=t('signOut'); $('create-title').textContent=t('create');
       $('name-label').textContent=t('name'); $('template-label').textContent=t('template');
       $('task-label').textContent=t('task'); $('audience-label').textContent=t('audience');
@@ -228,23 +227,20 @@
 
     $('language').addEventListener('click',()=>{lang=lang==='en'?'hi':'en';translate();});
     $('auth-form').addEventListener('submit',async event=>{
-      event.preventDefault(); $('auth-status').textContent=t('busy');
+      event.preventDefault();
+      const email=$('email').value.trim();
+      if(!email || !$('email').checkValidity()) { $('auth-status').textContent=t('loginFailed'); return; }
+      $('login').disabled=true; $('auth-status').textContent=t('busy');
       try {
         await request('/api/auth',{method:'POST',body:JSON.stringify({
-          action:'login',email:$('email').value,password:$('password').value
+          action:'request_magic_link',email
         })});
-        await loadWorkspace();
-      } catch { $('auth-status').textContent=t('loginFailed'); }
-    });
-    $('signup').addEventListener('click',async()=>{
-      $('auth-status').textContent=t('busy');
-      try {
-        const result=await request('/api/auth',{method:'POST',body:JSON.stringify({
-          action:'signup',email:$('email').value,password:$('password').value
-        })});
-        $('auth-status').textContent=result.authenticated?t('signupDone'):t('signupDone');
-        if(result.authenticated) await loadWorkspace();
-      } catch { $('auth-status').textContent=t('loginFailed'); }
+        $('auth-status').textContent=t('signupDone');
+      } catch (error) {
+        $('auth-status').textContent=error.message==='email_rate_limited'
+          ? (lang==='hi'?'बहुत जल्दी कई ईमेल माँगे गए। कुछ देर बाद फिर कोशिश करें।':'Too many requests. Wait a little before trying again.')
+          : t('loginFailed');
+      } finally { $('login').disabled=false; }
     });
     $('logout').addEventListener('click',async()=>{
       try{await request('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});}catch{}
