@@ -59,7 +59,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 | Security/privacy | Independent penetration test, privacy review, remediation retest and data lifecycle validation | OPEN |
 | Production | Reviewed release deployed to buyer-approved production, smoke/regression and rollback evidence | OPEN — current Production has previously reported setup_required |
 
-## 4A. Latest verification — 27 December 2026
+## 4A. Latest verification — 28 December 2026
 
 - PR #13 remains the consolidated candidate, Draft, open and unmerged. Its required Website checks and PostgreSQL security regression are green on the latest checked snapshot.
 - Website CI covers source/API/JavaScript checks, desktop/mobile browser tests, customer-owned Docker build/runtime smoke, SPDX SBOM generation from the exact image, and SBOM artifact upload. Exact run IDs and artifact references are maintained on PR #13.
@@ -68,7 +68,7 @@ No claim of exclusive ownership or clean IP title may be made until these checks
 - Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` is configured with exact PR #12 and PR #13 callback hostnames. Supabase Development Auth still needs both exact callback URLs allow-listed, plus customer-capable SMTP/Auth Hook and real mailbox click-through.
 - Live Preview QA confirms homepage, builder, public demo and email-only workspace HTTP 200; no password input; anonymous auth 401; protected tenant, approval, audit, incident and specialist-run routes 401. Health reports database/model/encryption configuration present, but actual authenticated Gemini inference and encrypted run-history acceptance remain open.
 - Development and Production each pass read-only catalog checks: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges. Rollback-only security and tenant-isolation suites passed in both projects; zero synthetic fixture rows persisted.
-- Read-only schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine definition hash difference is formatting/whitespace in `ops_pilot_consume_run_quota()`; executable quota logic matches. Migration ledger identifiers remain distinct and require a controlled reviewed CLI migration plan.
+- Read-only schema fingerprints match for 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes. The only routine definition hash difference is formatting/whitespace in `ops_pilot_consume_run_quota()`; executable quota logic matches. A fresh API read on 28 December reports 33 Development migration rows and 35 Production rows; Production retains remapped `2026122710...` versions, the Nova core baseline, production RLS/FK hardening, and its distinct FORCE-RLS entry. Do not infer replay safety from matching schema fingerprints; use the controlled CLI rehearsal in `docs/OPSPILOT_MIGRATION_LEDGER_RECONCILIATION.md`.
 - Development's only current advisor warning is `auth_leaked_password_protection` disabled. The linked organization is Free and Supabase documents this as Pro+. The app uses passwordless email OTP and no password sign-in; no plan upgrade was made.
 - Vercel runtime aggregation found no error clusters in the checked 24-hour window and no warning/error/fatal logs in the checked 30-minute window. The Vercel Security Review endpoint returned 404 on this Hobby project, so no Vercel vulnerability-review pass is claimed.
 - Production remains on an older `main` deployment; its live health endpoint reports `setup_required`. No merge or Production promotion was performed.
