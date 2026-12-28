@@ -1,6 +1,6 @@
 'use strict';
 
-const { methodNotAllowed, sendJson } = require('../server/api/lib/http');
+const { isSameOrigin, methodNotAllowed, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 const { decryptText, encryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
 const { getOAuthConfig, refreshAccessToken } = require('../server/api/core/google-oauth');
@@ -25,9 +25,13 @@ async function handleNylas(req, res, session) {
     }
     if (req.method === 'GET') {
       const messages = await listRecentMessages(config, 10);
-      return sendJson(res, 200, { provider: 'nylas', messages, readOnly: true });
+      return sendJson(res, 200, {
+        provider: 'nylas', messages, readOnly: true,
+        sendEnabled: String(process.env.NYLAS_SEND_ENABLED || '').toLowerCase() === 'true'
+      });
     }
     if (req.method === 'POST') {
+      if (!isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
       if (String(process.env.NYLAS_SEND_ENABLED || '').toLowerCase() !== 'true') {
         return sendJson(res, 403, { error: 'nylas_send_disabled' });
       }
