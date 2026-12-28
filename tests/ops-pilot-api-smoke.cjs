@@ -71,7 +71,7 @@ async function main() {
   const approvalId = '00000000-0000-4000-8000-000000000001';
   const tenantId = '00000000-0000-4000-8000-000000000010';
   let modelRequest;
-  let savedRun;
+  let specialistRunPersistenceAttempted = false;
 
   let result = await invoke(specialistRun, 'POST', {
     agent_id: 'opspilot',
@@ -88,23 +88,20 @@ async function main() {
       });
     }
     if (url.includes('/rest/v1/ops_pilot_specialist_runs')) {
-      savedRun = JSON.parse(options.body);
-      return response(201, [{
-        id: 'run-1', agent_id: savedRun.agent_id, output: savedRun.output,
-        model: savedRun.model, prompt_tokens: savedRun.prompt_tokens,
-        completion_tokens: savedRun.completion_tokens, created_at: new Date().toISOString()
-      }]);
+      specialistRunPersistenceAttempted = true;
+      throw new Error('Specialist run content must never be persisted by the API');
     }
     throw new Error('Unexpected fetch URL: ' + url);
   });
   assert.equal(result.status, 200);
   assert.equal(result.body.humanReviewRequired, true);
   assert.equal(result.body.externalActionsPerformed, false);
-  assert.equal(savedRun.agent_id, 'opspilot');
-  assert.equal(decryptText(savedRun.input), 'Summarize the supplied sample inbox item.');
-  assert.equal(decryptText(savedRun.output), 'Priority: normal. Draft: review before sending.');
+  assert.equal(result.body.storage, 'device_local');
+  assert.equal(result.body.run.agent_id, 'opspilot');
+  assert.equal(result.body.run.input, 'Summarize the supplied sample inbox item.');
   assert.equal(result.body.run.output, 'Priority: normal. Draft: review before sending.');
-  assert.equal(savedRun.prompt_tokens, 21);
+  assert.equal(result.body.run.prompt_tokens, 21);
+  assert.equal(specialistRunPersistenceAttempted, false);
   assert.match(modelRequest.messages[0].content, /Do not perform external actions/);
 
   let modelCalled = false;
@@ -277,19 +274,12 @@ async function main() {
 
   result = await invoke(specialistRun, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
-    if (url.includes('/rest/v1/ops_pilot_specialist_runs')) {
-      return response(200, [{
-        id: 'history-1', tenant_id: null, agent_id: 'opspilot',
-        input: encryptText('History input'), output: encryptText('History output'),
-        model: 'test-model', prompt_tokens: 3, completion_tokens: 4,
-        created_at: new Date().toISOString()
-      }]);
-    }
+    if (url.includes('/rest/v1/ops_pilot_specialist_runs')) throw new Error('Cloud run history must not be queried');
     throw new Error('Unexpected fetch URL: ' + url);
   }, '/api/specialist-run?view=history');
   assert.equal(result.status, 200);
-  assert.equal(result.body.runs[0].input, 'History input');
-  assert.equal(result.body.runs[0].output, 'History output');
+  assert.deepEqual(result.body.runs, []);
+  assert.equal(result.body.storage, 'device_local');
 
   result = await invoke(agentRun, 'GET', {}, async (url) => {
     if (url.includes('/auth/v1/user')) return authFetch(url);
