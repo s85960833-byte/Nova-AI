@@ -1,5 +1,7 @@
 'use strict';
 
+const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
+
 const { isSameOrigin, methodNotAllowed, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 const { decryptText, encryptText, getEncryptionKey } = require('../server/api/core/data-encryption');
@@ -66,6 +68,10 @@ async function handleNylas(req, res, session) {
 module.exports = async function gmailMessages(req, res) {
   const provider = queryProvider(req);
   if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
+  // Google OAuth connections persist customer tokens in OpsPilot Supabase.
+  // The device-local release blocks that legacy provider. Nylas Sandbox
+  // remains an explicit external read-only preview and never saves messages.
+  if (provider !== 'nylas' && blockCloudBusinessRecords(res, 'Google OAuth tokens and Gmail connection records')) return;
   const session = await getUserSession(req, res);
   if (!session.user) return sendJson(res, session.configured ? 401 : 503, { error: session.configured ? 'authentication_required' : 'service_not_configured' });
   if (provider === 'nylas') return handleNylas(req, res, session);
