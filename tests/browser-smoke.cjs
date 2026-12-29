@@ -199,24 +199,35 @@ async function main() {
     assert.ok((await page.locator('#send-link').innerText()).startsWith('Resend in '), 'resend cooldown must be visible to the user');
 
     
-    // Simulate the Supabase email-link callback: hash tokens must be verified
-    // server-side, then session introspection must unlock the workspace.
+    // Simulate verified email sign-in, then exercise a device-local OpsPilot workspace.
     await page.unroute('**/api/auth');
     let verifiedMagicLink = false;
+    let activeUser = {id:'qa-owner-user',email:'owner@example.test'};
+    const remoteBusinessRequests = [];
     await page.route('**/api/auth', async route => {
       if (route.request().method() === 'GET') {
-        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'qa-user',email:'new-user@example.test'}})});
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:activeUser})});
       }
       const body = route.request().postDataJSON();
+      if (body.action === 'logout') {
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:false})});
+      }
       assert.equal(body.action,'verify_magic_link_session');
       assert.equal(body.access_token,'qa-access-token');
       assert.equal(body.refresh_token,'qa-refresh-token');
       verifiedMagicLink = true;
-      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'qa-user',email:'new-user@example.test'}})});
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:activeUser})});
     });
-    await page.route('**/api/tenants', route => route.fulfill({
-      status:200,contentType:'application/json',body:JSON.stringify({tenants:[]})
-    }));
+    await page.route('**/api/tenants', route => {
+      remoteBusinessRequests.push('/api/tenants');
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({tenants:[]})});
+    });
+    for (const endpoint of ['/api/approvals','/api/audit-events','/api/ops-incidents','/api/ops-incident-events']) {
+      await page.route('**'+endpoint+'**', route => {
+        remoteBusinessRequests.push(endpoint);
+        return route.fulfill({status:410,contentType:'application/json',body:JSON.stringify({error:'device_local_only'})});
+      });
+    }
     const magicVerification = page.waitForResponse(response =>
       response.url().includes('/api/auth') &&
       response.request().method() === 'POST' &&
@@ -232,61 +243,19 @@ async function main() {
     assert.equal(verifiedMagicLink,true,'email callback must submit tokens for server-side verification');
     assert.equal(await page.locator('#auth').isVisible(),false,'verified session must hide sign-in form');
     assert.equal(await page.locator('#logout').isVisible(),true,'verified session must expose logout');
-    assert.equal(await page.locator('#workspace-setup').isVisible(),true,'verified session with no tenant must reach workspace creation');
-    assert.equal(await page.locator('#workspace').isVisible(),false,'workspace run panel must not appear before a tenant exists');
+    assert.equal(await page.locator('#workspace').isVisible(),true,'verified session can open the workspace shell before the local vault is unlocked');
+    assert.equal(await page.locator('#workspace-setup').isVisible(),true,'a signed-in account with no local workspace sees local workspace creation');
+    assert.equal(await page.locator('#device-vault-panel').isVisible(),true,'the encrypted vault can be unlocked before a local workspace exists');
 
-    // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
+    // All OpsPilot business records are stored through the encrypted device vault.
     let specialistRuns = [];
-    const qaTenantId = '00000000-0000-4000-8000-000000000099';
-    const qaTenantTwoId = '00000000-0000-4000-8000-000000000100';
-    const controlTenantRequests = [];
-    const incidentRows = [];
-    const incidentEvents = [];
-    await page.route('**/api/tenants', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({tenants:[
-        {id:qaTenantId,name:'QA Company',role:'owner',status:'active'},
-        {id:qaTenantTwoId,name:'QA Second Company',role:'owner',status:'active'}
-      ]})
-    }));
-    await page.route('**/api/ops-incidents**', async route => {
-      const request = route.request();
-      if (request.method() === 'GET') {
-        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({incidents:incidentRows})});
-      }
-      const body = request.postDataJSON();
-      if (request.method() === 'POST') {
-        const incident = {
-          id:'00000000-0000-4000-8000-000000000101',tenant_id:qaTenantId,
-          asset_id:body.assetId,title:body.title,summary:body.summary,source:'customer_operator',
-          occurred_at:body.occurredAt,severity:body.severity,status:body.severity==='P0'?'awaiting_human':'detected',
-          automation:body.severity==='P0'?'stop_and_escalate':'read_only_diagnostics',
-          human_acknowledgement_required:body.severity==='P0',created_at:new Date().toISOString()
-        };
-        incidentRows.unshift(incident);
-        incidentEvents.unshift({id:'event-created',tenant_id:qaTenantId,incident_id:incident.id,event_type:'incident.created',metadata:{severity:incident.severity,status:incident.status},created_at:new Date().toISOString()});
-        return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({incident,externalActionsPerformed:false})});
-      }
-      const incident = incidentRows.find(item=>item.id===body.id);
-      if (incident) incident.status=body.status;
-      incidentEvents.unshift({id:'event-status',tenant_id:qaTenantId,incident_id:body.id,event_type:'incident.status_changed',metadata:{from:'detected',to:body.status},created_at:new Date().toISOString()});
-      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({incident:{id:body.id,status:body.status,severity:incident&&incident.severity},externalActionsPerformed:false})});
-    });
-    await page.route('**/api/ops-incident-events**', route => route.fulfill({
-      status:200,contentType:'application/json',body:JSON.stringify({events:incidentEvents})
-    }));
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
-    await page.route('**/api/auth', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
-    }));
-    await page.route('**/api/specialist-runs**', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({runs:specialistRuns})
-    }));
     await page.route('**/api/specialist-run', async route => {
       const requestBody = route.request().postDataJSON();
+      assert.equal(Object.hasOwn(requestBody,'tenant_id'),false,'local workspace IDs must not be sent to the inference server');
       const run = {
         id:'00000000-0000-4000-8000-000000000011',
         agent_id:requestBody.agent_id,
@@ -300,53 +269,47 @@ async function main() {
         body:JSON.stringify({run,specialist:{id:requestBody.agent_id,name:requestBody.agent_id},humanReviewRequired:true,externalActionsPerformed:false})
       });
     });
-    await page.route('**/api/approvals**', async route => {
-      const requestUrl = new URL(route.request().url());
-      const tenant = requestUrl.searchParams.get('tenant_id');
-      controlTenantRequests.push({path:'approvals',tenant});
-      if (![qaTenantId,qaTenantTwoId].includes(tenant)) {
-        return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'tenant_scope_required'})});
-      }
-      const approval = tenant===qaTenantId
-        ? {id:'approval-1',agent_id:'opspilot',action:'send_email',status:'pending'}
-        : {id:'approval-2',agent_id:'revops',action:'update_crm_record',status:'approved'};
-      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({approvals:[{...approval,tenant_id:tenant,created_at:new Date().toISOString()}]})});
-    });
-    await page.route('**/api/audit-events**', async route => {
-      const requestUrl = new URL(route.request().url());
-      const tenant = requestUrl.searchParams.get('tenant_id');
-      controlTenantRequests.push({path:'audit-events',tenant});
-      if (![qaTenantId,qaTenantTwoId].includes(tenant)) {
-        return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'tenant_scope_required'})});
-      }
-      const event = tenant===qaTenantId
-        ? {id:'event-1',agent_id:'marketing',event_type:'approval.requested',action:'publish_campaign'}
-        : {id:'event-2',agent_id:'opspilot',event_type:'incident.created',action:'triage_incident'};
-      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({events:[{...event,tenant_id:tenant,created_at:new Date().toISOString()}]})});
-    });
-    const opsResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
-    assert.equal(opsResponse.status(), 200, 'Ops Pilot workspace must return HTTP 200');
-    await page.locator('#workspace').waitFor({state:'visible'});
-    assert.match(await page.locator('h1').innerText(), /Operations/);
-    assert.equal(await page.locator('.agent').count(), 3, 'workspace must show all three specialists');
-    assert.equal(await page.locator('#agent-title').innerText(), 'OpsPilot');
-    await page.locator('#incident-tenant').selectOption(qaTenantId);
+    await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
+    await page.locator('#device-vault-open').click();
+    await page.getByText(/Device vault created on this device/).waitFor();
+    await page.locator('#workspace-name').fill('QA Local Factory');
+    await page.locator('#workspace-create').click();
+    await page.getByText(/Local workspace created/).waitFor();
+    await page.locator('#workspace-select').waitFor();
+    assert.equal(await page.locator('#workspace-select option').count(),1,'the new device-local workspace must be selected');
+    const localWorkspaceId = await page.locator('#workspace-select').inputValue();
+    assert.match(localWorkspaceId,/^[0-9a-f-]{36}$/i,'local workspace identifier must be UUID-shaped');
+    await page.locator('#workspace-manager-email').fill('manager@example.test');
+    await page.locator('#workspace-assign-manager').click();
+    await page.getByText(/Manager account assigned locally/).waitFor();
+
+    await page.locator('#incident-tenant').selectOption(localWorkspaceId);
     await page.locator('#incident-asset').fill('QA-ASSET-01');
     await page.locator('#incident-title').fill('QA cooling alert');
     await page.locator('#incident-summary').fill('A sample operator report for browser verification.');
+    await page.locator('#incident-severity').selectOption('P1');
     await page.locator('#incident-consent').check();
     await page.locator('#incident-create').click();
     await page.getByText('QA cooling alert').waitFor();
     await page.getByText('Incident created').waitFor();
     assert.match(await page.locator('#incident-status').innerText(), /1 incident/);
+
+    await page.locator('#approval-agent').selectOption('marketing');
+    await page.locator('#approval-action').selectOption('publish_campaign');
+    await page.locator('#approval-payload').fill('QA campaign proposal. No campaign will be published.');
+    await page.locator('#approval-create').click();
+    await page.getByText(/Approval proposal encrypted in the local vault/).waitFor();
+    await page.locator('#refresh-approvals').click();
+    await page.getByText(/marketing · publish_campaign · pending/).waitFor();
+    const ownerApprove = page.getByRole('button',{name:'Approve'}).last();
+    await ownerApprove.click();
+    await page.getByText(/One owner sign-off recorded/).waitFor();
+
     await page.locator('[data-agent="marketing"]').click();
     assert.equal(await page.locator('#agent-title').innerText(), 'Marketing Agent');
     await page.locator('[data-agent="revops"]').click();
     assert.equal(await page.locator('#agent-title').innerText(), 'RevOps AI Studio');
     await page.locator('[data-agent="opspilot"]').click();
-    await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
-    await page.locator('#device-vault-open').click();
-    await page.getByText(/Device vault created on this device/).waitFor();
     await page.locator('#inference-consent').check();
     assert.equal(await page.locator('#run').isEnabled(), true, 'run requires an unlocked local device vault');
     await page.locator('#task').fill('Summarize this harmless sample inbox item.');
@@ -371,33 +334,41 @@ async function main() {
       db.close();
       return rows;
     });
-    assert.equal(localDesktopRuns.length, 1, 'specialist history must be persisted in local IndexedDB');
+    assert.ok(localDesktopRuns.length >= 8, 'workspace, incident, audit, approval and specialist records must persist locally');
     assert.equal(JSON.stringify(localDesktopRuns).includes('Summarize this harmless sample inbox item.'), false,
       'IndexedDB must contain encrypted run content, not plaintext prompt');
+    assert.equal(JSON.stringify(localDesktopRuns).includes('QA cooling alert'), false,
+      'IndexedDB must contain encrypted incident content, not plaintext title');
+    assert.equal(JSON.stringify(localDesktopRuns).includes('QA campaign proposal'), false,
+      'IndexedDB must contain encrypted approval content, not plaintext proposal');
     await page.locator('#device-vault-export').click();
     const downloadedBackup = await page.waitForEvent('download');
     assert.match(downloadedBackup.suggestedFilename(), /opspilot-device-vault-backup\.json$/);
-    await page.locator('#device-vault-lock').click();
-    assert.equal(await page.locator('#run').isDisabled(), true, 'locking the vault must disable specialist runs');
+
+    // A different verified account unlocks the same vault and completes the second sign-off.
+    activeUser = {id:'qa-manager-user',email:'manager@example.test'};
+    await page.locator('#logout').click();
+    await page.waitForFunction(() => {
+      const button = document.getElementById('logout');
+      return button && !button.classList.contains('hidden');
+    });
+    assert.equal(await page.locator('#device-vault-panel').isVisible(),true);
+    await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
+    await page.locator('#device-vault-open').click();
+    await page.getByText(/Device vault unlocked/).waitFor();
     await page.locator('#refresh-approvals').click();
-    await page.getByText('opspilot · pending').waitFor();
+    await page.getByText(/marketing · publish_campaign · pending/).waitFor();
+    await page.getByRole('button',{name:'Approve'}).last().click();
+    await page.getByText(/Distinct Owner and Manager accounts approved/).waitFor();
     await page.locator('#refresh-audit').click();
-    await page.getByText('marketing · approval.requested').waitFor();
-    await page.locator('#workspace-select').selectOption(qaTenantTwoId);
-    await page.getByText('opspilot · incident.created').waitFor();
-    assert.ok(controlTenantRequests.some(item=>item.path==='approvals'&&item.tenant===qaTenantId),'approval requests must include the active tenant');
-    assert.ok(controlTenantRequests.some(item=>item.path==='audit-events'&&item.tenant===qaTenantId),'audit requests must include the active tenant');
-    assert.ok(controlTenantRequests.some(item=>item.path==='audit-events'&&item.tenant===qaTenantTwoId),'audit view must refresh for the newly selected tenant');
-    await page.locator('#refresh-approvals').click();
-    await page.getByText('revops · approved').waitFor();
-    assert.ok(controlTenantRequests.some(item=>item.path==='approvals'&&item.tenant===qaTenantTwoId),'approval view must use the newly selected tenant');
+    await page.getByText('approval.signoff_recorded').first().waitFor();
     const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(opsDesktopOverflow, false, 'Ops Pilot desktop workspace must not overflow');
     await page.setViewportSize({width:390,height:844});
     const opsMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(opsMobileOverflow, false, 'Ops Pilot incident console must not overflow on mobile');
     assert.equal(await page.locator('#incident-console').isVisible(), true, 'incident console must remain visible on mobile');
-    await page.setViewportSize({width:1365,height:900});
+    assert.deepEqual(remoteBusinessRequests, [], 'workspace business records must never call remote tenant, approval, audit or incident APIs');
     const opsErrors = [...pageErrors, ...consoleErrors];
     assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors; failed HTTP responses: '+JSON.stringify(failedHttpResponses));
 
