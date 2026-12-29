@@ -39,6 +39,14 @@ async function main() {
   const visible = await vault.list('specialist_run');
   assert.equal(visible.length, 1);
   assert.equal(visible[0].value.input, 'Private sample input');
+  const updated = await vault.update(saved.id, 'specialist_run', {
+    agent_id: 'opspilot', input: 'Updated local sample input', output: 'Updated local sample result'
+  });
+  assert.equal(updated.createdAt, saved.createdAt, 'updates must preserve the original record creation timestamp');
+  const updatedRows = await vault.list('specialist_run');
+  assert.equal(updatedRows.length, 1);
+  assert.equal(updatedRows[0].value.output, 'Updated local sample result');
+  await assert.rejects(() => vault.update('missing-record-id', 'specialist_run', {}), /vault_record_not_found/);
   await vault.lock();
   await assert.rejects(() => vault.list('specialist_run'), /device_vault_locked/);
   await assert.rejects(
