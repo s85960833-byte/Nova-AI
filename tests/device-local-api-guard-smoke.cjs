@@ -22,6 +22,8 @@ function response() {
 
 async function main() {
   const original = process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED;
+  const originalNodeEnv = process.env.NODE_ENV;
+  process.env.NODE_ENV = 'production';
   delete process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED;
   try {
     for (const [name, handler] of handlers) {
@@ -39,7 +41,7 @@ async function main() {
     const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
     const res = response();
     assert.equal(blockCloudBusinessRecords(res, 'test'), true,
-      'legacy cloud persistence must remain disabled even when the retired opt-in is set');
+      'legacy cloud persistence must remain disabled in deployed runtimes even when the retired opt-in is set');
     assert.equal(res.statusCode, 410);
     assert.equal(JSON.parse(res.body).error, 'device_local_storage_required');
 
@@ -51,6 +53,8 @@ async function main() {
   } finally {
     if (original === undefined) delete process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED;
     else process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED = original;
+    if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = originalNodeEnv;
   }
 }
 
