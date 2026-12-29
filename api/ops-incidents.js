@@ -1,5 +1,7 @@
 'use strict';
 
+const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
+
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 const { getTenantScope } = require('../server/api/lib/tenant-scope');
@@ -15,6 +17,7 @@ function authHeaders(config, token, extra) {
 
 module.exports = async function opsIncidents(req, res) {
   if (!['GET', 'POST', 'PATCH'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST', 'PATCH']);
+  if (blockCloudBusinessRecords(res, 'incident records and incident audit')) return;
   if (req.method !== 'GET' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
