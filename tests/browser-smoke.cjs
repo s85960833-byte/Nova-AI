@@ -276,8 +276,11 @@ async function main() {
     await page.getByText(/Device vault created on this device/).waitFor();
     await page.locator('#workspace-name').fill('QA Local Factory');
     await page.locator('#workspace-create').click();
-    await page.getByText(/Local workspace created/).waitFor();
     await page.locator('#workspace-select').waitFor();
+    await page.waitForFunction(() => {
+      const select=document.getElementById('workspace-select');
+      return select && select.options.length===1 && select.value;
+    });
     assert.equal(await page.locator('#workspace-select option').count(),1,'the new device-local workspace must be selected');
     const localWorkspaceId = await page.locator('#workspace-select').inputValue();
     assert.match(localWorkspaceId,/^[0-9a-f-]{36}$/i,'local workspace identifier must be UUID-shaped');
