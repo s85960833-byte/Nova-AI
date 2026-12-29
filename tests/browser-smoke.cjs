@@ -479,35 +479,25 @@ async function main() {
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
     await mobile.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:false,readyForSpecialistRuns:false})
     }));
     await mobile.route('**/api/auth', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
+      status:200, contentType:'application/json', body:JSON.stringify({authenticated:true,user:{id:'qa-mobile-user',email:'mobile@example.test'}})
     }));
-    await mobile.route('**/api/tenants', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
-    }));
-    await mobile.route('**/api/specialist-runs**', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({runs:[]})
-    }));
+    const mobileBusinessRequests = [];
+    await mobile.route(/\/api\/(tenants|tenant-invitations|approvals|ops-incidents|audit-events|ops-incident-events|specialist-runs)(\?|$)/, route => {
+      mobileBusinessRequests.push(new URL(route.request().url()).pathname);
+      return route.fulfill({status:410,contentType:'application/json',body:JSON.stringify({error:'device_local_storage_required'})});
+    });
     await mobile.route('**/api/specialist-run', route => route.fulfill({
       status:200, contentType:'application/json',
       body:JSON.stringify({run:{agent_id:'marketing',input:'Mobile QA',output:'Mobile QA draft',created_at:new Date().toISOString()},humanReviewRequired:true,externalActionsPerformed:false})
-    }));
-    await mobile.route('**/api/approvals', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({approvals:[]})
-    }));
-    await mobile.route('**/api/audit-events', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({events:[]})
     }));
     await mobile.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     await mobile.locator('#workspace').waitFor({state:'visible'});
     const overflowOpsPilot = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowOpsPilot, false, 'Ops Pilot workspace must not overflow at 375px');
     assert.equal(await mobile.locator('.agent').count(), 3, 'mobile workspace must show all three specialists');
-    await mobile.locator('[data-agent="marketing"]').click();
-    assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
     await mobile.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
     assert.equal(await mobile.evaluate(() => typeof window.OpsPilotDeviceVault), 'object',
       'mobile workspace must load the encrypted device vault module');
@@ -519,6 +509,15 @@ async function main() {
     const mobileVaultStatus = await mobile.locator('#device-vault-status').innerText();
     assert.match(mobileVaultStatus, /Device vault created on this device|Device vault unlocked/,
       'mobile vault must open successfully; current status: '+mobileVaultStatus);
+    await mobile.locator('#workspace-name').fill('Mobile QA Company');
+    await mobile.locator('#workspace-create').click();
+    await mobile.waitForFunction(() => {
+      const select=document.getElementById('workspace-select');
+      return select && select.options.length===1 && !!select.value;
+    });
+    assert.equal(await mobile.locator('#workspace-select option').count(),1,'mobile workspace must be stored in the local vault');
+    await mobile.locator('[data-agent="marketing"]').click();
+    assert.equal(await mobile.locator('#agent-title').innerText(), 'Marketing Agent');
     await mobile.locator('#inference-consent').check();
     await mobile.locator('#task').fill('Prepare a harmless sample campaign outline.');
     await mobile.locator('#run').click();
@@ -530,6 +529,7 @@ async function main() {
     assert.match(mobileBackup.suggestedFilename(), /opspilot-device-vault-backup\.json$/);
 
 
+    assert.deepEqual(mobileBusinessRequests, [], 'mobile workspace must not call legacy cloud business-record APIs');
     assert.deepEqual(externalRequests, [], 'pages must not make unapproved external network requests in this prototype');
     assert.deepEqual(pageErrors, [], 'browser runtime must not throw uncaught errors');
     assert.deepEqual(consoleErrors, [], 'browser console must not report errors');
