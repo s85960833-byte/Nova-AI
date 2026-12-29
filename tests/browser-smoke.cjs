@@ -162,6 +162,10 @@ async function main() {
     // encryption key. Account sign-in may be available, but workspace data
     // and specialist runs remain locked until the user unlocks the device vault.
     healthResponse = {status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:false,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}};
+    await page.unroute('**/api/auth');
+    await page.route('**/api/auth', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify({authenticated:false})
+    }));
     const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
     await page.locator('#auth').waitFor({state:'visible'});
