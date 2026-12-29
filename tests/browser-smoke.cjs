@@ -306,7 +306,7 @@ async function main() {
     await page.getByText(/marketing · publish_campaign · pending/).waitFor();
     assert.match(await page.locator('#controls-output').innerText(), /No action executed/,
       'the locally saved approval proposal must be displayed as a non-executing record');
-    const ownerApprove = page.getByRole('button',{name:'Approve'}).last();
+    const ownerApprove = page.locator('#controls-output .incident-actions button').filter({hasText:'Approve'});
     await ownerApprove.click();
     await page.getByText(/One owner sign-off recorded/).waitFor();
 
