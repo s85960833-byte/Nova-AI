@@ -85,3 +85,12 @@ The branch `feature/opspilot-device-vault` now contains a first, limited device-
 8. Independent security and privacy review, plus customer acceptance, are complete before production release.
 
 **Release status:** NO-GO for claiming local-first, zero-persistent-storage, or production readiness until all applicable gates above are evidenced.
+
+## Exact-head verification — 29 December 2026, 15:01 IST
+
+Commit `76cb91ea924cea6c8df185989112262a82adb4f5` passed [GitHub Actions run 52440640685](https://github.com/s85960833-byte/Nova-AI/actions/runs/52440640685): source validation, clean 38-migration PostgreSQL 17 rehearsal, JavaScript syntax, desktop/mobile Playwright, customer-owned Docker build/runtime smoke, SPDX SBOM generation and artifact archive. The SBOM artifact is `opspilot-image-sbom-76cb91ea924cea6c8df185989112262a82adb4f5` (ID `18110632263`).
+
+The matching Vercel Preview deployment `dpl_6PhkTot1GJYoQQ3YR3ehKMQjAsbg` is **READY** at [the OpsPilot workspace preview](https://nova-agent-studio-mu4lb3lil-shreyansh-a9b6.vercel.app/ops-pilot-workspace.html). Preview `/api/health` reports `configured`; that is configuration evidence only, not a live authenticated inference test. Direct unauthenticated requests to the eight guarded legacy business-record/OAuth routes listed in the implementation document returned HTTP 410 `device_local_storage_required`.
+
+**Still not proven:** authenticated end-to-end use on a physical Android device; vault backup/restore across actual devices; authenticated live Gemini inference and provider data terms; Nylas mailbox ownership/read verification; XSS/independent security review; historical Supabase data inventory/deletion; buyer-owned installation; two-customer isolation and customer acceptance. The device-local vault is not a synchronized multi-device tenant database and its local audit/sign-off records are not independent tamper-proof evidence. Keep synthetic data only until these gates are closed.
+
