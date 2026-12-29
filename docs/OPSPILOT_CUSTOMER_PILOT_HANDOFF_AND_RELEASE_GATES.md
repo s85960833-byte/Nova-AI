@@ -13,7 +13,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Latest PR #13 head:** `802477c4c7e1f09a8d609e4b918e39d32bf3fb9c`. Website CI passed on prior documentation head `d76ee7053a9f29bf2d5a10367c50bbc8832966ea`; the current security regression run is not yet published for this test-fix head. Direct read-only execution of the corrected security SQL completed successfully on Development.  
+**Latest PR #13 code/test head:** `958931e2f76dce692ae52f9e5e89ad2e028fbae7` — Website checks run 1339 PASS; PostgreSQL security regression run 549 PASS. A later release-document-only commit is `26fdcbc25d3d30db73cb616c22d6431f9de9ff9f`; exact-head Vercel Preview `dpl_9C9LMhCzrdMztR7Py6kQdohF13eQ` is READY. The read-only corrected security SQL also passed against Development.  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
