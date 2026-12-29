@@ -40,7 +40,7 @@ async function main() {
     for (const asset of ['/device-vault.js', '/device-local-workspace.js']) {
       response = await fetch(base + asset);
       assert.equal(response.status, 200, asset + ' must be included in the self-host runtime allowlist');
-      assert.match(response.headers.get('content-type'), /application\\/javascript/,
+      assert.ok(String(response.headers.get('content-type') || '').includes('application/javascript'),
         asset + ' must be served with a JavaScript MIME type because nosniff is enabled');
       assert.ok((await response.text()).length > 100, asset + ' must return its runtime source');
     }
