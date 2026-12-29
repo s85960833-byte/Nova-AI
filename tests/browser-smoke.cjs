@@ -166,8 +166,11 @@ async function main() {
     await page.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:false})
     }));
+    const opsHealthCheck = page.waitForResponse(response => response.url().endsWith('/api/health'));
     const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
+    const opsHealthPayload = await (await opsHealthCheck).json();
+    assert.equal(opsHealthPayload.readyForAccountFeatures, true, 'device-local mode must still allow Supabase account authentication');
     await page.locator('#auth').waitFor({state:'visible'});
     assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed before account sign-in and local vault unlock');
     assert.equal(await page.locator('#auth').isVisible(), true, 'account sign-in should work even when server-side content encryption is absent');
