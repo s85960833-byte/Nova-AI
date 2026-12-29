@@ -1,10 +1,13 @@
 'use strict';
 
+const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
+
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
 
 module.exports = async function tenants(req, res) {
   if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
+  if (blockCloudBusinessRecords(res, 'company workspaces and memberships')) return;
   if (req.method === 'POST' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
