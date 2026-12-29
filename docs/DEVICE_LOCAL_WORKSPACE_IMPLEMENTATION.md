@@ -46,3 +46,17 @@ The optional Nylas inbox preview is an external provider read. Message summaries
 ## Release rule
 
 Do not advertise this branch as zero-egress, fully offline, independently tamper-proof, or Production-ready. Do not merge to `main`, deploy Production, apply Production migrations, or accept live customer data until the server-side API storage boundary, exact-head CI, Android recovery tests, provider terms, security review, and owner/customer acceptance gates are closed.
+
+## Verification snapshot — 29 December 2026, 15:01 IST
+
+Exact commit: `76cb91ea924cea6c8df185989112262a82adb4f5`.
+
+- GitHub Actions run [52440640685](https://github.com/s85960833-byte/Nova-AI/actions/runs/52440640685) completed with **SUCCESS** on this exact commit.
+- Passed: website/source validation; clean 38-migration PostgreSQL 17 rehearsal; inline JavaScript syntax; desktop and mobile Playwright browser tests; customer-owned Docker build/runtime smoke; SPDX SBOM generation and artifact archive.
+- SBOM artifact: `opspilot-image-sbom-76cb91ea924cea6c8df185989112262a82adb4f5` (artifact ID `18110632263`; expires 28 January 2027).
+- Exact-commit Vercel Preview: [open OpsPilot workspace](https://nova-agent-studio-mu4lb3lil-shreyansh-a9b6.vercel.app/ops-pilot-workspace.html). Deployment ID: `dpl_6PhkTot1GJYoQQ3YR3ehKMQjAsbg`; state **READY**; commit matches the CI-tested SHA.
+- Preview `/api/health` returned `configured`, with encrypted workspace and specialist-run capabilities enabled. This reports configuration, not a successful live Gemini inference.
+- Direct unauthenticated checks of `/api/tenants`, `/api/tenant-invitations`, `/api/approvals`, `/api/ops-incidents`, `/api/google-oauth`, `/api/gmail-messages`, `/api/audit-events`, and `/api/ops-incident-events` returned HTTP 410 with `device_local_storage_required`. These checks confirm the default route guard, not authenticated user acceptance.
+
+The CI pass does not close physical Android IndexedDB/recovery, authenticated Gemini provider-retention review, real mailbox verification, buyer-owned fresh installation, customer acceptance, independent security review, or Production release gates. PR #21 remains Draft/open/unmerged. No Production deployment, Production database migration, or external email send was performed.
+
