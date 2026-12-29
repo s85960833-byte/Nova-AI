@@ -29,7 +29,14 @@ footer{max-width:1080px;margin:auto;padding:0 18px 28px;color:var(--muted);font-
 <body>
 <header><div class="brand">OPS<span>PILOT</span> ENTERPRISE</div><span class="pill">Company access</span></header>
 <main>
-<section id="loginPane" class="panel">
+<section id="local-only-notice" class="panel" role="status">
+  <h1>Company access is now device-local</h1>
+  <p>Cloud tenant invitations, membership administration, and cloud business-record storage are disabled in this release. Use the encrypted OpsPilot device vault for company workspaces, incident records, approvals, sign-offs, and audit notes.</p>
+  <p><strong>Owner / Manager:</strong> the workspace owner assigns one manager email inside the local vault. The manager must sign in with that verified account and unlock the same device vault (or restore an owner-created encrypted backup). Local records do not sync automatically across devices.</p>
+  <div class="row"><a href="/ops-pilot-workspace.html" style="display:inline-block;border:1px solid #355a83;border-radius:10px;padding:11px 14px;background:#1e5c91;color:var(--ink);font-weight:700;text-decoration:none">Open OpsPilot workspace</a></div>
+  <p class="small">AI task/context is still transmitted to the configured external model provider only after explicit user consent. This page does not perform invitations or cloud membership changes.</p>
+</section>
+<section id="loginPane" class="panel hidden">
   <h1>Company workspace access</h1>
   <p>Sign in with the verified email address invited by your company administrator.</p>
   <form id="authForm">
@@ -168,7 +175,7 @@ $('tenantSelect').addEventListener('change',async()=>{try{await chooseTenant($('
 $('tenantForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenants',{method:'POST',body:JSON.stringify({name:$('tenantName').value})});$('tenantName').value='';state.tenant={id:data.tenant.id};await loadTenants();showStatus('tenantStatus','Company workspace created.');}catch(error){showStatus('tenantStatus','Could not create workspace: '+error.message,true);}});
 $('copyInvite').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('inviteToken').textContent);showStatus('tenantStatus','Invitation link copied. Share it privately with the invited employee.');}catch(error){showStatus('tenantStatus','Select and copy the invitation link manually.',true);}});
 $('inviteForm').addEventListener('submit',async(e)=>{e.preventDefault();try{const data=await request('/api/tenant-invitations',{method:'POST',body:JSON.stringify({action:'create',tenant_id:state.tenant.id,email:$('inviteEmail').value,role:$('inviteRole').value})});$('inviteToken').textContent=data.invitationUrl;$('inviteTokenPane').classList.remove('hidden');$('inviteEmail').value='';await loadInvitations();await loadAudit();}catch(error){showStatus('tenantStatus','Invitation could not be created: '+error.message,true);}});
-authCheck().catch(()=>showStatus('authStatus','Unable to load company access.',true));
+// Device-local mode: do not start the retired cloud tenant-admin flow.
 </script>
 </body>
 </html>
