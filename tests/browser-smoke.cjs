@@ -156,16 +156,18 @@ async function main() {
     assert.equal(await page.locator('#auth-panel').isVisible(), false, 'auth must stay disabled before backend setup');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'agent execution must stay disabled before backend setup');
 
-    // Ops Pilot Official must remain closed when only the model/database are configured but encryption is missing.
+    // Device-local business-data encryption does not depend on a server-side
+    // encryption key. Account sign-in may be available, but workspace data
+    // and specialist runs remain locked until the user unlocks the device vault.
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
-      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
+      body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:false,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
     }));
     const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
-    assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed without encryption key');
-    assert.equal(await page.locator('#auth').isVisible(), false, 'sign-in must stay closed until specialist services are ready');
-    assert.match(await page.locator('#notice').innerText(), /setup required/i);
+    await page.locator('#auth').waitFor({state:'visible'});
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed before account sign-in and local vault unlock');
+    assert.equal(await page.locator('#auth').isVisible(), true, 'account sign-in should work even when server-side content encryption is absent');
 
     // Account creation must remain available when Supabase auth is configured,
     // even if model/encryption readiness has not yet enabled specialist runs.
