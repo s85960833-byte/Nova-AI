@@ -12,6 +12,7 @@ const PUBLIC_FILES = new Set([
   'index.html', 'builder.html', 'studio.html', 'ops-pilot.html',
   'ops-pilot-workspace.html', 'ops-pilot-demo.html',
   'ops-pilot-factory-demo.html', 'tenant-admin.html',
+  'device-vault.js', 'device-local-workspace.js',
   'privacy.html', 'terms.html', '404.html', 'favicon.svg',
   'robots.txt', 'sitemap.xml'
 ]);
@@ -27,6 +28,7 @@ const REWRITES = Object.freeze({
 const MIME_TYPES = Object.freeze({
   '.html': 'text/html; charset=utf-8',
   '.svg': 'image/svg+xml',
+  '.js': 'application/javascript; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
   '.xml': 'application/xml; charset=utf-8'
 });

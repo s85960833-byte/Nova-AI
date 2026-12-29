@@ -13,7 +13,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 COPY api ./api
 COPY agents ./agents
 COPY server ./server
-COPY index.html builder.html studio.html ops-pilot.html ops-pilot-workspace.html ops-pilot-demo.html ops-pilot-factory-demo.html tenant-admin.html privacy.html terms.html 404.html favicon.svg robots.txt sitemap.xml ./
+COPY index.html builder.html studio.html ops-pilot.html ops-pilot-workspace.html ops-pilot-demo.html ops-pilot-factory-demo.html tenant-admin.html device-vault.js device-local-workspace.js privacy.html terms.html 404.html favicon.svg robots.txt sitemap.xml ./
 
 USER node
 EXPOSE 3000

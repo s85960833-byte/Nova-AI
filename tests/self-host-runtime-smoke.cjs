@@ -37,6 +37,14 @@ async function main() {
     assert.equal(response.headers.get('x-frame-options'), 'DENY');
     assert.match(response.headers.get('content-security-policy'), /object-src 'none'/);
 
+    for (const asset of ['/device-vault.js', '/device-local-workspace.js']) {
+      response = await fetch(base + asset);
+      assert.equal(response.status, 200, asset + ' must be included in the self-host runtime allowlist');
+      assert.match(response.headers.get('content-type'), /application\\/javascript/,
+        asset + ' must be served with a JavaScript MIME type because nosniff is enabled');
+      assert.ok((await response.text()).length > 100, asset + ' must return its runtime source');
+    }
+
     response = await fetch(base + '/api/health');
     assert.equal(response.status, 200);
     const health = await response.json();
