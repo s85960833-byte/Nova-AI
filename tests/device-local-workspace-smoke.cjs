@@ -35,9 +35,12 @@ async function main() {
 
   const ws = await local.createWorkspace(vault, 'Example Factory', owner);
   assert.equal(ws.storage, 'encrypted_device_vault');
-  assert.deepEqual((await local.listWorkspaces(vault)).map(item => item.id), [ws.id]);
+  assert.deepEqual((await local.listWorkspaces(vault, owner)).map(item => item.id), [ws.id]);
   await assert.rejects(() => local.assignManager(vault, ws.id, owner.email, owner), /manager_must_be_distinct_from_owner/);
   await local.assignManager(vault, ws.id, manager.email, owner);
+  assert.equal((await local.listWorkspaces(vault, manager)).length, 1, 'assigned manager can see the local workspace');
+  assert.equal((await local.listWorkspaces(vault, outsider)).length, 0, 'unassigned account cannot discover local workspaces');
+  await assert.rejects(() => local.listIncidents(vault, ws.id, outsider), /local_workspace_role_required/);
   await assert.rejects(() => local.assignManager(vault, ws.id, 'bad-address', owner), /invalid_manager_email/);
   await assert.rejects(() => local.createIncident(vault, ws.id, {
     assetId: 'A-1', title: 'Observed vibration', summary: 'Sample', severity: 'P2', customerConsent: true
@@ -63,7 +66,7 @@ async function main() {
   assert.equal(resolved.human_confirmed_by, manager.id);
   const closed = await local.transitionIncident(vault, ws.id, incident.id, 'closed', {}, owner);
   assert.equal(closed.status, 'closed');
-  const incidentEvents = await local.listIncidentEvents(vault, ws.id);
+  const incidentEvents = await local.listIncidentEvents(vault, ws.id, owner);
   assert.equal(incidentEvents.length, 3);
   assert.deepEqual(incidentEvents.map(event => event.event_type), [
     'incident.status_changed', 'incident.status_changed', 'incident.created'
@@ -86,9 +89,9 @@ async function main() {
     agent_id: 'revops', action: 'update_crm_record', payload: 'Proposed CRM change; do not execute.'
   }, owner);
   await local.signoffApproval(vault, ws.id, rejectProposal.id, 'rejected', manager);
-  assert.equal((await local.listApprovals(vault, ws.id)).find(item => item.id === rejectProposal.id).status, 'rejected');
+  assert.equal((await local.listApprovals(vault, ws.id, owner)).find(item => item.id === rejectProposal.id).status, 'rejected');
 
-  const audit = await local.listAudit(vault, ws.id);
+  const audit = await local.listAudit(vault, ws.id, owner);
   assert.ok(audit.some(event => event.event_type === 'workspace.manager_assigned'));
   assert.ok(audit.some(event => event.event_type === 'approval.signoff_recorded'));
   assert.ok(audit.every(event => event.integrity === 'encrypted-device-record-not-server-attested'));
