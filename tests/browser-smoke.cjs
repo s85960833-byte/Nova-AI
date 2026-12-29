@@ -303,9 +303,9 @@ async function main() {
     await page.locator('#approval-action').selectOption('publish_campaign');
     await page.locator('#approval-payload').fill('QA campaign proposal. No campaign will be published.');
     await page.locator('#approval-create').click();
-    await page.getByText(/Approval proposal encrypted in the local vault/).waitFor();
-    await page.locator('#refresh-approvals').click();
     await page.getByText(/marketing · publish_campaign · pending/).waitFor();
+    assert.match(await page.locator('#controls-output').innerText(), /No action executed/,
+      'the locally saved approval proposal must be displayed as a non-executing record');
     const ownerApprove = page.getByRole('button',{name:'Approve'}).last();
     await ownerApprove.click();
     await page.getByText(/One owner sign-off recorded/).waitFor();
