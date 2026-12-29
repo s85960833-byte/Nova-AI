@@ -60,3 +60,15 @@ Exact commit: `76cb91ea924cea6c8df185989112262a82adb4f5`.
 
 The CI pass does not close physical Android IndexedDB/recovery, authenticated Gemini provider-retention review, real mailbox verification, buyer-owned fresh installation, customer acceptance, independent security review, or Production release gates. PR #21 remains Draft/open/unmerged. No Production deployment, Production database migration, or external email send was performed.
 
+## Follow-up security and exact-head verification — 29 December 2026, 15:06 IST
+
+Current PR head: `d104e5bfdc9cc90727b21889362ab23e085b86cd`.
+
+- [Website checks run 52492584849](https://github.com/s85960833-byte/Nova-AI/actions/runs/52492584849) passed on this PR head. This run includes the new local workspace unit coverage, the retired cloud-record policy guard, and the test-mode-only legacy regression workflow configuration.
+- The shared cloud-record policy accepts `OPS_PILOT_CLOUD_RECORDS_ENABLED=true` only when `NODE_ENV=test`. In deployed Preview/Production runtimes it always returns HTTP 410, even if the variable is present.
+- The CI run completed successfully, including migration rehearsal, syntax, desktop/mobile browser tests, customer-owned Docker smoke, and SBOM generation/archive.
+- The exact-head Preview deployment is [available here](https://nova-agent-studio-cehg7xhp7-shreyansh-a9b6.vercel.app/ops-pilot-workspace.html), deployment ID `dpl_ENta7pEw1SfR9xCPiUZYJTEjK9LV`, state **READY**, commit matches the PR head.
+- Direct Preview checks again returned HTTP 410 `device_local_storage_required` for the legacy tenant, invitation, approval, incident, Google OAuth, Gmail, and audit endpoints; `/api/health` reports configuration readiness only.
+
+PR #21 remains Draft/open/unmerged. This does not certify live authenticated inference, Android device recovery, independent security/privacy review, historical data deletion, or customer acceptance. Do not use real customer confidential data on this Preview.
+
