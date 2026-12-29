@@ -6,6 +6,7 @@ on:
       - feature/opspilot-enterprise-operations
       - feature/opspilot-gemini-api
       - feature/opspilot-nylas-email
+      - feature/opspilot-device-local-workspaces
   pull_request:
     branches:
       - main
