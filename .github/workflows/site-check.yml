@@ -82,6 +82,8 @@ jobs:
           test -s tests/ops-pilot-official-smoke.cjs
           test -s device-local-workspace.js
           test -s tests/device-local-workspace-smoke.cjs
+          test -s server/api/core/cloud-records-policy.js
+          test -s tests/device-local-api-guard-smoke.cjs
           test -s tests/analytics-preview-scope-smoke.cjs
           test -s tests/ops-pilot-api-smoke.cjs
           test -s tests/data-encryption-smoke.cjs
@@ -362,10 +364,13 @@ jobs:
           done
           node --check device-vault.js
           node --check device-local-workspace.js
+          node --check server/api/core/cloud-records-policy.js
           node --check tests/device-vault-smoke.cjs
           node tests/device-vault-smoke.cjs
           node --check tests/device-local-workspace-smoke.cjs
           node tests/device-local-workspace-smoke.cjs
+          node --check tests/device-local-api-guard-smoke.cjs
+          node tests/device-local-api-guard-smoke.cjs
           node --check tests/browser-smoke.cjs
           node --check server/self-host.js
           node tests/self-host-runtime-smoke.cjs
@@ -379,7 +384,7 @@ jobs:
           node tests/nylas-route-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/analytics-preview-scope-smoke.cjs
-          node tests/ops-pilot-api-smoke.cjs
+          OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-pilot-api-smoke.cjs
           node tests/google-oauth-smoke.cjs
           node tests/data-encryption-smoke.cjs
           node tests/model-provider-smoke.cjs
@@ -387,7 +392,7 @@ jobs:
           node tests/enterprise-ops-security-smoke.cjs
           node tests/incident-lifecycle-smoke.cjs
           node tests/ops-incidents-api-smoke.cjs
-          node tests/ops-incidents-api-runtime-smoke.cjs
+          OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-incidents-api-runtime-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
