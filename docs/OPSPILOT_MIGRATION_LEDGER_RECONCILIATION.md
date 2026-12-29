@@ -1,8 +1,10 @@
-> **Latest exact-head update — 28 December 2026 — supersedes older status snapshots in this document:** Latest verified application-code commit `ed50ac398c25261909e9922bfe770b9af48e6057`. Website CI `52244002411` and PostgreSQL security CI `52244002341` both PASS. Website CI passed source checks, 34-migration / 12-table disposable PostgreSQL 17 installation, Owner+Manager dual sign-off and audit tests, Viewer denial, desktop/mobile browser tests, customer-owned Docker build/runtime smoke, and SPDX SBOM archive. Exact-head Vercel Preview `dpl_3bNxAXuLsmcYroNa4P6JqCDJNqsG` is READY in Mumbai; Preview SSO remains enabled and authenticated customer acceptance is not claimed. Root `api/*.js` count is 12 with a CI guard. SBOM artifact `18027843997`, SHA-256 `4c2d28be7d051e26d966b684a98fd6f3eaf92849b3cf8b96325fccc39e58b282`, expires 27 January 2027.
+> **Latest read-only refresh — 29 December 2026 — supersedes older ledger/table snapshots below:** Supabase read-only APIs now report 38 migration rows in Development (`ops-pilot-official`) and 35 in Production (`opspilot-production`). Comparing the migration names after removing only a leading 14-digit source timestamp yields 33 common logical names, five Development-only records, and two Production-only records. The five Development-only records are `20261228095258 ops_pilot_owner_manager_dual_approval`, `20261228095913 ops_pilot_active_tenant_approval_insert_guard`, `20261228102920 ops_pilot_active_tenant_admin_rpcs`, `20261228111133 opspilot_private_admin_rpc_boundary`, and `20261228111720 ops_pilot_approval_signoffs_approver_index`. The two Production-only records are `20261223130000_nova_agent_studio_core` and `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`.
 >
-> **Shared-schema rollback rehearsal:** The new dual-approval migration and workflow were executed inside explicit transactions against both existing Supabase Dev and Production schemas. Owner-only pending state, separate Manager approval, rejection, Viewer denial, four audit events, and denial of authenticated table/column UPDATE bypass all passed. Both transactions were rolled back; the new sign-off table remains absent and no shared migration ledger or data changed.
+> **Current table inventory:** Development has 12 public tables, all OpsPilot, including `ops_pilot_approval_signoffs`. Production has 13 public tables: 11 OpsPilot tables plus `nova_agents` and `nova_agent_runs`; `ops_pilot_approval_signoffs` is absent in Production. This is a read-only inventory, not a schema diff or proof of replay safety. No remote migration, repair, or schema write was executed during this refresh.
 >
-> **Current external blockers:** Vercel environment inventory shows `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` are present but empty for Preview and Production; Google OAuth client credentials and SMTP configuration are not present. Both shared Supabase projects still have 11 OpsPilot tables and the legacy approval UPDATE grants because the migration has not been applied. Development/Production ledgers remain 33/35. No authenticated Gemini/run-history, real mailbox OTP, Gmail OAuth, buyer-owned install, two-company acceptance, physical Android, backup/restore drill, independent security/privacy review, or legal/IP clearance has been completed. **Decision remains HOLD — not cleared for sale, paid delivery, Production use, or source/IP transfer.**
+> **Stop condition:** Do not use the existing 33-row `development-ledger` staging profile against the now-38-row Development ledger until the five additional records are mapped to reviewed source migrations and a separate schema diff confirms their effects. Do not push or repair either shared database as a shortcut.
+>
+> **Current external blockers:** Vercel `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` are empty for Preview and Production; Preview `NYLAS_API_KEY` is empty; Google OAuth client credentials and SMTP configuration are absent. No authenticated Gemini/run-history test, real mailbox OTP, Gmail OAuth, buyer-owned install, two-company acceptance, physical Android acceptance, backup/restore drill, independent security/privacy review, or legal/IP clearance is complete. **Release decision remains HOLD — not cleared for sale, paid delivery, Production use, or source/IP transfer.**
 
 # OpsPilot Supabase migration-ledger reconciliation
 
@@ -12,26 +14,22 @@
 
 **Decision: HOLD.** Do not run `supabase db push`, `supabase migration repair`, or direct SQL changes to the internal migration ledger against either shared environment until the local/remote comparison and schema diff are reviewed.
 
-## Current read-only evidence
+## Current read-only evidence — API refresh, 29 December 2026
 
-The Supabase migration-list API returned:
+| Environment | Applied ledger rows | Public table count | OpsPilot tables | Approval sign-offs table |
+|---|---:|---:|---:|---|
+| Development `ops-pilot-official` | 38 | 12 | 12 | Present |
+| Production `opspilot-production` | 35 | 13 | 11 (plus 2 NOVA tables) | Absent |
 
-| Environment | Applied ledger rows | First observed entries | Last observed entries |
-|---|---:|---|---|
-| Development `ops-pilot-official` | 33 | `20261224140110 ops_pilot_shared_approvals_audit` | `20261227105633 ops_pilot_google_connections_force_rls` |
-| Production `opspilot-production` | 35 | `20261227101518 20261223130000_nova_agent_studio_core` | `20261227105644 ops_pilot_google_connections_force_rls` |
+The read-only migration API shows 33 matching logical migration names, five Development-only records listed in the refresh note above, and two Production-only records. The 33 common logical records still use environment-specific recorded version IDs that differ from source-file timestamps. For example, `ops_pilot_shared_approvals_audit` is recorded as version `20261224140110` in Development and `20261227101521` in Production, although its source file is `20261224120000_ops_pilot_shared_approvals_audit.sql`.
 
-This is not simply a one-row difference. Both Development and Production record shared logical migrations under environment-specific version IDs that differ from the original SQL filenames and from each other. For example, the shared approvals/audit migration is recorded as `20261224140110` in Development and `20261227101521` in Production, although its source file is `20261224120000_ops_pilot_shared_approvals_audit.sql`. Production also includes a Nova Agent Studio core baseline and a Production-specific RLS/FK-index hardening migration.
+Development table names include `ops_pilot_approval_signoffs`; Production does not. Production also contains `nova_agents` and `nova_agent_runs`. The two NOVA tables are outside the OpsPilot table count and must not be treated as evidence that NOVA migrations belong in the OpsPilot Development project.
 
-The repository contains both:
-- `20261227105633_ops_pilot_google_connections_force_rls.sql` — recorded by Development as version `20261227105633`.
-- `20261227105644_ops_pilot_google_connections_force_rls.sql` — recorded by Production as version `20261227105644`.
+The migration list and table list are independent read-only inventories. They do not replace `supabase db diff`, a reviewed dry-run, verified backups, or a disposable Supabase forward/rollback rehearsal. The current ledger has drifted from the older 33/35 profile snapshot. No migration writes were performed in this refresh.
 
-Both statements perform the same idempotent `ALTER TABLE public.ops_pilot_google_connections FORCE ROW LEVEL SECURITY`. The second source file documents that it was added to represent Production's existing versioned operation. Keeping the duplicate SQL in source does **not** by itself normalize the full remote history: migration-list compares timestamps, and the other Production version IDs remain different.
+## Historical source-to-ledger mapping — shared 33-entry subset
 
-## Exact source-to-ledger mapping — read-only API snapshot, 28 December 2026
-
-The migration directory contains 36 SQL files representing 35 distinct logical migration names. 33 logical migrations are recorded in both environments, and all 33 shared logical migration records use different recorded version IDs. Those remote IDs are not the original source-file timestamps.
+The table below preserves the historical mapping of the 33 shared logical migrations. It is not a complete representation of the current Development ledger: the five Development-only rows now visible in the API are listed in the 29 December refresh note above and are not represented in this older 33-entry mapping. Remote IDs are not the original source-file timestamps.
 
 | Source migration filename (without .sql omitted) | Development recorded version | Production recorded version |
 |---|---|---|
@@ -70,8 +68,8 @@ The migration directory contains 36 SQL files representing 35 distinct logical m
 | `20261227105633_ops_pilot_google_connections_force_rls` | `20261227105633` | `20261227105644` |
 
 Additional source/ledger differences:
-- Production-only source migrations: `20261223130000_nova_agent_studio_core`, `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`; Development has no ledger rows for these.
-- Development-only source migrations: none by logical migration name.
+- Production-only recorded logical names: `20261223130000_nova_agent_studio_core` and `20261227020000_ops_pilot_production_rls_and_fk_index_hardening`.
+- Development-only recorded logical names: `ops_pilot_owner_manager_dual_approval`, `ops_pilot_active_tenant_approval_insert_guard`, `ops_pilot_active_tenant_admin_rpcs`, `opspilot_private_admin_rpc_boundary`, and `ops_pilot_approval_signoffs_approver_index`. The current repository/profile mapping for these five entries has not been fully reconciled; do not infer their SQL effects from their names.
 - The two local FORCE-RLS files `20261227105633_ops_pilot_google_connections_force_rls.sql` and `20261227105644_ops_pilot_google_connections_force_rls.sql` contain the same idempotent ALTER statement but exist as two separate source timestamps. Development records the operation as `20261227105633`; Production records it as `20261227105644`. Each environment therefore has the other source timestamp unrecorded. Do not interpret this as two distinct schema changes.
 - Production additionally records a Nova Agent Studio core baseline and a Production-specific RLS/FK-index hardening migration. Development has no corresponding ledger entries.
 - This comparison matches migration-name strings from the live read-only API responses to local SQL filenames. It is a ledger/name reconciliation aid, not a schema diff or proof that replay is safe.
@@ -79,7 +77,7 @@ Additional source/ledger differences:
 ## What has already been verified
 
 - Both projects are `ACTIVE_HEALTHY`.
-- A separate public-object inventory on 28 December found 11 OpsPilot tables in Development and 13 matching-scope tables in Production: the same 11 OpsPilot tables plus `nova_agents` and `nova_agent_runs` in Production. Those two `nova_*` tables are Production-only under the current project layout; they have RLS enabled, FORCE RLS disabled, no `anon` SELECT/INSERT/UPDATE/DELETE privileges, and authenticated owner-scoped policies. They are outside the 11-table OpsPilot fingerprint, so the matching OpsPilot fingerprint must not be described as full public-schema parity.
+- The 29 December public-object inventory found 12 OpsPilot tables in Development (including `ops_pilot_approval_signoffs`) and 13 total tables in Production (11 OpsPilot tables plus `nova_agents` and `nova_agent_runs`). Those two `nova_*` tables are Production-only under the current project layout; they have RLS enabled, FORCE RLS disabled, no `anon` SELECT/INSERT/UPDATE/DELETE privileges, and authenticated owner-scoped policies. They are outside the 11-table OpsPilot fingerprint, so the matching OpsPilot fingerprint must not be described as full public-schema parity.
 - All 11 OpsPilot public tables have RLS and FORCE RLS enabled in both projects.
 - Role `anon` has no SELECT, INSERT, UPDATE or DELETE table privileges on those OpsPilot tables.
 - Schema fingerprints match for 109 OpsPilot columns, 32 policies, 87 constraints, 5 triggers and 41 indexes.
@@ -98,7 +96,7 @@ The flat `supabase/migrations` directory mixes schema changes for different proj
 
 **Do not run an unfiltered `supabase db push` from this mixed directory against Development.** Depending on the local/remote ledger state, the CLI could propose creating NOVA core tables in the OpsPilot Development project, or a Production-specific migration could fail because `public.nova_agent_runs` is absent. Production's Nova core tables must not be treated as proof that the same scope belongs in Development.
 
-The repository now includes `scripts/opspilot-migration-profile.mjs`, which stages isolated workdirs for four explicit profiles: `opspilot-fresh` (33 OpsPilot-only migrations using canonical source timestamps), `nova-fresh` (NOVA core only), `development-ledger` (the 33 Development-recorded version IDs), and `production-ledger` (the 33 shared Development/Production logical migrations remapped to Production IDs plus the two Production-only entries). The helper has no apply, push, migration-repair, or deletion command. It supports staging, read-only `supabase migration list`, and `supabase db push --dry-run` only for the two known shared environment ledgers. Its manifest self-test is wired into Website CI. A separate CI step now applies all 33 OpsPilot-only migrations to disposable PostgreSQL 17 using minimal local Auth stand-ins; it verifies 11 tables have RLS + FORCE RLS and `anon` has no table privileges. This does not change either remote Supabase project, reproduce the managed Auth service, or count as buyer-owned installation acceptance.
+The repository includes `scripts/opspilot-migration-profile.mjs`, which stages isolated workdirs for four explicit profiles: `opspilot-fresh` (33 OpsPilot-only migrations using canonical source timestamps), `nova-fresh` (NOVA core only), `development-ledger` (the historical 33 Development-recorded version IDs), and `production-ledger` (the 33 shared Development/Production logical migrations remapped to Production IDs plus the two Production-only entries). The Development profile does not yet include the five additional Development-only ledger records observed on 29 December; do not use it against the live Development project until reconciled. The helper has no apply, push, migration-repair, or deletion command. It supports staging, read-only `supabase migration list`, and `supabase db push --dry-run` only for the two known shared environment ledgers. Its manifest self-test is wired into Website CI. A separate CI step now applies all 33 OpsPilot-only migrations to disposable PostgreSQL 17 using minimal local Auth stand-ins; it verifies 11 tables have RLS + FORCE RLS and `anon` has no table privileges. This does not change either remote Supabase project, reproduce the managed Auth service, or count as buyer-owned installation acceptance.
 
 Keep profile selection separate from schema/ledger verification. The local PostgreSQL 17 clean-install rehearsal now passes in Website CI. Next, review the complete output from each remote `migration list` and `db push --dry-run`; any unexpected migration is a stop condition. A disposable Supabase-project rehearsal, rollback test, backup verification and buyer-owned acceptance are still required before a buyer is given an apply procedure.
 
@@ -153,4 +151,4 @@ The profile helper writes only a disposable workdir under the operating system t
 - [Supabase migration repair](https://supabase.com/docs/reference/cli/supabase-migration-repair)
 - [Deploy database migrations](https://supabase.com/docs/guides/deployment/database-migrations)
 
-**Current outcome:** schema-level security checks PASS, and the isolated 33-migration PostgreSQL 17 clean-install rehearsal PASS. Complete remote ledger reconciliation remains OPEN and requires a pinned Supabase CLI, verified backups, remote schema diffs, remote dry-run review, disposable Supabase rollback rehearsal and separately approved staging.
+**Current outcome — 29 December 2026:** read-only inventories confirm 38 Development migration rows / 12 OpsPilot tables and 35 Production migration rows / 11 OpsPilot tables plus two NOVA tables. The isolated 33-migration PostgreSQL 17 clean-install rehearsal and prior rollback-only security tests PASS, but remote schema/ledger reconciliation remains OPEN. Before any apply or repair: map the five Dev-only records to reviewed source files, run pinned-CLI remote schema diffs and dry-runs, verify managed backups, complete disposable Supabase forward/rollback rehearsal, and obtain separate release approval.
