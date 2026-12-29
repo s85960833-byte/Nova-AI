@@ -159,6 +159,7 @@ async function main() {
     // Device-local business-data encryption does not depend on a server-side
     // encryption key. Account sign-in may be available, but workspace data
     // and specialist runs remain locked until the user unlocks the device vault.
+    await page.unroute('**/api/health');
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:false,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
@@ -171,6 +172,7 @@ async function main() {
 
     // Account creation must remain available when Supabase auth is configured,
     // even if model/encryption readiness has not yet enabled specialist runs.
+    await page.unroute('**/api/health');
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'degraded_model_configuration_pending',readyForAccountFeatures:true,readyForSpecialistRuns:false})
