@@ -5,7 +5,9 @@ const handlers = [
   ['company workspaces', require('../api/tenants')],
   ['tenant invitations', require('../api/tenant-invitations')],
   ['approvals', require('../api/approvals')],
-  ['incidents', require('../api/ops-incidents')]
+  ['incidents', require('../api/ops-incidents')],
+  ['Google OAuth token connection', require('../api/google-oauth')],
+  ['Google Gmail message connection', require('../api/gmail-messages')]
 ];
 
 function response() {
@@ -39,7 +41,11 @@ async function main() {
     assert.equal(blockCloudBusinessRecords(res, 'test'), false,
       'legacy cloud persistence may only be activated by an explicit deployment opt-in');
 
-    process.stdout.write('PASS legacy OpsPilot tenant/invitation/approval/incident routes fail closed unless cloud persistence is explicitly enabled.\n');
+    process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED = original === 'true' ? 'true' : '';
+    const nylas = response();
+    await require('../api/gmail-messages')({ method:'GET', url:'/?provider=nylas', headers:{} }, nylas);
+    assert.equal(nylas.statusCode, 503, 'Nylas Sandbox read preview remains an optional external provider path, not a cloud-stored Google token route');
+    process.stdout.write('PASS legacy workspace, invitation, approval, incident and Google-token APIs fail closed; Nylas remains an external read-only preview.\\n');
   } finally {
     if (original === undefined) delete process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED;
     else process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED = original;
