@@ -66,9 +66,9 @@ async function main() {
     }
 
     response = await fetch(base + '/api/google-oauth-callback');
-    assert.equal(response.status, 503);
-    assert.equal((await response.json()).error, 'google_oauth_not_configured',
-      'OAuth callback rewrite must reach the callback handler without enabling OAuth');
+    assert.equal(response.status, 410);
+    assert.equal((await response.json()).error, 'device_local_storage_required',
+      'legacy Google OAuth callback must fail closed in device-local mode');
 
     response = await fetch(base + '/docs/OPSPILOT_PREVIEW_OPERATOR_MANUAL.md');
     assert.equal(response.status, 404, 'private repository documents must not be served by the web runtime');
