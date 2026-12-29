@@ -1,3 +1,5 @@
+> **Current implementation snapshot — 29 December 2026:** PR #21 adds encrypted device-local workspaces, incidents/events, approval proposals/sign-offs, local audit notes, and run history. The workspace page no longer calls the Supabase-backed tenant, approval, incident, or audit APIs; local workspace IDs are not sent to the inference endpoint. Owner and assigned Manager must sign in as distinct verified accounts and unlock the same device vault. Local sign-offs/audit notes are encrypted at rest but are not server-attested or legally tamper-proof. Supabase Auth/session and run-quota metadata remain remote; task/context is sent to the configured AI provider for inference; Nylas inbox previews remain optional external provider reads. Historical cloud records are not deleted. **Legacy API routes and tables still exist and may remain directly callable until the server-side fail-closed data boundary is added. This PR is Draft and not Production-approved.**
+>
 # OpsPilot Local-First and Zero-Persistent-Storage Architecture
 
 Status: **partial feature-branch implementation; complete local-first requirement NOT YET IMPLEMENTED**
@@ -53,8 +55,8 @@ For the server-assisted mode:
 ## Existing implementation that must be replaced or re-scoped
 
 The current feature branch is not local-first:
-- `api/specialist-run.js` reads and writes `ops_pilot_specialist_runs` and uses server-side quota state.
-- `api/tenants.js`, `api/approvals.js`, and `api/ops-incidents.js` use Supabase-backed tenant, approval, audit, and incident records.
+- `api/specialist-run.js` no longer stores new prompt/result history in Supabase; it still validates the authenticated session, consumes server-side run-quota metadata, and sends the explicitly authorized prompt/context to the configured external model provider.
+- The current `ops-pilot-workspace.html` page stores workspaces, incidents/events, approvals/sign-offs, audit notes, and run history in the encrypted device vault and no longer calls the corresponding Supabase-backed API routes. Legacy API handlers and remote tables still exist, so direct API access remains an outstanding server-side privacy hardening task.
 - `ops-pilot.html` now routes visitors directly to the no-login fictional-data public demo. Magic-link and Google OAuth callbacks are forwarded to `ops-pilot-workspace.html`, which retains the protected, authenticated workspace and its server-backed records.
 - The current model runtime is server-assisted and sends the task to a configured external model provider.
 
