@@ -15,19 +15,29 @@
 <main>
 <section class="hero"><div class="eyebrow">ONE PLATFORM · THREE SPECIALISTS</div><h1>Operations. Marketing.<br>Revenue.</h1><p>Three focused AI workspaces with one shared account, approvals foundation, and audit history. Each specialist prepares analysis and drafts for human review; external actions remain disabled.</p></section>
 <div id="notice" class="notice" role="status">Checking service configuration…</div>
-<div id="data-handling-warning" class="notice" role="alert" aria-live="polite" style="border-color:#b88a3f;background:#3a2b12;color:#f4dfb4"><strong>PREVIEW DATA-HANDLING WARNING — NOT FULLY LOCAL-FIRST.</strong> New specialist run history is stored encrypted in this browser/device vault after the response is returned; historical run records from earlier preview versions remain untouched in Supabase. The task and context are transmitted to the configured external AI provider for inference. Company workspaces, approvals, audit events, incidents, and email integrations still use OpsPilot Supabase/Nylas services. This is not a zero-data-egress product. Until the remaining cloud-backed modules, provider retention terms, and Android acceptance tests are reviewed, use synthetic test data only. Do not enter real customer, personal, confidential, financial, mailbox, or production-system information. Connect only a Nylas Sandbox mailbox, never a customer mailbox.</div>
+<div id="data-handling-warning" class="notice" role="alert" aria-live="polite" style="border-color:#b88a3f;background:#3a2b12;color:#f4dfb4"><strong>DEVICE-LOCAL WORKSPACE PREVIEW — NOT ZERO-EGRESS.</strong> Company workspaces, incident records, approval proposals/sign-offs, specialist run history, and application audit notes are now encrypted in this browser/device vault. They are not written to the OpsPilot business-data tables by this workspace. Sign-in and run-quota metadata still use Supabase. When you explicitly run an AI specialist, the task and context leave this device and are sent to the configured external AI provider. Nylas inbox preview remains an optional external mailbox request and is not saved in this vault. The local audit log is encrypted, but is not server-attested or legally tamper-proof. Until Android recovery, provider-retention, security, and customer acceptance tests pass, use synthetic data only. External actions remain disabled.</div>
 <section id="auth" class="panel auth hidden"><h2>Sign in to OpsPilot</h2><p style="color:var(--muted)">Enter your Gmail or work email. We will send you a secure, one-time sign-in link. No Gmail password or OpsPilot password is needed.</p><form id="auth-form"><div class="field"><label for="email">Gmail / Work email</label><input id="email" type="email" maxlength="254" autocomplete="email" required placeholder="you@company.com"></div><button class="btn primary" id="send-link" type="submit">Continue with email</button></form><div class="status" id="auth-status" role="status" aria-live="polite"></div></section>
-<section id="workspace-setup" class="panel auth hidden"><h2>Create your company workspace</h2><p style="color:var(--muted)">Your account is ready. Create a separate workspace to keep company records isolated.</p><form id="workspace-form"><div class="field"><label for="workspace-name">Company or workspace name</label><input id="workspace-name" minlength="2" maxlength="120" required placeholder="e.g. Acme Operations"></div><button class="btn primary" id="workspace-create" type="submit">Create workspace</button></form><div class="status" id="workspace-status" role="status"></div></section>
+<section id="workspace-setup" class="panel auth hidden"><h2>Create a device-local company workspace</h2><p style="color:var(--muted)">Unlock your encrypted device vault first. The workspace, incidents, approval records and audit notes stay in this browser vault and are not synchronized to another device.</p><form id="workspace-form"><div class="field"><label for="workspace-name">Company or workspace name</label><input id="workspace-name" minlength="2" maxlength="120" required placeholder="e.g. Acme Operations"></div><button class="btn primary" id="workspace-create" type="submit">Create workspace</button></form><div class="status" id="workspace-status" role="status"></div></section>
 <section id="workspace" class="layout hidden">
-<aside class="panel"><h2>Company workspace</h2><div class="field"><label for="workspace-select">Active workspace</label><select id="workspace-select" style="width:100%;background:#0f0f0d;color:var(--ink);border:1px solid #ffffff20;padding:12px"><option value="">Loading…</option></select></div><h2>Specialists</h2><div class="agents" id="agents">
+<aside class="panel"><h2>Company workspace</h2><div class="field"><label for="workspace-select">Active workspace</label><select id="workspace-select" style="width:100%;background:#0f0f0d;color:var(--ink);border:1px solid #ffffff20;padding:12px"><option value="">Loading…</option></select></div>
+<div class="field" style="margin-top:14px"><label for="workspace-manager-email">Manager account email (owner only)</label><input id="workspace-manager-email" type="email" maxlength="254" placeholder="manager@company.com"><button class="btn" id="workspace-assign-manager" type="button" style="margin-top:8px">Assign local manager</button><small style="display:block;color:var(--muted);margin-top:6px">The manager must sign in with this verified account and unlock the same encrypted device vault. Manager access is device-local, not a cloud invitation.</small></div>
+<h2>Specialists</h2><div class="agents" id="agents">
 <button class="agent" data-agent="opspilot" aria-pressed="true"><b>OpsPilot</b><small>Asset health · Incidents · Technician escalation</small></button>
 <button class="agent" data-agent="marketing" aria-pressed="false"><b>Marketing Agent</b><small>Campaigns · Content · Measurement</small></button>
 <button class="agent" data-agent="revops" aria-pressed="false"><b>RevOps AI Studio</b><small>Lead priorities · Pipeline · Forecasts</small></button>
-</div><div class="notice">Your account and records are owner-scoped. Use only data you are authorized to share.</div><h2 style="margin-top:22px">Platform controls</h2><div class="row"><button class="btn" id="refresh-approvals">Approvals</button><button class="btn" id="refresh-audit">Audit log</button></div><div class="status" id="control-status"></div><div id="controls-output" class="history"></div></aside>
+</div><div class="notice">Workspace business records stay encrypted in this device vault. The account service verifies sign-in identities; local role assignment is controlled by the workspace owner on this device.</div><h2 style="margin-top:22px">Platform controls</h2><div class="row"><button class="btn" id="refresh-approvals">Approvals</button><button class="btn" id="refresh-audit">Audit log</button></div>
+<form id="approval-form" style="margin-top:12px">
+<div class="field"><label for="approval-agent">Specialist</label><select id="approval-agent" style="width:100%;background:#0f0f0d;color:var(--ink);border:1px solid #ffffff20;padding:12px"><option value="opspilot">OpsPilot</option><option value="marketing">Marketing Agent</option><option value="revops">RevOps AI Studio</option></select></div>
+<div class="field"><label for="approval-action">Proposed action</label><select id="approval-action" style="width:100%;background:#0f0f0d;color:var(--ink);border:1px solid #ffffff20;padding:12px"></select></div>
+<div class="field"><label for="approval-payload">Proposal details</label><textarea id="approval-payload" minlength="2" maxlength="12000" required placeholder="Describe the proposed action for human review only."></textarea></div>
+<button class="btn" id="approval-create" type="submit">Save local approval proposal</button>
+</form>
+<div class="notice" style="margin-top:10px">Owner/Manager sign-offs are recorded from two distinct authenticated accounts, inside this device vault. They are not server-attested and never trigger external actions.</div>
+<div class="status" id="control-status"></div><div id="controls-output" class="history"></div></aside>
 <section class="panel"><div class="row" style="justify-content:space-between"><div><div class="eyebrow" id="agent-kicker">OPERATIONS SPECIALIST</div><h2 id="agent-title">OpsPilot</h2></div><span class="pill">HUMAN REVIEW</span></div><p id="agent-description" style="color:var(--muted)">Analyze authorized asset telemetry, triage incidents, review security evidence, and prepare technician escalations.</p>
 <section id="device-vault-panel" class="notice" aria-labelledby="device-vault-title">
 <h3 id="device-vault-title" style="font:20px Georgia;margin:0 0 8px">Encrypted device vault</h3>
-<p style="margin:0 0 10px;color:var(--muted);line-height:1.6">Specialist run history is encrypted in this browser using a passphrase that never leaves this device. Create a long passphrase and keep an encrypted backup. Losing the passphrase or browser storage may make local history unrecoverable.</p>
+<p style="margin:0 0 10px;color:var(--muted);line-height:1.6">Workspace records, incidents, approvals, audit notes, and specialist run history are encrypted in this browser using a passphrase that never leaves this device. Create a long passphrase and keep an encrypted backup. Losing the passphrase or browser storage may make all local business records unrecoverable. A manager must use a separately authenticated account and unlock this same vault.</p>
 <div class="field"><label for="device-vault-passphrase">Device vault passphrase (12+ characters)</label><input id="device-vault-passphrase" type="password" minlength="12" maxlength="1024" autocomplete="current-password" placeholder="Create or enter your device-only passphrase" style="min-height:auto"></div>
 <div class="row"><button class="btn primary" id="device-vault-open" type="button">Create / unlock vault</button><button class="btn" id="device-vault-lock" type="button" disabled>Lock</button><button class="btn" id="device-vault-export" type="button" disabled>Download encrypted backup</button><button class="btn" id="device-vault-import" type="button">Restore backup</button><button class="btn" id="device-vault-reset" type="button">Erase local vault</button><input id="device-vault-file" class="hidden" type="file" accept="application/json,.json"></div>
 <div id="device-vault-status" class="status" role="status" aria-live="polite">Vault locked. Create or unlock it before preparing analysis.</div>
@@ -35,7 +45,7 @@
 <form id="run-form"><div class="field"><label for="task">What should this specialist work on?</label><textarea id="task" minlength="2" maxlength="8000" required placeholder="Use fictional or non-sensitive sample content only."></textarea></div><div class="field"><label for="context">Optional context (plain text)</label><input id="context" maxlength="3000" placeholder="Team, campaign, sales stage, time window…"></div><label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:12px;line-height:1.6"><input id="inference-consent" type="checkbox" required> I understand that this task and its context leave this device and are sent to the configured external AI provider for inference. OpsPilot does not save specialist run history on its server in this feature branch.</label><div class="row"><button class="btn primary" id="run" type="submit" disabled>Prepare analysis</button><button class="btn" id="history-refresh" type="button">Refresh local history</button></div></form><div class="status" id="run-status" aria-live="polite"></div><pre id="output" class="output hidden"></pre><div class="notice">No machine-control command or external write is executed. Customer systems require explicit authorization; physical and OT actions remain with qualified technicians.</div><h2 style="margin-top:24px">Recent specialist runs</h2><div id="history" class="history"><p style="color:var(--muted)">No runs yet.</p></div>
 <div id="incident-console" class="hidden" style="margin-top:28px;border-top:1px solid var(--line);padding-top:22px">
 <h2>Incident registry</h2>
-<p style="color:var(--muted);line-height:1.7">Tenant-scoped incident tracking. P0/P1 incidents stop automation and require a human responder. No machine or external action is available.</p>
+<p style="color:var(--muted);line-height:1.7">Device-local incident tracking. P0/P1 incidents are marked for human response. Records and event notes are encrypted in this vault; no machine or external action is available.</p>
 <div class="field"><label for="incident-tenant">Company workspace</label><select id="incident-tenant" style="width:100%;background:#0f0f0d;color:var(--ink);border:1px solid #ffffff20;padding:12px"><option value="">Loading workspaces…</option></select></div>
 <form id="incident-form">
 <div class="field"><label for="incident-asset">Asset reference</label><input id="incident-asset" maxlength="240" required placeholder="Customer asset ID or equipment reference" style="width:100%;background:#0f0f0d;color:var(--ink);border:1px solid #ffffff20;padding:12px"></div>
@@ -56,7 +66,7 @@
 </div>
 <section id="nylas-email-panel" style="margin-top:28px;border-top:1px solid var(--line);padding-top:22px">
 <h2>Nylas Email Preview</h2>
-<p style="color:var(--muted);line-height:1.7">Owner-only Sandbox mailbox. Inbox previews are limited to 10 recent messages. Sending stays disabled until the owner enables it in server-side settings and confirms each message.</p>
+<p style="color:var(--muted);line-height:1.7">Optional external Nylas Sandbox mailbox preview. Message summaries are fetched from the provider on demand and are not stored in the local vault. Sending stays disabled unless separately configured and explicitly confirmed.</p>
 <div class="row"><button class="btn" id="nylas-refresh" type="button">Refresh inbox</button><span class="pill">SANDBOX · OWNER ONLY</span></div>
 <div id="nylas-status" class="status" role="status" aria-live="polite">Email integration is not checked yet.</div>
 <div id="nylas-messages" class="history"><p style="color:var(--muted)">No messages loaded.</p></div>
@@ -72,6 +82,7 @@
 <p class="footer">Ops Pilot Official is in feature-preview stage. Specialist runs require a configured Supabase project and server-side model credentials. Approval records document decisions only and do not trigger external actions.</p>
 </main>
 <script src="/device-vault.js"></script>
+<script src="/device-local-workspace.js"></script>
 <script>
 (() => {
 'use strict';
@@ -81,57 +92,69 @@ opspilot:{name:'OpsPilot',kicker:'OPERATIONS SPECIALIST',description:'Analyze au
 marketing:{name:'Marketing Agent',kicker:'MARKETING SPECIALIST',description:'Prepare campaign briefs, content variants, audience hypotheses, and measurement plans.'},
 revops:{name:'RevOps AI Studio',kicker:'REVENUE OPERATIONS SPECIALIST',description:'Analyze supplied sales data, identify pipeline risks, and draft follow-up plans.'}
 };
-let active='opspilot',authenticated=false,tenantId='',activeControlsPath='',deviceVault=null;
+let active='opspilot',authenticated=false,tenantId='',activeControlsPath='',deviceVault=null,currentUser=null;
 async function api(path,options){const r=await fetch(path,Object.assign({credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json'}},options||{}));const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'request_failed');return d;}
 function message(id,text){$(id).textContent=text;}
-function syncDeviceVaultUi(){const open=!!deviceVault&&deviceVault.isUnlocked();$('run').disabled=!open;$('device-vault-lock').disabled=!open;$('device-vault-export').disabled=!open;if(!open&&deviceVault){deviceVault=null;message('device-vault-status','Vault auto-locked after inactivity. Re-enter the passphrase to unlock it.');}}
-$('device-vault-open').addEventListener('click',async()=>{const passphrase=$('device-vault-passphrase').value;if(passphrase.length<12){message('device-vault-status','Use a passphrase with at least 12 characters.');return;}const button=$('device-vault-open');button.disabled=true;message('device-vault-status','Opening the encrypted device vault…');try{const exists=await window.OpsPilotDeviceVault.exists();deviceVault=exists?await window.OpsPilotDeviceVault.unlock({passphrase}):await window.OpsPilotDeviceVault.create({passphrase});$('device-vault-passphrase').value='';syncDeviceVaultUi();message('device-vault-status',exists?'Device vault unlocked. It auto-locks after five minutes of inactivity.':'Device vault created on this device. Keep the passphrase and download an encrypted backup.');await loadHistory();}catch(error){deviceVault=null;syncDeviceVaultUi();const messages={incorrect_passphrase:'The passphrase is incorrect.',vault_passphrase_or_record_integrity_invalid:'The passphrase is incorrect or vault data failed integrity checks.',device_vault_already_exists:'A vault already exists. Unlock it with its original passphrase.',indexeddb_unavailable:'This browser does not support the local encrypted vault. Use a current browser over HTTPS.'};message('device-vault-status',messages[error.message]||'Could not open the device vault: '+String(error.message||'unknown error'));}finally{button.disabled=false;}});
-$('device-vault-lock').addEventListener('click',async()=>{if(deviceVault)await deviceVault.lock();deviceVault=null;syncDeviceVaultUi();message('device-vault-status','Device vault locked.');await loadHistory();});
+function syncDeviceVaultUi(){const open=!!deviceVault&&deviceVault.isUnlocked();$('run').disabled=!open;$('device-vault-lock').disabled=!open;$('device-vault-export').disabled=!open;if(!open&&deviceVault){deviceVault=null;tenantId='';resetLocalPlaintext();message('device-vault-status','Vault auto-locked after inactivity. Local plaintext was cleared; re-enter the passphrase to unlock it.');void loadWorkspaces();}}
+$('device-vault-open').addEventListener('click',async()=>{const passphrase=$('device-vault-passphrase').value;if(passphrase.length<12){message('device-vault-status','Use a passphrase with at least 12 characters.');return;}const button=$('device-vault-open');button.disabled=true;message('device-vault-status','Opening the encrypted device vault…');try{const exists=await window.OpsPilotDeviceVault.exists();deviceVault=exists?await window.OpsPilotDeviceVault.unlock({passphrase}):await window.OpsPilotDeviceVault.create({passphrase});$('device-vault-passphrase').value='';syncDeviceVaultUi();message('device-vault-status',exists?'Device vault unlocked. Local workspace records are ready.':'Device vault created on this device. Keep the passphrase and download an encrypted backup.');await loadWorkspaces();}catch(error){deviceVault=null;syncDeviceVaultUi();const messages={incorrect_passphrase:'The passphrase is incorrect.',vault_passphrase_or_record_integrity_invalid:'The passphrase is incorrect or vault data failed integrity checks.',device_vault_already_exists:'A vault already exists. Unlock it with its original passphrase.',indexeddb_unavailable:'This browser does not support the local encrypted vault. Use a current browser over HTTPS.'};message('device-vault-status',messages[error.message]||'Could not open the device vault: '+String(error.message||'unknown error'));}finally{button.disabled=false;}});
+$('device-vault-lock').addEventListener('click',async()=>{if(deviceVault)await deviceVault.lock();deviceVault=null;tenantId='';resetLocalPlaintext();syncDeviceVaultUi();message('device-vault-status','Device vault locked. Local business records were cleared from this page.');await loadWorkspaces();});
 $('device-vault-export').addEventListener('click',async()=>{if(!deviceVault||!deviceVault.isUnlocked())return;try{const backup=await deviceVault.exportBackup();const blob=new Blob([backup],{type:'application/json'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='opspilot-device-vault-backup.json';document.body.append(link);link.click();link.remove();URL.revokeObjectURL(url);message('device-vault-status','Encrypted backup exported. Keep it private; the passphrase is still required to restore it.');}catch{message('device-vault-status','Encrypted backup could not be created.');}});
 $('device-vault-import').addEventListener('click',()=>{$('device-vault-file').click();});
 $('device-vault-file').addEventListener('change',async()=>{const file=$('device-vault-file').files&&$('device-vault-file').files[0];if(!file)return;const passphrase=$('device-vault-passphrase').value;if(passphrase.length<12){message('device-vault-status','Enter the backup passphrase first.');$('device-vault-file').value='';return;}try{const backupText=await file.text();deviceVault=await window.OpsPilotDeviceVault.importBackup({backupText,passphrase});$('device-vault-passphrase').value='';syncDeviceVaultUi();message('device-vault-status','Encrypted backup restored to this device.');await loadHistory();}catch(error){deviceVault=null;syncDeviceVaultUi();message('device-vault-status','Backup restore failed: '+String(error.message||'invalid backup'));}finally{$('device-vault-file').value='';}});
 $('device-vault-reset').addEventListener('click',async()=>{if(!confirm('Permanently erase the encrypted OpsPilot device vault on this browser? This cannot be undone.'))return;try{if(deviceVault)await deviceVault.destroy();else await window.OpsPilotDeviceVault.deleteVault();deviceVault=null;syncDeviceVaultUi();message('device-vault-status','Local device vault erased. Create a new one to continue.');await loadHistory();}catch{message('device-vault-status','Could not erase the vault. Close other OpsPilot tabs and try again.');}});
 document.addEventListener('pointerdown',()=>{if(deviceVault)deviceVault.touch();},{passive:true});
 document.addEventListener('keydown',()=>{if(deviceVault)deviceVault.touch();});
+function resetLocalPlaintext(){
+ ['history','incident-list','incident-events','controls-output','nylas-messages'].forEach(id=>$(id).replaceChildren());
+ $('output').textContent='';$('output').classList.add('hidden');
+ ['task','context','incident-asset','incident-title','incident-summary','incident-evidence','approval-payload'].forEach(id=>{if($(id))$(id).value='';});
+ if($('incident-form'))$('incident-form').reset();
+ if($('incident-consent'))$('incident-consent').checked=false;
+ if($('incident-evidence-reviewed'))$('incident-evidence-reviewed').checked=false;
+ if($('incident-human-confirmed'))$('incident-human-confirmed').checked=false;
+ message('incident-status','Vault locked. Local incident text was cleared from this page.');
+ message('control-status','Vault locked. Local approvals and audit records are unavailable.');
+}
 setInterval(syncDeviceVaultUi,5000);
 function selectAgent(id){if(!specialists[id])return;active=id;$('incident-console').classList.toggle('hidden',id!=='opspilot');document.querySelectorAll('.agent').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.agent===id)));$('agent-title').textContent=specialists[id].name;$('agent-kicker').textContent=specialists[id].kicker;$('agent-description').textContent=specialists[id].description;$('output').classList.add('hidden');loadHistory();}
 async function loadHistory(){const root=$('history');root.replaceChildren();if(!deviceVault||!deviceVault.isUnlocked()){root.textContent='Unlock the encrypted device vault to view local run history.';return;}try{const records=await deviceVault.list('specialist_run');const rows=records.map(row=>Object.assign({created_at:row.createdAt},row.value)).filter(run=>run.agent_id===active);if(!rows.length){root.textContent='No local runs yet.';return;}rows.slice(0,10).forEach(run=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=String(run.input||'').slice(0,100);const date=document.createElement('small');date.textContent=new Date(run.created_at).toLocaleString();const summary=document.createElement('small');summary.textContent=String(run.output||'').slice(0,180);el.append(title,date,summary);root.append(el);});}catch{message('run-status','Local history could not be decrypted. Check the device vault and passphrase.');}}
 async function loadIncidentTenants(){
  const select=$('incident-tenant');select.replaceChildren();
- const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a company workspace';select.append(placeholder);
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Choose a local workspace';select.append(placeholder);
+ if(!deviceVault||!deviceVault.isUnlocked()||!currentUser){message('incident-status','Unlock the device vault and select a local workspace.');return;}
  try{
-  const d=await api('/api/tenants');
-  (d.tenants||[]).forEach(t=>{const option=document.createElement('option');option.value=t.id;option.textContent=String(t.name||'Company')+' · '+String(t.role||'member');select.append(option);});
-  message('incident-status',(d.tenants||[]).length?'Select a company workspace to view its incidents.':'No company workspace is available. Create one in tenant administration first.');
- }catch{message('incident-status','Company workspaces could not be loaded. Check account access and database setup.');}
+  const rows=await window.OpsPilotLocalWorkspace.listWorkspaces(deviceVault,currentUser);
+  rows.forEach(t=>{const option=document.createElement('option');option.value=t.id;option.textContent=String(t.name||'Company')+' · '+(t.owner_id===currentUser.id?'owner':'manager');select.append(option);});
+  if(tenantId&&rows.some(row=>row.id===tenantId))select.value=tenantId;
+  else if(rows.length){tenantId=rows[0].id;select.value=tenantId;}
+  message('incident-status',rows.length?'Select a local workspace to view its incidents.':'Create a local workspace to begin.');
+ }catch(error){message('incident-status','Local workspaces could not be read: '+String(error.message||'vault unavailable'));}
 }
 async function loadIncidents(){
- const tenant=$('incident-tenant').value;const root=$('incident-list');root.replaceChildren();
- if(!tenant){root.textContent='Choose a company workspace to load incidents.';return;}
- message('incident-status','Loading incidents…');
+ const workspaceId=$('incident-tenant').value||tenantId;const root=$('incident-list');root.replaceChildren();
+ if(!workspaceId||!deviceVault||!deviceVault.isUnlocked()||!currentUser){root.textContent='Unlock the device vault and choose a local workspace.';return;}
+ message('incident-status','Loading encrypted local incidents…');
  try{
-  const [d,audit]=await Promise.all([
-   api('/api/ops-incidents?tenant_id='+encodeURIComponent(tenant)),
-   api('/api/ops-incident-events?tenant_id='+encodeURIComponent(tenant))
+  const [rows,events]=await Promise.all([
+   window.OpsPilotLocalWorkspace.listIncidents(deviceVault,workspaceId,currentUser),
+   window.OpsPilotLocalWorkspace.listIncidentEvents(deviceVault,workspaceId,currentUser)
   ]);
   const eventRoot=$('incident-events');eventRoot.replaceChildren();
-  const events=audit.events||[];
-  if(!events.length){eventRoot.textContent='No incident audit events yet.';}
+  if(!events.length){eventRoot.textContent='No local incident audit events yet.';}
   events.slice(0,15).forEach(event=>{
    const el=document.createElement('div');el.className='history-item';
    const title=document.createElement('b');title.textContent=event.event_type==='incident.created'?'Incident created':'Incident status changed';
    const detail=document.createElement('small');detail.textContent=String(event.metadata&&event.metadata.from||'')+(event.metadata&&event.metadata.to?' → '+event.metadata.to:'')+' · '+new Date(event.created_at).toLocaleString();
    el.append(title,detail);eventRoot.append(el);
   });
-  const rows=d.incidents||[];
-  if(!rows.length){root.textContent='No incidents recorded for this workspace.';message('incident-status','');return;}
+  if(!rows.length){root.textContent='No incidents recorded in this device vault.';message('incident-status','');return;}
   rows.forEach(item=>{
    const card=document.createElement('article');card.className='incident-card';
    const title=document.createElement('strong');title.textContent='['+item.severity+'] '+item.title;
    const meta=document.createElement('div');meta.className='incident-meta';meta.textContent=String(item.asset_id)+' · '+String(item.status)+' · '+new Date(item.occurred_at).toLocaleString();
    const summary=document.createElement('p');summary.textContent=item.summary;summary.style.color='var(--muted)';summary.style.fontSize='12px';
    card.append(title,meta,summary);
-   const next={detected:['triaged','escalated'],triaged:['diagnosing','awaiting_human','escalated'],diagnosing:['monitoring','awaiting_human','escalated'],monitoring:['awaiting_human','escalated','resolved'],awaiting_human:['diagnosing','escalated','resolved'],escalated:['diagnosing','resolved'],resolved:['closed'],closed:[]}[item.status]||[];
+   const next=window.OpsPilotLocalWorkspace.constants.STATES[item.status]||[];
    if(next.length){
     const actions=document.createElement('div');actions.className='incident-actions';
     next.forEach(status=>{
@@ -141,61 +164,172 @@ async function loadIncidents(){
    }
    root.append(card);
   });
-  message('incident-status',rows.length+' incident(s) loaded. No machine or external action was performed.');
- }catch{message('incident-status','Incident list unavailable. The incident database migration may not yet be applied.');}
+  message('incident-status',rows.length+' incident(s) loaded from the encrypted device vault. No machine or external action was performed.');
+ }catch(error){message('incident-status','Local incident list unavailable: '+String(error.message||'vault access blocked'));}
 }
 async function updateIncident(item,status,button){
- const tenant=$('incident-tenant').value;
- const body={tenant_id:tenant,id:item.id,status};
+ const workspaceId=$('incident-tenant').value||tenantId;
+ const evidence={};
  if(status==='resolved'){
   if(!$('incident-evidence-reviewed').checked||!$('incident-evidence').value.trim()){
    message('incident-status','Add an evidence reference and confirm that you reviewed it before resolving.');return;
   }
-  body.evidenceReviewed=true;body.verifiedAt=new Date().toISOString();body.evidenceRef=$('incident-evidence').value.trim();
+  evidence.evidenceReviewed=true;evidence.verifiedAt=new Date().toISOString();evidence.evidenceRef=$('incident-evidence').value.trim();
   if(['P0','P1'].includes(item.severity)){
-   if(!$('incident-human-confirmed').checked){message('incident-status','P0/P1 resolution also requires qualified human confirmation.');return;}
-   body.humanConfirmed=true;
+   if(!$('incident-human-confirmed').checked){message('incident-status','P0/P1 resolution also requires explicit human confirmation.');return;}
+   evidence.humanConfirmed=true;
   }
  }
  button.disabled=true;
- try{await api('/api/ops-incidents',{method:'PATCH',body:JSON.stringify(body)});message('incident-status','Incident status updated.');await loadIncidents();}
- catch{message('incident-status','Status update blocked. Check your role, evidence, and current incident state.');}
+ try{
+  await window.OpsPilotLocalWorkspace.transitionIncident(deviceVault,workspaceId,item.id,status,evidence,currentUser);
+  message('incident-status','Incident status updated in the encrypted device vault.');await loadIncidents();
+ }catch(error){message('incident-status','Status update blocked: '+String(error.message||'invalid local transition'));}
  finally{button.disabled=false;}
 }
 $('incident-form').addEventListener('submit',async e=>{
  e.preventDefault();
- const tenant=$('incident-tenant').value;
- if(!tenant){message('incident-status','Choose a company workspace first.');return;}
+ const workspaceId=$('incident-tenant').value||tenantId;
+ if(!workspaceId){message('incident-status','Choose a local workspace first.');return;}
  if(!$('incident-consent').checked){message('incident-status','Explicit customer authorization is required.');return;}
- $('incident-create').disabled=true;message('incident-status','Creating incident…');
+ $('incident-create').disabled=true;message('incident-status','Saving incident to the encrypted device vault…');
  try{
-  await api('/api/ops-incidents',{method:'POST',body:JSON.stringify({
-   tenant_id:tenant,assetId:$('incident-asset').value.trim(),title:$('incident-title').value.trim(),
-   summary:$('incident-summary').value.trim(),source:$('incident-source').value,
-   occurredAt:new Date().toISOString(),severity:$('incident-severity').value,
-   idempotencyKey:crypto.randomUUID(),customerConsent:true
-  })});
-  $('incident-form').reset();message('incident-status','Incident recorded. Safety-critical incidents require human response.');
+  await window.OpsPilotLocalWorkspace.createIncident(deviceVault,workspaceId,{
+   assetId:$('incident-asset').value.trim(),title:$('incident-title').value.trim(),
+   summary:$('incident-summary').value.trim(),source:'customer_operator',
+   severity:$('incident-severity').value,idempotencyKey:crypto.randomUUID(),customerConsent:true
+  },currentUser);
+  $('incident-form').reset();message('incident-status','Incident encrypted and saved on this device. Safety-critical incidents require human response.');
   await loadIncidents();
- }catch{message('incident-status','Incident could not be created. Confirm your workspace role and that the incident migration is applied.');}
+ }catch(error){message('incident-status','Incident could not be saved locally: '+String(error.message||'unknown error'));}
  finally{$('incident-create').disabled=false;}
 });
-$('incident-tenant').addEventListener('change',loadIncidents);
+$('incident-tenant').addEventListener('change',()=>{tenantId=$('incident-tenant').value;loadIncidents();});
 $('incident-refresh').addEventListener('click',loadIncidents);
 
-async function recordApprovalSignoff(item,decision,button){button.disabled=true;message('control-status','Recording your sign-off…');try{const d=await api('/api/approvals',{method:'PATCH',body:JSON.stringify({tenant_id:tenantId,id:item.id,decision})});const a=d.approval||{};if(a.status==='approved'){message('control-status','Owner and Manager both approved. No external action was performed.');}else if(a.status==='rejected'){message('control-status','Proposal rejected. No external action was performed.');}else{message('control-status','Recorded '+String(a.approver_role||'')+' sign-off. The other role must also approve.');}await loadControls('/api/approvals');}catch{message('control-status','Sign-off blocked. Only separate Owner and Manager roles can approve or reject.');}finally{button.disabled=false;}}
-async function loadControls(path){activeControlsPath=path;const root=$('controls-output');root.replaceChildren();message('control-status','Loading…');try{const scopedPath=tenantId?path+(path.includes('?')?'&':'?')+'tenant_id='+encodeURIComponent(tenantId):path;const d=await api(scopedPath);const rows=path.includes('approvals')?d.approvals:d.events;if(!rows||!rows.length){root.textContent='No records yet.';message('control-status','');return;}rows.slice(0,12).forEach(item=>{const el=document.createElement('div');el.className='history-item';const title=document.createElement('b');title.textContent=(item.agent_id||'')+' · '+(item.status||item.event_type||'record');const detail=document.createElement('small');if(path.includes('approvals')){const signoffs=Array.isArray(item.signoffs)?item.signoffs:[];const owner=signoffs.find(s=>s.approver_role==='owner'&&s.decision==='approved');const manager=signoffs.find(s=>s.approver_role==='manager'&&s.decision==='approved');detail.textContent=(item.action||'')+' · Owner: '+(owner?'approved':'pending')+' · Manager: '+(manager?'approved':'pending')+' · '+new Date(item.created_at).toLocaleString();}else{detail.textContent=(item.action||'')+' · '+new Date(item.created_at).toLocaleString();}el.append(title,detail);if(path.includes('approvals')&&item.status==='pending'){const actions=document.createElement('div');actions.className='incident-actions';for(const decision of ['approved','rejected']){const button=document.createElement('button');button.type='button';button.className='btn';button.textContent=decision==='approved'?'Approve':'Reject';button.addEventListener('click',()=>recordApprovalSignoff(item,decision,button));actions.append(button);}el.append(actions);}root.append(el);});message('control-status','Loaded '+rows.length+' record(s). Sensitive approvals require Owner and Manager sign-offs.');}catch{message('control-status','Control records unavailable. Check workspace, migration and account roles.');}}
-async function loadWorkspaces(){const d=await api('/api/tenants');const rows=Array.isArray(d.tenants)?d.tenants:[];const select=$('workspace-select');select.replaceChildren();rows.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=String(t.name||'Company')+' · '+String(t.role||'member');select.append(o);});if(!rows.length){$('workspace').classList.add('hidden');$('workspace-setup').classList.remove('hidden');return false;}tenantId=rows.some(t=>t.id===tenantId)?tenantId:rows[0].id;select.value=tenantId;$('workspace-setup').classList.add('hidden');$('workspace').classList.remove('hidden');$('incident-console').classList.toggle('hidden',active!=='opspilot');await loadHistory();await loadIncidentTenants();if(activeControlsPath)await loadControls(activeControlsPath);return true;}
-async function enter(){const health=await api('/api/health');if(!health.readyForAccountFeatures){$('notice').textContent='Account service setup required: server-side Supabase URL and publishable key are not configured. Account creation is unavailable until configured.';$('auth').classList.add('hidden');return;}try{const auth=await api('/api/auth');if(!auth.authenticated)throw new Error('not_signed_in');authenticated=true;$('notice').classList.add('hidden');$('auth').classList.add('hidden');$('logout').classList.remove('hidden');await loadWorkspaces();}catch{$('auth').classList.remove('hidden');$('workspace').classList.add('hidden');}}
+async function recordApprovalSignoff(item,decision,button){
+ button.disabled=true;message('control-status','Recording local authenticated sign-off…');
+ try{
+  const approval=await window.OpsPilotLocalWorkspace.signoffApproval(deviceVault,tenantId,item.id,decision,currentUser);
+  if(approval.status==='approved')message('control-status','Distinct Owner and Manager accounts approved. No external action was performed.');
+  else if(approval.status==='rejected')message('control-status','Proposal rejected in the local vault. No external action was performed.');
+  else message('control-status','One '+String(approval.signoffs[approval.signoffs.length-1].approver_role)+' sign-off recorded. The other distinct account must also approve.');
+  await loadControls('approvals');
+ }catch(error){message('control-status','Local sign-off blocked: '+String(error.message||'approval rule failed'));}
+ finally{button.disabled=false;}
+}
+async function loadControls(path){
+ activeControlsPath=path;
+ const root=$('controls-output');root.replaceChildren();
+ if(!deviceVault||!deviceVault.isUnlocked()||!currentUser||!tenantId){message('control-status','Unlock the vault and select a local workspace first.');return;}
+ message('control-status','Loading encrypted local records…');
+ try{
+  const isApprovals=path==='approvals'||path.includes('approvals');
+  const rows=isApprovals
+   ? await window.OpsPilotLocalWorkspace.listApprovals(deviceVault,tenantId,currentUser)
+   : await window.OpsPilotLocalWorkspace.listAudit(deviceVault,tenantId,currentUser);
+  if(!rows.length){root.textContent='No local records yet.';message('control-status','');return;}
+  rows.slice(0,12).forEach(item=>{
+   const el=document.createElement('div');el.className='history-item';
+   const title=document.createElement('b');title.textContent=isApprovals
+    ? (item.agent_id||'')+' · '+String(item.action||'')+' · '+String(item.status||'pending')
+    : String(item.event_type||'local event');
+   const detail=document.createElement('small');
+   if(isApprovals){
+    const signoffs=Array.isArray(item.signoffs)?item.signoffs:[];
+    const owner=signoffs.find(s=>s.approver_role==='owner'&&s.decision==='approved');
+    const manager=signoffs.find(s=>s.approver_role==='manager'&&s.decision==='approved');
+    detail.textContent=(item.action||'')+' · Owner: '+(owner?'approved':'pending')+' · Manager: '+(manager?'approved':'pending')+' · '+new Date(item.created_at).toLocaleString()+' · No action executed';
+   }else{
+    detail.textContent=String(item.actor_email||'')+' · '+new Date(item.created_at).toLocaleString();
+   }
+   el.append(title,detail);
+   if(isApprovals&&item.status==='pending'){
+    const actions=document.createElement('div');actions.className='incident-actions';
+    for(const decision of ['approved','rejected']){
+     const button=document.createElement('button');button.type='button';button.className='btn';
+     button.textContent=decision==='approved'?'Approve':'Reject';
+     button.addEventListener('click',()=>recordApprovalSignoff(item,decision,button));actions.append(button);
+    }
+    el.append(actions);
+   }
+   root.append(el);
+  });
+  message('control-status','Loaded '+rows.length+' encrypted local record(s). Sign-offs are locally stored; no external action is enabled.');
+ }catch(error){message('control-status','Local control records unavailable: '+String(error.message||'vault access blocked'));}
+}
+async function loadWorkspaces(){
+ const select=$('workspace-select');select.replaceChildren();
+ const placeholder=document.createElement('option');placeholder.value='';placeholder.textContent='Unlock vault to load local workspaces';select.append(placeholder);
+ $('workspace').classList.remove('hidden');
+ if(!deviceVault||!deviceVault.isUnlocked()){
+  tenantId='';$('workspace-setup').classList.remove('hidden');
+  message('workspace-status','Unlock the encrypted device vault above before creating or opening a workspace.');
+  await loadHistory();await loadIncidentTenants();message('control-status','Vault locked. Local controls are unavailable.');return false;
+ }
+ if(!currentUser){tenantId='';$('workspace-setup').classList.add('hidden');message('workspace-status','A verified signed-in account is required.');return false;}
+ try{
+  const rows=await window.OpsPilotLocalWorkspace.listWorkspaces(deviceVault,currentUser);
+  select.replaceChildren();
+  rows.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=String(t.name||'Company')+' · '+(t.owner_id===currentUser.id?'owner':'manager');select.append(o);});
+  if(!rows.length){
+   tenantId='';$('workspace-setup').classList.remove('hidden');
+   $('incident-console').classList.add('hidden');
+   message('workspace-status','No workspace is assigned to this signed-in account in this device vault. Create one locally, or sign in as the owner/manager assigned to an existing local workspace.');
+   await loadHistory();await loadIncidentTenants();return false;
+  }
+  tenantId=rows.some(t=>t.id===tenantId)?tenantId:rows[0].id;select.value=tenantId;
+  $('workspace-setup').classList.add('hidden');
+  $('incident-console').classList.toggle('hidden',active!=='opspilot');
+  const selected=rows.find(t=>t.id===tenantId);
+  const isOwner=selected&&selected.owner_id===currentUser.id;
+  $('workspace-manager-email').value=selected&&selected.manager_email||'';
+  $('workspace-manager-email').disabled=!isOwner;
+  $('workspace-assign-manager').disabled=!isOwner;
+  $('workspace-assign-manager').classList.toggle('hidden',!isOwner);
+  await loadHistory();await loadIncidentTenants();
+  if(activeControlsPath)await loadControls(activeControlsPath);
+  if(active==='opspilot')await loadIncidents();
+  return true;
+ }catch(error){tenantId='';$('workspace-setup').classList.remove('hidden');message('workspace-status','Local workspace access failed: '+String(error.message||'unknown error'));return false;}
+}
+$('workspace-assign-manager').addEventListener('click',async()=>{
+ if(!tenantId||!deviceVault||!currentUser)return;
+ const email=$('workspace-manager-email').value.trim();
+ try{
+  await window.OpsPilotLocalWorkspace.assignManager(deviceVault,tenantId,email,currentUser);
+  message('workspace-status','Manager account assigned locally. The manager must sign in with that email and unlock this same device vault.');
+  await loadWorkspaces();
+ }catch(error){message('workspace-status','Manager assignment failed: '+String(error.message||'unknown error'));}
+});
+$('approval-agent').addEventListener('change',refreshApprovalActions);
+function refreshApprovalActions(){
+ const agent=$('approval-agent').value,select=$('approval-action');select.replaceChildren();
+ (window.OpsPilotLocalWorkspace.constants.ACTIONS[agent]||[]).forEach(action=>{const option=document.createElement('option');option.value=action;option.textContent=action.replaceAll('_',' ');select.append(option);});
+}
+refreshApprovalActions();
+$('approval-form').addEventListener('submit',async e=>{
+ e.preventDefault();if(!tenantId||!deviceVault||!currentUser){message('control-status','Unlock the vault and choose a workspace first.');return;}
+ const button=$('approval-create');button.disabled=true;
+ try{
+  await window.OpsPilotLocalWorkspace.createApproval(deviceVault,tenantId,{
+   agent_id:$('approval-agent').value,action:$('approval-action').value,payload:$('approval-payload').value
+  },currentUser);
+  $('approval-payload').value='';message('control-status','Approval proposal encrypted in the local vault. It cannot execute external actions.');
+  await loadControls('approvals');
+ }catch(error){message('control-status','Approval proposal was not saved: '+String(error.message||'invalid local proposal'));}
+ finally{button.disabled=false;}
+});
+async function enter(){const health=await api('/api/health');if(!health.readyForAccountFeatures){$('notice').textContent='Account service setup required: server-side Supabase URL and publishable key are not configured. Account sign-in is unavailable until configured.';$('auth').classList.add('hidden');return;}try{const auth=await api('/api/auth');if(!auth.authenticated)throw new Error('not_signed_in');if(!auth.user||typeof auth.user.id!=='string'||typeof auth.user.email!=='string')throw new Error('verified_account_identity_unavailable');currentUser={id:auth.user.id,email:auth.user.email.trim().toLowerCase()};authenticated=true;$('notice').classList.add('hidden');$('auth').classList.add('hidden');$('logout').classList.remove('hidden');await loadWorkspaces();}catch(error){currentUser=null;$('auth').classList.remove('hidden');$('workspace').classList.remove('hidden');message('workspace-status',error.message==='verified_account_identity_unavailable'?'The sign-in service did not return a verified account identity. Local workspace access is blocked.':'Sign in with your verified account to continue.');}}
 let authCooldownTimer=null;
 function startAuthCooldown(seconds){const button=$('send-link');const until=Date.now()+seconds*1000;if(authCooldownTimer)clearInterval(authCooldownTimer);const tick=()=>{const remaining=Math.max(0,Math.ceil((until-Date.now())/1000));if(!remaining){clearInterval(authCooldownTimer);authCooldownTimer=null;button.disabled=false;button.textContent='Resend sign-in link';return;}button.disabled=true;button.textContent='Resend in '+remaining+'s';};tick();authCooldownTimer=setInterval(tick,1000);}
 $('auth-form').addEventListener('submit',async e=>{e.preventDefault();if(!$('auth-form').reportValidity())return;const button=$('send-link');button.disabled=true;button.textContent='Sending…';message('auth-status','Sending your secure sign-in link…');try{await api('/api/auth',{method:'POST',body:JSON.stringify({action:'request_magic_link',email:$('email').value})});message('auth-status','Your sign-in request was accepted. This 60-second countdown only controls when you can request another email; it does not sign you in automatically. Open the newest email and tap its secure sign-in link. If it is missing, check Spam or Promotions.');startAuthCooldown(60);}catch(error){if(error.message==='email_rate_limited'){message('auth-status','Email provider is rate-limiting requests. Wait before requesting another link.');startAuthCooldown(35);}else if(error.message==='auth_redirect_not_allowed'){message('auth-status','The sign-in return address is not enabled in the authentication settings. Admin setup is required.');button.disabled=false;button.textContent='Try again';}else if(error.message==='auth_redirect_not_configured'){message('auth-status','Secure sign-in return address is not configured for this deployment.');button.disabled=false;button.textContent='Try again';}else if(error.message==='email_provider_restricted'){message('auth-status','This email service only allows project test addresses. The administrator must enable custom email delivery before new users can sign in.');button.disabled=false;button.textContent='Try again';}else if(error.message==='email_delivery_not_configured'){message('auth-status','Email delivery is not configured. Contact the workspace administrator.');button.disabled=false;button.textContent='Try again';}else{message('auth-status','Could not send the sign-in link. Check the address and try again.');button.disabled=false;button.textContent='Try again';}}});
 async function completeMagicLink(){const hash=new URLSearchParams(location.hash.slice(1));const accessToken=hash.get('access_token');const refreshToken=hash.get('refresh_token');const tokenType=hash.get('token_type');if(!accessToken||!refreshToken)return false;history.replaceState(null,document.title,location.pathname+location.search);if(tokenType&&tokenType!=='bearer')throw new Error('invalid_magic_link');message('auth-status','Verifying your sign-in link…');await api('/api/auth',{method:'POST',body:JSON.stringify({action:'verify_magic_link_session',access_token:accessToken,refresh_token:refreshToken})});await enter();return true;}
-$('logout').addEventListener('click',async()=>{if(deviceVault){await deviceVault.lock().catch(()=>{});deviceVault=null;}try{await api('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});}catch{}location.reload();});
-$('workspace-form').addEventListener('submit',async e=>{e.preventDefault();if(!$('workspace-form').reportValidity())return;$('workspace-create').disabled=true;message('workspace-status','Creating company workspace…');try{const d=await api('/api/tenants',{method:'POST',body:JSON.stringify({name:$('workspace-name').value.trim()})});tenantId=d.tenant.id;message('workspace-status','Workspace created. Opening OpsPilot…');await loadWorkspaces();}catch{message('workspace-status','Workspace could not be created. Check account session and database migrations.');}finally{$('workspace-create').disabled=false;}});
+$('logout').addEventListener('click',async()=>{if(deviceVault){await deviceVault.lock().catch(()=>{});deviceVault=null;}resetLocalPlaintext();try{await api('/api/auth',{method:'POST',body:JSON.stringify({action:'logout'})});}catch{}currentUser=null;location.reload();});
+$('workspace-form').addEventListener('submit',async e=>{e.preventDefault();if(!$('workspace-form').reportValidity())return;if(!deviceVault||!deviceVault.isUnlocked()){message('workspace-status','Unlock the encrypted device vault first.');return;}if(!currentUser){message('workspace-status','Verified account identity is unavailable.');return;}$('workspace-create').disabled=true;message('workspace-status','Creating encrypted device-local workspace…');try{const created=await window.OpsPilotLocalWorkspace.createWorkspace(deviceVault,$('workspace-name').value.trim(),currentUser);tenantId=created.id;$('workspace-name').value='';message('workspace-status','Local workspace created. No company record was sent to Supabase.');await loadWorkspaces();}catch(error){message('workspace-status','Workspace could not be created locally: '+String(error.message||'unknown error'));}finally{$('workspace-create').disabled=false;}});
 $('workspace-select').addEventListener('change',async()=>{tenantId=$('workspace-select').value;await loadHistory();await loadIncidentTenants();if(activeControlsPath)await loadControls(activeControlsPath);});
 document.querySelectorAll('.agent').forEach(b=>b.addEventListener('click',()=>selectAgent(b.dataset.agent)));
-$('run-form').addEventListener('submit',async e=>{e.preventDefault();if(!$('run-form').reportValidity())return;if(!deviceVault||!deviceVault.isUnlocked()){message('run-status','Unlock the encrypted device vault before preparing analysis.');return;}if(!$('inference-consent').checked){message('run-status','Confirm that you understand the external AI-provider transfer first.');return;}$('run').disabled=true;message('run-status','Preparing specialist analysis…');$('output').classList.add('hidden');try{const d=await api('/api/specialist-run',{method:'POST',body:JSON.stringify({agent_id:active,tenant_id:tenantId,input:$('task').value,context:{notes:$('context').value}})});const run=d.run||{};$('output').textContent=(run.output||'')+'\n\nHuman review required. No external action was performed.';$('output').classList.remove('hidden');try{await deviceVault.save('specialist_run',{agent_id:active,tenant_id:tenantId,input:$('task').value,output:String(run.output||''),model:run.model||'',prompt_tokens:run.prompt_tokens??null,completion_tokens:run.completion_tokens??null,created_at:run.created_at||new Date().toISOString()});message('run-status','Analysis prepared. Run history encrypted and saved on this device only.');await loadHistory();}catch{message('run-status','Analysis prepared, but the local vault could not save this run. Export no data until the vault is unlocked and healthy.');}}catch(error){message('run-status',error.message==='model_provider_not_configured'?'The AI provider is not configured.':'Run failed. Check model configuration and account access.');}finally{$('run').disabled=!(deviceVault&&deviceVault.isUnlocked());}});
+$('run-form').addEventListener('submit',async e=>{e.preventDefault();if(!$('run-form').reportValidity())return;if(!deviceVault||!deviceVault.isUnlocked()){message('run-status','Unlock the encrypted device vault before preparing analysis.');return;}if(!tenantId){message('run-status','Choose a device-local workspace first.');return;}if(!$('inference-consent').checked){message('run-status','Confirm that you understand the external AI-provider transfer first.');return;}$('run').disabled=true;message('run-status','Preparing specialist analysis…');$('output').classList.add('hidden');try{const d=await api('/api/specialist-run',{method:'POST',body:JSON.stringify({agent_id:active,input:$('task').value,context:{notes:$('context').value}})});const run=d.run||{};$('output').textContent=(run.output||'')+'\n\nHuman review required. No external action was performed.';$('output').classList.remove('hidden');try{await deviceVault.save('specialist_run',{agent_id:active,workspace_id:tenantId,input:$('task').value,output:String(run.output||''),model:run.model||'',prompt_tokens:run.prompt_tokens??null,completion_tokens:run.completion_tokens??null,created_at:run.created_at||new Date().toISOString()});message('run-status','Analysis prepared. Run history encrypted and saved on this device only.');await loadHistory();}catch{message('run-status','Analysis prepared, but the local vault could not save this run. Export no data until the vault is unlocked and healthy.');}}catch(error){message('run-status',error.message==='model_provider_not_configured'?'The AI provider is not configured.':'Run failed. Check model configuration and account access.');}finally{$('run').disabled=!(deviceVault&&deviceVault.isUnlocked());}});
 $('history-refresh').addEventListener('click',loadHistory);
 function setNylasSendEnabled(enabled){
  const available=enabled===true;
@@ -216,8 +350,8 @@ $('nylas-send-form').addEventListener('submit',async e=>{
  finally{button.disabled=$('nylas-confirm-send').disabled;}
 });
 
-$('refresh-approvals').addEventListener('click',()=>loadControls('/api/approvals'));
-$('refresh-audit').addEventListener('click',()=>loadControls('/api/audit-events'));
+$('refresh-approvals').addEventListener('click',()=>loadControls('approvals'));
+$('refresh-audit').addEventListener('click',()=>loadControls('audit-events'));
 
 completeMagicLink().then(completed=>{if(!completed)return enter();}).catch(()=>{ $('notice').textContent='This sign-in link is invalid or expired. Request a new link using your email address.';$('auth').classList.remove('hidden');});
 })();
