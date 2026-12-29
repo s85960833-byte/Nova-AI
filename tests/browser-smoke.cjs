@@ -421,6 +421,43 @@ async function main() {
     await page.locator('#device-vault-export').click();
     const downloadedBackup = await page.waitForEvent('download');
     assert.match(downloadedBackup.suggestedFilename(), /opspilot-device-vault-backup\.json$/);
+    const downloadedBackupPath = await downloadedBackup.path();
+    assert.ok(downloadedBackupPath, 'encrypted device backup must be available for restore testing');
+
+    // Exercise a real IndexedDB restore in Chromium, not only the in-memory
+    // vault adapter. Remove this test browser's vault, then import the exported
+    // encrypted file with its passphrase and verify the workspace is recovered.
+    await page.locator('#device-vault-lock').click();
+    await page.getByText(/Device vault locked/).waitFor();
+    await page.evaluate(async () => window.OpsPilotDeviceVault.deleteVault());
+    await page.reload({waitUntil:'networkidle'});
+    await page.waitForFunction(() => {
+      const signOut = document.getElementById('logout');
+      const auth = document.getElementById('auth');
+      return signOut && !signOut.classList.contains('hidden') && auth && auth.classList.contains('hidden');
+    });
+    await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
+    await page.locator('#device-vault-file').setInputFiles(downloadedBackupPath);
+    await page.getByText(/Encrypted backup restored to this device/).waitFor();
+    await page.waitForFunction(() => document.querySelectorAll('#workspace-select option').length === 1);
+    const restoredRows = await page.evaluate(async () => {
+      const db = await new Promise((resolve, reject) => {
+        const request = indexedDB.open('opspilot-device-vault-v1', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const rows = await new Promise((resolve, reject) => {
+        const tx = db.transaction('records', 'readonly');
+        const request = tx.objectStore('records').getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      db.close();
+      return rows;
+    });
+    assert.ok(restoredRows.length >= 8, 'browser restore must recover local workspace, incident, approval, audit and run records');
+    assert.equal(JSON.stringify(restoredRows).includes('Summarize this harmless sample inbox item.'), false,
+      'restored IndexedDB records must remain encrypted at rest');
 
     // A different verified account unlocks the same vault and completes the second sign-off.
     activeUser = {id:'qa-manager-user',email:'manager@example.test'};
