@@ -6,10 +6,76 @@ const http = require('node:http');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
+const { webcrypto } = require('node:crypto');
+if (!globalThis.crypto) globalThis.crypto = webcrypto;
+const localWorkspace = require('../device-local-workspace.js');
+
+async function runLocalWorkspaceUnitTests() {
+  let sequence = 0;
+  const rows = new Map();
+  const vault = {
+    isUnlocked: () => true,
+    async list(type) {
+      return [...rows.values()].filter(row => !type || row.type === type);
+    },
+    async save(type, value) {
+      const id = 'row-' + (++sequence);
+      const row = { id, type, value: structuredClone(value) };
+      rows.set(id, row);
+      return { id, type };
+    },
+    async update(id, type, value) {
+      const row = rows.get(id);
+      assert.ok(row && row.type === type, 'updates must target an existing local record');
+      rows.set(id, { id, type, value: structuredClone(value) });
+      return { id, type };
+    }
+  };
+  const owner = { id:'qa-owner-id', email:'owner@local.test' };
+  const manager = { id:'qa-manager-id', email:'manager@local.test' };
+  const stranger = { id:'qa-stranger-id', email:'stranger@local.test' };
+
+  const ws = await localWorkspace.createWorkspace(vault, 'QA Factory', owner);
+  assert.equal(ws.storage, 'encrypted_device_vault');
+  await localWorkspace.assignManager(vault, ws.id, manager.email, owner);
+  assert.equal((await localWorkspace.listWorkspaces(vault, manager)).length, 1);
+  assert.equal((await localWorkspace.listWorkspaces(vault, stranger)).length, 0);
+  await assert.rejects(() => localWorkspace.listIncidents(vault, ws.id, stranger), /local_workspace_role_required/);
+  await assert.rejects(() => localWorkspace.assignManager(vault, ws.id, owner.email, owner), /manager_must_be_distinct_from_owner/);
+
+  const incident = await localWorkspace.createIncident(vault, ws.id, {
+    assetId:'press-01', title:'QA incident', summary:'Synthetic test incident only',
+    severity:'P1', customerConsent:true
+  }, owner);
+  assert.equal(incident.status, 'awaiting_human');
+  assert.equal(incident.automation, 'stop_and_escalate');
+  await assert.rejects(() => localWorkspace.transitionIncident(vault, ws.id, incident.id, 'resolved', {
+    evidenceReviewed:true, evidenceRef:'qa-evidence', verifiedAt:new Date().toISOString()
+  }, manager), /human_confirmation_required/);
+  const resolved = await localWorkspace.transitionIncident(vault, ws.id, incident.id, 'resolved', {
+    evidenceReviewed:true, evidenceRef:'qa-evidence', verifiedAt:new Date().toISOString(), humanConfirmed:true
+  }, manager);
+  assert.equal(resolved.status, 'resolved');
+
+  const approval = await localWorkspace.createApproval(vault, ws.id, {
+    agent_id:'marketing', action:'publish_campaign', payload:'Synthetic QA campaign approval'
+  }, owner);
+  const ownerSigned = await localWorkspace.signoffApproval(vault, ws.id, approval.id, 'approved', owner);
+  assert.equal(ownerSigned.status, 'pending', 'one role must not complete dual-control approval');
+  await assert.rejects(() => localWorkspace.signoffApproval(vault, ws.id, approval.id, 'approved', owner), /approval_role_already_signed/);
+  const fullySigned = await localWorkspace.signoffApproval(vault, ws.id, approval.id, 'approved', manager);
+  assert.equal(fullySigned.status, 'approved');
+  assert.equal(fullySigned.signoffs.length, 2);
+  assert.equal((await localWorkspace.listAudit(vault, ws.id, owner)).length >= 6, true);
+  assert.equal((await localWorkspace.listIncidents(vault, ws.id, manager))[0].status, 'resolved');
+  assert.equal((await localWorkspace.listApprovals(vault, ws.id, manager))[0].status, 'approved');
+}
+
 const root = path.resolve(__dirname, '..');
 const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-workspace.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8','/device-vault.js':'application/javascript; charset=utf-8','/device-local-workspace.js':'application/javascript; charset=utf-8'};
 
 async function main() {
+  await runLocalWorkspaceUnitTests();
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
