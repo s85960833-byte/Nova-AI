@@ -360,7 +360,12 @@ async function main() {
     assert.equal(await page.locator('#device-vault-panel').isVisible(),true);
     await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
     await page.locator('#device-vault-open').click();
-    await page.getByText(/Device vault unlocked/).waitFor();
+    await page.waitForFunction(() => {
+      const status = document.getElementById('device-vault-status')?.textContent || '';
+      return /Device vault unlocked|Could not open the device vault|incorrect|blocked|unavailable/i.test(status);
+    });
+    assert.match(await page.locator('#device-vault-status').innerText(), /Device vault unlocked/,
+      'manager account must unlock the existing encrypted device vault; actual status: '+await page.locator('#device-vault-status').innerText());
     await page.locator('#refresh-approvals').click();
     await page.getByText(/marketing · publish_campaign · pending/).waitFor();
     const managerApprove = page.locator('#controls-output .incident-actions button').filter({hasText:'Approve'});
