@@ -363,8 +363,10 @@ async function main() {
     await page.getByText(/Device vault unlocked/).waitFor();
     await page.locator('#refresh-approvals').click();
     await page.getByText(/marketing · publish_campaign · pending/).waitFor();
-    await page.getByRole('button',{name:'Approve'}).last().click();
-    await page.getByText(/Distinct Owner and Manager accounts approved/).waitFor();
+    const managerApprove = page.locator('#controls-output .incident-actions button').filter({hasText:'Approve'});
+    await managerApprove.click();
+    await page.getByText(/marketing · publish_campaign · approved/).waitFor();
+    await page.getByText(/Owner: approved · Manager: approved/).waitFor();
     await page.locator('#refresh-audit').click();
     await page.getByText('approval.signoff_recorded').first().waitFor();
     const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
