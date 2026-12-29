@@ -38,8 +38,10 @@ async function main() {
     process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED = 'true';
     const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
     const res = response();
-    assert.equal(blockCloudBusinessRecords(res, 'test'), false,
-      'legacy cloud persistence may only be activated by an explicit deployment opt-in');
+    assert.equal(blockCloudBusinessRecords(res, 'test'), true,
+      'legacy cloud persistence must remain disabled even when the retired opt-in is set');
+    assert.equal(res.statusCode, 410);
+    assert.equal(JSON.parse(res.body).error, 'device_local_storage_required');
 
     process.env.OPS_PILOT_CLOUD_RECORDS_ENABLED = original === 'true' ? 'true' : '';
     const nylas = response();
