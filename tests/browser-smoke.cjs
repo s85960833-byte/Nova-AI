@@ -238,6 +238,8 @@ async function main() {
     const opsHealthPayload = await (await opsHealthCheck).json();
     assert.equal(opsHealthPayload.readyForAccountFeatures, true, 'device-local mode must still allow Supabase account authentication');
     await page.locator('#auth').waitFor({state:'visible'});
+    assert.equal(await page.locator('#notice').isVisible(), false,
+      'configured account and specialist services must clear the initial checking banner even before sign-in');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed before account sign-in and local vault unlock');
     assert.equal(await page.locator('#auth').isVisible(), true, 'account sign-in should work even when server-side content encryption is absent');
 
