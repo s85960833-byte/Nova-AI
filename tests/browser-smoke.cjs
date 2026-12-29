@@ -398,56 +398,31 @@ async function main() {
     const demoDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(demoDesktopOverflow, false, 'demo must not overflow on desktop');
 
-    // Tenant administration: authenticated mobile-first team and invitation workflow.
-    await page.route('**/api/auth', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({authenticated:true,user:{id:'00000000-0000-4000-8000-000000000001',email:'owner@example.test'}})
-    }));
-    await page.route('**/api/tenants', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
-    }));
-    await page.route('**/api/tenant-invitations**', async route => {
-      const request = route.request();
-      if (request.method() === 'GET') {
-        const url = new URL(request.url());
-        const view = url.searchParams.get('view') || 'invitations';
-        const payload = view === 'members'
-          ? {members:[
-              {user_id:'00000000-0000-4000-8000-000000000001',email:'owner@example.test',role:'owner'},
-              {user_id:'00000000-0000-4000-8000-000000000002',email:null,role:'operator'}
-            ]}
-          : view === 'audit' ? {events:[]} : {invitations:[]};
-        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
-      }
-      const body = request.postDataJSON();
-      if (body.action === 'create') {
-        return route.fulfill({status:201,contentType:'application/json',body:JSON.stringify({
-          invitation:{id:'invite-1',email:body.email,role:body.role,expires_at:new Date(Date.now()+86400000).toISOString()},
-          invitationToken:'qa-token',invitationUrl:'https://company.example/tenant-admin.html#invite=qa-token',
-          delivery:'manual_share_required'
-        })});
-      }
-      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({changed:true,revoked:true,removed:true})});
+    // The retired cloud tenant-admin page must direct users to local-only workspace management.
+    const legacyAdminCalls = [];
+    await page.route('**/api/tenants**', route => {
+      legacyAdminCalls.push('/api/tenants');
+      return route.fulfill({status:410,contentType:'application/json',body:JSON.stringify({error:'device_local_storage_required'})});
+    });
+    await page.route('**/api/tenant-invitations**', route => {
+      legacyAdminCalls.push('/api/tenant-invitations');
+      return route.fulfill({status:410,contentType:'application/json',body:JSON.stringify({error:'device_local_storage_required'})});
     });
     const adminResponse = await page.goto(baseUrl + '/tenant-admin.html', {waitUntil:'networkidle'});
-    assert.equal(adminResponse.status(), 200, 'tenant administration page must return HTTP 200');
-    await page.locator('#appPane:not(.hidden)').waitFor();
-    assert.match(await page.locator('#tenantSelect').innerText(), /QA Company/);
-    assert.equal(await page.locator('#adminPane').isVisible(), true);
-    assert.equal(await page.locator('#membersList .item').count(), 2);
-    await page.locator('#inviteEmail').fill('employee@example.test');
-    await page.locator('#inviteForm button[type="submit"]').click();
-    await page.locator('#inviteTokenPane:not(.hidden)').waitFor();
-    assert.match(await page.locator('#inviteToken').innerText(), /#invite=qa-token/);
-    await page.locator('#copyInvite').click();
-    assert.match(await page.evaluate(() => navigator.clipboard.readText()), /#invite=qa-token/);
+    assert.equal(adminResponse.status(), 200, 'legacy company access route must return HTTP 200 with the migration notice');
+    await page.locator('#local-only-notice').waitFor({state:'visible'});
+    assert.match(await page.locator('#local-only-notice').innerText(), /device-local/i);
+    assert.equal(await page.locator('#loginPane').isVisible(), false, 'retired cloud tenant login must stay hidden');
+    assert.equal(await page.locator('#appPane').isVisible(), false, 'retired cloud membership admin must stay hidden');
+    assert.equal(await page.locator('#local-only-notice a[href="/ops-pilot-workspace.html"]').count(), 1,
+      'legacy page must link to the current OpsPilot device-local workspace');
+    assert.deepEqual(legacyAdminCalls, [], 'retired tenant-admin page must not call cloud tenant/invitation APIs');
     const adminDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.equal(adminDesktopOverflow, false, 'tenant admin desktop page must not overflow');
+    assert.equal(adminDesktopOverflow, false, 'device-local migration notice must not overflow desktop');
 
     await page.setViewportSize({width:375,height:812});
     const adminMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-    assert.equal(adminMobileOverflow, false, 'tenant admin mobile page must not overflow at 375px');
+    assert.equal(adminMobileOverflow, false, 'device-local migration notice must not overflow mobile');
     await page.setViewportSize({width:1365,height:900});
 
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
