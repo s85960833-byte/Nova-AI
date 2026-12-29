@@ -352,10 +352,13 @@ async function main() {
 
     // A different verified account unlocks the same vault and completes the second sign-off.
     activeUser = {id:'qa-manager-user',email:'manager@example.test'};
+    const managerReload = page.waitForNavigation({waitUntil:'networkidle'});
     await page.locator('#logout').click();
+    await managerReload;
     await page.waitForFunction(() => {
       const button = document.getElementById('logout');
-      return button && !button.classList.contains('hidden');
+      const auth = document.getElementById('auth');
+      return button && !button.classList.contains('hidden') && auth && auth.classList.contains('hidden');
     });
     assert.equal(await page.locator('#device-vault-panel').isVisible(),true);
     await page.locator('#device-vault-passphrase').fill('browser-smoke-device-vault-passphrase');
