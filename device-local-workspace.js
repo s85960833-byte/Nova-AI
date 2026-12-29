@@ -69,9 +69,11 @@
     return event;
   }
 
-  async function listWorkspaces(vault) {
+  async function listWorkspaces(vault, actor) {
     requireVault(vault);
-    return (await vault.list('workspace')).map(row => row.value);
+    const currentActor = normalizeActor(actor);
+    return (await vault.list('workspace')).map(row => row.value)
+      .filter(ws => isOwner(ws, currentActor) || isManager(ws, currentActor));
   }
 
   async function createWorkspace(vault, name, actor) {
@@ -107,16 +109,17 @@
     return updated;
   }
 
-  async function listIncidents(vault, workspaceId) {
+  async function listIncidents(vault, workspaceId, actor) {
     requireVault(vault);
-    const ws = await workspace(vault, workspaceId);
-    void ws;
+    const ws = (await workspace(vault, workspaceId)).value;
+    requireWorkspaceRole(ws, normalizeActor(actor), ['owner', 'manager']);
     return (await records(vault, 'incident', workspaceId)).map(row => row.value);
   }
 
-  async function listIncidentEvents(vault, workspaceId) {
+  async function listIncidentEvents(vault, workspaceId, actor) {
     requireVault(vault);
-    await workspace(vault, workspaceId);
+    const ws = (await workspace(vault, workspaceId)).value;
+    requireWorkspaceRole(ws, normalizeActor(actor), ['owner', 'manager']);
     return (await records(vault, 'incident_event', workspaceId)).map(row => row.value);
   }
 
@@ -201,9 +204,10 @@
     return updated;
   }
 
-  async function listApprovals(vault, workspaceId) {
+  async function listApprovals(vault, workspaceId, actor) {
     requireVault(vault);
-    await workspace(vault, workspaceId);
+    const ws = (await workspace(vault, workspaceId)).value;
+    requireWorkspaceRole(ws, normalizeActor(actor), ['owner', 'manager']);
     return (await records(vault, 'approval', workspaceId)).map(row => row.value);
   }
 
@@ -254,9 +258,10 @@
     return updated;
   }
 
-  async function listAudit(vault, workspaceId) {
+  async function listAudit(vault, workspaceId, actor) {
     requireVault(vault);
-    await workspace(vault, workspaceId);
+    const ws = (await workspace(vault, workspaceId)).value;
+    requireWorkspaceRole(ws, normalizeActor(actor), ['owner', 'manager']);
     return (await records(vault, 'audit_event', workspaceId)).map(row => row.value);
   }
 
