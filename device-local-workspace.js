@@ -80,7 +80,7 @@
     requireVault(vault);
     const owner = normalizeActor(actor);
     if (typeof name !== 'string' || name.trim().length < 2 || name.trim().length > 120) fail('invalid_workspace_name');
-    const existing = await listWorkspaces(vault);
+    const existing = (await vault.list('workspace')).map(row => row.value);
     if (existing.some(item => item.owner_id === owner.id && item.name.toLowerCase() === name.trim().toLowerCase())) {
       fail('local_workspace_already_exists');
     }
