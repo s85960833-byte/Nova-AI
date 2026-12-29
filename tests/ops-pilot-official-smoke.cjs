@@ -145,7 +145,7 @@ assert.ok(opsWorkspace.includes('OpsPilotDeviceVault'));
 assert.ok(opsWorkspace.includes('OpsPilotLocalWorkspace'));
 assert.ok(opsWorkspace.includes('device-local-workspace.js'));
 assert.ok(opsWorkspace.includes('Download encrypted backup'));
-assert.ok(opsWorkspace.includes('optional external Nylas Sandbox mailbox preview'));
+assert.ok(opsWorkspace.includes('Optional external Nylas Sandbox mailbox preview'));
 assert.ok(opsWorkspace.includes('id="incident-console"'));
 assert.ok(opsWorkspace.includes('listIncidents(deviceVault,workspaceId,currentUser)'));
 assert.ok(opsWorkspace.includes('listIncidentEvents(deviceVault,workspaceId,currentUser)'));
