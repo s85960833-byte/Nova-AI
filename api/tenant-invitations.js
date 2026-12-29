@@ -1,5 +1,7 @@
 'use strict';
 
+const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
+
 const crypto = require('node:crypto');
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
@@ -13,6 +15,7 @@ function validUuid(value) {
 
 module.exports = async function tenantInvitations(req, res) {
   if (!['GET', 'POST'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST']);
+  if (blockCloudBusinessRecords(res, 'tenant invitations and membership administration')) return;
   if (req.method === 'POST' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
 
   const config = getSupabaseConfig();
