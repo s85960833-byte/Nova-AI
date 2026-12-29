@@ -40,6 +40,10 @@ async function main() {
     await context.grantPermissions(['clipboard-read','clipboard-write']);
     const page = await context.newPage();
     await page.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
+    let healthResponse = {status:'setup_required',readyForAuthenticatedRuns:false};
+    await page.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json', body:JSON.stringify(healthResponse)
+    }));
     const pageErrors = [];
     const consoleErrors = [];
     const failedHttpResponses = [];
@@ -146,9 +150,7 @@ async function main() {
     assert.match(await page.locator('body').innerText(), /fictional sample data only/i);
 
     // Studio: the workspace must fail closed while backend configuration is absent.
-    await page.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({status:'setup_required',readyForAuthenticatedRuns:false})
-    }));
+    healthResponse = {status:'setup_required',readyForAuthenticatedRuns:false};
     const studioResponse = await page.goto(baseUrl + '/studio.html', {waitUntil:'networkidle'});
     assert.equal(studioResponse.status(), 200, 'studio workspace must return HTTP 200');
     assert.match(await page.title(), /NOVA Studio/);
@@ -159,11 +161,7 @@ async function main() {
     // Device-local business-data encryption does not depend on a server-side
     // encryption key. Account sign-in may be available, but workspace data
     // and specialist runs remain locked until the user unlocks the device vault.
-    await page.unroute('**/api/health');
-    await page.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:false,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
-    }));
+    healthResponse = {status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:false,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}};
     const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
     await page.locator('#auth').waitFor({state:'visible'});
@@ -172,11 +170,7 @@ async function main() {
 
     // Account creation must remain available when Supabase auth is configured,
     // even if model/encryption readiness has not yet enabled specialist runs.
-    await page.unroute('**/api/health');
-    await page.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({status:'degraded_model_configuration_pending',readyForAccountFeatures:true,readyForSpecialistRuns:false})
-    }));
+    healthResponse = {status:'degraded_model_configuration_pending',readyForAccountFeatures:true,readyForSpecialistRuns:false};
     await page.route('**/api/auth', async route => {
       if (route.request().method() === 'GET') {
         // Session introspection returns a normal unauthenticated state in this
@@ -253,10 +247,7 @@ async function main() {
 
     // All OpsPilot business records are stored through the encrypted device vault.
     let specialistRuns = [];
-    await page.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
-    }));
+    healthResponse = {status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true};
     await page.route('**/api/specialist-run', async route => {
       const requestBody = route.request().postDataJSON();
       assert.equal(Object.hasOwn(requestBody,'tenant_id'),false,'local workspace IDs must not be sent to the inference server');
