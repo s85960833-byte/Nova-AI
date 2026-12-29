@@ -64,7 +64,7 @@ async function main() {
   });
   const restoredRows = await restored.list('specialist_run');
   assert.equal(restoredRows.length, 1);
-  assert.equal(restoredRows[0].value.output, 'Private sample result');
+  assert.equal(restoredRows[0].value.output, 'Updated local sample result');
   await restored.destroy();
   assert.equal(backupStore.state.meta, null);
   assert.equal(backupStore.state.records.size, 0);
