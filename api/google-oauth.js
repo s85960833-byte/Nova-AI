@@ -1,5 +1,7 @@
 'use strict';
 
+const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
+
 const crypto = require('node:crypto');
 const { getUserSession } = require('../server/api/lib/auth');
 const { sendJson, methodNotAllowed } = require('../server/api/lib/http');
@@ -7,6 +9,7 @@ const { buildAuthorizationUrl, getOAuthConfig, randomToken, setOAuthCookie } = r
 const googleOAuthCallback = require('../server/api/routes/google-oauth-callback');
 
 module.exports = async function googleOAuth(req, res) {
+  if (blockCloudBusinessRecords(res, 'Google OAuth credentials and cloud mailbox connections')) return;
   const requestUrl = new URL(req.url || '/', 'https://' + String(req.headers.host || 'localhost'));
   if (requestUrl.searchParams.get('callback') === '1') return googleOAuthCallback(req, res);
 
