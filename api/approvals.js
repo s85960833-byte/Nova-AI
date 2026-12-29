@@ -1,5 +1,7 @@
 'use strict';
 
+const { blockCloudBusinessRecords } = require('../server/api/core/cloud-records-policy');
+
 const crypto = require('node:crypto');
 const { isSameOrigin, methodNotAllowed, readJson, sendJson } = require('../server/api/lib/http');
 const { getSupabaseConfig, getUserSession } = require('../server/api/lib/auth');
@@ -28,6 +30,7 @@ function presentApproval(row) {
 
 module.exports = async function approvals(req, res) {
   if (!['GET', 'POST', 'PATCH'].includes(req.method)) return methodNotAllowed(res, ['GET', 'POST', 'PATCH']);
+  if (blockCloudBusinessRecords(res, 'approvals and approval audit')) return;
   if (req.method !== 'GET' && !isSameOrigin(req)) return sendJson(res, 403, { error: 'same_origin_required' });
   const config = getSupabaseConfig();
   if (!config) return sendJson(res, 503, { error: 'service_not_configured' });
