@@ -136,29 +136,34 @@ process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval
 
 const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot-workspace.html'), 'utf8');
 assert.ok(opsWorkspace.includes('id="data-handling-warning"'));
-assert.ok(opsWorkspace.includes('PREVIEW DATA-HANDLING WARNING — NOT FULLY LOCAL-FIRST.'));
-assert.ok(opsWorkspace.includes('synthetic test data only'));
+assert.ok(opsWorkspace.includes('DEVICE-LOCAL WORKSPACE PREVIEW — NOT ZERO-EGRESS.'));
 assert.ok(opsWorkspace.includes('configured external AI provider'));
 assert.ok(opsWorkspace.includes('id="device-vault-passphrase"'));
 assert.ok(opsWorkspace.includes('id="inference-consent"'));
 assert.ok(opsWorkspace.includes("deviceVault.list('specialist_run')"));
 assert.ok(opsWorkspace.includes('OpsPilotDeviceVault'));
-assert.ok(opsWorkspace.includes('historical run records from earlier preview versions remain untouched in Supabase'));
+assert.ok(opsWorkspace.includes('OpsPilotLocalWorkspace'));
+assert.ok(opsWorkspace.includes('device-local-workspace.js'));
 assert.ok(opsWorkspace.includes('Download encrypted backup'));
-assert.ok(opsWorkspace.includes('Nylas Sandbox mailbox'));
+assert.ok(opsWorkspace.includes('optional external Nylas Sandbox mailbox preview'));
 assert.ok(opsWorkspace.includes('id="incident-console"'));
-assert.ok(opsWorkspace.includes('/api/ops-incidents'));
-assert.ok(opsWorkspace.includes('/api/ops-incident-events'));
+assert.ok(opsWorkspace.includes('listIncidents(deviceVault,workspaceId,currentUser)'));
+assert.ok(opsWorkspace.includes('listIncidentEvents(deviceVault,workspaceId,currentUser)'));
+assert.ok(opsWorkspace.includes('createIncident(deviceVault,workspaceId'));
+assert.ok(opsWorkspace.includes('transitionIncident(deviceVault,workspaceId'));
 assert.ok(opsWorkspace.includes('Incident audit trail'));
 assert.ok(opsWorkspace.includes('recordApprovalSignoff'));
-assert.ok(opsWorkspace.includes("s.approver_role==='owner'"));
-assert.ok(opsWorkspace.includes("s.approver_role==='manager'"));
+assert.ok(opsWorkspace.includes('assignManager(deviceVault,tenantId,email,currentUser)'));
+assert.ok(opsWorkspace.includes('signoffApproval(deviceVault,tenantId,item.id,decision,currentUser)'));
+assert.ok(opsWorkspace.includes('createApproval(deviceVault,tenantId'));
 assert.ok(opsWorkspace.includes('customerConsent:true'));
-assert.ok(opsWorkspace.includes('humanConfirmed=true'));
+assert.ok(opsWorkspace.includes('evidence.humanConfirmed=true'));
 assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));
-assert.ok(opsWorkspace.includes("const scopedPath=tenantId?path+(path.includes('?')?'&':'?')+'tenant_id='+encodeURIComponent(tenantId):path;"));
-assert.ok(opsWorkspace.includes('if(activeControlsPath)await loadControls(activeControlsPath);'));
-console.log('PASS OpsPilot tenant incident console and explicit human review controls');
+assert.ok(opsWorkspace.includes('Local workspace records are ready.'));
+for (const endpoint of ['/api/tenants','/api/approvals','/api/audit-events','/api/ops-incidents','/api/ops-incident-events']) {
+  assert.equal(opsWorkspace.includes(endpoint), false, 'workspace business records must not call remote endpoint '+endpoint);
+}
+console.log('PASS OpsPilot encrypted device-local workspaces, incidents, approvals, audit notes, and explicit human review controls');
 
 const publicAgentRoute = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
 assert.match(publicAgentRoute, /ops-pilot-demo\.html/);
