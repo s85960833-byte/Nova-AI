@@ -279,6 +279,19 @@
         values.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
         return values;
       },
+      async update(id, type, value) {
+        assertOpen();
+        if (typeof id !== 'string' || !id) throw new Error('invalid_record_id');
+        if (typeof type !== 'string' || !/^[a-z][a-z0-9_-]{0,63}$/.test(type)) throw new Error('invalid_record_type');
+        const existing = (await storage.getRecords()).find(row => row && row.id === id);
+        if (!existing || existing.type !== type) throw new Error('vault_record_not_found');
+        const json = JSON.stringify(value);
+        if (typeof json !== 'string' || encoder.encode(json).length > MAX_RECORD_BYTES) throw new Error('record_too_large');
+        const aad = 'opspilot-device-record-v1:' + id + ':' + type;
+        const encrypted = await encryptBytes(activeKey, encoder.encode(json), aad, null, cryptoImpl);
+        await storage.putRecord({ id, type, createdAt: existing.createdAt, iv: encrypted.iv, ciphertext: encrypted.ciphertext });
+        return { id, type, createdAt: existing.createdAt };
+      },
       async remove(id) {
         assertOpen();
         if (typeof id !== 'string' || !id) throw new Error('invalid_record_id');
