@@ -1,17 +1,19 @@
-> **Latest exact-head update — 28 December 2026 — supersedes older status snapshots in this document:** Latest verified application-code commit `ed50ac398c25261909e9922bfe770b9af48e6057`. Website CI `52244002411` and PostgreSQL security CI `52244002341` both PASS. Website CI passed source checks, 34-migration / 12-table disposable PostgreSQL 17 installation, Owner+Manager dual sign-off and audit tests, Viewer denial, desktop/mobile browser tests, customer-owned Docker build/runtime smoke, and SPDX SBOM archive. Exact-head Vercel Preview `dpl_3bNxAXuLsmcYroNa4P6JqCDJNqsG` is READY in Mumbai; Preview SSO remains enabled and authenticated customer acceptance is not claimed. Root `api/*.js` count is 12 with a CI guard. SBOM artifact `18027843997`, SHA-256 `4c2d28be7d051e26d966b684a98fd6f3eaf92849b3cf8b96325fccc39e58b282`, expires 27 January 2027.
+> **Latest verified read-only refresh — 29 December 2026:** PR #13 remains open and Draft; latest branch head is `802477c4c7e1f09a8d609e4b918e39d32bf3fb9c`. PR #18 is open and ready for review, with its Vercel Hobby 12-function fix verified on Preview and GitHub Website CI; it has not been merged. Production still serves the older `main` deployment and must not be treated as the current candidate.
 >
-> **Shared-schema rollback rehearsal:** The new dual-approval migration and workflow were executed inside explicit transactions against both existing Supabase Dev and Production schemas. Owner-only pending state, separate Manager approval, rejection, Viewer denial, four audit events, and denial of authenticated table/column UPDATE bypass all passed. Both transactions were rolled back; the new sign-off table remains absent and no shared migration ledger or data changed.
+> **Database state:** Development has 38 migration ledger rows and 12 OpsPilot tables, including `ops_pilot_approval_signoffs`. Production has 35 migration rows, 11 OpsPilot tables plus `nova_agents` and `nova_agent_runs`, and no `ops_pilot_approval_signoffs`. The 33 common logical migration names have five Development-only and two Production-only entries. A read-only privilege check shows Development grants no direct UPDATE on approvals to `authenticated`; Production still grants column UPDATE on `status` and `decided_at`. The dual-approval enforcement is therefore not yet present in Production. No migration or permission change was made in this refresh.
 >
-> **Current external blockers:** Vercel environment inventory shows `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` are present but empty for Preview and Production; Google OAuth client credentials and SMTP configuration are not present. Both shared Supabase projects still have 11 OpsPilot tables and the legacy approval UPDATE grants because the migration has not been applied. Development/Production ledgers remain 33/35. No authenticated Gemini/run-history, real mailbox OTP, Gmail OAuth, buyer-owned install, two-company acceptance, physical Android, backup/restore drill, independent security/privacy review, or legal/IP clearance has been completed. **Decision remains HOLD — not cleared for sale, paid delivery, Production use, or source/IP transfer.**
+> **CI/test correction:** Website CI run 1337 passed on the immediately preceding documentation commit. PostgreSQL security regression run 547 failed because its assertion still expected direct `status`/`decided_at` UPDATE privileges. The test has been corrected to require no direct UPDATE at table or column level, and the exact updated read-only test completed successfully against Development. GitHub Actions has not yet produced a run for the latest test-fix commit; do not mark CI fully green on that head.
+>
+> **Environment and customer acceptance blockers:** Vercel `GEMINI_API_KEY` is empty in Preview and Production; `OPS_PILOT_DATA_ENCRYPTION_KEY` is empty in Preview and Production; Preview `NYLAS_API_KEY` is empty. Google OAuth client credentials and customer SMTP are absent or unverified. Live authenticated Gemini, real mailbox OTP, Gmail/Nylas mailbox acceptance, buyer-owned installation, two-company tenant acceptance, physical Android/backup recovery, verified backup/restore, load and monitoring ownership, independent security/privacy review, and legal licence/IP clearance remain open. `main` branch protection is not enabled. **Decision: HOLD — not cleared for sale, paid delivery, Production use, or source/IP transfer.**
 
 # OpsPilot — Buyout Readiness and Release Gates
 
 **Decision:** NOT READY FOR SALE OR SOURCE-CODE HANDOVER  
-**Snapshot:** 28 December 2026  
+**Snapshot:** 29 December 2026  
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Latest checked branch head:** `41f67abd48ae0cada8c2e3e11b969e2db23d1452` — Website run `52217112055` PASS; PostgreSQL security run `52217112036` PASS. Website CI includes the disposable PostgreSQL 17 clean-install rehearsal with TCP readiness. See [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
+**Latest PR #13 head:** `802477c4c7e1f09a8d609e4b918e39d32bf3fb9c`. Website CI passed on prior documentation head `d76ee7053a9f29bf2d5a10367c50bbc8832966ea`; the current security regression run is not yet published for this test-fix head. Direct read-only execution of the corrected security SQL completed successfully on Development.  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
@@ -22,23 +24,23 @@ This file is the current release and buyout checklist. A green CI run or READY P
 |---|---|---|
 | GitHub PR #13 | Consolidated candidate; open, Draft and unmerged; contains PR #12 branch history plus subsequent hardening | HOLD |
 | Website CI | Source/API/JS, desktop/mobile browser tests, 33-migration disposable PostgreSQL 17 rehearsal, customer Docker smoke and SPDX SBOM archive | PASS |
-| PostgreSQL security regression | Current required regression suite | PASS |
+| PostgreSQL security regression | Prior run 547 failed on stale direct-UPDATE expectation; corrected script executed read-only against current Development successfully; CI for latest head pending | DIRECT DB TEST PASS — CI PENDING |
 | Container SBOM | SPDX 2.3 generated from the built customer image and archived as a workflow artifact; 165 packages | PASS — legal licence review OPEN |
 | Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps only the active PR #13 callback host; Production callback mapping is staged for `nova-agent-studio-six.vercel.app` | CONFIGURED |
 | Supabase Auth redirect allow-list | Development and Production Auth must both allow-list their exact `/ops-pilot.html` callbacks | BLOCKED |
 | Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
 | Preview live routes | Earlier route QA passed; latest exact-head Preview is SSO-protected and unauthenticated inspection returns `login_required`; current authenticated/customer acceptance not claimed | ACCESS-RESTRICTED |
-| Preview health | Database, model and encryption configuration present; live authenticated Gemini request not completed | CONFIG ONLY |
+| Preview secrets | `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` empty; Nylas API key empty | BLOCKED |
 | Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
-| Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
-| Database parity | 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes have matching fingerprints; quota function differs only in formatting | READ-ONLY CHECK PASS |
+| Database controls | Prior CI security checks passed; latest live inventory Dev 12 / Prod 11 OpsPilot tables; Dev approval UPDATE fully revoked; Prod retains status/decided_at column UPDATE | PARTIAL — PROD MIGRATION HOLD |
+| Database parity | Latest live ledger 38 Dev / 35 Prod; 33 common logical records, 5 Dev-only, 2 Prod-only; sign-offs table present only in Dev | DRIFT — RECONCILIATION OPEN |
 | Supabase tenant tests | Rollback-only security and tenant-isolation suites passed in both projects; zero fixtures persisted | TEST PASS |
-| Clean migration rehearsal | All 33 OpsPilot-only migrations applied in CI to disposable PostgreSQL 17; 11/11 tables have RLS + FORCE RLS; anon has no table privileges | PASS — local only; not buyer-owned Supabase |
+| Clean migration rehearsal | All 33 OpsPilot-only migrations applied in CI to disposable PostgreSQL 17; this is separate from the 38-row Dev and 35-row Prod live ledgers | PASS — LOCAL ONLY |
 | Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, a Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
 | Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | ADVISOR CHECK PASS |
 | Model and tenant acceptance | Authenticated Gemini inference, encrypted run-history and two actual company-account tests not accepted | BLOCKED |
 | Operations and legal/IP | Buyer install, physical Android, backup/restore, monitoring owner, independent security/privacy review, final license review and chain of title remain open | BLOCKED |
-| Main branch protection | `main.protected=false`; repository rulesets empty; integration cannot write branch protection | BLOCKED |
+| Main branch protection | `main.protected=false`; repository rulesets empty; connected GitHub permission does not expose a successful branch-protection write | BLOCKED |
 
 The SBOM is an engineering component inventory, not a legal rights opinion. The live checks prove route readiness, not authenticated customer operation. A green CI run or READY Preview is not proof of sale readiness.
 
