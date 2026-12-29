@@ -308,7 +308,7 @@ async function main() {
       'the locally saved approval proposal must be displayed as a non-executing record');
     const ownerApprove = page.locator('#controls-output .incident-actions button').filter({hasText:'Approve'});
     await ownerApprove.click();
-    await page.getByText(/One owner sign-off recorded/).waitFor();
+    await page.getByText(/Owner: approved · Manager: pending/).waitFor();
 
     await page.locator('[data-agent="marketing"]').click();
     assert.equal(await page.locator('#agent-title').innerText(), 'Marketing Agent');
