@@ -13,7 +13,7 @@
 **Repository:** `s85960833-byte/Nova-AI`  
 **Working branch:** `feature/opspilot-buyout-hardening`  
 **PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
-**Latest PR #13 code/test head:** `958931e2f76dce692ae52f9e5e89ad2e028fbae7` — Website checks run 1339 PASS; PostgreSQL security regression run 549 PASS. Subsequent commits `26fdcbc25d3d30db73cb616c22d6431f9de9ff9f`, `ae6bdc4b4acd093b624fba092863c5c0e8ad7761`, and `ddeede155989c120df6e3809b409c9ab1daab698` update release/migration documentation only. Exact-code Preview deployment `dpl_9C9LMhCzrdMztR7Py6kQdohF13eQ` is READY for the tested application snapshot. The read-only corrected security SQL also passed against Development.  
+**Latest PR #13 code/test head:** `958931e2f76dce692ae52f9e5e89ad2e028fbae7` — Website checks run 1339 PASS; PostgreSQL security regression run 549 PASS. Subsequent commits `26fdcbc25d3d30db73cb616c22d6431f9de9ff9f`, `ae6bdc4b4acd093b624fba092863c5c0e8ad7761`, `ddeede155989c120df6e3809b409c9ab1daab698`, and `901595e54ad9f0723bc42d6359a5429ff8c601f7` update release/migration documentation only. Exact-code Preview deployment `dpl_9C9LMhCzrdMztR7Py6kQdohF13eQ` is READY for the tested application snapshot. The read-only corrected security SQL also passed against Development.  
 **Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
 
 This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
@@ -23,7 +23,7 @@ This file is the current release and buyout checklist. A green CI run or READY P
 | Area | Evidence | Status |
 |---|---|---|
 | GitHub PR #13 | Consolidated candidate; open, Draft and unmerged; contains PR #12 branch history plus subsequent hardening | HOLD |
-| Website CI | Source/API/JS, desktop/mobile browser tests, 33-migration disposable PostgreSQL 17 rehearsal, customer Docker smoke and SPDX SBOM archive | PASS |
+| Website CI | Source/API/JS, desktop/mobile browser tests, 34-migration disposable PostgreSQL 17 rehearsal, customer Docker smoke and SPDX SBOM archive | PASS |
 | PostgreSQL security regression | Prior run 547 failed on stale direct-UPDATE expectation; corrected script executed read-only against current Development successfully; latest CI run 549 passed | PASS |
 | Container SBOM | SPDX 2.3 generated from the built customer image and archived as a workflow artifact; 165 packages | PASS — legal licence review OPEN |
 | Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps only the active PR #13 callback host; Production callback mapping is staged for `nova-agent-studio-six.vercel.app` | CONFIGURED |
@@ -32,7 +32,7 @@ This file is the current release and buyout checklist. A green CI run or READY P
 | Preview live routes | Earlier route QA passed; latest exact-head Preview is SSO-protected and unauthenticated inspection returns `login_required`; current authenticated/customer acceptance not claimed | ACCESS-RESTRICTED |
 | Preview secrets | `GEMINI_API_KEY` and `OPS_PILOT_DATA_ENCRYPTION_KEY` empty; Nylas API key empty | BLOCKED |
 | Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
-| Database controls | Prior CI security checks passed; latest live inventory Dev 12 / Prod 11 OpsPilot tables; Dev approval UPDATE fully revoked; Prod retains status/decided_at column UPDATE | PARTIAL — PROD MIGRATION HOLD |
+| Database controls | Latest read-only SQL: Dev 12/12 and Prod 11/11 OpsPilot tables have RLS + FORCE RLS; zero anon CRUD tables in either project. Dev approval UPDATE fully revoked; Prod retains status/decided_at column UPDATE | PARTIAL — PROD MIGRATION HOLD |
 | Database parity | Latest live ledger 38 Dev / 35 Prod; 33 common logical records, 5 Dev-only, 2 Prod-only; sign-offs table present only in Dev | DRIFT — RECONCILIATION OPEN |
 | Supabase tenant tests | Rollback-only security and tenant-isolation suites passed in both projects; zero fixtures persisted | TEST PASS |
 | Clean migration rehearsal | All 33 OpsPilot-only migrations applied in CI to disposable PostgreSQL 17; this is separate from the 38-row Dev and 35-row Prod live ledgers | PASS — LOCAL ONLY |
