@@ -136,7 +136,7 @@
     if (body.customerConsent !== true) fail('customer_consent_required');
     if (body.source && body.source !== 'customer_operator') fail('connector_source_not_verified');
     const idempotencyKey = typeof body.idempotencyKey === 'string' ? body.idempotencyKey : newId();
-    if ((await listIncidents(vault, workspaceId)).some(item => item.idempotency_key === idempotencyKey)) {
+    if ((await listIncidents(vault, workspaceId, currentActor)).some(item => item.idempotency_key === idempotencyKey)) {
       fail('duplicate_incident_key');
     }
     const severity = body.peopleAtRisk === true || body.environmentAtRisk === true || body.safetyCriticalAsset === true
