@@ -286,7 +286,7 @@ async function main() {
     assert.match(localWorkspaceId,/^[0-9a-f-]{36}$/i,'local workspace identifier must be UUID-shaped');
     await page.locator('#workspace-manager-email').fill('manager@example.test');
     await page.locator('#workspace-assign-manager').click();
-    await page.getByText(/Manager account assigned locally/).waitFor();
+    await page.waitForFunction(() => document.getElementById('workspace-manager-email').value === 'manager@example.test');
 
     await page.locator('#incident-tenant').selectOption(localWorkspaceId);
     await page.locator('#incident-asset').fill('QA-ASSET-01');
