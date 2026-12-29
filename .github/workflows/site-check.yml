@@ -384,15 +384,15 @@ jobs:
           node tests/nylas-route-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
           node tests/analytics-preview-scope-smoke.cjs
-          OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-pilot-api-smoke.cjs
-          OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/google-oauth-smoke.cjs
+          NODE_ENV=test OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-pilot-api-smoke.cjs
+          NODE_ENV=test OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/google-oauth-smoke.cjs
           node tests/data-encryption-smoke.cjs
           node tests/model-provider-smoke.cjs
           node tests/specialist-runtime-smoke.cjs
           node tests/enterprise-ops-security-smoke.cjs
           node tests/incident-lifecycle-smoke.cjs
           node tests/ops-incidents-api-smoke.cjs
-          OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-incidents-api-runtime-smoke.cjs
+          NODE_ENV=test OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-incidents-api-runtime-smoke.cjs
           node tests/tenant-registry-foundation-smoke.cjs
           node tests/tenant-api-smoke.cjs
           node tests/tenant-invitations-smoke.cjs
