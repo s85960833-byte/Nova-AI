@@ -35,7 +35,7 @@ The optional Nylas inbox preview is an external provider read. Message summaries
 ## Important limitations
 
 - This feature branch does not delete or inspect historical business records written to Supabase by earlier Preview builds.
-- Legacy authenticated API handlers and Supabase tables remain in source/database for historical compatibility, but the tenant, invitation, approval and incident routes now return HTTP 410 by default with `device_local_storage_required`. They can only be re-enabled by explicitly setting `OPS_PILOT_CLOUD_RECORDS_ENABLED=true` in a deployment. That opt-in is not configured on the current Vercel Preview/Production environments as of this snapshot; verify again before release.
+- Legacy authenticated API handlers and Supabase tables remain in source/database for historical compatibility, but the tenant, invitation, approval and incident routes now return HTTP 410 by default with `device_local_storage_required`. The shared policy now returns HTTP 410 in every environment; no environment-variable override can re-enable these legacy business-record endpoints.
 - The local audit log is encrypted at rest but is not server-attested, externally immutable, or legally tamper-proof. A person who controls the browser, source code, browser profile, or vault passphrase may alter or erase local records.
 - Local Owner/Manager sign-offs are not a substitute for an independently hosted approval authority if the buyer requires non-repudiation or regulated audit evidence.
 - Sharing one encrypted backup with a manager duplicates the entire vault. Separate-device synchronization and merge/conflict handling are not implemented.
