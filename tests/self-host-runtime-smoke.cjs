@@ -55,9 +55,14 @@ async function main() {
     assert.equal(response.status, 403);
     assert.equal((await response.json()).error, 'same_origin_required');
 
-    for (const alias of ['/api/audit-events', '/api/ops-incident-events', '/api/specialist-runs', '/api/runs']) {
+    for (const alias of ['/api/audit-events', '/api/ops-incident-events']) {
       response = await fetch(base + alias);
-      assert.equal(response.status, 401, alias + ' must reach its protected API handler');
+      assert.equal(response.status, 410, alias + ' must fail closed to device-local business records');
+      assert.equal((await response.json()).error, 'device_local_storage_required');
+    }
+    for (const alias of ['/api/specialist-runs', '/api/runs']) {
+      response = await fetch(base + alias);
+      assert.equal(response.status, 401, alias + ' must reach its authenticated inference/run handler');
     }
 
     response = await fetch(base + '/api/google-oauth-callback');
