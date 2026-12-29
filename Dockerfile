@@ -4,6 +4,12 @@ ENV NODE_ENV=production
 ENV PORT=3000
 WORKDIR /app
 
+# The application starts with Node directly and never invokes npm at runtime.
+# Remove the bundled npm CLI and its dependency tree from the customer image
+# to reduce the shipped attack surface and third-party licence footprint.
+USER root
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+
 COPY api ./api
 COPY agents ./agents
 COPY server ./server
