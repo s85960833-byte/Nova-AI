@@ -1,3 +1,23 @@
+> **Verified snapshot — 30 December 2026 (IST), exact current head `98354f496db2573efdc24b785f17c864e569b904`.**
+>
+> **Deployment and CI:** Render service `opspilot-official` is LIVE on deployment `dep-dcq79huc6qcc73f49iqg` from this exact head. Public homepage and `/api/health` return HTTP 200; canonical and Open Graph URLs both equal `https://opspilot-official.onrender.com/`. Website checks #1387 (run `52667953134`) and PostgreSQL security regression #562 (run `52667953136`) both completed SUCCESS on this exact head. Website CI passed source/static checks, the 38-migration disposable PostgreSQL 17 rehearsal, JavaScript checks, desktop/mobile Playwright, customer Docker smoke, and exact-image SPDX SBOM generation/archive.
+>
+> **Direct database security verification:** Read-only catalog SQL against the current Development and Production projects confirmed every OpsPilot public table has both RLS and FORCE RLS enabled and the `anon` role has no SELECT, INSERT, UPDATE or DELETE privilege. Development: 12/12 OpsPilot tables. Production: 11/11 OpsPilot tables. No Production schema, migration ledger, or data was changed.
+>
+> **Current PR stack:** PR #21 is OPEN, Draft and unmerged at this head. PR #13 is OPEN/Draft and reports mergeable/clean; PR #17 is OPEN/Draft and reports `mergeable=false`, `mergeable_state=dirty`; PR #20 and #21 individually report clean against their current parent branches. The #17 conflict blocks a clean sequential merge of the stack. No PR was merged and `main` remains unchanged. Do not bypass or force-merge the conflict.
+>
+> **Supabase/Auth:** Development and Production projects are ACTIVE_HEALTHY; Development still has the leaked-password-protection warning and Production has no warning-level findings. The available Supabase connector exposes project/database operations but not hosted Auth SMTP or Redirect URL settings. Current Supabase docs say the built-in SMTP is limited to pre-authorised team addresses and is rate-limited; custom SMTP requires provider host, port, username, password and sender address, then configuration in Auth settings. Do not send further OTP requests while the recent email rate limit is active. The exact hosted Auth redirect allow-list and real Render inbox/link callback remain unverified.
+>
+> **Gemini/Nylas:** Render environment inventory confirms the required variable names exist, but secret values are masked and not inspectable. Health `modelConfigured=true` proves configuration presence only, not an authenticated Gemini request. Unauthenticated specialist and Nylas endpoints return HTTP 401, proving only the authentication gate. No signed-in inference, three-agent acceptance, or owner-authenticated Nylas mailbox read has been accepted. External actions remain disabled.
+>
+> **Monitoring:** Render service is on the Free plan. The current metrics query returned no HTTP request-count or latency samples; CPU and memory samples were present. This does not establish alert delivery or alert ownership. No connected Render action is available here to configure alert recipients.
+>
+> **Still owner/customer-gated:** Custom SMTP credentials and configuration; hosted Supabase redirect allow-list confirmation; real OTP delivery and click-through; signed-in Gemini and all three specialist runs; Nylas owner mailbox/grant validation; remote migration dry-run/schema diff and verified Production backup/restore before any approved migration; physical Android test; buyer-owned installation and customer-account E2E; GitHub main branch protection through repository-admin access; alert recipient/ownership; independent security/privacy and licence/IP/legal review; pilot consent/payment.
+>
+> **Release decision: HOLD.** Do not merge, migrate Production, sell, hand over, or use live customer data until all applicable gates are completed and evidenced.
+>
+> ---
+>
 > **Current verified snapshot — 30 December 2026 (IST) — supersedes older snapshots below.**
 >
 > **Candidate/deployment:** PR #21 remains OPEN, Draft and unmerged at `c82710ca529844a73efa5be3c1ca53c6398d87ad` on `feature/opspilot-device-local-workspaces`. Render `opspilot-official` is LIVE on deployment `dep-dcq78egm7kps7391flmg`. The homepage canonical and Open Graph URLs now resolve to `https://opspilot-official.onrender.com/`. Website checks #1385 and PostgreSQL security regression #561 both PASS on this exact commit.
