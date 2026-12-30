@@ -140,17 +140,53 @@ module.exports = async function auth(req, res) {
       const response = await authRequest('user', config, accessToken, null);
       const user = response.ok ? await response.json().catch(() => null) : null;
       if (!user || typeof user.id !== 'string' || typeof user.email !== 'string') {
+        clearSessionCookie(res);
         return sendJson(res, 401, { error: 'magic_link_invalid_or_expired' });
       }
       // A valid access token alone is not enough: only a confirmed email may
       // be exchanged for the application session cookie.
       if (!user.email_confirmed_at) {
+        clearSessionCookie(res);
         return sendJson(res, 403, { error: 'email_not_verified' });
       }
-      setSessionCookie(res, { access_token: accessToken, refresh_token: refreshToken });
+
+      // Bind the refresh token to the same Supabase identity before issuing an
+      // app cookie. Supabase rotates refresh tokens, so store the returned pair
+      // rather than the one-time token supplied by the browser.
+      let refreshedResponse;
+      try {
+        refreshedResponse = await authRequest(
+          'token?grant_type=refresh_token',
+          config,
+          null,
+          { refresh_token: refreshToken }
+        );
+      } catch {
+        clearSessionCookie(res);
+        return sendJson(res, 503, { error: 'auth_session_verification_unavailable' });
+      }
+      const refreshedSession = refreshedResponse.ok
+        ? await refreshedResponse.json().catch(() => null)
+        : null;
+      const refreshedUser = refreshedSession && refreshedSession.user;
+      if (!refreshedSession ||
+          typeof refreshedSession.access_token !== 'string' ||
+          typeof refreshedSession.refresh_token !== 'string' ||
+          !refreshedUser ||
+          refreshedUser.id !== user.id ||
+          !refreshedUser.email_confirmed_at ||
+          typeof refreshedUser.email !== 'string') {
+        clearSessionCookie(res);
+        return sendJson(res, 401, { error: 'magic_link_invalid_or_expired' });
+      }
+
+      setSessionCookie(res, {
+        access_token: refreshedSession.access_token,
+        refresh_token: refreshedSession.refresh_token
+      });
       return sendJson(res, 200, {
         authenticated: true,
-        user: { id: user.id, email: user.email }
+        user: { id: refreshedUser.id, email: refreshedUser.email }
       });
     }
 

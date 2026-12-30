@@ -1,6 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
+const { readSessionCookie } = require('../server/api/lib/http');
 const auth = require('../api/auth');
 
 const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_AUTH_REDIRECT_URL', 'OPS_PILOT_AUTH_REDIRECT_URLS', 'VERCEL_ENV'];
@@ -88,10 +89,29 @@ async function main() {
     process.env.OPS_PILOT_AUTH_REDIRECT_URL = savedRedirect;
     process.env.OPS_PILOT_AUTH_REDIRECT_URLS = savedRedirectMap;
 
-    global.fetch = async (url, options) => {
-      assert.equal(String(url), 'https://qa-project.supabase.co/auth/v1/user');
-      assert.equal(options.headers.Authorization, 'Bearer verified-access-token-123456789');
-      return new Response(JSON.stringify({ id: 'verified-user', email: 'new@example.test', email_confirmed_at: '2026-12-28T00:00:00.000Z' }), { status: 200 });
+    const refreshRequests = [];
+    global.fetch = async (url, options = {}) => {
+      const endpoint = String(url);
+      refreshRequests.push({ endpoint, options });
+      if (endpoint.endsWith('/auth/v1/user')) {
+        assert.equal(options.headers.Authorization, 'Bearer verified-access-token-123456789');
+        return new Response(JSON.stringify({
+          id: 'verified-user', email: 'new@example.test',
+          email_confirmed_at: '2026-12-28T00:00:00.000Z'
+        }), { status: 200 });
+      }
+      if (endpoint.includes('/auth/v1/token?grant_type=refresh_token')) {
+        assert.deepEqual(JSON.parse(options.body), { refresh_token: 'verified-refresh-token-123' });
+        return new Response(JSON.stringify({
+          access_token: 'rotated-access-token-123456789',
+          refresh_token: 'rotated-refresh-token-123456789',
+          user: {
+            id: 'verified-user', email: 'new@example.test',
+            email_confirmed_at: '2026-12-28T00:00:00.000Z'
+          }
+        }), { status: 200 });
+      }
+      throw new Error('Unexpected Auth request: ' + endpoint);
     };
     res = makeResponse();
     await auth(request({
@@ -103,6 +123,56 @@ async function main() {
     assert.equal(json(res).authenticated, true);
     assert.match(res.headers['set-cookie'], /HttpOnly/);
     assert.match(res.headers['set-cookie'], /Secure/);
+    const sessionCookie = res.headers['set-cookie'].split(';')[0];
+    assert.deepEqual(readSessionCookie({ headers: { cookie: sessionCookie } }), {
+      access_token: 'rotated-access-token-123456789',
+      refresh_token: 'rotated-refresh-token-123456789'
+    }, 'the app must store Supabase\'s verified, rotated token pair');
+    assert.equal(refreshRequests.length, 2, 'the access and refresh tokens must both be validated');
+
+    // A valid access token paired with another account's refresh token must fail closed.
+    global.fetch = async (url) => {
+      if (String(url).endsWith('/auth/v1/user')) {
+        return new Response(JSON.stringify({
+          id: 'verified-user', email: 'new@example.test',
+          email_confirmed_at: '2026-12-28T00:00:00.000Z'
+        }), { status: 200 });
+      }
+      return new Response(JSON.stringify({
+        access_token: 'different-user-access-token-123',
+        refresh_token: 'different-user-refresh-token-123',
+        user: {
+          id: 'different-user', email: 'different@example.test',
+          email_confirmed_at: '2026-12-28T00:00:00.000Z'
+        }
+      }), { status: 200 });
+    };
+    res = makeResponse();
+    await auth(request({
+      action: 'verify_magic_link_session',
+      access_token: 'verified-access-token-123456789',
+      refresh_token: 'other-users-refresh-token-123'
+    }), res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(json(res).error, 'magic_link_invalid_or_expired');
+    assert.match(res.headers['set-cookie'], /Max-Age=0/);
+
+    // An expired refresh token must not issue an app cookie.
+    global.fetch = async (url) => String(url).endsWith('/auth/v1/user')
+      ? new Response(JSON.stringify({
+          id: 'verified-user', email: 'new@example.test',
+          email_confirmed_at: '2026-12-28T00:00:00.000Z'
+        }), { status: 200 })
+      : new Response(JSON.stringify({ error: 'invalid_grant' }), { status: 400 });
+    res = makeResponse();
+    await auth(request({
+      action: 'verify_magic_link_session',
+      access_token: 'verified-access-token-123456789',
+      refresh_token: 'expired-refresh-token-123'
+    }), res);
+    assert.equal(res.statusCode, 401);
+    assert.equal(json(res).error, 'magic_link_invalid_or_expired');
+    assert.match(res.headers['set-cookie'], /Max-Age=0/);
 
     // A live access token for an unconfirmed user must never create a session.
     global.fetch = async () => new Response(JSON.stringify({ id: 'unconfirmed-user', email: 'new@example.test', email_confirmed_at: null }), { status: 200 });
