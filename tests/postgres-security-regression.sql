@@ -37,15 +37,23 @@ begin
     failures := array_append(failures, 'Anonymous role has direct table privileges');
   end if;
 
-  -- 4. Clients must not directly update approvals; state changes go through the dual-signoff RPC.
+  -- 4. Approval status changes must go through the sign-off RPC.
+  -- Direct PostgREST UPDATE is intentionally revoked after dual-approval
+  -- enforcement; even status/decided_at are not directly writable.
   if has_table_privilege('authenticated', 'public.ops_pilot_approvals', 'UPDATE')
-     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'status', 'UPDATE')
-     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'decided_at', 'UPDATE')
-     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'owner_id', 'UPDATE')
-     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'action', 'UPDATE')
-     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'payload_sha256', 'UPDATE')
-     or has_column_privilege('authenticated', 'public.ops_pilot_approvals', 'expires_at', 'UPDATE') then
-    failures := array_append(failures, 'Authenticated role can directly update approval rows or decision columns');
+     or exists (
+       select 1
+       from information_schema.columns c
+       where c.table_schema = 'public'
+         and c.table_name = 'ops_pilot_approvals'
+         and has_column_privilege(
+           'authenticated',
+           'public.ops_pilot_approvals',
+           c.column_name,
+           'UPDATE'
+         )
+     ) then
+    failures := array_append(failures, 'Authenticated role can directly UPDATE approvals; sign-off RPC boundary is bypassable');
   end if;
 
   -- 5. Approval policies must scope reads/writes to auth.uid().
