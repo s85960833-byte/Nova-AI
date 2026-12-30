@@ -398,3 +398,22 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - The repository's disposable PostgreSQL 17 CI migration rehearsal starts from the repository migration files; it does not reproduce the live Production migration ledger or its data. It is not evidence that the current Production drift is safe to repair automatically.
 
 **Decision:** Production migration remains BLOCKED. Production data/schema state was left unchanged.
+
+
+## Production-ledger rehearsal and latest SBOM — 30 December 2026
+
+### Disposable Production-ledger upgrade rehearsal
+
+- A separate CI test, `tests/opspilot-production-ledger-upgrade-smoke.sh`, was added and is now part of the Website workflow. It creates an isolated PostgreSQL 17 container, stages the 35-migration Production ledger profile, applies the five Development-only migration files in sequence, then checks the resulting 12-table OpsPilot schema, RLS + FORCE RLS, anon privilege isolation, the private SECURITY DEFINER / public SECURITY INVOKER RPC boundary, direct approval-update denial, and the approval-signoff index.
+- Latest candidate commit: `8cb96c40992805eac5f1f0546dfee3cea504bfe8`. Website checks run `52804088814` = SUCCESS; PostgreSQL security regression run `52804088751` = SUCCESS. The Website run completed both the existing 38-migration clean OpsPilot rehearsal and the new 35 + 5 Production-ledger gap rehearsal, as well as desktop/mobile browser tests, Docker build/runtime smoke, and SPDX generation/archive.
+- Render deployment `dep-dcqk2c6uhi3s73ar64k0` = LIVE on the same commit, finished `2026-12-30T17:37:19.413947Z`.
+- This is a schema-level test against an empty synthetic PostgreSQL database. It is NOT a backup/restore test, does not prove safety against current Production data, and does not authorize applying migrations to Production. Production remains unchanged.
+
+### Exact SBOM artifact for this candidate
+
+- GitHub artifact ID: `18263237596`; name: `opspilot-image-sbom-8cb96c40992805eac5f1f0546dfee3cea504bfe8`; ZIP size 13,455 bytes; expiry `2027-01-29T17:38:16Z`.
+- Archive SHA-256: `fe8b1bef2863177f8ad89c1a03ac158136c70fc57873eee183cca9cb280469d6`.
+- SPDX file `opspilot-image-sbom.spdx.json`: SPDX-2.3, 101,749 bytes; SHA-256 `a6676e7754f47e4dc9c8b53956b8b81ab06e0f3a08cba5cff38fed7d2e8a4dd8`.
+- Inventory: 21 package records, 83 file records, 151 relationships. Declared license expressions include GPL-2.0-only (8), GPL-2.0-or-later AND LGPL-2.1-or-later (3), MPL-2.0 AND MIT (1), and one MIT/BSD-2-Clause/GPL-2.0-or-later compound expression. All 21 package records still have `licenseConcluded=NOASSERTION`. The artifact is a technical inventory only; independent vulnerability, legal, notice/source-obligation and IP ownership review remains open.
+
+**Current decision remains RELEASE HOLD.** No Production migration, PR merge, paid-plan upgrade, provider secret change, customer communication or payment was made.
