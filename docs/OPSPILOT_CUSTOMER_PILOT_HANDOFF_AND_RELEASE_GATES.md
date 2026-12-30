@@ -386,3 +386,15 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - A dedicated CI guard test verifies that in deployed runtimes company workspace, invitations, approvals, incidents and Google OAuth/Gmail cloud records return HTTP 410 `device_local_storage_required`. This is intentional; cloud record writes are blocked. Business content and run history remain on the user's encrypted browser/device vault rather than a shared company server workspace.
 
 **Product classification:** current release is a device-local, AI-assisted analysis/drafting preview. It is not yet a shared multi-user B2B enterprise platform with connected factory telemetry, CRM/marketing connectors, automatic monitoring, or external task execution. Do not describe those integrations/actions as implemented or paid-delivery-ready. Replacing device-local storage with shared company cloud workspaces is a material privacy/data-residency architecture change and must be approved by the authorized product owner before enabling.
+
+
+## Supabase migration drift audit — 30 December 2026
+
+- Live account inventory reconfirmed both Supabase projects as `ACTIVE_HEALTHY` on the Free organization plan. Read-only migration-ledger comparison, normalizing the 14-digit version prefix embedded in Production migration names, returned Development 38 and Production 35.
+- The 33 logical migration names common to both projects matched. Development-only migrations are: `ops_pilot_owner_manager_dual_approval`, `ops_pilot_active_tenant_approval_insert_guard`, `ops_pilot_active_tenant_admin_rpcs`, `opspilot_private_admin_rpc_boundary`, and `ops_pilot_approval_signoffs_approver_index`.
+- Production-only logical migrations are: `nova_agent_studio_core` and `ops_pilot_production_rls_and_fk_index_hardening`. These are not to be treated as equivalent to any of the five Development-only migrations. Schema reconciliation is required before any deployment decision.
+- Read-only PostgreSQL catalog inspection confirms all 12 Development OpsPilot tables have both RLS and FORCE RLS enabled. All 11 Production OpsPilot tables also have both RLS and FORCE RLS enabled. Production does not contain `ops_pilot_approval_signoffs`; Development does. This is the concrete table/schema gap corresponding to the Development-side dual-approval feature.
+- This is not an approval to replay the five missing migrations. No Production DDL, DML, migration, backup restore, or data mutation was run. Before any Production migration: produce a migration-by-migration SQL diff, validate dependencies/permissions and data preconditions, obtain a verified off-site backup, rehearse restore plus migrations on a disposable database representing the Production baseline, and obtain explicit release-owner approval.
+- The repository's disposable PostgreSQL 17 CI migration rehearsal starts from the repository migration files; it does not reproduce the live Production migration ledger or its data. It is not evidence that the current Production drift is safe to repair automatically.
+
+**Decision:** Production migration remains BLOCKED. Production data/schema state was left unchanged.
