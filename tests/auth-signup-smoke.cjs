@@ -184,7 +184,7 @@ async function main() {
     }), res);
     assert.equal(res.statusCode, 403);
     assert.equal(json(res).error, 'email_not_verified');
-    assert.equal(res.headers['set-cookie'], undefined, 'unconfirmed users must never receive a session cookie');
+    assert.match(res.headers['set-cookie'], /Max-Age=0/, 'unconfirmed users must have any prior app session cleared');
 
     global.fetch = async () => new Response(JSON.stringify({ error_code: 'over_email_send_rate_limit' }), { status: 429 });
     res = makeResponse();
@@ -220,7 +220,7 @@ async function main() {
       refresh_token: 'invalid-refresh-token-123'
     }), res);
     assert.equal(res.statusCode, 401);
-    assert.equal(res.headers['set-cookie'], undefined, 'unverified tokens must never receive a session cookie');
+    assert.match(res.headers['set-cookie'], /Max-Age=0/, 'invalid tokens must have any prior app session cleared');
 
     process.stdout.write('PASS passwordless magic-link request, account creation flag, verified session cookie, invalid token, email validation, and same-origin guard.\\n');
   } finally {
