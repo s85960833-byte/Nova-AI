@@ -1,3 +1,15 @@
+> **Latest exact-image SBOM review — 30 December 2026 (IST).**
+>
+> **GitHub Actions evidence:** PR #21 Website checks run `52778939292` completed SUCCESS. The exact candidate customer-owned Docker image was smoke-tested, then scanned by Syft 1.54.0 and archived. Artifact name: `opspilot-image-sbom-ecd85439908e0eef662c79ace40ff10e567cba1c`; artifact ID: `18253755006`; ZIP size: 13,456 bytes; expiry: 29 January 2027. Archive SHA-256: `fe1a1e228e3177c787dc8ac062c3d214b7fd4f017041a7a7b12e868e2fb5bf95`. SPDX JSON SHA-256: `6db548876803105f4e953ca7aac22d3ea3a707f06020bc1741c8edbd1bd6a2c5`.
+>
+> **SPDX contents:** SPDX 2.3; 21 package records; 83 file records; 151 relationships. The 21 declared licence expressions comprise GPL-2.0-only (8), GPL-2.0-or-later AND LGPL-2.1-or-later (3), MIT AND BSD-2-Clause AND GPL-2.0-or-later (1), Apache-2.0 (2), MIT (3), MPL-2.0 AND MIT (1), Zlib (1), and NOASSERTION (2). Twelve package records declare GPL-family expressions; one more declares MPL-2.0 together with MIT. All 21 `licenseConcluded` fields are `NOASSERTION`; the SBOM does not make a legal conclusion.
+>
+> **Unasserted records:** `node` 26.15.1 and the root image record have `licenseDeclared=NOASSERTION` and `licenseConcluded=NOASSERTION`. The package inventory also includes Alpine/BusyBox/apk-tools, GCC runtime libraries, musl and OpenSSL components. This is an engineering inventory, not a package notice bundle or compatibility opinion. Confirm package-specific notices/source obligations and Node upstream licensing with counsel before redistributing the image.
+>
+> **Release gate:** Exact-image vulnerability scanning, package notice/source bundle validation, legal/IP chain-of-title review and counsel sign-off remain OPEN. Do not mark licensing cleared based only on this SBOM.
+>
+> ---
+>
 # OpsPilot customer container — SBOM and licence inventory
 
 Date: 29 December 2026  
