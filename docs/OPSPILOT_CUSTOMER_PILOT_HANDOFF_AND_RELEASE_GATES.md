@@ -1,3 +1,12 @@
+> **Follow-up access/security audit — 30 December 2026 (IST).**
+>
+> - GitHub collaborator permission lookup for the repository owner returns `admin`. The available GitHub connector exposes branch-protection and ruleset GET operations only, not the required write operation. Thus this is an integration action limitation, not proof that the owner lacks repository admin rights. `main` branch protection remains disabled.
+> - Render environment-variable name inventory includes `GEMINI_API_KEY`, `GEMINI_MODEL`, `NOVA_SUPABASE_URL`, `NOVA_SUPABASE_ANON_KEY`, `NYLAS_API_KEY`, `NYLAS_GRANT_ID`, `NYLAS_OWNER_EMAIL`, `OPS_PILOT_AUTH_REDIRECT_URL`, `OPS_PILOT_AUTH_REDIRECT_URLS`, and `OPS_PILOT_DATA_ENCRYPTION_KEY`. This inventory returns names only; it does not establish that any value is nonempty, valid, or accepted by its provider. Do not claim authenticated Gemini or Nylas acceptance from key presence.
+> - Supabase issue scan: Development still has the warning `auth_leaked_password_protection` (leaked-password protection disabled); Production has no security findings at warning severity or higher. The remaining unused-index notices are informational and were not changed.
+> - No Supabase Auth settings, SMTP provider, OTP delivery, provider secrets, Nylas grant ownership, Production schema, or GitHub ruleset was changed during this audit.
+>
+> ---
+>
 > **Latest runtime verification — 30 December 2026 (IST), after Render PORT healthcheck correction.**
 >
 > **Runtime fix:** The Docker image healthcheck previously probed `127.0.0.1:3000` unconditionally, while Render starts the service with its injected `PORT=10000`. The Dockerfile now probes `process.env.PORT || 3000`. Application source and data schemas were not changed by this fix. Commit: `2faaf60eb97a5378889c6dae763edb6675b2dc0e`.
