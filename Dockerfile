@@ -18,7 +18,9 @@ COPY index.html builder.html studio.html ops-pilot.html ops-pilot-workspace.html
 USER node
 EXPOSE 3000
 
+# Render injects PORT at runtime (normally 10000). Probe the same port that
+# server/self-host.js binds to instead of hard-coding the image default.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+  CMD node -e "const port = process.env.PORT || 3000; fetch('http://127.0.0.1:' + port + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
 CMD ["node", "server/self-host.js"]
