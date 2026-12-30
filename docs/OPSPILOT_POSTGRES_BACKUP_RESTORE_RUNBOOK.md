@@ -11,11 +11,11 @@
 
 ## Supabase CLI backup (owner-run)
 
-Supabase's current CLI exports custom roles, schema, and data separately. The default schema dump excludes Supabase-managed schemas such as \`auth\` and \`storage\`; it does not include custom roles or data unless requested. Store these files encrypted outside the repository. See the official [Supabase CLI dump reference](https://supabase.com/docs/reference/cli/supabase-config) and [backup/restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
+Supabase's current CLI exports custom roles, schema, and data separately. The default schema dump excludes Supabase-managed schemas such as `auth` and `storage`; it does not include custom roles or data unless requested. Store these files encrypted outside the repository. See the official [Supabase CLI dump reference](https://supabase.com/docs/reference/cli/supabase-config) and [backup/restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore).
 
 Run from a trusted machine after obtaining the database connection string from the project's Connect panel. Prefer the Session pooler connection string when direct IPv6 connectivity is unavailable. Do not put the password in shell history; use a protected secret manager or an interactive shell variable.
 
-\`\`\`bash
+```bash
 # Provide through a protected secret manager in the operator's environment.
 : "$SUPABASE_DB_URL"
 mkdir -p "$HOME/opspilot-secure-backups"
@@ -29,7 +29,7 @@ supabase db dump --remote="$SUPABASE_DB_URL" -f "$backup_dir/data.sql" --use-cop
   -x "storage.buckets_vectors" -x "storage.vector_indexes"
 
 sha256sum "$backup_dir"/*.sql > "$backup_dir/SHA256SUMS"
-\`\`\`
+```
 
 Encrypt the directory/archive using the organisation's approved backup encryption and store an off-site copy with restricted access. Do not upload the archive as a public GitHub Actions artifact. Confirm storage object backups separately: database dumps include storage metadata, not the underlying Storage API object bytes. Realtime, Auth configuration/API keys, SMTP, Edge Functions, extensions, webhooks, network settings, and other project settings may require separate reconfiguration. Custom role passwords may need resetting.
 
@@ -37,29 +37,29 @@ Encrypt the directory/archive using the organisation's approved backup encryptio
 
 1. Create a new, isolated Supabase project or restore target. Never use the existing live Production project as a drill target.
 2. Confirm PostgreSQL major-version compatibility and enable required extensions, webhooks, and other prerequisites.
-3. Before restoring the schema, revoke target default privileges that would otherwise grant broader access to \`anon\` or \`authenticated\`:
-\`\`\`sql
+3. Before restoring the schema, revoke target default privileges that would otherwise grant broader access to `anon` or `authenticated`:
+```sql
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON TABLES FROM anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON FUNCTIONS FROM anon, authenticated;
 ALTER DEFAULT PRIVILEGES IN SCHEMA public REVOKE ALL ON SEQUENCES FROM anon, authenticated;
-\`\`\`
+```
 4. Verify backup checksums, then restore all three files in a single transaction (use the new target connection string):
-\`\`\`bash
+```bash
 psql --single-transaction --variable ON_ERROR_STOP=1 \\
   --file "$backup_dir/roles.sql" \\
   --file "$backup_dir/schema.sql" \\
   --command 'SET session_replication_role = replica' \\
   --file "$backup_dir/data.sql" \\
   --dbname "$RESTORE_DB_URL"
-\`\`\`
+```
 5. Compare source and restored migration ledgers, table/index/policy inventories, row counts, application health, and a sign-in/restore test using synthetic accounts. Recreate Auth/SMTP, API keys, Edge Functions, Storage object bytes, Realtime publications, network settings, and other dashboard configuration as required.
 6. Have the project owner review the evidence before considering the restore accepted.
 
-**Important:** Supabase's CLI dump omits managed \`auth\` and \`storage\` schemas from its normal schema/data export. Do not assume user accounts or uploaded Storage files were cloned by those three dumps. Follow Supabase's managed-service migration guidance for any required Auth or Storage migration and validate it separately. Database dumps do not contain the project's encryption root key; projects using Vault/pgsodium require the documented key-handling procedure.
+**Important:** Supabase's CLI dump omits managed `auth` and `storage` schemas from its normal schema/data export. Do not assume user accounts or uploaded Storage files were cloned by those three dumps. Follow Supabase's managed-service migration guidance for any required Auth or Storage migration and validate it separately. Database dumps do not contain the project's encryption root key; projects using Vault/pgsodium require the documented key-handling procedure.
 
 ## CI rehearsal vs Production acceptance
 
-CI file: \`tests/opspilot-backup-restore-smoke.sh\`.
+CI file: `tests/opspilot-backup-restore-smoke.sh`.
 
 It uses only a disposable local PostgreSQL 17 container and synthetic data. It checks archive creation, restore into a different database, row digest, table count, RLS/FORCE-RLS flags, and the dual-approval sign-off table. It never connects to Supabase or Render Production.
 

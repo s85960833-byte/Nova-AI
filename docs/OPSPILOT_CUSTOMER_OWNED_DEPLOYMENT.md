@@ -5,11 +5,11 @@
 
 ## Latest CI and Render Preview boundary
 
-The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates SPDX 2.3 SBOM from that exact image and archives it as a GitHub Actions artifact. The current PR #17 branch checks have passed this workflow. The SBOM is a technical component inventory, not a legal licence opinion or proof of exclusive ownership. See PR #17 for the latest run and artifact.
+The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, and generates an SPDX 2.3 SBOM for that exact image. The latest candidate CI also runs the disposable PostgreSQL 17 backup/restore rehearsal. The SBOM is a technical component inventory, not a legal licence opinion or proof of exclusive ownership. See PR #21 for the current checks and artifact.
 
 The connected Render service `opspilot-official` (`https://opspilot-official.onrender.com`) auto-deploys the `feature/opspilot-device-local-workspaces` branch. This is a development/preview candidate, not an approved customer Production release.
 
-Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the active PR #13 and PR #17 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list the exact active PR #17 callback; customer-capable SMTP and real magic-link click-through remain open. Nylas Sandbox environment entries exist in Preview, but a mailbox owner has not yet completed grant validation or inbox-read acceptance. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real customer Supabase user or a real reverse-proxy/TLS setup.
+The Render app-side callback map is configured for `https://opspilot-official.onrender.com/ops-pilot.html`. The Supabase hosted Auth Redirect URL allow-list, Custom SMTP settings, actual inbox delivery and complete hosted sign-in session remain owner-controlled and unverified. Nylas grant owner matching and signed-in mailbox read remain unverified. CI does not exercise a buyer-controlled host, live authenticated Gemini inference, a real customer Supabase user or a real reverse-proxy/TLS setup.
 
 ## What this package provides
 
@@ -18,7 +18,7 @@ Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the active PR #13 and PR #17 ho
 - Runtime security headers, API route rewrites, and a smoke test for fail-closed authentication and private-file denial.
 - Environment template with no credentials.
 
-This is not a fully offline bundle. The current app requires a reachable Supabase project for authentication and data, and a Gemini Developer API key for model inference. The customer must own and pay for those services. This package does not transfer third-party accounts, keys, plans, or licences.
+This is not a fully offline bundle. The current app requires a reachable Supabase project for sign-in identity and run-quota metadata, and a Gemini Developer API key for model inference. Company workspace, incident, approval/sign-off, audit-note and specialist-run history are encrypted in the browser/device-local vault; they do not sync across devices. Specialist prompts/context leave the device when the user runs an agent. Optional Nylas inbox preview is read-only. This package does not transfer third-party accounts, keys, plans, or licences.
 
 ## Prerequisites
 
