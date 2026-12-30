@@ -56,3 +56,16 @@ GPL-family records are from Alpine/base runtime packages such as BusyBox, apk-to
 ## Release decision
 
 **Licence clearance: NOT COMPLETE.** The image inventory is available and the unused npm CLI has been removed, but formal licence review, notice-bundle validation, exact-image vulnerability scanning, and legal/IP review remain buyer/owner release gates.
+
+
+## Exact-image SBOM snapshot — 30 December 2026
+
+- GitHub Actions workflow run: `52794085330` (Website checks, exact candidate commit `40622c4a08c4c6a76ef04ac54104d22c3e3e1a41`); the Docker build/runtime smoke and SPDX archive steps completed successfully.
+- Artifact ID: `18258322531`; artifact name: `opspilot-image-sbom-40622c4a08c4c6a76ef04ac54104d22c3e3e1a41`; ZIP size: 13,456 bytes; expiry: `2027-01-29T16:42:07Z`.
+- Archive SHA-256: `b226e67c9acf72980049aa7cee397bb098d4f75119ca331a665b6a15d718569e`.
+- SPDX JSON: `opspilot-image-sbom.spdx.json`; SPDX 2.3; 101,749 bytes; SHA-256: `afed15e70e2b6b67fcac8f7fd2a8b380897b040603d9c1156aa4c628e24256a6`.
+- Inventory: 21 package records, 83 file records, 151 relationships. Declared license expressions: GPL-2.0-only (8), GPL-2.0-or-later AND LGPL-2.1-or-later (3), MIT (3), Apache-2.0 (2), NOASSERTION (2), MPL-2.0 AND MIT (1), MIT AND BSD-2-Clause AND GPL-2.0-or-later (1), and Zlib (1). All 21 package records have `licenseConcluded=NOASSERTION`.
+- Twelve package records contain GPL-family declarations; one additional record has an MPL-2.0/MIT compound declaration. The Alpine base-image packages and Node runtime are inventoried, but the SBOM does not itself decide whether the image distribution triggers a particular source/notice duty. The Node package and root image still have `licenseDeclared=NOASSERTION`.
+- This is a technical inventory, not legal clearance. Still required: validate Alpine and Node notices/source obligations against the actual distribution model, include all required notices/corresponding source where applicable, confirm the application/repository licence and contributor chain-of-title, and obtain qualified legal review. No vulnerability scan or independent licence opinion is claimed by this artifact.
+
+**Decision:** artifact generation and integrity verification = PASS; licence/notice legal clearance = OPEN.
