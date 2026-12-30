@@ -1,3 +1,17 @@
+> **Current verified snapshot — 30 December 2026 (IST) — supersedes older snapshots below.**
+>
+> **Candidate/deployment:** PR #21 remains OPEN, Draft and unmerged at `c82710ca529844a73efa5be3c1ca53c6398d87ad` on `feature/opspilot-device-local-workspaces`. Render `opspilot-official` is LIVE on deployment `dep-dcq78egm7kps7391flmg`. The homepage canonical and Open Graph URLs now resolve to `https://opspilot-official.onrender.com/`. Website checks #1385 and PostgreSQL security regression #561 both PASS on this exact commit.
+>
+> **Read-only Supabase reconciliation:** Development `ops-pilot-official` and Production `opspilot-production` are ACTIVE_HEALTHY. Development lists 38 migration entries; Production lists 35. This remains 33 shared logical OpsPilot migrations, five Development-only approval/admin hardening migrations, and two Production-only entries (NOVA baseline and Production hardening). Table inventory lists 12 OpsPilot tables in Development and 11 in Production; every observed public table has RLS enabled. Production additionally contains two NOVA tables. No Production migration, migration repair, schema mutation, or ledger write was made.
+>
+> **Security and rollout boundary:** Development has one Auth warning for disabled leaked-password protection; Production's warning-level security scan returned no findings. CI's 38-migration PostgreSQL 17 fresh-install rehearsal and Development rollback-only security regression passed; neither is a remote Production migration rehearsal. Do not apply migrations to Production until the project-specific remote dry-run/schema diff and a verified backup/restore are complete.
+>
+> **Live integration evidence:** Render `/api/health` returns HTTP 200 and reports model configuration present, but no authenticated Gemini request or three-agent run has been proven. Unauthenticated specialist/Nylas endpoints return HTTP 401, proving only the authentication gate. Supabase Auth logs show successful magic-link send events and one local-development verify/login event, followed by OTP rate-limit responses; there is no confirmed Render-hosted OTP inbox/callback acceptance. Custom SMTP and Supabase Auth Redirect URL allow-list remain unverified. Nylas owner grant/mailbox validation remains unaccepted.
+>
+> **Release decision: HOLD.** No Production schema, branch, or customer-data changes were made. Keep PR #21 Draft/unmerged until the remaining external acceptance and release gates are closed.
+>
+> ---
+>
 > **Current verified snapshot — 29 December 2026, 23:00 IST — supersedes the older snapshots below.**
 >
 > **Candidate and deployment:** PR #21 remains OPEN, Draft and unmerged; candidate head `eb4b19f735889df379f1426c1771d80e9404d206` on `feature/opspilot-device-local-workspaces`, stacked on `feature/opspilot-device-vault`. The Render service `opspilot-official` is LIVE from this same commit; its latest build and deployment succeeded. The live `/api/health` endpoint returns HTTP 200 and reports Auth/model configuration present, encrypted device-local workspace readiness and specialist-run readiness. Workspace content is not persisted server-side; external actions are disabled and human review is required.
