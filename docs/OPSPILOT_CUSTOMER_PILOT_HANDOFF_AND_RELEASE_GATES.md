@@ -336,3 +336,11 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - Independent security/privacy review, license/notice legal clearance, contributor IP/brand/domain clearance, named incident/alert ownership, pilot customer consent, and payment acceptance remain external gates. Commercial/payment and legal actions require the appropriately authorized adult/company representative; no customer was contacted or charged.
 
 **Release decision remains HOLD / NO-GO.** No PR was merged, no Production migration was applied, no plan was upgraded, no customer email was sent, and no payment or legal transfer was performed.
+
+
+## OpsPilot health monitor — 30 December 2026
+
+- Created active monitor `01a2c7e4-6ffb-7305-ad5b-2bd062a79f09` for `https://opspilot-official.onrender.com/api/health`.
+- Schedule: every 6 hours, `Asia/Kolkata`; estimated usage 240 Firecrawl credits/month. The first manual baseline check `01a2c7e4-d853-770b-81ef-8a538f99bcc2` completed successfully: HTTP 200, JSON content type, no page error; one baseline page recorded. Actual first-check usage was 1 credit.
+- Email notifications are configured for the project test mailbox with error alerts and diffs, but the recipient subscription is **pending email confirmation**. The first check produced an in-app notification; no alert email was sent because confirmation is pending. No webhook is configured.
+- This is a supplemental page/change monitor, not a contractual uptime SLA or an independently validated incident-response service. Render's own service health check remains configured at `/api/health`; a named human incident-response owner and confirmed email opt-in remain OPEN.
