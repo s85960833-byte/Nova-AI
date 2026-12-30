@@ -1,3 +1,21 @@
+> **Latest runtime verification — 30 December 2026 (IST), after Render PORT healthcheck correction.**
+>
+> **Runtime fix:** The Docker image healthcheck previously probed `127.0.0.1:3000` unconditionally, while Render starts the service with its injected `PORT=10000`. The Dockerfile now probes `process.env.PORT || 3000`. Application source and data schemas were not changed by this fix. Commit: `2faaf60eb97a5378889c6dae763edb6675b2dc0e`.
+>
+> **Deployment and public checks:** Render deployment `dep-dcqa4d7f3r2c73c4267g` for the fix is LIVE. A fresh public fetch returned HTTP 200 for the homepage and `/api/health`. Health reports Auth/model configuration present, device-local workspace readiness, and specialist-run configuration readiness; this does not replace an authenticated Gemini inference or signed-in agent acceptance test.
+>
+> **CI on exact runtime-fix commit:** GitHub push Website checks run `52693541467` — SUCCESS; push OpsPilot PostgreSQL security regression run `52693541468` — SUCCESS; PR Website checks run `52693547396` — SUCCESS. Website checks covered source validation, 38-migration disposable PostgreSQL 17 rehearsal, inline JavaScript syntax, desktop/mobile Playwright checks, customer-owned Docker build/runtime smoke, and exact-image SPDX SBOM generation/archive.
+>
+> **Database permission recheck:** A fresh read-only catalog query confirms Development has 12/12 OpsPilot tables and Production 11/11; every listed table has RLS and FORCE RLS enabled, and `anon` has no SELECT, INSERT, UPDATE or DELETE privilege on those tables. The Production-only missing `ops_pilot_approval_signoffs` table remains an intentional unreconciled release difference until a reviewed remote dry-run/schema diff and verified Production backup/restore are completed. No Production schema, migration ledger, or data was changed.
+>
+> **Release/merge state:** PR #21 remains OPEN, Draft and unmerged. PR chain remains #13 → #17 → #20 → #21; PR #17 still reports a merge conflict, preventing clean sequential promotion. GitHub `main` remains at `47aef5bf7773750173147fba52d7913074cc866a` and branch protection is disabled; the connected GitHub integration has no repository-admin write permission to configure protection. Render is currently serving the feature branch, not `main`.
+>
+> **Still not accepted:** Hosted Supabase Auth redirect allow-list and Custom SMTP; real OTP delivery and Render-hosted callback; authenticated Gemini request and signed-in OpsPilot/Marketing/RevOps runs; owner-authenticated Nylas grant/mailbox check; reviewed Production migration dry-run and verified backup/restore; physical Android acceptance; buyer-owned clean install and customer signed-in E2E; branch protection; monitored alert destination/ownership; independent security/privacy/licence/IP/legal review; pilot/customer consent and payment.
+>
+> **Release decision: HOLD.** The public Render site and candidate CI are healthy, but this is not approval to merge, migrate Production, sell, hand over, or process live customer data.
+>
+> ---
+>
 > **Verified snapshot — 30 December 2026 (IST), exact current head `98354f496db2573efdc24b785f17c864e569b904`.**
 >
 > **Deployment and CI:** Render service `opspilot-official` is LIVE on deployment `dep-dcq79huc6qcc73f49iqg` from this exact head. Public homepage and `/api/health` return HTTP 200; canonical and Open Graph URLs both equal `https://opspilot-official.onrender.com/`. Website checks #1387 (run `52667953134`) and PostgreSQL security regression #562 (run `52667953136`) both completed SUCCESS on this exact head. Website CI passed source/static checks, the 38-migration disposable PostgreSQL 17 rehearsal, JavaScript checks, desktop/mobile Playwright, customer Docker smoke, and exact-image SPDX SBOM generation/archive.
