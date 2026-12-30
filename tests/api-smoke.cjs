@@ -61,10 +61,16 @@ test('model prompt separates untrusted task data from fixed safety policy', () =
   assert.match(messages[1].content, /Do not perform external actions/);
 });
 
-test('same-origin guard rejects missing and cross-origin request origins', () => {
+test('same-origin guard uses the request Host and rejects forwarded-host spoofing', () => {
   assert.equal(isSameOrigin({headers:{host:'example.com'}}), false);
   assert.equal(isSameOrigin({headers:{host:'example.com',origin:'https://evil.example'}}), false);
   assert.equal(isSameOrigin({headers:{host:'example.com',origin:'https://example.com'}}), true);
+  assert.equal(isSameOrigin({
+    headers:{host:'example.com','x-forwarded-host':'evil.example',origin:'https://evil.example'}
+  }), false, 'an attacker-controlled forwarded host must not bypass the origin check');
+  assert.equal(isSameOrigin({
+    headers:{host:'example.com','x-forwarded-host':'evil.example',origin:'https://example.com'}
+  }), true, 'the actual request Host remains authoritative');
 });
 
 test('session cookie is HttpOnly, Secure, and round-trips without exposing it to page JavaScript', () => {

@@ -17,7 +17,10 @@ function methodNotAllowed(res, allowed) {
 
 function isSameOrigin(req) {
   const origin = req.headers.origin;
-  const expectedHost = String(req.headers['x-forwarded-host'] || req.headers.host || '').toLowerCase();
+  // Host is the browser request authority. Do not trust X-Forwarded-Host
+  // from the request when enforcing CSRF/origin checks; proxies should not let
+  // an incoming client header override the authority seen by the application.
+  const expectedHost = String(req.headers.host || '').trim().toLowerCase();
   if (!origin || !expectedHost) return false;
   try {
     const parsed = new URL(origin);
