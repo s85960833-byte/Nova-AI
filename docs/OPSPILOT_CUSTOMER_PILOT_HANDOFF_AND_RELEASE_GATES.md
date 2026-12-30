@@ -303,3 +303,10 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - No authentication secret, token, or recipient address is recorded in this note. No Production Auth settings, database schemas, or customer data were changed.
 
 **Gate status:** Auth dispatch = PASS; inbox delivery and click-through = OPEN; custom SMTP = OPEN.
+
+
+## Auth verification follow-up — 30 December 2026, 22:10 IST
+
+- A second read-only log check found a Supabase Auth event for the same test account: `GET /verify`, action `login`, HTTP 303 at `2026-12-30T16:40:17Z`, following the accepted magic-link request at `16:39:45Z`.
+- This records a Supabase verification/login redirect, which is stronger evidence than mail dispatch alone. It does **not** independently prove that the browser completed the Render callback, that `verify_magic_link_session` set the HttpOnly application cookie, or that the authenticated workspace loaded. The available Render request logs did not expose a verifiable authenticated session event.
+- Treat the Auth provider verification redirect as observed; keep application-session acceptance and signed-in specialist runs OPEN until verified in the owner browser or with an authenticated E2E session. Do not infer success from the 303 alone.
