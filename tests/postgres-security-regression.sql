@@ -1,3 +1,4 @@
+-- Consolidated stacked candidate regression after PR #17/#20/#21 ancestry reconciliation.
 -- OpsPilot Official PostgreSQL security regression checks.
 -- Read-only: this script inspects catalog metadata and performs no DDL/DML.
 -- Run against the dedicated OpsPilot Supabase project with a privileged SQL runner.
