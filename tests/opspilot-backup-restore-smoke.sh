@@ -117,7 +117,7 @@ if [[ ! -s "$backup_file" ]]; then
 fi
 backup_hash="$(sha256sum "$backup_file" | awk '{print $1}')"
 docker exec "$container" createdb -U postgres "$restore_db"
-docker exec -i "$container" pg_restore --exit-on-error --dbname="$restore_db" < "$backup_file"
+docker exec -i "$container" pg_restore -h 127.0.0.1 -U postgres --exit-on-error --dbname="$restore_db" < "$backup_file"
 
 source_data_check="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d "$source_db" -Atqc "
   SELECT count(*) || ':' || md5(string_agg(id::text || '|' || payload::text || '|' || created_at::text, E'\n' ORDER BY id))
