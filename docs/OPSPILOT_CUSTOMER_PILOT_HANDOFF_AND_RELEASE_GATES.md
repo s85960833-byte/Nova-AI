@@ -344,3 +344,33 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - Schedule: every 6 hours, `Asia/Kolkata`; estimated usage 240 Firecrawl credits/month. The first manual baseline check `01a2c7e4-d853-770b-81ef-8a538f99bcc2` completed successfully: HTTP 200, JSON content type, no page error; one baseline page recorded. Actual first-check usage was 1 credit.
 - Email notifications are configured for the project test mailbox with error alerts and diffs, but the recipient subscription is **pending email confirmation**. The first check produced an in-app notification; no alert email was sent because confirmation is pending. No webhook is configured.
 - This is a supplemental page/change monitor, not a contractual uptime SLA or an independently validated incident-response service. Render's own service health check remains configured at `/api/health`; a named human incident-response owner and confirmed email opt-in remain OPEN.
+
+
+## Owner-session and provider-route follow-up — 30 December 2026
+
+### Supabase magic-link callback
+
+- Source inspection confirms `api/auth.js` reads `OPS_PILOT_AUTH_REDIRECT_URLS` and selects a callback only by exact `Host` match. It requires HTTPS, same hostname, no port/query/fragment, and the exact `/ops-pilot.html` path. The selected callback is passed explicitly to Supabase as `otp?redirect_to=<callback>`. This is an intentional security boundary; do not derive redirects from the request Origin.
+- Supabase Auth logs for the latest owner test recorded a `GET /verify` login event from an Android Chrome user agent with `referer=http://localhost:3000`. The log's referer is not necessarily the final redirect target; it does not prove or disprove that the allowed `redirect_to` reached Render. The actual hosted URL Configuration allow-list has not yet been inspected because the Supabase dashboard requires interactive owner login.
+- A browser takeover session was opened at the Development project's Auth URL Configuration page and is paused at Supabase login. No credentials were entered and no settings were changed. After owner authentication, verify Site URL and the exact callback `https://opspilot-official.onrender.com/ops-pilot.html` in Additional Redirect URLs before sending another magic link.
+
+### GitHub branch protection access
+
+- GitHub collaborator permission for repository owner `s85960833-byte` is `admin`, but the repository's `main` branch remains unprotected and rulesets list is empty. The connected GitHub API tool supports GET-only settings reads and has no write endpoint for branch protection.
+- A browser takeover session was opened at `https://github.com/s85960833-byte/Nova-AI/settings/branches` and is paused at GitHub login. No repository settings were changed. Once the administrator authenticates in that browser, configure a protection rule for `main` with PR-only changes, required successful Website checks and PostgreSQL security regression checks, and block force pushes/deletion. Review the practical review-count requirement before enabling it so the solo-maintainer workflow is not accidentally locked out.
+
+### Provider-route audit
+
+- Render's variable-name inventory contains `GEMINI_API_KEY`, `GEMINI_MODEL`, `NYLAS_API_KEY`, `NYLAS_GRANT_ID`, and `NYLAS_OWNER_EMAIL`. Values are intentionally not exposed by the integration; key-name presence is not proof of value validity.
+- Source inspection confirms Gemini calls use the Gemini Developer API OpenAI-compatible endpoint; specialist runs require a valid authenticated app session, a configured model provider, and quota acceptance. The live route correctly rejects unauthenticated requests with HTTP 401. No real Gemini response was obtained in this pass because no authenticated app session or safe API-key visibility exists through the available tools.
+- Source inspection confirms Nylas reads first fetch the grant, require `grant_status=valid`, compare the grant owner email to `NYLAS_OWNER_EMAIL`, and then allow a read-only recent-message list. Sending is separately gated by `NYLAS_SEND_ENABLED=true` and explicit confirmation. The live Nylas route correctly rejects unauthenticated requests with HTTP 401. No authenticated owner-matched mailbox read was obtained in this pass.
+- No provider secret values, access tokens, message contents, or recipient data were copied into this release note.
+
+### Remaining external actions
+
+- Development and Production Supabase projects are on a Free organization plan. The manual backup/export and restore rehearsal must be completed from an authenticated owner-controlled CLI environment, then stored off-site. Do not call the disposable PostgreSQL CI migration rehearsal a Supabase backup/restore test. Production schema remains unchanged.
+- Custom SMTP requires an adult/company administrator to provision a transactional mail account, verify a sender domain, and enter the SMTP host, port, username, password, and sender address directly into the Supabase Dashboard. No SMTP credential or sending domain is available in this integration.
+- The six-hour Firecrawl health monitor is active with a successful baseline, but its email recipient confirmation remains pending; estimated monitoring usage is 240 credits/month. It is a supplemental monitor, not an incident-response SLA.
+- Physical Android acceptance, clean buyer-owned installation, independent security/privacy and legal/IP review, alert ownership, pilot customer consent, and payment approval remain open. Any commercial or legal commitment requires the appropriately authorized adult/company representative.
+
+**Decision remains HOLD / NO-GO.** No Production migration, PR merge, plan upgrade, SMTP credential, provider secret, customer message, or payment action was made.
