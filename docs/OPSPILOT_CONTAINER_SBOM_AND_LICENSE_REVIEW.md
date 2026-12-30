@@ -60,6 +60,16 @@ GPL-family records are from Alpine/base runtime packages such as BusyBox, apk-to
 
 ## Exact-image SBOM snapshot — 30 December 2026
 
+- Exact candidate commit: `fbb9ed6c2f86b0f29056ef17f9ae99d8ee967736`. GitHub Actions Website checks run `52799666641` and PostgreSQL security regression run `52799666465` both completed SUCCESS; Website checks included source/JS validation, disposable PostgreSQL 17 migration rehearsal, desktop/mobile browser tests, Docker build/runtime smoke, and SPDX generation/archive.
+- Artifact ID: `18262060259`; artifact name: `opspilot-image-sbom-fbb9ed6c2f86b0f29056ef17f9ae99d8ee967736`; ZIP size: 13,453 bytes; expiry: `2027-01-29T17:13:06Z`.
+- Archive SHA-256: `4b0202db1b23bdf697d012367dab1849683dcc86fb60d810b7a20974021a2669`.
+- SPDX file: `opspilot-image-sbom.spdx.json`; SPDX 2.3; 101,749 bytes; SHA-256: `a3f3fb3ed02739cd5118a25d1c7f4e409d1cb00cd67d87f0216906d77007c828`.
+- Inventory: 21 package records, 83 file records, 151 relationships. Declared license expressions: GPL-2.0-only (8), MIT (3), GPL-2.0-or-later AND LGPL-2.1-or-later (3), Apache-2.0 (2), NOASSERTION (2), MPL-2.0 AND MIT (1), MIT AND BSD-2-Clause AND GPL-2.0-or-later (1), and Zlib (1). All 21 package records have `licenseConcluded=NOASSERTION`.
+- Twelve package records contain GPL-family declarations; one additional record contains an MPL-2.0/MIT compound declaration. The Alpine base-image packages and Node runtime are inventoried, but this SBOM does not determine whether distribution triggers a particular source/notice duty. Node runtime and root image still contain `NOASSERTION` declarations.
+- This is a technical inventory, not legal clearance. Still required: validate Alpine and Node notices/source obligations against the actual distribution model, provide required notices/corresponding source where applicable, confirm application/repository licensing and contributor chain-of-title, and obtain qualified legal review. No vulnerability scan or independent licence opinion is claimed.
+
+**Decision:** artifact generation and integrity verification = PASS; licence/notice legal clearance = OPEN.
+
 - Final exact candidate commit: `776bd7cae8b38ba61be5a7de05ac1dbd314e43d2`. GitHub Actions Website checks run `52795402241` and PostgreSQL security regression run `52795402161` both completed SUCCESS; Website workflow completed Docker build/runtime smoke and SPDX generation/archive.
 - Artifact ID: `18258728594`; name: `opspilot-image-sbom-776bd7cae8b38ba61be5a7de05ac1dbd314e43d2`; ZIP size: 13,454 bytes; expiry: `2027-01-29T16:49:33Z`.
 - Archive SHA-256: `f62bd1cf17d8a80face25fda53a3d556aa957bf8d2d918428295155d5e84559b`.
