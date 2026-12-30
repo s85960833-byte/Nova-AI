@@ -1,0 +1,74 @@
+# OpsPilot Local-First and Zero-Persistent-Storage Architecture
+
+Status: **architecture decision / implementation gate — NOT YET IMPLEMENTED**
+
+This document records the product requirement approved for OpsPilot: the public demo opens without sign-in, while customer information is kept on the customer's own device wherever technically possible. OpsPilot must not retain customer business content in its own database, object storage, logs, analytics, or backups.
+
+## Product modes
+
+### 1. Public demo
+- Open directly from the website without an account or sign-in.
+- Use fictional, bundled sample data only.
+- Do not accept real customer records, credentials, mailbox content, documents, or confidential text.
+- Do not write demo input/output to a database, analytics event, application log, browser sync, or server cache.
+- Apply abuse controls that do not require collecting customer content (for example, request limits and coarse operational counters).
+
+### 2. Customer agent
+- Customer data, run history, drafts, approvals, incident notes, and audit history should be stored locally on the customer's device in an encrypted browser/device vault (IndexedDB + Web Crypto or an equivalent native secure-storage layer).
+- Do not persist customer content in OpsPilot-owned Supabase tables, Vercel storage, object storage, queues, traces, analytics, crash reports, or backups.
+- Keep customer data on-device by default. Any optional export or transfer must be initiated by the customer and clearly identified.
+- Provide local delete, export, and device-reset/recovery guidance. Explain that clearing browser data or losing a device may remove local records unless the customer made an encrypted export.
+- A device change must not silently copy customer records to OpsPilot infrastructure.
+
+## Processing boundary — important distinction
+
+A server-hosted AI model cannot process a prompt without receiving the prompt. Until a verified on-device model is implemented, a customer request may be transmitted transiently to the OpsPilot API and then to the selected AI provider for inference.
+
+For the server-assisted mode:
+- Transmit only the minimum fields needed for the selected task, after explicit user action and a clear disclosure.
+- Do not write request bodies, prompts, outputs, attachments, or provider responses to logs, traces, analytics, caches, or persistent queues.
+- Disable request-body logging and redact sensitive headers; verify this at the hosting platform and provider.
+- Do not claim that data never leaves the device. State that it is transmitted for the requested inference and is not intentionally retained by OpsPilot.
+- Verify the AI provider's retention, abuse-monitoring, training, region, and deletion terms before enabling customer data. If those terms cannot meet the agreed privacy promise, disable server-assisted processing for customer data.
+- Offer a true on-device inference mode only after its model, device requirements, offline behavior, and quality have been tested.
+
+## Security requirements for local storage
+
+- Encrypt records before writing them to IndexedDB using Web Crypto AES-GCM with a fresh IV per record.
+- Generate and protect the encryption key on the device; do not send it to OpsPilot or store it in a server database.
+- Prefer a non-extractable CryptoKey held by the device/browser secure context. Clearly explain the limits: same-origin script compromise (including XSS), compromised devices, browser extensions, and unlocked-device access can expose data while the app is in use.
+- Enforce HTTPS, a strict Content Security Policy, dependency minimization, output encoding, and safe DOM APIs.
+- Never put secrets, provider API keys, refresh tokens, or customer integration credentials in localStorage, IndexedDB, URLs, or client JavaScript. Integrations must use a separately reviewed customer-controlled authorization flow.
+- Provide an inactivity lock and explicit local-vault reset. Do not imply that a browser vault is equivalent to hardware-backed native secure storage.
+- Provide customer-controlled encrypted export/import for recovery, with the recovery key/passphrase remaining with the customer.
+
+## Identity and access
+
+- The public demo does not need sign-in.
+- Paid customer access still needs an authorization boundary, but it need not use Gmail magic links. Evaluate customer-provisioned device enrollment, passkeys/WebAuthn, or a customer-controlled deployment.
+- Never make private customer data public merely to remove a sign-in screen.
+- Device entitlement and subscription checks must not grant access to another customer's local vault.
+- No unauthenticated endpoint may read, list, mutate, or export another customer's records.
+
+## Existing implementation that must be replaced or re-scoped
+
+The current feature branch is not local-first:
+- `api/specialist-run.js` reads and writes `ops_pilot_specialist_runs` and uses server-side quota state.
+- `api/tenants.js`, `api/approvals.js`, and `api/ops-incidents.js` use Supabase-backed tenant, approval, audit, and incident records.
+- `ops-pilot.html` now routes visitors directly to the no-login fictional-data public demo. Magic-link and Google OAuth callbacks are forwarded to `ops-pilot-workspace.html`, which retains the protected, authenticated workspace and its server-backed records.
+- The current model runtime is server-assisted and sends the task to a configured external model provider.
+
+These paths must not be described as satisfying the no-persistent-customer-storage requirement until redesigned and verified. Existing auth and tenant checks must remain in place until an alternative customer access-control design has passed security review.
+
+## Release acceptance gates
+
+1. Public demo opens directly, uses fictional sample data, and has no login gate or customer-data persistence.
+2. Customer app stores all supported customer content locally, encrypted at rest, and survives refresh/reopen on the same device.
+3. Automated tests prove no customer content is written to Supabase, server storage, logs, analytics, traces, caches, or backups.
+4. Network inspection proves exactly which fields leave the device during an AI request; the UI discloses this before the first such request.
+5. Provider retention/training/region terms are reviewed and match the customer promise; otherwise customer-data inference remains disabled.
+6. Local export/import, delete, inactivity lock, and loss/recovery behavior are tested on supported Android browsers.
+7. Multi-customer isolation and authorization tests pass; removing Gmail sign-in must not remove customer data boundaries.
+8. Independent security and privacy review, plus customer acceptance, are complete before production release.
+
+**Release status:** NO-GO for claiming local-first, zero-persistent-storage, or production readiness until all applicable gates above are evidenced.

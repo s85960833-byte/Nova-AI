@@ -11,7 +11,7 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body><div class="top"></div><header><nav class="nav"><div class="brand"><span>◈</span> OPSPILOT ENTERPRISE</div><a href="/ops-pilot.html">Workspace ↗</a></nav></header>
+<body><div class="top"></div><header><nav class="nav"><div class="brand"><span>◈</span> OPSPILOT ENTERPRISE</div><a href="/ops-pilot-workspace.html">Workspace ↗</a></nav></header>
 <main>
 <section class="hero"><div class="eyebrow">CONTROLLED PRODUCT DEMONSTRATION · SYNTHETIC DATA</div><h1>Factory operations,<br>made understandable.</h1><p>See how OpsPilot could turn machine-health signals into incident explanations, safe next steps, and manager escalation—without pretending to connect to a real factory.</p></section>
 <div class="notice"><strong>SIMULATION ONLY.</strong> Every machine, reading, event, timestamp, and incident on this page is fictional and generated in your browser. No customer system, PLC, SCADA, machine, technician, or notification service is connected. No physical or external action is performed.</div>
@@ -30,6 +30,14 @@
 <footer class="footer">DEVELOPMENT DEMO · Synthetic events are deterministic examples, not predictive maintenance or industrial safety advice. Real deployment requires customer-admin authorization, a customer-controlled gateway, read-only connectors, validated telemetry, security review, and qualified human procedures. OpsPilot does not control machinery.</footer>
 </main>
 <script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  (function () {
+    var analyticsScript = document.createElement('script');
+    analyticsScript.defer = true;
+    analyticsScript.src = '/_vercel/insights/script.js';
+    document.head.appendChild(analyticsScript);
+  })();
+
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);

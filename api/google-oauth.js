@@ -4,8 +4,12 @@ const crypto = require('node:crypto');
 const { getUserSession } = require('../server/api/lib/auth');
 const { sendJson, methodNotAllowed } = require('../server/api/lib/http');
 const { buildAuthorizationUrl, getOAuthConfig, randomToken, setOAuthCookie } = require('../server/api/core/google-oauth');
+const googleOAuthCallback = require('../server/api/routes/google-oauth-callback');
 
 module.exports = async function googleOAuth(req, res) {
+  const requestUrl = new URL(req.url || '/', 'https://' + String(req.headers.host || 'localhost'));
+  if (requestUrl.searchParams.get('callback') === '1') return googleOAuthCallback(req, res);
+
   if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
   const config = getOAuthConfig();
   if (!config) return sendJson(res, 503, { error: 'google_oauth_not_configured' });

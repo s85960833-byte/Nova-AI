@@ -101,7 +101,7 @@ assert.match(runsMigration, /check \(char_length\(output\) between 1 and 12000\)
 
 process.stdout.write('PASS Ops Pilot Official contracts and fail-closed approval policy.\\n');
 
-const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
+const opsWorkspace = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot-workspace.html'), 'utf8');
 assert.ok(opsWorkspace.includes('id="incident-console"'));
 assert.ok(opsWorkspace.includes('/api/ops-incidents'));
 assert.ok(opsWorkspace.includes('/api/ops-incident-events'));
@@ -109,4 +109,12 @@ assert.ok(opsWorkspace.includes('Incident audit trail'));
 assert.ok(opsWorkspace.includes('customerConsent:true'));
 assert.ok(opsWorkspace.includes('humanConfirmed=true'));
 assert.ok(opsWorkspace.includes('incident-evidence-reviewed'));
+assert.ok(opsWorkspace.includes("const scopedPath=tenantId?path+(path.includes('?')?'&':'?')+'tenant_id='+encodeURIComponent(tenantId):path;"));
+assert.ok(opsWorkspace.includes('if(activeControlsPath)await loadControls(activeControlsPath);'));
 console.log('PASS OpsPilot tenant incident console and explicit human review controls');
+
+const publicAgentRoute = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
+assert.match(publicAgentRoute, /ops-pilot-demo\.html/);
+assert.match(publicAgentRoute, /location\.replace\(destination\)/);
+assert.match(publicAgentRoute, /ops-pilot-workspace\.html/);
+console.log('PASS public OpsPilot route opens demo without sign-in and preserves protected callback routing');

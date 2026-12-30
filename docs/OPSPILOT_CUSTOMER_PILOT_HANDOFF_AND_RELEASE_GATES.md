@@ -1,0 +1,161 @@
+# OpsPilot — Buyout Readiness and Release Gates
+
+**Decision:** NOT READY FOR SALE OR SOURCE-CODE HANDOVER  
+**Snapshot:** 28 December 2026  
+**Repository:** `s85960833-byte/Nova-AI`  
+**Working branch:** `feature/opspilot-buyout-hardening`  
+**PR:** [#13 — OpsPilot buyout hardening](https://github.com/s85960833-byte/Nova-AI/pull/13) — OPEN, DRAFT, UNMERGED  
+**Latest checked branch head:** `41f67abd48ae0cada8c2e3e11b969e2db23d1452` — Website run `52217112055` PASS; PostgreSQL security run `52217112036` PASS. Website CI includes the disposable PostgreSQL 17 clean-install rehearsal with TCP readiness. See [GitHub PR #13](https://github.com/s85960833-byte/Nova-AI/pull/13).  
+**Main head:** `19c2bec79b97d41b15d0710b0c6ba121a0c28415`
+
+This file is the current release and buyout checklist. A green CI run or READY Preview deployment is not proof of production readiness, successful customer operation, or a transferable complete product.
+
+## 1. Latest verified evidence
+
+| Area | Evidence | Status |
+|---|---|---|
+| GitHub PR #13 | Consolidated candidate; open, Draft and unmerged; contains PR #12 branch history plus subsequent hardening | HOLD |
+| Website CI | Source/API/JS, desktop/mobile browser tests, 33-migration disposable PostgreSQL 17 rehearsal, customer Docker smoke and SPDX SBOM archive | PASS |
+| PostgreSQL security regression | Current required regression suite | PASS |
+| Container SBOM | SPDX 2.3 generated from the built customer image and archived as a workflow artifact; 165 packages | PASS — legal licence review OPEN |
+| Preview auth environment | Vercel Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps only the active PR #13 callback host; Production callback mapping is staged for `nova-agent-studio-six.vercel.app` | CONFIGURED |
+| Supabase Auth redirect allow-list | Development and Production Auth must both allow-list their exact `/ops-pilot.html` callbacks | BLOCKED |
+| Customer email delivery | Custom SMTP/Auth Hook and real mailbox click-through not accepted | BLOCKED |
+| Preview live routes | Earlier route QA passed; latest exact-head Preview is SSO-protected and unauthenticated inspection returns `login_required`; current authenticated/customer acceptance not claimed | ACCESS-RESTRICTED |
+| Preview health | Database, model and encryption configuration present; live authenticated Gemini request not completed | CONFIG ONLY |
+| Production | Older `main` deployment; live health reports `setup_required` | NO-GO |
+| Database controls | Both projects: 11/11 OpsPilot tables have RLS + FORCE RLS; `anon` has no SELECT/INSERT/UPDATE/DELETE privileges | SCHEMA CHECK PASS |
+| Database parity | 109 columns, 32 policies, 87 constraints, 5 triggers and 41 indexes have matching fingerprints; quota function differs only in formatting | READ-ONLY CHECK PASS |
+| Supabase tenant tests | Rollback-only security and tenant-isolation suites passed in both projects; zero fixtures persisted | TEST PASS |
+| Clean migration rehearsal | All 33 OpsPilot-only migrations applied in CI to disposable PostgreSQL 17; 11/11 tables have RLS + FORCE RLS; anon has no table privileges | PASS — local only; not buyer-owned Supabase |
+| Development Supabase | ACTIVE_HEALTHY; Free-plan warning for leaked-password protection, a Pro+ feature not used by current passwordless OTP login | KNOWN LIMITATION |
+| Production Supabase | ACTIVE_HEALTHY; no warning-or-higher findings | ADVISOR CHECK PASS |
+| Model and tenant acceptance | Authenticated Gemini inference, encrypted run-history and two actual company-account tests not accepted | BLOCKED |
+| Operations and legal/IP | Buyer install, physical Android, backup/restore, monitoring owner, independent security/privacy review, final license review and chain of title remain open | BLOCKED |
+| Main branch protection | `main.protected=false`; repository rulesets empty; integration cannot write branch protection | BLOCKED |
+
+The SBOM is an engineering component inventory, not a legal rights opinion. The live checks prove route readiness, not authenticated customer operation. A green CI run or READY Preview is not proof of sale readiness.
+
+## 2. Product boundaries that must be stated honestly
+
+- OpsPilot is currently a recommendation and record-keeping workspace. Specialist outputs require human review.
+- It does not autonomously control machinery, PLC/SCADA systems, robots, alarms, or physical repairs.
+- External actions such as sending email, publishing campaigns, and writing to CRM are disabled.
+- Gmail/Google OAuth is explicitly excluded from this work pass at the user's instruction. Do not configure it or advertise Gmail connectivity.
+- The public demo uses fictional sample data. It is not a live customer integration.
+- The local-first / zero-persistent-customer-storage architecture in `docs/LOCAL_FIRST_DATA_ARCHITECTURE.md` is an architecture requirement, **not implemented**. Current customer-related records are persisted in Supabase, and server-assisted inference sends prompts to the configured model provider. Do not claim that customer content stays only on-device or never leaves the device.
+
+## 3. Buyout target architecture
+
+The requested commercial model is a one-time full-source buyout with the buyer operating the software in infrastructure they control. The preferred technical target is therefore a **customer-owned deployment**, not an OpsPilot-operated multi-customer SaaS:
+
+1. Buyer owns and controls their hosting, database, model-provider account, email provider (if later in scope), domain, monitoring, and backups.
+2. A clean installation provisions the application and database schema in the buyer's own accounts.
+3. No developer-owned production credentials, shared tenant data, or personal cloud account is required at runtime.
+4. The buyer can build, deploy, upgrade, back up, restore, and operate the system from the delivered source and documentation.
+5. External providers and open-source dependencies remain subject to their own terms and licences; their accounts or licences are not transferred as owned software.
+
+This is a target design. It has not yet been implemented or tested as a clean customer installation.
+
+## 4. Mandatory engineering work before a buyout
+
+### A. Architecture and packaging
+- Reconcile the local-first architecture note with the customer-hosted buyout target and record one approved data-flow design.
+- Inventory every runtime module, route, migration, static asset, test, workflow, and third-party dependency included in the sale.
+- Remove unused/experimental code only after dependency and regression analysis.
+- Create a reproducible clean-install path for a fresh customer-owned environment.
+- Provide environment-variable templates containing names and descriptions only; never include secret values.
+- Provide database migration, upgrade, rollback, backup, restore, and uninstall procedures.
+- Prove that the application starts without any developer-owned Supabase, Vercel, or model-provider account.
+
+### B. Security and privacy
+- Complete authenticated authorization tests for every read/write route, including cross-tenant denial and role changes.
+- Verify encryption-key generation, loading, rotation, backup, recovery, and encrypted-data compatibility.
+- Inspect request, application, hosting, provider, analytics, and error logs for accidental prompt, token, or personal-data retention.
+- Review CSP, security headers, dependency vulnerabilities, rate limits, payload limits, CSRF/same-origin checks, and secret exposure.
+- Complete independent security and privacy review.
+- Define retention, deletion, incident response, support ownership, and recovery objectives.
+
+### C. Functional acceptance
+- Complete real customer-capable email login using a verified sender and real mailbox; the current default Supabase sender is not accepted for public customer delivery.
+- Complete authenticated Gemini inference and owner-only encrypted run-history acceptance.
+- Test two separate company accounts through the real browser application, including tenant switching, invitations, roles, revocation, approvals, audit, and incident lifecycle.
+- Test all three specialists with representative non-sensitive fixtures and measure failure handling, latency, and provider cost.
+- Complete physical Android and desktop acceptance.
+- Verify quotas, concurrency, timeouts, provider outages, malformed model responses, and database failure behavior.
+
+### D. Operations
+- Configure an external uptime monitor with a named alert owner.
+- Complete a managed database backup and an isolated restore drill.
+- Add operational runbooks for deploy, rollback, key rotation, incident response, data export/deletion, and disaster recovery.
+- Run a load/capacity test against a customer-sized test environment.
+- Enable required GitHub branch protection and required checks before any production merge.
+
+## 5. Database and deployment cautions
+
+- Development project: `ops-pilot-official` (`smmwxcqxgcpmoaivzafz`), Mumbai.
+- Production project: `opspilot-production` (`snnwcnfhajxqtbpwrixa`), Mumbai.
+- Both currently contain OpsPilot schema with RLS + FORCE RLS on all 11 OpsPilot tables; `anon` has no table-level data privileges. Production additionally contains `nova_agents` and `nova_agent_runs`, absent from Development; both have RLS enabled, FORCE RLS disabled, no `anon` table privileges and authenticated owner-scoped policies. Do not call the entire public schemas identical.
+- Development has a leaked-password-protection warning. The connected integration does not expose the Auth dashboard setting needed to change it.
+- A fresh read-only migration-list check on 28 December shows 33 Development rows and 35 Production rows. Both environments record the 33 shared logical migration operations under different version identifiers from each other and from the source filenames. Production additionally includes the Nova core baseline and Production RLS/FK hardening; the shared FORCE-RLS operation is recorded as `20261227105633` in Development and `20261227105644` in Production. Do not edit internal migration history or blindly push migrations. Reconcile with the controlled CLI procedure documented in `docs/OPSPILOT_MIGRATION_LEDGER_RECONCILIATION.md`.
+- The current Production deployment is behind the reviewed source and reports `setup_required`. Do not promote the feature branch or accept customer data there.
+- Diagnostic on 28 December: Production deployment `dpl_6dpsZqZrCwfyDc2JvqioaBFEdf3a` is commit `fb70b0816c17127d0c73abf5f7658aaacbc99f11`. Its health route expects legacy `OPENAI_API_KEY`/`OPENAI_MODEL` and a `public.nova_agent_studio_health()` RPC. The Production env inventory uses Gemini variable names, and read-only SQL confirms that RPC is absent. Current `main` HEAD `19c2bec79b97d41b15d0710b0c6ba121a0c28415` has a newer health route that uses the configured provider adapter and encryption key. This diagnosis is not permission to deploy; keep Production unchanged until Auth, migrations, authenticated acceptance and operational gates pass.
+- PR #12 and PR #14 are closed as superseded; keep PR #13 Draft/unmerged and Production unchanged until all applicable gates pass.
+
+## 6. Buyout handover package
+
+The buyer package is complete only when all of these exist and are verified:
+
+- Full source repository and exact release tag/commit.
+- Software bill of materials and third-party licence inventory.
+- Reproducible build and customer-owned installation package.
+- Database schema, migrations, upgrade/rollback scripts.
+- Environment template and secret-generation instructions.
+- Admin/operator/user manuals.
+- Security architecture, data-flow map, threat model, and privacy disclosures.
+- Backup/restore and disaster-recovery runbooks.
+- Automated test report plus signed customer acceptance report.
+- Known-limitations and support/warranty boundary.
+- Asset/IP schedule and written assignment/handover documents reviewed by a qualified adult/legal professional.
+
+## 7. Final go/no-go rule
+
+**Current decision: NO-GO for sale, paid delivery, or source/IP handover.**
+
+A buyout may be presented as ready only after:
+- a clean customer-owned installation succeeds from a fresh environment;
+- all functional, security, tenant, privacy, operational, and recovery tests pass;
+- the buyer can operate the delivered build without developer-owned accounts;
+- the exact source, dependencies, licences, and excluded third-party services are documented;
+- a qualified independent reviewer signs off on security/privacy findings; and
+- an authorized adult/legal representative reviews and handles the commercial and IP assignment documents.
+
+Do not advertise the current Preview as production-ready or claim the buyout package is complete.
+
+
+## Historical customer-owned deployment snapshot — 27 December 2026 (superseded by the latest verification above)
+
+- Historical PR #12 head: `e9c7393ea0a1f33bd6c51608defa53356c68c9a0`; PR #12 was subsequently closed as superseded.
+- Added an initial customer-owned Node.js/Docker runtime: `server/self-host.js`, `Dockerfile`, `docker-compose.yml`, `.dockerignore`, `.env.example`, and `supabase/config.toml`.
+- The adapter allow-lists public files, maps the five existing Vercel API rewrites, mirrors the current security headers, bounds HTTP request/header timeouts, and does not expose repository docs, tests, or environment files as static content.
+- Added a runtime smoke test for static routes, security headers, configured health, anonymous auth rejection, same-origin rejection, all legacy API rewrites, private-file denial, unknown routes, and method handling.
+- Added CI Docker Compose validation, a Node 26 Alpine image pinned to the digest verified by CI; exact-head rerun remains pending, and a running-container health check. On exact PR head `e9c7393`, Website checks passed on push `52140352410` and PR `52140359287`; PostgreSQL security regression passed on push `52140352364` and PR `52140359224`.
+- Vercel Preview deployment `dpl_BziiqiFb3RFw3PTmPF92SCe6Rgxj` is READY from the same commit in Mumbai (`bom1`). Preview remains SSO-protected.
+- Added a customer-owned deployment guide and preliminary component/licence inventory. The inventory is not a final legal SBOM; the exact release image still needs a generated SBOM and licence audit.
+
+### What the container result does and does not prove
+
+The CI run proves the image builds and the Node adapter starts and passes synthetic smoke tests with placeholder environment values. It does **not** prove a clean installation in a buyer-owned account, successful Supabase migrations in a new project, custom SMTP delivery, real mailbox sign-in, authenticated Gemini inference, real two-company acceptance, physical Android behavior, or operational recovery.
+
+### Current external release gates
+
+- Development Supabase remains `ACTIVE_HEALTHY` with one Security warning: `auth_leaked_password_protection` is disabled. Production Supabase remains `ACTIVE_HEALTHY` with no warning-or-higher issue. Both checks are complete; Development warning must be assessed and resolved or explicitly accepted by the buyer's qualified security reviewer.
+- Development and Production migration ledgers differ by environment-specific baseline/hardening history. Do not blindly push migrations or edit internal history. A clean buyer project must receive a reviewed migration plan. The flat migration folder mixes a NOVA-only core baseline and Production-specific hardening that references `public.nova_agent_runs`, a table absent from Development. Do not run an unfiltered `supabase db push` on Development; split/rehearse project-specific migration profiles first.
+- Customer-capable SMTP/Auth redirect configuration and real mailbox click-through are not complete.
+- Authenticated Gemini inference and encrypted owner-only run-history acceptance are not complete.
+- Two separate real authenticated company accounts have not completed end-to-end browser acceptance.
+- Physical Android acceptance, external uptime alerts with a named owner, managed backup verification, isolated restore drill, independent security/privacy review, and verified GitHub branch protection remain outstanding.
+- The current Vercel Production deployment remains older and reports `setup_required`. No merge, promotion, or Production deployment was performed.
+- Google OAuth/Gmail remains excluded from this work pass.
+
+**Decision remains NO-GO for paid production delivery or a full-source/IP buyout.** The buyer-owned container is an initial deployability improvement, not a certified production release.

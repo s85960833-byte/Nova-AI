@@ -7,14 +7,14 @@ const path = require('node:path');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname, '..');
-const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
+const mime = {'/':'text/html; charset=utf-8','/index.html':'text/html; charset=utf-8','/builder.html':'text/html; charset=utf-8','/studio.html':'text/html; charset=utf-8','/ops-pilot.html':'text/html; charset=utf-8','/ops-pilot-workspace.html':'text/html; charset=utf-8','/ops-pilot-demo.html':'text/html; charset=utf-8','/tenant-admin.html':'text/html; charset=utf-8'};
 
 async function main() {
   const server = http.createServer(async (req, res) => {
     const pathname = new URL(req.url, 'http://127.0.0.1').pathname;
     if (pathname === '/favicon.ico') { res.writeHead(204); res.end(); return; }
     const relative = pathname === '/' ? 'index.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
+    if (!Object.hasOwn(mime, pathname) || !['index.html','builder.html','studio.html','ops-pilot.html','ops-pilot-workspace.html','ops-pilot-demo.html','tenant-admin.html'].includes(relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -39,11 +39,14 @@ async function main() {
     const context = await browser.newContext({viewport:{width:1365,height:900},acceptDownloads:true});
     await context.grantPermissions(['clipboard-read','clipboard-write']);
     const page = await context.newPage();
+    await page.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
     const pageErrors = [];
     const consoleErrors = [];
+    const failedHttpResponses = [];
     const externalRequests = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()); });
+    page.on('response', response => { if (response.status() >= 400) failedHttpResponses.push({status:response.status(),url:response.url()}); });
     page.on('request', request => {
       if (request.url().startsWith('http') && !request.url().startsWith(baseUrl)) externalRequests.push(request.url());
     });
@@ -135,6 +138,13 @@ async function main() {
     }
 
 
+    // The public OpsPilot agent route must open the no-login fictional-data demo directly.
+    const publicAgentResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    assert.equal(publicAgentResponse.status(), 200, 'public OpsPilot agent route must return HTTP 200');
+    assert.match(new URL(page.url()).pathname, /ops-pilot-demo\.html$/);
+    assert.match(await page.locator('h1').innerText(), /A clearer view/);
+    assert.match(await page.locator('body').innerText(), /fictional sample data only/i);
+
     // Studio: the workspace must fail closed while backend configuration is absent.
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({status:'setup_required',readyForAuthenticatedRuns:false})
@@ -151,20 +161,93 @@ async function main() {
       status:200, contentType:'application/json',
       body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:false,checks:{specialistDataEncryptionConfigured:false}})
     }));
-    const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    const opsSetupResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsSetupResponse.status(), 200, 'Ops Pilot setup page must return HTTP 200');
     assert.equal(await page.locator('#workspace').isVisible(), false, 'specialist workspace must stay closed without encryption key');
     assert.equal(await page.locator('#auth').isVisible(), false, 'sign-in must stay closed until specialist services are ready');
-    assert.match(await page.locator('#notice').innerText(), /Setup required/);
+    assert.match(await page.locator('#notice').innerText(), /setup required/i);
+
+    // Account creation must remain available when Supabase auth is configured,
+    // even if model/encryption readiness has not yet enabled specialist runs.
+    await page.route('**/api/health', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({status:'degraded_model_configuration_pending',readyForAccountFeatures:true,readyForSpecialistRuns:false})
+    }));
+    await page.route('**/api/auth', async route => {
+      if (route.request().method() === 'GET') {
+        // Session introspection returns a normal unauthenticated state in this
+        // browser fixture; reserve HTTP errors for genuinely failed requests.
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:false})});
+      }
+      const body = route.request().postDataJSON();
+      assert.equal(body.action,'request_magic_link');
+      assert.equal(body.email,'new-user@example.test');
+      assert.equal(Object.hasOwn(body,'password'),false,'passwordless sign-in must never ask for or submit a password');
+      return route.fulfill({status:202,contentType:'application/json',body:JSON.stringify({sent:true,message:'check_email_for_sign_in_link'})});
+    });
+    await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
+    assert.equal(await page.locator('#auth').isVisible(), true, 'email sign-in must be available when account auth is configured');
+    assert.equal(await page.locator('#password').count(), 0, 'passwordless sign-in must not render a password field');
+    await page.locator('#email').fill('new-user@example.test');
+    const signupResponse = page.waitForResponse(response => response.url().includes('/api/auth') && response.request().method() === 'POST');
+    await page.locator('#send-link').click();
+    await signupResponse;
+    await page.waitForFunction(() => document.getElementById('auth-status').textContent.includes('60-second countdown'));
+    assert.match(await page.locator('#auth-status').innerText(), /60-second countdown/);
+    assert.equal(await page.locator('#workspace').isVisible(), false, 'workspace must stay closed until the email link is verified');
+    assert.equal(await page.locator('#send-link').isDisabled(), true, 'resend must be throttled after a successful email request');
+    assert.ok((await page.locator('#send-link').innerText()).startsWith('Resend in '), 'resend cooldown must be visible to the user');
+
+    
+    // Simulate the Supabase email-link callback: hash tokens must be verified
+    // server-side, then session introspection must unlock the workspace.
+    await page.unroute('**/api/auth');
+    let verifiedMagicLink = false;
+    await page.route('**/api/auth', async route => {
+      if (route.request().method() === 'GET') {
+        return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'qa-user',email:'new-user@example.test'}})});
+      }
+      const body = route.request().postDataJSON();
+      assert.equal(body.action,'verify_magic_link_session');
+      assert.equal(body.access_token,'qa-access-token');
+      assert.equal(body.refresh_token,'qa-refresh-token');
+      verifiedMagicLink = true;
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authenticated:true,user:{id:'qa-user',email:'new-user@example.test'}})});
+    });
+    await page.route('**/api/tenants', route => route.fulfill({
+      status:200,contentType:'application/json',body:JSON.stringify({tenants:[]})
+    }));
+    const magicVerification = page.waitForResponse(response =>
+      response.url().includes('/api/auth') &&
+      response.request().method() === 'POST' &&
+      response.request().postDataJSON().action === 'verify_magic_link_session'
+    );
+    await page.goto(baseUrl + '/ops-pilot-workspace.html?qa=magic-link-callback#access_token=qa-access-token&refresh_token=qa-refresh-token&token_type=bearer', {waitUntil:'networkidle'});
+    const verifiedResponse = await magicVerification;
+    assert.equal(verifiedResponse.status(),200,'server must accept the valid magic-link session');
+    await page.waitForFunction(() => {
+      const button = document.getElementById('logout');
+      return button && !button.classList.contains('hidden');
+    });
+    assert.equal(verifiedMagicLink,true,'email callback must submit tokens for server-side verification');
+    assert.equal(await page.locator('#auth').isVisible(),false,'verified session must hide sign-in form');
+    assert.equal(await page.locator('#logout').isVisible(),true,'verified session must expose logout');
+    assert.equal(await page.locator('#workspace-setup').isVisible(),true,'verified session with no tenant must reach workspace creation');
+    assert.equal(await page.locator('#workspace').isVisible(),false,'workspace run panel must not appear before a tenant exists');
 
     // Ops Pilot Official: exercise the new three-specialist workspace with isolated API fixtures.
     let specialistRuns = [];
     const qaTenantId = '00000000-0000-4000-8000-000000000099';
+    const qaTenantTwoId = '00000000-0000-4000-8000-000000000100';
+    const controlTenantRequests = [];
     const incidentRows = [];
     const incidentEvents = [];
     await page.route('**/api/tenants', route => route.fulfill({
       status:200, contentType:'application/json',
-      body:JSON.stringify({tenants:[{id:qaTenantId,name:'QA Company',role:'owner',status:'active'}]})
+      body:JSON.stringify({tenants:[
+        {id:qaTenantId,name:'QA Company',role:'owner',status:'active'},
+        {id:qaTenantTwoId,name:'QA Second Company',role:'owner',status:'active'}
+      ]})
     }));
     await page.route('**/api/ops-incidents**', async route => {
       const request = route.request();
@@ -194,12 +277,12 @@ async function main() {
     }));
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json',
-      body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+      body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
     await page.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
     }));
-    await page.route('**/api/specialist-runs', route => route.fulfill({
+    await page.route('**/api/specialist-runs**', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({runs:specialistRuns})
     }));
     await page.route('**/api/specialist-run', async route => {
@@ -217,15 +300,31 @@ async function main() {
         body:JSON.stringify({run,specialist:{id:requestBody.agent_id,name:requestBody.agent_id},humanReviewRequired:true,externalActionsPerformed:false})
       });
     });
-    await page.route('**/api/approvals', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({approvals:[{id:'approval-1',agent_id:'opspilot',action:'send_email',status:'pending',created_at:new Date().toISOString()}]})
-    }));
-    await page.route('**/api/audit-events', route => route.fulfill({
-      status:200, contentType:'application/json',
-      body:JSON.stringify({events:[{id:'event-1',agent_id:'marketing',event_type:'approval.requested',action:'publish_campaign',created_at:new Date().toISOString()}]})
-    }));
-    const opsResponse = await page.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    await page.route('**/api/approvals**', async route => {
+      const requestUrl = new URL(route.request().url());
+      const tenant = requestUrl.searchParams.get('tenant_id');
+      controlTenantRequests.push({path:'approvals',tenant});
+      if (![qaTenantId,qaTenantTwoId].includes(tenant)) {
+        return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'tenant_scope_required'})});
+      }
+      const approval = tenant===qaTenantId
+        ? {id:'approval-1',agent_id:'opspilot',action:'send_email',status:'pending'}
+        : {id:'approval-2',agent_id:'revops',action:'update_crm_record',status:'approved'};
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({approvals:[{...approval,tenant_id:tenant,created_at:new Date().toISOString()}]})});
+    });
+    await page.route('**/api/audit-events**', async route => {
+      const requestUrl = new URL(route.request().url());
+      const tenant = requestUrl.searchParams.get('tenant_id');
+      controlTenantRequests.push({path:'audit-events',tenant});
+      if (![qaTenantId,qaTenantTwoId].includes(tenant)) {
+        return route.fulfill({status:400,contentType:'application/json',body:JSON.stringify({error:'tenant_scope_required'})});
+      }
+      const event = tenant===qaTenantId
+        ? {id:'event-1',agent_id:'marketing',event_type:'approval.requested',action:'publish_campaign'}
+        : {id:'event-2',agent_id:'opspilot',event_type:'incident.created',action:'triage_incident'};
+      return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({events:[{...event,tenant_id:tenant,created_at:new Date().toISOString()}]})});
+    });
+    const opsResponse = await page.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     assert.equal(opsResponse.status(), 200, 'Ops Pilot workspace must return HTTP 200');
     await page.locator('#workspace').waitFor({state:'visible'});
     assert.match(await page.locator('h1').innerText(), /Operations/);
@@ -255,6 +354,14 @@ async function main() {
     await page.getByText('opspilot · pending').waitFor();
     await page.locator('#refresh-audit').click();
     await page.getByText('marketing · approval.requested').waitFor();
+    await page.locator('#workspace-select').selectOption(qaTenantTwoId);
+    await page.getByText('opspilot · incident.created').waitFor();
+    assert.ok(controlTenantRequests.some(item=>item.path==='approvals'&&item.tenant===qaTenantId),'approval requests must include the active tenant');
+    assert.ok(controlTenantRequests.some(item=>item.path==='audit-events'&&item.tenant===qaTenantId),'audit requests must include the active tenant');
+    assert.ok(controlTenantRequests.some(item=>item.path==='audit-events'&&item.tenant===qaTenantTwoId),'audit view must refresh for the newly selected tenant');
+    await page.locator('#refresh-approvals').click();
+    await page.getByText('revops · approved').waitFor();
+    assert.ok(controlTenantRequests.some(item=>item.path==='approvals'&&item.tenant===qaTenantTwoId),'approval view must use the newly selected tenant');
     const opsDesktopOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(opsDesktopOverflow, false, 'Ops Pilot desktop workspace must not overflow');
     await page.setViewportSize({width:390,height:844});
@@ -263,7 +370,7 @@ async function main() {
     assert.equal(await page.locator('#incident-console').isVisible(), true, 'incident console must remain visible on mobile');
     await page.setViewportSize({width:1365,height:900});
     const opsErrors = [...pageErrors, ...consoleErrors];
-    assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors');
+    assert.deepEqual(opsErrors, [], 'Ops Pilot workspace must not produce browser or console errors; failed HTTP responses: '+JSON.stringify(failedHttpResponses));
 
     // OpsPilot public demo: tabs, local-only sample generator, language toggle, and disclosures.
     const demoResponse = await page.goto(baseUrl + '/ops-pilot-demo.html', {waitUntil:'networkidle'});
@@ -341,6 +448,7 @@ async function main() {
 
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
+    await mobile.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
     await mobile.setViewportSize({width:375,height:812});
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     const overflowHome = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -381,12 +489,16 @@ async function main() {
     assert.equal(await mobile.locator('#auth-panel').isVisible(), false);
     assert.match(await mobile.locator('#setup-notice').innerText(), /runtime is not configured yet/i);
     await mobile.route('**/api/health', route => route.fulfill({
-      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
+      status:200, contentType:'application/json', body:JSON.stringify({status:'configured',readyForAccountFeatures:true,readyForAuthenticatedRuns:true,readyForSpecialistRuns:true})
     }));
     await mobile.route('**/api/auth', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({authenticated:true})
     }));
-    await mobile.route('**/api/specialist-runs', route => route.fulfill({
+    await mobile.route('**/api/tenants', route => route.fulfill({
+      status:200, contentType:'application/json',
+      body:JSON.stringify({tenants:[{id:'00000000-0000-4000-8000-000000000099',name:'QA Company',role:'owner',status:'active'}]})
+    }));
+    await mobile.route('**/api/specialist-runs**', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({runs:[]})
     }));
     await mobile.route('**/api/specialist-run', route => route.fulfill({
@@ -399,7 +511,7 @@ async function main() {
     await mobile.route('**/api/audit-events', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify({events:[]})
     }));
-    await mobile.goto(baseUrl + '/ops-pilot.html', {waitUntil:'networkidle'});
+    await mobile.goto(baseUrl + '/ops-pilot-workspace.html', {waitUntil:'networkidle'});
     await mobile.locator('#workspace').waitFor({state:'visible'});
     const overflowOpsPilot = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     assert.equal(overflowOpsPilot, false, 'Ops Pilot workspace must not overflow at 375px');
