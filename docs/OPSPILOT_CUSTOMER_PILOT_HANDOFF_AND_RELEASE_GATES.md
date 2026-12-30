@@ -1,3 +1,17 @@
+> **Latest live Render + Supabase verification — 30 December 2026, 20:55 IST.**
+>
+> **Render:** Confirmed workspace `Shreyansh singh's workspace` (`tea-db5a35g473hc73adme80`). Service `opspilot-official` is `srv-dcpr76kipgvc73bnsg7g`, Free plan, auto-deploy enabled, tracking `feature/opspilot-device-local-workspaces`. Exact candidate `9c8a2249ad825805716c948db9c62bfbc74dac75` deployed LIVE as `dep-dcqi2gou01pc73ed7350`. Public homepage, `/api/health`, `/ops-pilot.html`, `/ops-pilot-workspace.html`, and `/ops-pilot-demo.html` returned HTTP 200. Unauthenticated `/api/auth` returned 401 `authenticated:false`; `/api/specialist-run` and `/api/gmail-messages?provider=nylas` returned 401 `authentication_required`. This verifies the unauthenticated gate only, not signed-in inference or mailbox access. Render request/app error log query returned no matching error/warn records in its returned window.
+>
+> **Supabase:** Both projects are `ACTIVE_HEALTHY`, Postgres 17.12, ap-south-1. Current read-only ledgers: Development 38 entries; Production 35 entries. Development has 12 OpsPilot tables including `ops_pilot_approval_signoffs`; Production has 11 OpsPilot tables and does not yet have that sign-off table (plus two NOVA tables). All listed tables have RLS enabled. The five Development-only security/approval migrations remain unapproved for Production. No Production schema or ledger was changed. Development security scan still reports one warning: leaked-password protection disabled. Production security scan reports no findings at warning severity or higher.
+>
+> **Configuration boundary:** Render environment-variable inventory lists `GEMINI_API_KEY`, `GEMINI_MODEL`, `NOVA_SUPABASE_ANON_KEY`, `NOVA_SUPABASE_URL`, `NYLAS_API_KEY`, `NYLAS_GRANT_ID`, `NYLAS_OWNER_EMAIL`, `OPS_PILOT_AUTH_REDIRECT_URL`, `OPS_PILOT_AUTH_REDIRECT_URLS`, and `OPS_PILOT_DATA_ENCRYPTION_KEY`. The inventory returns names only; values and validity have not been read or verified. The connected Supabase tool exposes no Auth SMTP/redirect settings write operation. Do not claim OTP, SMTP, Gemini, or Nylas live integration acceptance from key-name presence or health status.
+>
+> **GitHub/main:** `main` remains `47aef5bf7773750173147fba52d7913074cc866a`, unprotected (`protected=false`). PR #13/#17/#20/#21 remain open, Draft, unmerged and mergeable; the latest #21 head is `9c8a2249ad825805716c948db9c62bfbc74dac75`. Do not merge or migrate Production without owner approval and remaining acceptance gates.
+>
+> **Decision: HOLD.** Real OTP, signed-in Gemini requests for all three agents, Nylas owner mailbox verification, Production backup/restore and migration dry-run, Android device acceptance, buyer-owned installation, monitoring ownership, independent security/privacy/legal review, branch protection, and pilot consent/payment remain open.
+>
+> ---
+>
 > **Follow-up access/security audit — 30 December 2026 (IST).**
 >
 > - GitHub collaborator permission lookup for the repository owner returns `admin`. The available GitHub connector exposes branch-protection and ruleset GET operations only, not the required write operation. Thus this is an integration action limitation, not proof that the owner lacks repository admin rights. `main` branch protection remains disabled.
