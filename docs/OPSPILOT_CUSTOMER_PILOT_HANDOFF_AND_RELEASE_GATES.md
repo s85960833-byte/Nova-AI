@@ -292,3 +292,14 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - Google OAuth/Gmail remains excluded from this work pass.
 
 **Decision remains NO-GO for paid production delivery or a full-source/IP buyout.** The buyer-owned container is an initial deployability improvement, not a certified production release.
+
+
+## Live Auth magic-link smoke test — 30 December 2026, 22:09 IST
+
+- One live POST to the Render-hosted `/api/auth` endpoint using the configured host-specific callback map returned HTTP 202 with `sent: true`.
+- The Development Supabase project (`smmwxcqxgcpmoaivzafz)) recorded an Auth `mail.send` event with `mail_type=magic_link` at `2026-12-30T16:39:44Z`; the associated `POST /otp` request completed with HTTP 200 at `2026-12-30T16:39:45Z`. The event carried no logged error or error code. This identifies the Supabase project currently used by the Render candidate and proves Auth accepted the dispatch request.
+- The recorded sender was `noreply@mail.app.supabase.io`, so this run used Supabase's default sender; a custom SMTP configuration is not verified or in use for this test. Previous Development Auth logs include an email rate-limit response (HTTP 429) on 29 December.
+- **Not proven:** inbox delivery, successful link click-through, application session creation in the user's browser, or custom SMTP acceptance. The Gmail connector did not return mailbox data in this run; do not claim end-to-end login acceptance until the owner confirms receipt and completes the callback flow.
+- No authentication secret, token, or recipient address is recorded in this note. No Production Auth settings, database schemas, or customer data were changed.
+
+**Gate status:** Auth dispatch = PASS; inbox delivery and click-through = OPEN; custom SMTP = OPEN.
