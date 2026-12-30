@@ -297,7 +297,7 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 ## Live Auth magic-link smoke test — 30 December 2026, 22:09 IST
 
 - One live POST to the Render-hosted `/api/auth` endpoint using the configured host-specific callback map returned HTTP 202 with `sent: true`.
-- The Development Supabase project (`smmwxcqxgcpmoaivzafz)) recorded an Auth `mail.send` event with `mail_type=magic_link` at `2026-12-30T16:39:44Z`; the associated `POST /otp` request completed with HTTP 200 at `2026-12-30T16:39:45Z`. The event carried no logged error or error code. This identifies the Supabase project currently used by the Render candidate and proves Auth accepted the dispatch request.
+- The Development Supabase project (`smmwxcqxgcpmoaivzafz`) recorded an Auth `mail.send` event with `mail_type=magic_link` at `2026-12-30T16:39:44Z`; the associated `POST /otp` request completed with HTTP 200 at `2026-12-30T16:39:45Z`. The event carried no logged error or error code. This identifies the Supabase project currently used by the Render candidate and proves Auth accepted the dispatch request.
 - The recorded sender was `noreply@mail.app.supabase.io`, so this run used Supabase's default sender; a custom SMTP configuration is not verified or in use for this test. Previous Development Auth logs include an email rate-limit response (HTTP 429) on 29 December.
 - **Not proven:** inbox delivery, successful link click-through, application session creation in the user's browser, or custom SMTP acceptance. The Gmail connector did not return mailbox data in this run; do not claim end-to-end login acceptance until the owner confirms receipt and completes the callback flow.
 - No authentication secret, token, or recipient address is recorded in this note. No Production Auth settings, database schemas, or customer data were changed.
@@ -310,3 +310,29 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - A second read-only log check found a Supabase Auth event for the same test account: `GET /verify`, action `login`, HTTP 303 at `2026-12-30T16:40:17Z`, following the accepted magic-link request at `16:39:45Z`.
 - This records a Supabase verification/login redirect, which is stronger evidence than mail dispatch alone. It does **not** independently prove that the browser completed the Render callback, that `verify_magic_link_session` set the HttpOnly application cookie, or that the authenticated workspace loaded. The available Render request logs did not expose a verifiable authenticated session event.
 - Treat the Auth provider verification redirect as observed; keep application-session acceptance and signed-in specialist runs OPEN until verified in the owner browser or with an authenticated E2E session. Do not infer success from the 303 alone.
+
+
+## Current blocker re-audit — 30 December 2026
+
+### Supabase database and Auth
+
+- Organization plan: Free. Development migration ledger = 38 entries; Production = 35 entries. Development has 12 OpsPilot tables, Production has 11. Fresh read-only catalog checks confirm RLS and FORCE RLS on every listed OpsPilot table in both projects; the `anon` role has no SELECT, INSERT, UPDATE, or DELETE privilege on any of them.
+- The Development-only approval/admin migration group remains unapplied in Production. In particular, Production does not yet have `ops_pilot_approval_signoffs`. No production DDL, migration history, or customer data was changed during this audit.
+- **Backup gate:** the connected Supabase organization is on the Free plan. Free projects do not receive downloadable automated daily backups; Supabase recommends regularly exporting with `supabase db dump` and retaining off-site backups. The connected project tool does not expose database passwords or a CLI export/restore action, so no authenticated logical dump or restore drill was performed. Do not describe the disposable PostgreSQL CI rehearsal as a remote backup/restore test. Daily dashboard backups require Pro/Team/Enterprise; Pro retains seven days. No plan upgrade or billing action was made.
+- **SMTP gate:** Custom SMTP is supported on the Free plan, but must be configured in the Auth dashboard using a separately provisioned mail provider's SMTP host, port, username, password, and sender identity. This project's observed `mail.send` sender remains `noreply@mail.app.supabase.io`; the built-in sender is currently limited to 2 messages/hour across all plans and is not a production mail service. Prior rate-limit HTTP 429 entries are present. No SMTP credentials were available to this connector and none were written or exposed.
+- **Leaked-password warning:** Development has one Security Advisor warning (`auth_leaked_password_protection`). Supabase documentation says this control is available on Pro and above. The organization is Free; the warning cannot be cleared on this plan without an upgrade. No upgrade was made. Production Security Advisor has no warning-or-higher security findings. Health advisors are empty for both projects; unused-index notices are INFO only and were not acted on.
+
+### Auth callback evidence
+
+- The Render-hosted magic-link request was accepted and the Development project recorded a `mail.send` event. A later Auth audit event recorded `GET /verify`, action `login`, HTTP 303, with a mobile Android Chrome user agent. The Auth log's reported referer was `http://localhost:3000`; the event does not reveal the effective email redirect target.
+- This proves that Supabase Auth processed a verification/login redirect, **not** that the Render callback completed, the app's HttpOnly session cookie was set, or the authenticated workspace loaded. Keep full app-session acceptance OPEN until `GET /api/auth` returns authenticated in the same browser after the callback. Do not infer success from the Auth 303.
+
+### GitHub, Render, provider and acceptance gates
+
+- GitHub owner permission check returns `admin`. However `main` is still at `47aef5bf7773750173147fba52d7913074cc866a`, `protected=false`, and repository rulesets are empty. The connected GitHub integration exposes branch-protection/ruleset reads but no write action. No branch protection was enabled.
+- Render service `opspilot-official` remains LIVE on the feature branch. Its configured HTTP health-check path is `/api/health`; deploy-failure notifications remain at Render's default setting. Firecrawl monitor inventory is empty. There is no separately configured external uptime monitor with a confirmed alert recipient/webhook owner.
+- Render environment inventory returns variable names only. Presence of `GEMINI_API_KEY`, `NYLAS_API_KEY`, and `NYLAS_GRANT_ID` names is not proof that values are non-empty, valid, or accepted by their providers. The public specialist and Nylas routes still correctly return 401 without a session. No authenticated Gemini run for all three agents or owner-matched Nylas mailbox read was performed in this audit.
+- CI's desktop/mobile browser coverage is green, but it is not a physical Android-device acceptance test. No clean install into a buyer-owned Supabase/Render account or two-company tenant E2E acceptance was performed.
+- Independent security/privacy review, license/notice legal clearance, contributor IP/brand/domain clearance, named incident/alert ownership, pilot customer consent, and payment acceptance remain external gates. Commercial/payment and legal actions require the appropriately authorized adult/company representative; no customer was contacted or charged.
+
+**Release decision remains HOLD / NO-GO.** No PR was merged, no Production migration was applied, no plan was upgraded, no customer email was sent, and no payment or legal transfer was performed.
