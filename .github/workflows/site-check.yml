@@ -25,6 +25,7 @@ jobs:
           test -s scripts/opspilot-migration-profile.mjs
           test -s tests/opspilot-fresh-migration-smoke.sh
           test -s tests/opspilot-production-ledger-upgrade-smoke.sh
+          test -s tests/opspilot-backup-restore-smoke.sh
           test -s supabase/migrations/20261228121500_ops_pilot_active_tenant_admin_rpcs.sql
           test -s supabase/migrations/20261228095258_ops_pilot_owner_manager_dual_approval.sql
           test -s supabase/migrations/20261228095913_ops_pilot_active_tenant_approval_insert_guard.sql
@@ -360,6 +361,10 @@ jobs:
       - name: Rehearse Production-ledger gap migrations on disposable PostgreSQL 17
         shell: bash
         run: bash tests/opspilot-production-ledger-upgrade-smoke.sh
+
+      - name: Rehearse PostgreSQL 17 backup and restore in a disposable database
+        shell: bash
+        run: bash tests/opspilot-backup-restore-smoke.sh
 
       - name: Check inline JavaScript syntax
         shell: bash
