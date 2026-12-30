@@ -129,6 +129,8 @@ async function main() {
       refresh_token: 'rotated-refresh-token-123456789'
     }, 'the app must store Supabase\'s verified, rotated token pair');
     assert.equal(refreshRequests.length, 2, 'the access and refresh tokens must both be validated');
+    assert.equal(refreshRequests.every((item) => item.options.redirect === 'error'), true,
+      'Supabase auth requests must reject redirects rather than forward credentials');
 
     // A valid access token paired with another account's refresh token must fail closed.
     global.fetch = async (url) => {

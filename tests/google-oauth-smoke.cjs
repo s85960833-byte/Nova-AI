@@ -82,6 +82,7 @@ async function main() {
   global.fetch = async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1' });
     if (url === 'https://oauth2.googleapis.com/token') {
+      assert.equal(options.redirect, 'error', 'OAuth token exchange must reject redirects with the client secret');
       assert.equal(new URLSearchParams(options.body).get('code_verifier'), verifier);
       return response(200, {
         access_token: 'google-access-token', refresh_token: 'google-refresh-token',
@@ -113,7 +114,10 @@ async function main() {
   let reconnectPayload;
   global.fetch = async (url, options = {}) => {
     if (url.includes('/auth/v1/user')) return response(200, { id: 'owner-1' });
-    if (url === 'https://oauth2.googleapis.com/token') return response(200, { access_token: 'google-access-token-2', expires_in: 3600, scope: oauth.SCOPES.join(' ') });
+    if (url === 'https://oauth2.googleapis.com/token') {
+      assert.equal(options.redirect, 'error', 'OAuth token refresh must reject redirects with refresh credentials');
+      return response(200, { access_token: 'google-access-token-2', expires_in: 3600, scope: oauth.SCOPES.join(' ') });
+    }
     if (url === 'https://openidconnect.googleapis.com/v1/userinfo') return response(200, { email: 'owner@gmail.test', email_verified: true });
     if (url.includes('/rest/v1/ops_pilot_google_connections?select=')) return response(200, [{ refresh_token_ciphertext: saved.refresh_token_ciphertext }]);
     if (url.includes('/rest/v1/ops_pilot_google_connections?on_conflict=')) { reconnectPayload = JSON.parse(options.body); return response(201, []); }

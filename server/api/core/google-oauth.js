@@ -72,6 +72,7 @@ async function exchangeCode(config, code, verifier) {
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    redirect: 'error',
     body: new URLSearchParams({
       code, client_id: config.clientId, client_secret: config.clientSecret,
       redirect_uri: config.redirectUri, grant_type: 'authorization_code',
@@ -88,6 +89,7 @@ async function refreshAccessToken(config, refreshToken) {
   const response = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    redirect: 'error',
     body: new URLSearchParams({
       client_id: config.clientId, client_secret: config.clientSecret,
       refresh_token: refreshToken, grant_type: 'refresh_token'

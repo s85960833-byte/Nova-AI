@@ -27,6 +27,7 @@ async function authRequest(path, config, accessToken, body) {
     method: body ? 'POST' : 'GET',
     headers,
     body: body ? JSON.stringify(body) : undefined,
+    redirect: 'error',
     signal: AbortSignal.timeout(10000)
   });
 }

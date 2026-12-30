@@ -81,7 +81,7 @@ module.exports = async function gmailMessages(req, res) {
   try {
     const headers = dbHeaders(config, session.session.access_token);
     const stored = await fetch(config.url + '/rest/v1/ops_pilot_google_connections?select=google_email,access_token_ciphertext,refresh_token_ciphertext,token_expires_at&owner_id=eq.' + encodeURIComponent(session.user.id), {
-      headers, signal: AbortSignal.timeout(10000)
+      headers, redirect: 'error', signal: AbortSignal.timeout(10000)
     });
     if (!stored.ok) return sendJson(res, 502, { error: 'gmail_connection_lookup_failed' });
     const rows = await stored.json();
@@ -98,19 +98,19 @@ module.exports = async function gmailMessages(req, res) {
           access_token_ciphertext: encryptText(accessToken),
           token_expires_at: new Date(Date.now() + Number(refreshed.expires_in) * 1000).toISOString(),
           updated_at: new Date().toISOString()
-        }), signal: AbortSignal.timeout(10000)
+        }), redirect: 'error', signal: AbortSignal.timeout(10000)
       });
       if (!update.ok) return sendJson(res, 502, { error: 'gmail_token_update_failed' });
     }
     const query = new URLSearchParams({ maxResults: '10', q: 'in:anywhere -in:spam -in:trash' });
     const list = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages?' + query, {
-      headers: { Authorization: 'Bearer ' + accessToken }, signal: AbortSignal.timeout(15000)
+      headers: { Authorization: 'Bearer ' + accessToken }, redirect: 'error', signal: AbortSignal.timeout(15000)
     });
     const listBody = await list.json().catch(() => ({}));
     if (!list.ok) return sendJson(res, list.status === 401 ? 401 : 502, { error: 'gmail_messages_unavailable' });
     const messages = await Promise.all((listBody.messages || []).slice(0, 10).map(async (item) => {
       const response = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/' + encodeURIComponent(item.id) + '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date', {
-        headers: { Authorization: 'Bearer ' + accessToken }, signal: AbortSignal.timeout(10000)
+        headers: { Authorization: 'Bearer ' + accessToken }, redirect: 'error', signal: AbortSignal.timeout(10000)
       });
       if (!response.ok) return null;
       const message = await response.json().catch(() => ({}));

@@ -47,6 +47,7 @@ async function run() {
   global.fetch = async (url, options = {}) => {
     if (url === 'https://supabase.example.test/auth/v1/user') {
       assert.equal(options.headers.Authorization, 'Bearer qa-access-token');
+      assert.equal(options.redirect, 'error', 'Supabase user lookup must reject redirects');
       return response(200, {
         id: 'qa-owner-id',
         email: 'owner@example.test',
@@ -58,6 +59,7 @@ async function run() {
       assert.equal(options.method, 'POST');
       assert.equal(options.headers.Authorization, 'Bearer qa-access-token');
       assert.equal(options.body, '{}');
+      assert.equal(options.redirect, 'error', 'quota request must reject redirects');
       return response(200, true);
     }
     if (url === 'https://model.example.test/v1/chat/completions') {
@@ -65,6 +67,7 @@ async function run() {
       modelRequests.push(payload);
       assert.equal(options.method, 'POST');
       assert.equal(options.headers.Authorization, 'Bearer test-provider-key');
+      assert.equal(options.redirect, 'error', 'model request must reject redirects with the API key');
       return response(200, {
         choices: [{
           message: { content: 'QA specialist output for ' + payload.messages[0].content.slice(0, 30) }

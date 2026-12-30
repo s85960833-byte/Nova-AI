@@ -52,6 +52,7 @@ module.exports = async function specialistRun(req, res) {
         'Content-Type': 'application/json'
       },
       body: '{}',
+      redirect: 'error',
       signal: AbortSignal.timeout(10000)
     });
     if (!quotaResponse.ok) return sendJson(res, 503, { error: 'usage_limit_unavailable' });
@@ -61,6 +62,7 @@ module.exports = async function specialistRun(req, res) {
     const response = await fetch(modelProvider.endpoint, {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + modelProvider.apiKey, 'Content-Type': 'application/json' },
+      redirect: 'error',
       body: JSON.stringify({
         model: modelProvider.model,
         messages,
