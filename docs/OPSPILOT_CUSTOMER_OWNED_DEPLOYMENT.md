@@ -1,13 +1,13 @@
 # OpsPilot customer-owned deployment (Docker)
 
-**Status:** CI verifies the self-host runtime, container build, desktop/mobile browser checks, isolated migration profiles, PostgreSQL security tests and SPDX image SBOM on the current PR #17 branch. A clean buyer installation, remote CLI dry-run, backup/restore, real provider inference and customer acceptance are NOT YET VERIFIED.  
+**Status — 30 December 2026:** PR #21 remains Draft/open/unmerged. Render `opspilot-official` is LIVE on feature-branch candidate `273044032f246c274f72c7de78533dd8d066926c`; the latest backup/restore CI addition is now being tested on the next candidate. The prior candidate passed Website CI (desktop/mobile, 38-migration install rehearsal, 35+5 Production-ledger rehearsal, Docker smoke, SBOM) and PostgreSQL security regression. Live Auth/SMTP, Gemini/Nylas, Production backup/restore, physical Android, buyer installation, independent security/legal review and pilot acceptance remain unverified. Release HOLD.  
 **Scope:** Deploy the existing OpsPilot application on a buyer-controlled Docker host while using a buyer-owned Supabase project and Gemini API account.
 
-## Latest CI and Preview boundary
+## Latest CI and Render Preview boundary
 
 The current Website CI workflow builds the customer-owned Docker image, starts it with synthetic placeholder configuration, smoke-tests health/auth/routing, generates SPDX 2.3 SBOM from that exact image and archives it as a GitHub Actions artifact. The current PR #17 branch checks have passed this workflow. The SBOM is a technical component inventory, not a legal licence opinion or proof of exclusive ownership. See PR #17 for the latest run and artifact.
 
-A READY, SSO-protected Vercel Preview exists for the `feature/opspilot-nylas-email` branch. Current Preview URL and deployment evidence are maintained in PR #17. Preview is not a public anonymous endpoint.
+The connected Render service `opspilot-official` (`https://opspilot-official.onrender.com`) auto-deploys the `feature/opspilot-device-local-workspaces` branch. This is a development/preview candidate, not an approved customer Production release.
 
 Preview-only `OPS_PILOT_AUTH_REDIRECT_URLS` maps the active PR #13 and PR #17 hostnames to their own HTTPS `/ops-pilot.html` callbacks. The server never uses incoming `Origin` to construct the redirect and rejects unknown hostnames. Supabase Development Auth must still allow-list the exact active PR #17 callback; customer-capable SMTP and real magic-link click-through remain open. Nylas Sandbox environment entries exist in Preview, but a mailbox owner has not yet completed grant validation or inbox-read acceptance. CI and Preview do not exercise a buyer-controlled host, live authenticated Gemini inference, a real customer Supabase user or a real reverse-proxy/TLS setup.
 
@@ -58,17 +58,17 @@ supabase migration list --linked
 
 ## Preview authentication callback configuration
 
-For the Vercel Preview project, `OPS_PILOT_AUTH_REDIRECT_URLS` may be set as a JSON object keyed by exact lowercase deployment hostnames. Example:
+For Render preview deployments, `OPS_PILOT_AUTH_REDIRECT_URLS` may be set as a JSON object keyed by exact lowercase deployment hostnames. Example:
 
 ```json
 {
-  "preview.example.vercel.app": "https://preview.example.vercel.app/ops-pilot.html"
+  "opspilot-official.onrender.com": "https://opspilot-official.onrender.com/ops-pilot.html"
 }
 ```
 
-The server only uses a callback whose hostname exactly matches the request `Host`; it never trusts `Origin` or an unconfigured host. Every callback must also be added to Supabase Auth → URL Configuration → Redirect URLs. Keep the single `OPS_PILOT_AUTH_REDIRECT_URL` variable for a normal customer-owned deployment with one canonical HTTPS hostname. A host-map environment value is Vercel deployment configuration, not a customer secret.
+The server only uses a callback whose hostname exactly matches the request `Host`; it never trusts `Origin` or an unconfigured host. Every callback must also be added to Supabase Auth → URL Configuration → Redirect URLs. Keep the single `OPS_PILOT_AUTH_REDIRECT_URL` variable for a normal customer-owned deployment with one canonical HTTPS hostname. A host-map environment value is deployment configuration; it is not itself a secret.
 
-The current Preview project has mappings for PR #13 and PR #17. Supabase Auth allow-list configuration and custom SMTP delivery remain separate owner-controlled setup steps; the presence of the Vercel map alone does not send or verify emails.
+The Render app-side callback map is configured, but the Supabase hosted Auth Redirect URL allow-list, Custom SMTP settings, actual inbox delivery and full sign-in session remain owner-controlled and unverified. The presence of a Render map alone does not send or verify emails.
 
 ## 2. Prepare runtime secrets
 
@@ -136,11 +136,23 @@ A healthy configuration response is not a substitute for a real sign-in, authent
 - Supabase migrations and Auth/SMTP configuration are buyer-operated steps; they have not been executed for a new customer tenant.
 - A custom SMTP sender, authenticated customer acceptance, and live Gemini acceptance remain outstanding.
 - Google OAuth/Gmail is excluded from the current work pass and must not be represented as included.
-- Local-first / zero-persistent-storage is not implemented. Current application records are persisted in the buyer's Supabase project, and server-assisted model prompts are sent to the buyer-configured model provider.
-- The current Vercel Production deployment is not updated by this Docker recipe. Do not merge PR #12 or promote Vercel Production solely because the container build passes.
+- Company workspace, incident, approval/sign-off, audit-note and specialist-run history are encrypted in a browser/device-local vault. They do not sync across devices and are not hosted as a shared SaaS workspace. Supabase handles sign-in identity and run-quota metadata. Specialist prompts/context are sent to the configured model provider when the user starts a run; Nylas inbox preview is optional and read-only. The product is not zero-egress.
+- Render's connected service deploys a feature branch, not `main`. Do not merge PR #21 or describe this candidate as customer Production solely because the container build passes.
 
 ## 6. Buyout packaging
 
 The buyer should receive the exact reviewed source tag/commit, full migration history, Docker files, environment template, operator and recovery documentation, software bill of materials, dependency licence inventory, security/privacy evidence, and a successful customer-specific acceptance report. Third-party services and open-source dependencies remain governed by their own terms.
 
 This guide is a technical deployment draft, not a certificate of production readiness or a legal IP assignment.
+
+
+## 7. PostgreSQL backup and restore
+
+See `docs/OPSPILOT_POSTGRES_BACKUP_RESTORE_RUNBOOK.md` for the owner-operated Supabase CLI backup procedure, protected storage requirements and isolated restore steps. Website CI now includes a synthetic PostgreSQL 17 archive/restore rehearsal; it is not a real Production backup, not a managed Supabase backup, and not proof that Auth/Storage objects or project settings were copied.
+
+## 8. Current verification boundary
+
+- Encrypted local-vault export/import has automated Chromium and unit-level restore coverage. Physical Android IndexedDB eviction and recovery remain unverified.
+- PostgreSQL 17 CI proves migration replay and a generic archive/restore into a separate disposable database. It does not back up or restore the connected Production project.
+- PR #21 remains Draft and unmerged; `main` is the production release branch and had no enforced ruleset at the latest check.
+- Actual live Auth, SMTP delivery, Gemini inference and Nylas mailbox tests require real authenticated sessions and valid customer-owned provider credentials.
