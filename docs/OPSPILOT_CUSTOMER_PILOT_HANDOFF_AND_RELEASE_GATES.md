@@ -374,3 +374,15 @@ The CI run proves the image builds and the Node adapter starts and passes synthe
 - Physical Android acceptance, clean buyer-owned installation, independent security/privacy and legal/IP review, alert ownership, pilot customer consent, and payment approval remain open. Any commercial or legal commitment requires the appropriately authorized adult/company representative.
 
 **Decision remains HOLD / NO-GO.** No Production migration, PR merge, plan upgrade, SMTP credential, provider secret, customer message, or payment action was made.
+
+
+## Functional scope audit — 30 December 2026
+
+- All three specialist contracts and runtime prompt builders are present: OpsPilot, Marketing Agent, and RevOps AI Studio. The `specialist-run` API sends the supplied task/context to the configured model provider; it does not itself fetch asset telemetry, maintenance systems, advertising platforms, or CRM records.
+- OpsPilot runtime says it may interpret customer-authorized inventories, telemetry, logs, runbooks and history only when supplied through verified connectors or explicitly supplied by the user. No live industrial telemetry connector, machine-control adapter, or automatic incident watcher is present in this release. Action evaluator returns `recommend_only`; machine-control and all write actions remain unimplemented.
+- Marketing Agent accepts supplied brand/objective/performance context and generates campaign briefs, content calendars, creative drafts and measurement plans. It has no live ad-platform connection or publish/send/budget-change capability in this release.
+- RevOps AI Studio accepts supplied CRM/sales context and generates lead, pipeline, forecast and follow-up analysis. It has no live CRM connector or write/update/send capabilities in this release.
+- All three contracts declare `externalActionsEnabled: false`. The specialist API returns `externalActionsPerformed: false` and `humanReviewRequired: true`. The model-provider, Nylas and specialist-route CI tests use synthetic credentials and mocked fetch responses; they validate adapters/guardrails, not a real Gemini or owner mailbox session.
+- A dedicated CI guard test verifies that in deployed runtimes company workspace, invitations, approvals, incidents and Google OAuth/Gmail cloud records return HTTP 410 `device_local_storage_required`. This is intentional; cloud record writes are blocked. Business content and run history remain on the user's encrypted browser/device vault rather than a shared company server workspace.
+
+**Product classification:** current release is a device-local, AI-assisted analysis/drafting preview. It is not yet a shared multi-user B2B enterprise platform with connected factory telemetry, CRM/marketing connectors, automatic monitoring, or external task execution. Do not describe those integrations/actions as implemented or paid-delivery-ready. Replacing device-local storage with shared company cloud workspaces is a material privacy/data-residency architecture change and must be approved by the authorized product owner before enabling.
