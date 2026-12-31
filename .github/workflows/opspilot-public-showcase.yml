@@ -1,0 +1,35 @@
+name: OpsPilot public showcase checks
+on:
+  push:
+    branches: [feature/opspilot-public-showcase]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  showcase:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate public showcase files
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s ops-pilot.html
+          test -s docs/OPSPILOT_CUSTOM_AGENT_STUDIO_PRODUCT_DECISION.md
+          test -s tests/opspilot-custom-agent-studio-smoke.cjs
+          node --check tests/opspilot-custom-agent-studio-smoke.cjs
+          node tests/opspilot-custom-agent-studio-smoke.cjs
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          for name in ("index.html", "ops-pilot.html"):
+              source = Path(name).read_text(encoding="utf-8")
+              parser = HTMLParser()
+              parser.feed(source)
+              parser.close()
+              assert "<!doctype html>" in source.lower(), name
+              assert 'name="viewport"' in source, name
+              print("PASS HTML parse:", name)
+          PY
