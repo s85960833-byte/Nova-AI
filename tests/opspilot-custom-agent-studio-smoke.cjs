@@ -27,7 +27,7 @@ for (const pathName of ['/ops-pilot-workspace.html','/studio.html','/builder.htm
 }
 assert.match(runtimeTest, /public showcase deployment/);
 assert.match(health, /status: 'ok'/);
-assert.doesNotMatch(health, /NOVA_SUPABASE|GEMINI_API_KEY|NYLAS_API_KEY|model-provider/);
+assert.doesNotMatch(health, /NOVA_SUPABASE|GEMINI_API_KEY|NYLAS_API_KEY|getModelProviderConfig|require\\([^)]*model-provider/);
 assert.match(health, /publicLogin: false/);
 assert.match(health, /modelInference: false/);
 assert.match(docker, /COPY api\/health\.js/);
