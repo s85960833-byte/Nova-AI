@@ -44,6 +44,6 @@ for (const forbiddenHost of ['vercel.app','supabase.co','generativelanguage.goog
 assert.match(privacy, /not submitted/);
 assert.match(terms, /does not provide public customer accounts/);
 const releaseStatus = fs.readFileSync(path.join(root, 'docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md'), 'utf8');
-assert.match(releaseStatus, /not yet ready for a paid customer pitch/i);
+assert.match(releaseStatus, /not ready for paid customer pitch/i);
 assert.match(releaseStatus, /local-only/i);
 console.log('PASS OpsPilot Official public custom-agent showcase and no-login route checks');
