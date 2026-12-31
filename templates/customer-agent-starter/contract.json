@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "agentId": "customer-agent",
+  "name": "Customer Agent Starter",
+  "description": "Provider-neutral starter contract for an individually commissioned agent.",
+  "execution": {
+    "enabled": false,
+    "externalActionsEnabled": false,
+    "humanReviewRequired": true
+  },
+  "dataBoundary": "customer-defined-before-build",
+  "capabilities": [],
+  "requiresApprovalFor": [
+    "send_message",
+    "publish_content",
+    "write_customer_system",
+    "delete_or_modify_customer_data",
+    "other_external_action"
+  ]
+}

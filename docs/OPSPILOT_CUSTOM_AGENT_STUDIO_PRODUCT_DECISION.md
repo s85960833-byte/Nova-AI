@@ -21,6 +21,12 @@ The business delivers individually scoped agents to customers. Examples include 
 - Do not run paid inference or make model/API calls merely because a visitor opens the site.
 - Do not send email or perform external actions from a demo without explicit owner approval and clear disclosure.
 
+## Customer-agent starter package
+
+A provider-neutral starter scaffold is maintained at `templates/customer-agent-starter/`. It has no third-party runtime dependencies, accepts a customer-supplied provider adapter, validates input/context/output sizes, returns draft-only results, requires human review, and has no external-action implementation. Its tests use a mock provider and must not call the network.
+
+This scaffold is not itself a customer-ready agent. Every customer delivery still requires custom task design, the real customer-approved provider adapter, acceptance tests, configuration and deployment instructions, and a documented operating-cost boundary.
+
 ## Custom delivery workflow
 
 1. Prospect reviews the public showcase.
@@ -78,3 +84,7 @@ The project brief builder runs locally in the browser. It does not submit a serv
 ## Change control
 
 Work must happen on a dedicated feature branch. Do not merge to `main`, change Supabase Production, delete existing data, or disable shared infrastructure until the impact is verified and the owner explicitly approves any consequential destructive action. A release is not complete until tests and deployment checks pass and remaining external owner tasks are clearly identified.
+
+## Standard handover package
+
+A reusable customer handover checklist lives at docs/OPSPILOT_CUSTOM_AGENT_HANDOFF_TEMPLATE.md. A provider-neutral, mock-tested starter scaffold lives at templates/customer-agent-starter/. These are reusable engineering starting points, not substitutes for customer-specific scope, provider configuration, acceptance evidence or a customer-owned deployment test.
