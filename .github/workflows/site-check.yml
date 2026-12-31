@@ -91,6 +91,7 @@ jobs:
           test -s templates/customer-agent-starter/src/agent.js
           test -s templates/customer-agent-starter/test/agent.test.js
           test -s docs/OPSPILOT_CUSTOM_AGENT_HANDOFF_TEMPLATE.md
+          test -s docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md
           test -s device-local-workspace.js
           test -s tests/device-local-workspace-smoke.cjs
           test -s server/api/core/cloud-records-policy.js

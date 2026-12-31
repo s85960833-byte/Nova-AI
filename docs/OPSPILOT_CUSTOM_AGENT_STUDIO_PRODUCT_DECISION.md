@@ -1,11 +1,11 @@
 # OpsPilot Official — Custom AI Agent Studio Product Decision
 
-Status: Approved product direction; implementation in progress.
+Status: Public showcase deployed; customer-service readiness is pending owner-supplied inputs and independent review.
 Date: 1 January 2027
 
 ## Product model
 
-OpsPilot Official is a custom AI-agent development studio, not a self-serve SaaS platform. The public website is a showcase and lead-intake surface. It explains the service, displays approved demonstrations, and lets a prospective customer request a discussion or demo. It does not expose a general-purpose agent runtime to anonymous visitors.
+OpsPilot Official is a custom AI-agent development studio, not a self-serve SaaS platform. The public website is a showcase and local project-brief preparation surface. It explains the service and displays approved demonstrations. The current brief helper does not transmit enquiries; it only prepares text in the visitor's browser until an owner-controlled contact destination is configured and tested. It does not expose a general-purpose agent runtime to anonymous visitors.
 
 The business delivers individually scoped agents to customers. Examples include a Marketing Agent, Operations Agent, and Revenue Operations Agent. Each engagement is built around approved requirements, tested against acceptance cases, and handed over with complete source code, setup instructions, configuration template, and operator documentation.
 
@@ -13,7 +13,7 @@ The business delivers individually scoped agents to customers. Examples include 
 
 - Explain the custom-agent development service and three example capability areas.
 - Clearly distinguish illustrative demos from production/customer deployments.
-- Provide a simple contact or demo-request route.
+- Provide a verified, tested owner-controlled contact or demo-request route. Until one is configured, state clearly that the local brief helper does not submit or deliver enquiries.
 - Use approved demo content and synthetic/sample data unless the owner explicitly approves otherwise.
 - Work well on Android/mobile and desktop.
 - Do not offer customer registration, login, password reset, magic-link or OTP flows.
@@ -30,7 +30,7 @@ This scaffold is not itself a customer-ready agent. Every customer delivery stil
 ## Custom delivery workflow
 
 1. Prospect reviews the public showcase.
-2. Prospect requests a demo or shares a requirement.
+2. Prospect prepares a non-confidential brief locally and shares it through a verified owner-published contact channel; the public site currently does not receive enquiries.
 3. Owner scopes purpose, inputs, outputs, integrations, data boundary, human approvals, and acceptance criteria.
 4. A separate customer-specific agent is implemented in an isolated project/repository or clearly isolated module.
 5. Tests verify workflows, security boundaries, and failure cases using synthetic data first.
@@ -55,7 +55,7 @@ The current branch contains an authenticated customer workspace and protected sp
 - Remove public navigation and callback behavior that routes visitors into customer login/workspace flows.
 - Remove or disable public-facing login, registration, OTP, password-reset, and account-management UI/routes for the showcase.
 - Keep custom-agent execution out of the public website. Customer-specific agents must be built and delivered separately, not exposed through a shared anonymous runtime.
-- Retain only the minimum backend needed for safe health checks and an abuse-resistant contact/demo-request workflow. Prefer a mailto or owner-controlled manual intake initially if a safe, low-cost backend is not configured.
+- Keep the current public backend limited to the read-only health endpoint. Do not enable contact submission until the owner supplies and verifies a public business contact destination or approves a specific intake provider and its data-handling/cost settings.
 - Do not delete customer/provider integration code or database resources until dependency and deployment impact has been audited.
 
 ## Demo agent
@@ -70,16 +70,38 @@ The public Node server allowlists only `GET /api/health`. Authentication, accoun
 
 The project brief builder runs locally in the browser. It does not submit a server request, send an email, or call an AI provider. A verified owner-controlled contact destination is still needed before the site can receive enquiries.
 
+## Verified release evidence — 1 January 2027
+
+- PR #26 is merged into `feature/opspilot-device-local-workspaces`, the branch configured on Render. The root NOVA homepage and `main` were not changed by this release.
+- GitHub Actions push run #1502 and pull-request run #1503 both completed successfully on the merged release.
+- Passed CI stages include static/source validation, clean PostgreSQL 17 migration rehearsal, Production-ledger gap rehearsal on a disposable database, PostgreSQL backup/restore rehearsal on disposable databases, inline JavaScript syntax, desktop/mobile Playwright tests, Docker build/runtime smoke test, SPDX SBOM generation and artifact archive.
+- Render deployment `dep-dcraej0473hc73bs5870` for merge commit `be5339ae68524a6e1631dd2285ae8fda0705ef71` is recorded as `live`. Render logs record the public showcase server starting on port 10000 and the service becoming live.
+- These checks do **not** prove a live Supabase Production backup/restore, physical Android device acceptance, a customer-owned deployment, or an independent penetration/legal review. No Supabase Production migration was performed as part of this release.
+
 ## Release gates before company pitching
 
-- Public showcase works on desktop and Android.
-- No public login or customer workspace path is exposed.
-- No passive page-load inference or unintended external action occurs.
-- Demo content is clearly labelled and uses approved sample data.
-- Contact/demo-request route is tested and has a clear owner recipient.
-- Security review confirms no secrets or customer data are exposed.
-- Customer-delivery template includes source, setup, environment placeholders, tests, licences, limitations, and handover steps.
-- Every capability claim is backed by a working demo or explicitly labelled as a proposed/custom-build capability.
+| Gate | Current evidence / status |
+|---|---|
+| Showcase source and responsive layout | PASS — source checks and 375px mobile/desktop Playwright CI |
+| No public login/workspace or shared agent execution | PASS — public server allowlist and fail-closed API tests |
+| No passive model inference or external action | PASS — no public API requests in browser tests; health reports inference and external actions disabled |
+| Demo agent | BLOCKED — actual owner-supplied demo source and intended workflow not received; page labels it pending |
+| Contact / enquiry delivery | BLOCKED — no owner-approved public contact destination; project brief remains local-only and is not submitted |
+| Render deployment state | PASS — deployment recorded live by Render; external browser fetch was not independently completed in this session |
+| Physical Android acceptance | PENDING — automated 375px mobile test passed; real Android device test not performed |
+| Independent security review | PENDING — engineering smoke tests passed; no independent security assessor has signed off |
+| Legal review | PENDING — privacy/terms pages exist, but they have not been confirmed by a qualified legal reviewer |
+| Customer-specific delivery and handover | NOT STARTED — requires a defined customer workflow, approved data/integration scope, and customer acceptance tests |
+
+**Release decision:** The public showcase is deployed and its automated engineering checks pass. OpsPilot Official is **not yet ready for a paid customer pitch or customer delivery** because the demo-agent, enquiry-delivery, physical-device, and independent-review gates remain open.
+
+## Owner inputs required to close the remaining gates
+
+1. Supply the actual demo-agent source files and the intended demonstration workflow. Use synthetic data unless the owner explicitly authorizes other data.
+2. Supply a public business contact destination (business email or business WhatsApp) or approve a specific intake provider. Do not publish a personal account address without explicit approval.
+3. Complete a physical Android acceptance test on the intended handset.
+4. Arrange independent security and legal review before claiming those gates are passed.
+5. For a customer build, provide the customer's written task scope, approved integrations/data boundaries, acceptance examples, and customer-controlled credential/deployment path.
 
 ## Change control
 

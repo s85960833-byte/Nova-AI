@@ -16,6 +16,7 @@ assert.match(html, /max-width:760px/);
 assert.match(html, /prefers-reduced-motion/);
 assert.match(html, /aria-live="polite"/);
 assert.match(html, /Nothing has been sent/);
+assert.ok(html.includes('href="/terms.html">Terms of use</a>'), 'terms must be reachable from the public showcase');
 assert.doesNotMatch(html, /supabase|gemini|nylas|gmail|ops-pilot-workspace/i);
 assert.match(html, /id="briefForm"/);
 assert.match(html, /id="prepareBrief"[^>]*type="button"/);
@@ -42,4 +43,7 @@ for (const forbiddenHost of ['vercel.app','supabase.co','generativelanguage.goog
 }
 assert.match(privacy, /not submitted/);
 assert.match(terms, /does not provide public customer accounts/);
+const releaseStatus = fs.readFileSync(path.join(root, 'docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md'), 'utf8');
+assert.match(releaseStatus, /not ready for paid customer pitch/i);
+assert.match(releaseStatus, /local-only/i);
 console.log('PASS OpsPilot Official public custom-agent showcase and no-login route checks');
