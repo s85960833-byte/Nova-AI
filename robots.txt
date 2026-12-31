@@ -1,5 +1,11 @@
 User-agent: *
 Allow: /
-Disallow: /studio.html
 Disallow: /api/
-Sitemap: https://nova-agent-studio-six.vercel.app/sitemap.xml
+Disallow: /index.html
+Disallow: /builder.html
+Disallow: /studio.html
+Disallow: /ops-pilot-workspace.html
+Disallow: /ops-pilot-demo.html
+Disallow: /ops-pilot-factory-demo.html
+Disallow: /tenant-admin.html
+Sitemap: https://opspilot-official.onrender.com/sitemap.xml

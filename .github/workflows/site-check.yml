@@ -2,9 +2,9 @@ name: Website checks
 
 on:
   push:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated, feature/opspilot-enterprise-operations, feature/opspilot-gemini-api, feature/opspilot-nylas-email, feature/opspilot-device-vault, feature/opspilot-device-local-workspaces, fix/opspilot-preview-data-warning]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-gmail-oauth, feature/ops-pilot-integrated, feature/opspilot-enterprise-operations, feature/opspilot-gemini-api, feature/opspilot-nylas-email, feature/opspilot-device-vault, feature/opspilot-device-local-workspaces, feature/opspilot-custom-agent-studio, fix/opspilot-preview-data-warning]
   pull_request:
-    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-integrated, feature/opspilot-buyout-hardening, feature/opspilot-nylas-email, feature/opspilot-device-vault]
+    branches: [main, feature/nova-agent-engine, feature/ops-pilot-official-platform, feature/ops-pilot-integrated, feature/opspilot-buyout-hardening, feature/opspilot-nylas-email, feature/opspilot-device-vault, feature/opspilot-device-local-workspaces]
   workflow_dispatch:
 
 permissions:
@@ -83,6 +83,14 @@ jobs:
           test -s supabase/migrations/20261223130000_nova_agent_studio_core.sql
           test -s tests/api-smoke.cjs
           test -s tests/ops-pilot-official-smoke.cjs
+          test -s tests/opspilot-custom-agent-studio-smoke.cjs
+          test -s templates/customer-agent-starter/README.md
+          test -s templates/customer-agent-starter/package.json
+          test -s templates/customer-agent-starter/.env.example
+          test -s templates/customer-agent-starter/contract.json
+          test -s templates/customer-agent-starter/src/agent.js
+          test -s templates/customer-agent-starter/test/agent.test.js
+          test -s docs/OPSPILOT_CUSTOM_AGENT_HANDOFF_TEMPLATE.md
           test -s device-local-workspace.js
           test -s tests/device-local-workspace-smoke.cjs
           test -s server/api/core/cloud-records-policy.js
@@ -395,6 +403,11 @@ jobs:
           node tests/nylas-email-smoke.cjs
           node tests/nylas-route-smoke.cjs
           node tests/ops-pilot-official-smoke.cjs
+          node --check tests/opspilot-custom-agent-studio-smoke.cjs
+          node tests/opspilot-custom-agent-studio-smoke.cjs
+          node --check templates/customer-agent-starter/src/agent.js
+          node --check templates/customer-agent-starter/test/agent.test.js
+          node templates/customer-agent-starter/test/agent.test.js
           node tests/analytics-preview-scope-smoke.cjs
           NODE_ENV=test OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/ops-pilot-api-smoke.cjs
           NODE_ENV=test OPS_PILOT_CLOUD_RECORDS_ENABLED=true node tests/google-oauth-smoke.cjs
@@ -436,10 +449,6 @@ jobs:
           docker build --no-cache -t opspilot-self-host-ci .
           docker run -d --name opspilot-self-host-ci -p 127.0.0.1:4317:3000 \
             -e NODE_ENV=production \
-            -e NOVA_SUPABASE_URL=https://customer-test.supabase.co \
-            -e NOVA_SUPABASE_ANON_KEY=customer-publishable-test-key \
-            -e OPS_PILOT_DATA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA \
-            -e GEMINI_API_KEY=ci-placeholder-key \
             opspilot-self-host-ci
           cleanup() { docker rm -f opspilot-self-host-ci >/dev/null 2>&1 || true; rm -f .env; }
           trap cleanup EXIT
@@ -455,7 +464,9 @@ jobs:
             docker logs opspilot-self-host-ci
             exit 1
           fi
-          grep -q '"status":"configured"' /tmp/opspilot-health.json
+          grep -q '"status":"ok"' /tmp/opspilot-health.json
+          grep -q '"publicLogin":false' /tmp/opspilot-health.json
+          grep -q '"modelInference":false' /tmp/opspilot-health.json
           curl --fail --silent http://127.0.0.1:4317/ -o /tmp/opspilot-home.html
           grep -qi '<!doctype html' /tmp/opspilot-home.html
 

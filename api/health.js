@@ -1,53 +1,32 @@
 'use strict';
 
-const { sendJson, methodNotAllowed } = require('../server/api/lib/http');
-const { getModelProviderConfig } = require('../server/api/core/model-provider');
-
+// Public health reports only that the static showcase is alive. It deliberately
+// reveals no account, model-provider, credential, mailbox, or customer state.
 module.exports = function health(req, res) {
-  if (req.method !== 'GET') return methodNotAllowed(res, ['GET']);
-  const checks = {
-    databaseAuthConfigured: Boolean(process.env.NOVA_SUPABASE_URL && process.env.NOVA_SUPABASE_ANON_KEY),
-    modelConfigured: Boolean(getModelProviderConfig())
-  };
+  if (!['GET', 'HEAD'].includes(req.method)) {
+    res.statusCode = 405;
+    res.setHeader('Allow', 'GET, HEAD');
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.end(JSON.stringify({ error: 'method_not_allowed' }));
+    return;
+  }
 
-  const readyForAccountFeatures = checks.databaseAuthConfigured;
-  // OpsPilot workspace records are encrypted in the browser/device vault.
-  // This API cannot inspect a user's local IndexedDB or vault unlock state.
-  // Do not gate device-local storage on the legacy server-side token-encryption
-  // key: it is only used by disabled cloud OAuth routes.
-  const readyForDeviceLocalWorkspace = readyForAccountFeatures;
-  const readyForAuthenticatedRuns = readyForAccountFeatures && checks.modelConfigured;
-  const readyForSpecialistRuns = readyForAuthenticatedRuns;
-  const status = !readyForAccountFeatures
-    ? 'setup_required'
-    : readyForSpecialistRuns
-      ? 'configured'
-      : 'degraded_model_configuration_pending';
-
-  return sendJson(res, readyForAccountFeatures ? 200 : 503, {
-    service: 'NOVA Agent Studio API',
-    status,
-    readyForAccountFeatures,
-    readyForDeviceLocalWorkspace,
-    // Backward-compatible alias: this means the account service can host the
-    // device-local workspace flow; the browser still must unlock its vault.
-    readyForEncryptedWorkspace: readyForDeviceLocalWorkspace,
-    readyForAuthenticatedRuns,
-    readyForSpecialistRuns,
-    workspaceStorageMode: 'encrypted_device_local',
-    workspaceEncryption: 'browser_passphrase_managed',
-    serverPersistsWorkspaceContent: false,
-    checks,
+  const body = JSON.stringify({
+    service: 'OpsPilot Official Public Showcase',
+    status: 'ok',
+    productMode: 'custom_agent_development',
     capabilities: {
-      accountAuthentication: checks.databaseAuthConfigured,
-      savedAgents: checks.databaseAuthConfigured,
-      encryptedWorkspace: readyForDeviceLocalWorkspace,
-      modelRuns: readyForAuthenticatedRuns,
-      specialistAgents: readyForSpecialistRuns,
-      approvalRecords: readyForDeviceLocalWorkspace,
-      auditHistory: checks.databaseAuthConfigured,
-      externalActions: false,
-      humanReviewRequired: true
+      publicShowcase: true,
+      publicLogin: false,
+      customerWorkspace: false,
+      sharedAgentExecution: false,
+      modelInference: false,
+      externalActions: false
     }
   });
+  res.statusCode = 200;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('Content-Length', String(Buffer.byteLength(body)));
+  res.end(req.method === 'HEAD' ? undefined : body);
 };

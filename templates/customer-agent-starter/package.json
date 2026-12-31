@@ -1,0 +1,12 @@
+{
+  "name": "customer-agent-starter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline-testable scaffold for individually commissioned AI agents",
+  "scripts": {
+    "test": "node test/agent.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
