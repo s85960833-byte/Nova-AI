@@ -449,10 +449,6 @@ jobs:
           docker build --no-cache -t opspilot-self-host-ci .
           docker run -d --name opspilot-self-host-ci -p 127.0.0.1:4317:3000 \
             -e NODE_ENV=production \
-            -e NOVA_SUPABASE_URL=https://customer-test.supabase.co \
-            -e NOVA_SUPABASE_ANON_KEY=customer-publishable-test-key \
-            -e OPS_PILOT_DATA_ENCRYPTION_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA \
-            -e GEMINI_API_KEY=ci-placeholder-key \
             opspilot-self-host-ci
           cleanup() { docker rm -f opspilot-self-host-ci >/dev/null 2>&1 || true; rm -f .env; }
           trap cleanup EXIT
@@ -468,7 +464,9 @@ jobs:
             docker logs opspilot-self-host-ci
             exit 1
           fi
-          grep -q '"status":"configured"' /tmp/opspilot-health.json
+          grep -q '"status":"ok"' /tmp/opspilot-health.json
+          grep -q '"publicLogin":false' /tmp/opspilot-health.json
+          grep -q '"modelInference":false' /tmp/opspilot-health.json
           curl --fail --silent http://127.0.0.1:4317/ -o /tmp/opspilot-home.html
           grep -qi '<!doctype html' /tmp/opspilot-home.html
 

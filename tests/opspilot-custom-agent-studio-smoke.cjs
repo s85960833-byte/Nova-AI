@@ -6,6 +6,10 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'ops-pilot.html'), 'utf8');
 const server = fs.readFileSync(path.join(root, 'server/self-host.js'), 'utf8');
 const runtimeTest = fs.readFileSync(path.join(root, 'tests/self-host-runtime-smoke.cjs'), 'utf8');
+const health = fs.readFileSync(path.join(root, 'api/health.js'), 'utf8');
+const docker = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
+const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
+const terms = fs.readFileSync(path.join(root, 'terms.html'), 'utf8');
 for (const phrase of ['CUSTOM AI AGENT DEVELOPMENT', 'OpsPilot Agent', 'Marketing Agent', 'RevOps Agent', 'Handover', 'SAMPLE ONLY', 'Prepare project brief']) assert.ok(html.includes(phrase), 'missing showcase content: ' + phrase);
 assert.match(html, /name="viewport"/i);
 assert.match(html, /max-width:760px/);
@@ -22,4 +26,13 @@ for (const pathName of ['/ops-pilot-workspace.html','/studio.html','/builder.htm
   assert.ok(server.includes("'" + pathName + "'"), 'legacy route must be explicitly retired: ' + pathName);
 }
 assert.match(runtimeTest, /public showcase deployment/);
+assert.match(health, /status: 'ok'/);
+assert.doesNotMatch(health, /NOVA_SUPABASE|GEMINI_API_KEY|NYLAS_API_KEY|model-provider/);
+assert.match(health, /publicLogin: false/);
+assert.match(health, /modelInference: false/);
+assert.match(docker, /COPY api\/health\.js/);
+assert.doesNotMatch(docker, /COPY agents|COPY server\/api|ops-pilot-workspace\.html/);
+assert.doesNotMatch(privacy, /vercel|analytics|supabase|gemini|nylas/i);
+assert.match(privacy, /does not submit/);
+assert.match(terms, /does not provide public customer accounts/);
 console.log('PASS OpsPilot Official public custom-agent showcase and no-login route checks');

@@ -5,24 +5,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { createServer } = require('../server/self-host');
 
-const envNames = [
-  'NOVA_SUPABASE_URL',
-  'NOVA_SUPABASE_ANON_KEY',
-  'OPS_PILOT_DATA_ENCRYPTION_KEY',
-  'GEMINI_API_KEY',
-  'GEMINI_MODEL'
-];
-const previous = Object.fromEntries(envNames.map((name) => [name, process.env[name]]));
-
 async function main() {
   const compose = fs.readFileSync(path.join(__dirname, '..', 'docker-compose.yml'), 'utf8');
   assert.ok(compose.includes('127.0.0.1:${PORT:-3000}:3000'), 'self-host HTTP port must bind to loopback only');
-
-  process.env.NOVA_SUPABASE_URL = 'https://customer-test.supabase.co';
-  process.env.NOVA_SUPABASE_ANON_KEY = 'customer-publishable-test-key';
-  process.env.OPS_PILOT_DATA_ENCRYPTION_KEY = 'A'.repeat(43);
-  process.env.GEMINI_API_KEY = 'test-key-not-used-by-this-test';
-  process.env.GEMINI_MODEL = 'gemini-helium';
 
   const server = createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -51,8 +36,16 @@ async function main() {
     response = await fetch(base + '/api/health');
     assert.equal(response.status, 200);
     const health = await response.json();
-    assert.equal(health.status, 'configured');
+    assert.equal(health.status, 'ok');
+    assert.equal(health.productMode, 'custom_agent_development');
+    assert.equal(health.capabilities.publicShowcase, true);
+    assert.equal(health.capabilities.publicLogin, false);
+    assert.equal(health.capabilities.customerWorkspace, false);
+    assert.equal(health.capabilities.sharedAgentExecution, false);
+    assert.equal(health.capabilities.modelInference, false);
     assert.equal(health.capabilities.externalActions, false);
+    assert.equal(JSON.stringify(health).includes('GEMINI'), false);
+    assert.equal(JSON.stringify(health).includes('SUPABASE'), false);
 
     for (const route of ['/api/auth','/api/specialist-run','/api/agents','/api/agent-run','/api/tenants','/api/tenant-invitations','/api/approvals','/api/gmail-messages','/api/google-oauth','/api/runs']) {
       response = await fetch(base + route);
@@ -72,17 +65,13 @@ async function main() {
     response = await fetch(base + '/api/not-a-real-route');
     assert.equal(response.status, 410, 'all non-public API routes must fail closed');
 
-    process.stdout.write('PASS OpsPilot showcase runtime: root routing, legacy page redirects, public API allowlist, health endpoint, security headers and private-file denial.\\n');
+    process.stdout.write('PASS OpsPilot showcase runtime: root routing, retired page redirects, minimal health disclosure, disabled account/inference APIs, security headers and private-file denial.\n');
   } finally {
     await new Promise((resolve) => server.close(resolve));
-    for (const name of envNames) {
-      if (previous[name] === undefined) delete process.env[name];
-      else process.env[name] = previous[name];
-    }
   }
 }
 
 main().catch((error) => {
-  process.stderr.write(String(error && error.stack || error) + '\\n');
+  process.stderr.write(String(error && error.stack || error) + '\n');
   process.exitCode = 1;
 });
