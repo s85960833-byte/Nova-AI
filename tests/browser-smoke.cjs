@@ -140,6 +140,9 @@ async function main() {
     assert.match(await page.locator('body').innerText(), /RevOps Agent/);
     assert.equal(await page.locator('input[type="password"]').count(), 0, 'public showcase must not expose a password/login form');
     assert.equal(await page.locator('input[type="email"]').count(), 0, 'public showcase must not collect account credentials');
+    assert.equal(await page.locator('form').count(), 0, 'local brief controls must never use a submitting HTML form');
+    assert.equal(await page.locator('button[type="submit"]').count(), 0, 'public showcase must not submit text to a server');
+
 
     await page.locator('#company').fill('QA Manufacturing');
     await page.locator('#task').fill('Prepare a weekly campaign summary from approved sample data.');

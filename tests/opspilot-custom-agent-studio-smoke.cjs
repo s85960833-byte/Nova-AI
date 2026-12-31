@@ -18,6 +18,8 @@ assert.match(html, /aria-live="polite"/);
 assert.match(html, /Nothing has been sent/);
 assert.doesNotMatch(html, /supabase|gemini|nylas|gmail|ops-pilot-workspace/i);
 assert.match(html, /id="briefForm"/);
+assert.match(html, /id="prepareBrief"[^>]*type="button"/);
+assert.doesNotMatch(html, /<form\\b|type="submit"/i);
 assert.match(html, /Brief prepared locally\. Nothing has been sent/);
 assert.doesNotMatch(html, /href=["'](?:\/ops-pilot-workspace|\/studio|\/builder)/i);
 assert.match(server, /const PUBLIC_API_ROUTES = new Set\(\['\/api\/health'\]\)/);
