@@ -34,7 +34,9 @@ assert.match(health, /modelInference: false/);
 assert.match(docker, /COPY api\/health\.js/);
 assert.doesNotMatch(docker, /COPY agents|COPY server\/api|ops-pilot-workspace\.html/);
 assert.doesNotMatch(privacy, /<script\\b[^>]*src=/i);
-assert.doesNotMatch(privacy, /https?:\\/\\/[^"' ]*(vercel|supabase|gemini|nylas)/i);
+for (const forbiddenHost of ['vercel.app','supabase.co','generativelanguage.googleapis.com','api.nylas.com']) {
+  assert.equal(privacy.includes(forbiddenHost), false, 'privacy page must not load or link to retired provider host ' + forbiddenHost);
+}
 assert.match(privacy, /does not submit/);
 assert.match(terms, /does not provide public customer accounts/);
 console.log('PASS OpsPilot Official public custom-agent showcase and no-login route checks');
