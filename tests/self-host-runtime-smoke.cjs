@@ -22,6 +22,10 @@ async function main() {
     assert.match(response.headers.get('content-security-policy') || '', /object-src 'none'/);
     assert.match(await response.text(), /CUSTOM AI AGENT DEVELOPMENT/);
 
+    response = await fetch(base + '/terms.html');
+    assert.equal(response.status, 200, 'public terms must be reachable from the showcase');
+    assert.match(await response.text(), /Terms of use/);
+
     for (const route of ['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/ops-pilot-factory-demo.html','/tenant-admin.html']) {
       response = await fetch(base + route, {redirect:'manual'});
       assert.equal(response.status, 302, route + ' must redirect to the showcase');
