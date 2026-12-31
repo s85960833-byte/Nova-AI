@@ -1,0 +1,17 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+const route = fs.readFileSync(path.join(root, 'ops-pilot.html'), 'utf8');
+for (const phrase of ['CUSTOM AI AGENT DEVELOPMENT', 'OpsPilot Agent', 'Marketing Agent', 'RevOps Agent', 'Handover', 'SAMPLE ONLY', 'Prepare project brief']) assert.ok(html.includes(phrase), 'missing showcase content: ' + phrase);
+assert.match(html, /name="viewport"/i);
+assert.match(html, /max-width:760px/);
+assert.match(html, /prefers-reduced-motion/);
+assert.match(html, /aria-live="polite"/);
+assert.match(html, /Nothing has been sent/);
+assert.doesNotMatch(html, /supabase|gemini|nylas|gmail|ops-pilot-workspace/i);
+assert.match(route, /location\.replace\('\/'\)/);
+assert.doesNotMatch(route, /ops-pilot-workspace|access_token|gmail=/i);
+console.log('PASS OpsPilot Official public custom-agent showcase and no-login route checks');
