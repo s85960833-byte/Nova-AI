@@ -37,6 +37,6 @@ assert.doesNotMatch(privacy, /<script\\b[^>]*src=/i);
 for (const forbiddenHost of ['vercel.app','supabase.co','generativelanguage.googleapis.com','api.nylas.com']) {
   assert.equal(privacy.includes(forbiddenHost), false, 'privacy page must not load or link to retired provider host ' + forbiddenHost);
 }
-assert.match(privacy, /does not submit/);
+assert.match(privacy, /not submitted/);
 assert.match(terms, /does not provide public customer accounts/);
 console.log('PASS OpsPilot Official public custom-agent showcase and no-login route checks');
