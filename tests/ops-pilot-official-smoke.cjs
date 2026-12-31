@@ -166,7 +166,10 @@ for (const endpoint of ['/api/tenants','/api/approvals','/api/audit-events','/ap
 console.log('PASS OpsPilot encrypted device-local workspaces, incidents, approvals, audit notes, and explicit human review controls');
 
 const publicAgentRoute = fs.readFileSync(path.join(__dirname, '..', 'ops-pilot.html'), 'utf8');
-assert.match(publicAgentRoute, /ops-pilot-demo\.html/);
-assert.match(publicAgentRoute, /location\.replace\(destination\)/);
-assert.match(publicAgentRoute, /ops-pilot-workspace\.html/);
-console.log('PASS public OpsPilot route opens demo without sign-in and preserves protected callback routing');
+assert.match(publicAgentRoute, /CUSTOM AI AGENT DEVELOPMENT/);
+assert.match(publicAgentRoute, /OpsPilot Agent/);
+assert.match(publicAgentRoute, /Marketing Agent/);
+assert.match(publicAgentRoute, /RevOps Agent/);
+assert.match(publicAgentRoute, /id="briefForm"/);
+assert.doesNotMatch(publicAgentRoute, /ops-pilot-workspace\.html|access_token|gmail=/i);
+console.log('PASS public OpsPilot custom-agent showcase has no customer login or workspace route');
