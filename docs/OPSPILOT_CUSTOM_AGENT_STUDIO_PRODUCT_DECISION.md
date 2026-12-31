@@ -54,7 +54,15 @@ The current branch contains an authenticated customer workspace and protected sp
 
 ## Demo agent
 
-The owner will provide the demo agent and its intended display/use case. Until then, use a clearly labelled placeholder/sample demonstration only. Do not invent a real capability or claim integration before the agent is received and tested.
+The owner will provide the demo agent and its intended display/use case. Until then, no operational demo agent is linked or claimed as integrated. Do not invent a real capability or claim integration before the agent is received and tested.
+
+## Current public deployment boundary
+
+The Render public host serves the custom-agent showcase as the root page and at `/ops-pilot.html`. Legacy `/index.html`, `/builder.html`, `/studio.html`, `/ops-pilot-workspace.html`, `/ops-pilot-demo.html`, `/ops-pilot-factory-demo.html`, and `/tenant-admin.html` paths redirect to the showcase.
+
+The public Node server allowlists only `GET /api/health`. Authentication, account, tenant, mailbox, agent, and inference API routes return HTTP 410 with `custom_agent_delivery_only`. The device-vault scripts and internal workspace pages are not in the public static-file allowlist. This keeps the public website from running shared customer agents or incurring model usage from visitors.
+
+The project brief builder runs locally in the browser. It does not submit a server request, send an email, or call an AI provider. A verified owner-controlled contact destination is still needed before the site can receive enquiries.
 
 ## Release gates before company pitching
 

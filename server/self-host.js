@@ -8,14 +8,22 @@ const ROOT = path.resolve(__dirname, '..');
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '0.0.0.0';
 
+// The deployed OpsPilot website is a showcase, not a customer SaaS console.
 const PUBLIC_FILES = new Set([
-  'index.html', 'builder.html', 'studio.html', 'ops-pilot.html',
-  'ops-pilot-workspace.html', 'ops-pilot-demo.html',
-  'ops-pilot-factory-demo.html', 'tenant-admin.html',
-  'device-vault.js', 'device-local-workspace.js',
+  'ops-pilot.html',
   'privacy.html', 'terms.html', '404.html', 'favicon.svg',
   'robots.txt', 'sitemap.xml'
 ]);
+
+const SHOWCASE_REDIRECTS = new Set([
+  '/index.html', '/builder.html', '/studio.html',
+  '/ops-pilot-workspace.html', '/ops-pilot-demo.html',
+  '/ops-pilot-factory-demo.html', '/tenant-admin.html'
+]);
+
+// Keep only the infrastructure health endpoint public. Customer-specific
+// agents and their credentials are deployed separately for each engagement.
+const PUBLIC_API_ROUTES = new Set(['/api/health']);
 
 const REWRITES = Object.freeze({
   '/api/google-oauth-callback': { pathname: '/api/google-oauth', query: { callback: '1' } },
@@ -69,7 +77,6 @@ async function serveStatic(req, res, url) {
     res.end('Bad request');
     return;
   }
-  if (pathname === '/') pathname = '/index.html';
   if (pathname.includes('\\') || pathname.split('/').includes('..')) {
     res.statusCode = 400;
     res.end('Bad request');
@@ -106,9 +113,32 @@ function createServer() {
       return;
     }
 
+    if (url.pathname === '/') {
+      url.pathname = '/ops-pilot.html';
+    } else if (SHOWCASE_REDIRECTS.has(url.pathname)) {
+      if (!['GET', 'HEAD'].includes(req.method)) {
+        res.setHeader('Allow', 'GET, HEAD');
+        res.statusCode = 405;
+        res.end('Method not allowed');
+        return;
+      }
+      res.statusCode = 302;
+      res.setHeader('Location', '/ops-pilot.html');
+      res.setHeader('Cache-Control', 'no-store');
+      res.end();
+      return;
+    }
+
     if (url.pathname.startsWith('/api/')) {
-      if (!['GET', 'POST', 'PATCH', 'PUT', 'DELETE', 'HEAD'].includes(req.method)) {
-        res.setHeader('Allow', 'GET, POST, PATCH, PUT, DELETE, HEAD');
+      if (!PUBLIC_API_ROUTES.has(url.pathname)) {
+        res.statusCode = 410;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(JSON.stringify({ error: 'custom_agent_delivery_only' }));
+        return;
+      }
+      if (!['GET', 'HEAD'].includes(req.method)) {
+        res.setHeader('Allow', 'GET, HEAD');
         res.statusCode = 405;
         res.end('Method not allowed');
         return;
@@ -162,11 +192,11 @@ function createServer() {
 if (require.main === module) {
   const server = createServer();
   server.listen(PORT, HOST, () => {
-    process.stdout.write('OpsPilot self-host server listening on ' + HOST + ':' + PORT + '\n');
+    process.stdout.write('OpsPilot public showcase listening on ' + HOST + ':' + PORT + '\\n');
   });
   const shutdown = () => server.close(() => process.exit(0));
   process.on('SIGTERM', shutdown);
   process.on('SIGINT', shutdown);
 }
 
-module.exports = { createServer, PUBLIC_FILES, REWRITES };
+module.exports = { createServer, PUBLIC_FILES, REWRITES, SHOWCASE_REDIRECTS, PUBLIC_API_ROUTES };
