@@ -85,57 +85,47 @@ test('session cookie is HttpOnly, Secure, and round-trips without exposing it to
   assert.deepEqual(readSessionCookie(req), {access_token:'access',refresh_token:'refresh'});
 });
 
-test('health endpoint gates specialist runs on model configuration, not legacy server-side vault keys', () => {
+test('public showcase health is static, safe, and independent of provider credentials', () => {
   const health = require('../api/health');
   const names = ['NOVA_SUPABASE_URL', 'NOVA_SUPABASE_ANON_KEY', 'OPS_PILOT_MODEL_API_KEY', 'OPS_PILOT_MODEL_BASE_URL', 'OPS_PILOT_MODEL_NAME', 'GEMINI_API_KEY', 'OPS_PILOT_DATA_ENCRYPTION_KEY'];
   const previous = Object.fromEntries(names.map((name) => [name, process.env[name]]));
-  function invoke() {
+  function invoke(method = 'GET') {
     const res = {
       statusCode: 0,
       headers: {},
       setHeader(name, value) { this.headers[name] = value; },
       end(value) { this.body = value; }
     };
-    health({ method: 'GET' }, res);
-    return { statusCode: res.statusCode, payload: JSON.parse(res.body), headers: res.headers };
+    health({ method }, res);
+    return { statusCode: res.statusCode, payload: JSON.parse(res.body || '{}'), headers: res.headers };
   }
   try {
     for (const name of names) delete process.env[name];
     let result = invoke();
-    assert.equal(result.statusCode, 503);
-    assert.equal(result.payload.status, 'setup_required');
-    assert.equal(result.payload.readyForAccountFeatures, false);
-    assert.equal(result.payload.readyForDeviceLocalWorkspace, false);
-    assert.equal(result.payload.readyForSpecialistRuns, false);
+    assert.equal(result.statusCode, 200);
+    assert.equal(result.payload.status, 'ok');
+    assert.equal(result.payload.productMode, 'custom_agent_development');
+    assert.deepEqual(result.payload.capabilities, {
+      publicShowcase: true,
+      publicLogin: false,
+      customerWorkspace: false,
+      sharedAgentExecution: false,
+      modelInference: false,
+      externalActions: false
+    });
+    assert.equal(JSON.stringify(result.payload).includes('SUPABASE'), false);
+    assert.equal(JSON.stringify(result.payload).includes('GEMINI'), false);
 
-    process.env.NOVA_SUPABASE_URL = 'https://example.supabase.co';
-    process.env.NOVA_SUPABASE_ANON_KEY = 'test-publishable-key';
+    for (const name of names) process.env[name] = 'must-not-be-inspected-or-disclosed';
     result = invoke();
     assert.equal(result.statusCode, 200);
-    assert.equal(result.payload.status, 'degraded_model_configuration_pending');
-    assert.equal(result.payload.readyForAccountFeatures, true);
-    assert.equal(result.payload.readyForDeviceLocalWorkspace, true);
-    assert.equal(result.payload.readyForEncryptedWorkspace, true);
-    assert.equal(result.payload.workspaceStorageMode, 'encrypted_device_local');
-    assert.equal(result.payload.workspaceEncryption, 'browser_passphrase_managed');
-    assert.equal(result.payload.serverPersistsWorkspaceContent, false);
-    assert.equal(result.payload.readyForAuthenticatedRuns, false);
-    assert.equal(result.payload.readyForSpecialistRuns, false);
-    assert.equal(result.payload.capabilities.encryptedWorkspace, true);
-    assert.equal(result.payload.capabilities.modelRuns, false);
+    assert.equal(result.payload.status, 'ok');
+    assert.equal(JSON.stringify(result.payload).includes('must-not-be-inspected-or-disclosed'), false);
 
-    process.env.OPS_PILOT_MODEL_API_KEY = 'test-provider-key';
-    process.env.OPS_PILOT_MODEL_BASE_URL = 'https://api.example-provider.com/v1';
-    process.env.OPS_PILOT_MODEL_NAME = 'test-model';
-    result = invoke();
-    assert.equal(result.statusCode, 200);
-    assert.equal(result.payload.status, 'configured');
-    assert.equal(result.payload.readyForDeviceLocalWorkspace, true);
-    assert.equal(result.payload.readyForAuthenticatedRuns, true);
-    assert.equal(result.payload.readyForSpecialistRuns, true);
-    assert.equal(result.payload.checks.specialistDataEncryptionConfigured, undefined,
-      'device-local workspace readiness must not depend on the legacy server-side token key');
-    assert.equal(JSON.stringify(result.payload).includes('test-provider-key'), false);
+    result = invoke('POST');
+    assert.equal(result.statusCode, 405);
+    assert.equal(result.payload.error, 'method_not_allowed');
+    assert.equal(result.headers.Allow, 'GET, HEAD');
   } finally {
     for (const name of names) {
       if (previous[name] === undefined) delete process.env[name];
