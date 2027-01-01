@@ -31,10 +31,10 @@ async function main(){
   assert.equal(approved.status,'approved');
   assert.equal(approved.signoffs.length,2);
   assert.equal(canExecuteExternalAction(approved,'publish_campaign'),false);
-  await assert.rejects(()=>signApproval(request,{userId:'requester-01',tenantId:'tenant-01',membershipActive:true,role:'owner'},'approved'),/requester_cannot_approve_own_request/);
-  await assert.rejects(()=>signApproval(request,{userId:'other-tenant-user',tenantId:'tenant-02',membershipActive:true,role:'owner'},'approved'),/approver_tenant_access_denied/);
-  await assert.rejects(()=>signApproval(ownerSigned,{userId:'owner-02',tenantId:'tenant-01',membershipActive:true,role:'owner'},'approved'),/duplicate_approver_signoff/);
-  await assert.rejects(()=>signApproval(request,{userId:'manager-01',tenantId:'tenant-01',membershipActive:true,role:'manager'},'approved',Date.parse('2027-01-03T00:00:00.000Z')),/approval_expired/);
+  assert.throws(()=>signApproval(request,{userId:'requester-01',tenantId:'tenant-01',membershipActive:true,role:'owner'},'approved'),/requester_cannot_approve_own_request/);
+  assert.throws(()=>signApproval(request,{userId:'other-tenant-user',tenantId:'tenant-02',membershipActive:true,role:'owner'},'approved'),/approver_tenant_access_denied/);
+  assert.throws(()=>signApproval(ownerSigned,{userId:'owner-02',tenantId:'tenant-01',membershipActive:true,role:'owner'},'approved'),/duplicate_approver_signoff/);
+  assert.throws(()=>signApproval(request,{userId:'manager-01',tenantId:'tenant-01',membershipActive:true,role:'manager'},'approved',Date.parse('2027-01-03T00:00:00.000Z')),/approval_expired/);
   process.stdout.write('PASS prototype enterprise core: server-auth callback contract, tenant/role enforcement, metadata-only audit, distinct owner/manager approvals and no action executor.\\n');
 }
 main().catch(error=>{process.stderr.write(String(error.stack||error)+'\\n');process.exitCode=1;});
