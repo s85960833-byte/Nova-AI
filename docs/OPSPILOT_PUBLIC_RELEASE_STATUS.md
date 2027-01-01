@@ -1,7 +1,7 @@
 # OpsPilot Official — Public Release Status
 
 **As of:** 1 January 2027  
-**Current decision:** Public marketing/demo showcase is live and automated engineering checks pass. OpsPilot Official is **not yet ready for an unrestricted paid customer launch or customer delivery** because owner-supplied demo/contact inputs and independent external acceptance gates remain open.
+**Current decision:** Public marketing/demo showcase is live and automated engineering checks pass. OpsPilot Official is **not ready for paid customer pitch or customer delivery** until the owner-supplied demo/contact inputs and independent external acceptance gates are closed.
 
 ## What is live
 
