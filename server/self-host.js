@@ -10,7 +10,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 
 // The deployed OpsPilot website is a showcase, not a customer SaaS console.
 const PUBLIC_FILES = new Set([
-  'ops-pilot.html',
+  'ops-pilot.html', 'ops-pilot-factory-demo.html',
   'privacy.html', 'terms.html', '404.html', 'favicon.svg',
   'robots.txt', 'sitemap.xml'
 ]);
@@ -18,7 +18,7 @@ const PUBLIC_FILES = new Set([
 const SHOWCASE_REDIRECTS = new Set([
   '/index.html', '/builder.html', '/studio.html',
   '/ops-pilot-workspace.html', '/ops-pilot-demo.html',
-  '/ops-pilot-factory-demo.html', '/tenant-admin.html'
+  '/tenant-admin.html'
 ]);
 
 // Keep only the infrastructure health endpoint public. Customer-specific

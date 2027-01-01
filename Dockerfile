@@ -8,12 +8,12 @@ WORKDIR /app
 USER root
 RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 
-# Only ship the public showcase, privacy/terms pages, and read-only health endpoint.
+# Only ship the public showcase, synthetic demo, privacy/terms pages, and read-only health endpoint.
 # Customer agents, auth handlers, model adapters, and workspace code are not part
 # of the public marketing deployment.
 COPY api/health.js ./api/health.js
 COPY server/self-host.js ./server/self-host.js
-COPY ops-pilot.html privacy.html terms.html 404.html favicon.svg robots.txt sitemap.xml ./
+COPY ops-pilot.html ops-pilot-factory-demo.html privacy.html terms.html 404.html favicon.svg robots.txt sitemap.xml ./
 
 USER node
 EXPOSE 3000

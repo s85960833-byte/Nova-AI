@@ -26,11 +26,19 @@ async function main() {
     assert.equal(response.status, 200, 'public terms must be reachable from the showcase');
     assert.match(await response.text(), /Terms of use/);
 
-    for (const route of ['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/ops-pilot-factory-demo.html','/tenant-admin.html']) {
+    for (const route of ['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/tenant-admin.html']) {
       response = await fetch(base + route, {redirect:'manual'});
       assert.equal(response.status, 302, route + ' must redirect to the showcase');
       assert.equal(response.headers.get('location'), '/ops-pilot.html');
     }
+
+    response = await fetch(base + '/ops-pilot-factory-demo.html');
+    assert.equal(response.status, 200, 'the synthetic factory demo must be explicitly served');
+    assert.ok((response.headers.get('content-type') || '').includes('text/html'));
+    const demoHtml = await response.text();
+    assert.match(demoHtml, /CONTROLLED PRODUCT DEMONSTRATION/);
+    assert.match(demoHtml, /SIMULATION ONLY/);
+    assert.doesNotMatch(demoHtml, /_vercel\\/insights|ops-pilot-workspace\\.html/);
 
     for (const asset of ['/device-vault.js', '/device-local-workspace.js']) {
       response = await fetch(base + asset);

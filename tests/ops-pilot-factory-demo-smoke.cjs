@@ -14,6 +14,8 @@ assert.match(html, /Nothing was sent/);
 assert.match(html, /textContent/);
 assert.doesNotMatch(html, /innerHTML\s*=/);
 assert.match(html, /prefers-reduced-motion:reduce/);
+assert.match(html, /Showcase ↗/);
+assert.doesNotMatch(html, /_vercel\\/insights|ops-pilot-workspace\\.html/);
 const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(x=>x[1]);
 assert.equal(new Set(ids).size, ids.length, 'duplicate HTML ids');
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(x=>x[1]);

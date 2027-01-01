@@ -11,13 +11,13 @@
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
-<body><div class="top"></div><header><nav class="nav"><div class="brand"><span>◈</span> OPSPILOT ENTERPRISE</div><a href="/ops-pilot-workspace.html">Workspace ↗</a></nav></header>
+<body><div class="top"></div><header><nav class="nav"><div class="brand"><span>◈</span> OPSPILOT ENTERPRISE</div><a href="/ops-pilot.html">Showcase ↗</a></nav></header>
 <main>
 <section class="hero"><div class="eyebrow">CONTROLLED PRODUCT DEMONSTRATION · SYNTHETIC DATA</div><h1>Factory operations,<br>made understandable.</h1><p>See how OpsPilot could turn machine-health signals into incident explanations, safe next steps, and manager escalation—without pretending to connect to a real factory.</p></section>
 <div class="notice"><strong>SIMULATION ONLY.</strong> Every machine, reading, event, timestamp, and incident on this page is fictional and generated in your browser. No customer system, PLC, SCADA, machine, technician, or notification service is connected. No physical or external action is performed.</div>
 <div class="toolbar"><button class="btn primary" id="next-event">Simulate next event</button><button class="btn" id="reset">Reset factory</button><label class="muted" for="scenario" style="align-self:center">Scenario</label><select id="scenario"><option value="mixed">Mixed factory day</option><option value="sensor">Sensor anomaly</option><option value="critical">Safety-critical alert</option><option value="offline">Machine offline</option></select></div>
 <section class="metrics" aria-label="Factory summary">
-<div class="metric"><b id="metric-machines">4</b><small>SIMULATED ASSETS</small></div><div class="metric"><b id="metric-healthy">3</b><small>HEALTHY</small></div><div class="metric"><b id="metric-incidents">1</b><small>OPEN INCIDENTS</small></div><div class="metric"><b id="metric-escalations">0</b><small>HUMAN ESCALATIONS</small></div>
+<div class="metric"><b id="metric-machines">4</b><small>SIMULATED ASSETS</small></div><div class="metric"><b id="metric-healthy">3</b><small>HEALTHY</small></div><div class="metric"><b id="metric-incidents">0</b><small>OPEN INCIDENTS</small></div><div class="metric"><b id="metric-escalations">0</b><small>HUMAN REVIEW FLAGS</small></div>
 </section>
 <section class="grid">
 <div class="panel"><div class="eyebrow">ASSET MONITOR</div><h2>Machine health</h2><p class="muted">Illustrative readings only. Select a scenario or advance the event stream.</p><div id="machines" class="machine-list"></div></div>
@@ -30,14 +30,6 @@
 <footer class="footer">DEVELOPMENT DEMO · Synthetic events are deterministic examples, not predictive maintenance or industrial safety advice. Real deployment requires customer-admin authorization, a customer-controlled gateway, read-only connectors, validated telemetry, security review, and qualified human procedures. OpsPilot does not control machinery.</footer>
 </main>
 <script>
-  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  (function () {
-    var analyticsScript = document.createElement('script');
-    analyticsScript.defer = true;
-    analyticsScript.src = '/_vercel/insights/script.js';
-    document.head.appendChild(analyticsScript);
-  })();
-
 (() => {
 'use strict';
 const $=id=>document.getElementById(id);

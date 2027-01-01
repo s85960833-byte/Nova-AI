@@ -72,8 +72,8 @@ async function runLocalWorkspaceUnitTests() {
 }
 
 const root = path.resolve(__dirname, '..');
-const mime = {'ops-pilot.html':'text/html; charset=utf-8'};
-const retiredRoutes = new Set(['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/ops-pilot-factory-demo.html','/tenant-admin.html']);
+const mime = {'ops-pilot.html':'text/html; charset=utf-8','ops-pilot-factory-demo.html':'text/html; charset=utf-8'};
+const retiredRoutes = new Set(['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/tenant-admin.html']);
 
 async function main() {
   await runLocalWorkspaceUnitTests();
@@ -86,7 +86,7 @@ async function main() {
       return;
     }
     const relative = pathname === '/' ? 'ops-pilot.html' : pathname.slice(1);
-    if (!Object.hasOwn(mime, relative) || relative !== 'ops-pilot.html') {
+    if (!Object.hasOwn(mime, relative)) {
       res.writeHead(404); res.end('Not found'); return;
     }
     try {
@@ -111,7 +111,6 @@ async function main() {
     const context = await browser.newContext({viewport:{width:1365,height:900},acceptDownloads:true});
     await context.grantPermissions(['clipboard-read','clipboard-write']);
     const page = await context.newPage();
-    await page.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
     let healthResponse = {status:'setup_required',readyForAuthenticatedRuns:false};
     await page.route('**/api/health', route => route.fulfill({
       status:200, contentType:'application/json', body:JSON.stringify(healthResponse)
@@ -162,7 +161,7 @@ async function main() {
     assert.match(await page.locator('h1').innerText(), /AI agents built around your business/);
 
     // All former builder, demo, login and customer-workspace URLs must resolve to the public showcase.
-    for (const route of ['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/ops-pilot-factory-demo.html','/tenant-admin.html']) {
+    for (const route of ['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/tenant-admin.html']) {
       const response = await page.goto(baseUrl + route, {waitUntil:'networkidle'});
       assert.equal(response.status(), 200, route + ' must finish on the public showcase');
       assert.match(new URL(page.url()).pathname, /ops-pilot\.html$/);
@@ -181,9 +180,26 @@ async function main() {
     assert.equal(retiredDemo.status(), 200);
     assert.match(new URL(page.url()).pathname, /ops-pilot\.html$/);
 
+    // Public synthetic factory demo: browser-only deterministic scenarios, no model/API/external action.
+    const factoryDemoResponse = await page.goto(baseUrl + '/ops-pilot-factory-demo.html', {waitUntil:'networkidle'});
+    assert.equal(factoryDemoResponse.status(), 200);
+    assert.match(new URL(page.url()).pathname, /ops-pilot-factory-demo\.html$/);
+    assert.match(await page.title(), /Synthetic Factory Demo/);
+    assert.match(await page.locator('body').innerText(), /SIMULATION ONLY/);
+    await page.locator('#scenario').selectOption('critical');
+    await page.getByRole('button', {name:'Simulate next event'}).click();
+    assert.match(await page.locator('#incidents').innerText(), /Safety-zone alert received/);
+    await page.locator('#question').fill('Is there a safety concern?');
+    await page.getByRole('button', {name:'Ask OpsPilot'}).click();
+    assert.match(await page.locator('#answer').innerText(), /P0 safety signal exists/);
+    await page.getByRole('button', {name:'Prepare manager escalation'}).click();
+    assert.match(await page.locator('#answer').innerText(), /SIMULATED ESCALATION DRAFT/);
+    assert.match(await page.locator('#manager-status').innerText(), /Nothing was sent/);
+    assert.equal(await page.locator('#metric-escalations').innerText(), '1');
+
+
     // Mobile layout: no horizontal overflow, nav opens/closes, preview remains accessible.
     const mobile = await context.newPage();
-    await mobile.route('**/_vercel/insights/script.js', route => route.fulfill({status:200,contentType:'application/javascript',body:'/* Vercel Analytics test stub */'}));
     await mobile.setViewportSize({width:375,height:812});
     await mobile.goto(baseUrl, {waitUntil:'networkidle'});
     assert.match(await mobile.locator('h1').innerText(), /AI agents built around your business/);
@@ -205,6 +221,13 @@ async function main() {
       assert.match(new URL(mobile.url()).pathname, /ops-pilot\.html$/);
       assert.equal(await mobile.locator('input[type="password"]').count(), 0);
     }
+
+    const mobileDemo = await mobile.goto(baseUrl + '/ops-pilot-factory-demo.html', {waitUntil:'networkidle'});
+    assert.equal(mobileDemo.status(), 200, 'synthetic demo must load on mobile');
+    assert.match(new URL(mobile.url()).pathname, /ops-pilot-factory-demo\.html$/);
+    assert.match(await mobile.locator('body').innerText(), /SIMULATION ONLY/);
+    const overflowDemo = await mobile.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    assert.equal(overflowDemo, false, 'synthetic demo must not overflow at 375px');
 
     assert.deepEqual(publicApiRequests, [], 'showcase must make no API calls, including passive page-load inference');
     assert.deepEqual(externalRequests, [], 'public showcase must not load unapproved third-party resources');

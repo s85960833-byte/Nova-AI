@@ -21,6 +21,7 @@ These are illustrative service areas, not claims that every connector or workflo
 
 - Public site: https://opspilot-official.onrender.com/
 - Showcase: https://opspilot-official.onrender.com/ops-pilot.html
+- Interactive synthetic factory demo: https://opspilot-official.onrender.com/ops-pilot-factory-demo.html (fictional data, browser-only logic; not an AI model or live factory connection).
 - Hosting: Render service `opspilot-official`
 - Render branch: `feature/opspilot-device-local-workspaces`
 - Release evidence: [docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md](docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md)
