@@ -74,12 +74,12 @@ The project brief builder runs locally in the browser. It does not submit a serv
 
 ## Verified release evidence — 1 January 2027
 
-- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the deployed code release is commit `105fb18e2a6a3f72965aaefcd1d6470fab07f9f1`, recorded live as deployment `dep-dcrjfg8jo6nc73bciu3g`.
+- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the verified public application/documentation content is on commit `52cf8ad1b1022a69e21afb7303e73bede2037078`, with Render deployment `dep-dcrjh9k0916s73bnhdeg` recorded live.
 - Public routes independently fetched after deployment: `/` HTTP 200, `/ops-pilot-factory-demo.html` HTTP 200, and `/api/health` HTTP 200. Legacy `/api/auth` and `/api/agent-run` both return HTTP 410.
 - Public health response reports `publicLogin=false`, `customerWorkspace=false`, `sharedAgentExecution=false`, `modelInference=false`, and `externalActions=false`.
 - Render environment-variable inventory is empty (`keys: []`); no model, auth, or mailbox secrets are configured on the public showcase service.
-- Website checks run #1523 completed successfully for commit `105fb18e2a6a3f72965aaefcd1d6470fab07f9f1`: source checks; clean OpsPilot PostgreSQL 17 migrations; Production-ledger gap migration rehearsal; disposable PostgreSQL backup/restore; JavaScript syntax; desktop/mobile Playwright tests including the public synthetic demo; customer-owned Docker build/runtime smoke test; SPDX SBOM generation and archive.
-- The OpsPilot PostgreSQL security regression run #611 completed successfully on the previous feature-branch commit. Run #612 for the latest commit was still in progress at the last status check; it must not be called passed until GitHub reports success.
+- Website checks run #1525 completed successfully for commit `52cf8ad1b1022a69e21afb7303e73bede2037078`: source checks; clean OpsPilot PostgreSQL 17 migrations; Production-ledger gap migration rehearsal; disposable PostgreSQL backup/restore; JavaScript syntax; desktop/mobile Playwright tests including the public synthetic demo; customer-owned Docker build/runtime smoke test; SPDX SBOM generation and archive.
+- The OpsPilot PostgreSQL security regression run #614 also completed successfully on the same feature-branch commit.
 - These checks do **not** prove a live Supabase Production backup/restore, physical Android device acceptance, a customer-owned deployment, or independent security/legal approval. No Supabase Production migration was performed.
 
 ## Release gates before company pitching

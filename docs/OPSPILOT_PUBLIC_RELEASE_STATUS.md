@@ -10,11 +10,11 @@
 - Interactive synthetic factory simulation: https://opspilot-official.onrender.com/ops-pilot-factory-demo.html
 - Render service: `opspilot-official`
 - Render service branch: `feature/opspilot-device-local-workspaces`
-- Latest deployed feature-branch commit: `105fb18e2a6a3f72965aaefcd1d6470fab07f9f1`
-- Latest Render deployment: `dep-dcrjfg8jo6nc73bciu3g` — `live`
+- Latest verified public application and documentation commit: `52cf8ad1b1022a69e21afb7303e73bede2037078`
+- Render deployment for the verified public application/documentation content: `dep-dcrjh9k0916s73bnhdeg` — `live`
 - Render user environment-variable inventory: empty (`keys: []`); no model, auth, or mailbox credentials are set on the public showcase.
-- Latest Website checks: run #1523 — **success**.
-- Latest OpsPilot PostgreSQL security regression: run #612 — **in progress at last check**. Run #611 on the immediately preceding feature commit completed successfully.
+- Latest Website checks: run #1525 — **success**.
+- Latest OpsPilot PostgreSQL security regression: run #614 — **success**.
 
 ## Live endpoint verification
 
