@@ -1,7 +1,7 @@
 # OpsPilot Official — Public Release Status
 
 **As of:** 1 January 2027  
-**Current decision:** Public showcase and synthetic factory simulation are deployed and automated engineering checks pass. OpsPilot Official is **not ready for paid customer delivery**; model-backed customer agents, enquiry delivery, physical-device acceptance, independent reviews, and first-customer evidence remain outstanding.
+**Current decision:** Public showcase and synthetic factory simulation are deployed and automated engineering checks pass. OpsPilot Official is **not ready for paid customer pitch or delivery**; model-backed customer agents, enquiry delivery, physical-device acceptance, independent reviews, and first-customer evidence remain outstanding.
 
 ## What is live
 
@@ -85,4 +85,4 @@ These are CI/disposable-environment results. They do not prove a live Supabase P
 
 ## Release decision
 
-**Showcase + synthetic demo: live. Paid customer delivery: not ready.** The engineering checks verify the current public showcase and deterministic simulator, not three production agents or a customer pilot. Do not claim sales readiness, live customer enquiries, model-backed demo capability, physical Android acceptance, independent security/legal approval, or customer delivery until the relevant evidence exists.
+**Showcase + synthetic demo: live. Paid customer pitch and delivery: not ready.** The engineering checks verify the current public showcase and deterministic simulator, not three production agents or a customer pilot. Do not claim sales readiness, live customer enquiries, model-backed demo capability, physical Android acceptance, independent security/legal approval, or customer delivery until the relevant evidence exists.
