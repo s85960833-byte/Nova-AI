@@ -134,7 +134,7 @@ function createGeminiProvider(config, options = {}) {
       const parts = payload && payload.candidates && payload.candidates[0] &&
         payload.candidates[0].content && payload.candidates[0].content.parts;
       const output = Array.isArray(parts)
-        ? parts.filter(part => part && typeof part.text === 'string').map(part => part.text).join('\n').trim()
+        ? parts.filter(part => part && typeof part.text === 'string').map(part => part.text).join('').trim()
         : '';
       if (!output) throw new Error('gemini_provider_empty_output');
       if (output.length > 24000) throw new RangeError('gemini_provider_output_too_large');
