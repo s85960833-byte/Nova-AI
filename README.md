@@ -67,6 +67,10 @@ Do not claim that enquiries are received, the real demo agent is integrated, a p
 
 See [docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md](docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md) for the evidence and the exact owner gates.
 
+## Sales proposal and pricing worksheet
+
+Use [docs/OPSPILOT_CUSTOMER_PROPOSAL_AND_PRICING_TEMPLATE.md](docs/OPSPILOT_CUSTOMER_PROPOSAL_AND_PRICING_TEMPLATE.md) to scope customer-specific work, set measurable acceptance criteria, separate one-time development fees from recurring provider costs, and prepare a proposal. Amounts and commercial/legal terms remain customer- and owner-approved placeholders; do not treat the worksheet as a final quote or contract.
+
 ## NOVA Agent Studio separation
 
 NOVA remains a separate code area. Its public/root application files and backend are not part of the OpsPilot showcase runtime. Do not connect NOVA to an OpsPilot customer environment or reuse OpsPilot customer credentials for NOVA.
