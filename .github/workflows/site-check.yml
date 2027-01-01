@@ -40,6 +40,16 @@ jobs:
           test -s ops-pilot-workspace.html
           test -s ops-pilot-factory-demo.html
           test -s tests/ops-pilot-factory-demo-smoke.cjs
+          test -s ops-pilot-demo-agent.js
+          test -s tests/ops-pilot-demo-agent-smoke.cjs
+          test -s customer-deliverables/opspilot-agent-suite/.env.example
+          test -s customer-deliverables/opspilot-agent-suite/src/runner.js
+          test -s customer-deliverables/opspilot-agent-suite/src/provider.js
+          test -s customer-deliverables/opspilot-agent-suite/src/agents/opspilot.js
+          test -s customer-deliverables/opspilot-agent-suite/src/agents/marketing.js
+          test -s customer-deliverables/opspilot-agent-suite/src/agents/revops.js
+          test -s customer-deliverables/opspilot-agent-suite/test/agent-suite.test.cjs
+          test -s customer-deliverables/opspilot-agent-suite/test/provider.test.cjs
           test -s ops-pilot-demo.html
           test -s api/health.js
           test -s api/auth.js
@@ -428,6 +438,8 @@ jobs:
           node tests/tenant-active-access-smoke.cjs
           node tests/ops-pilot-factory-demo-smoke.cjs
           node tests/ops-pilot-demo-agent-smoke.cjs
+          node customer-deliverables/opspilot-agent-suite/test/agent-suite.test.cjs
+          node customer-deliverables/opspilot-agent-suite/test/provider.test.cjs
 
       - name: Install Playwright and Chromium
         shell: bash

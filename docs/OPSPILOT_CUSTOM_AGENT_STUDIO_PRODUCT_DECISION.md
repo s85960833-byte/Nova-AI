@@ -21,11 +21,16 @@ The business delivers individually scoped agents to customers. Examples include 
 - Do not run paid inference or make model/API calls merely because a visitor opens the site.
 - Do not send email or perform external actions from a demo without explicit owner approval and clear disclosure.
 
-## Customer-agent starter package
+## Customer-agent starter and three-specialist prototype
 
-A provider-neutral starter scaffold is maintained at `templates/customer-agent-starter/`. It has no third-party runtime dependencies, accepts a customer-supplied provider adapter, validates input/context/output sizes, returns draft-only results, requires human review, and has no external-action implementation. Its tests use a mock provider and must not call the network.
+Two code packages are maintained separately:
 
-This scaffold is not itself a customer-ready agent. Every customer delivery still requires custom task design, the real customer-approved provider adapter, acceptance tests, configuration and deployment instructions, and a documented operating-cost boundary.
+- `templates/customer-agent-starter/` is the minimal provider-neutral starter scaffold.
+- `customer-deliverables/opspilot-agent-suite/` is a first engineering prototype package with separate Operations, Marketing and RevOps runners, task-specific prompt builders, specialist contracts, an injected HTTPS-only OpenAI-compatible provider adapter, request bounds, draft-only results, human-review flags and metadata-only audit events.
+
+The three prototype agents have mock-provider unit tests and do not call external services during tests. The package has no customer authentication, persistence, role enforcement, per-customer isolation, mailbox/CRM/ad-account connectors, monitoring, billing controls, operational runbook integrations or customer-specific deployment. Its existence and mock tests are not evidence of live model operation, three production-ready agents or customer acceptance.
+
+For every customer delivery, create an isolated project and repository/build, approve the provider and data-processing boundary, configure secrets in the customer's secret manager, implement the customer's requested integrations with least privilege, add durable audit/monitoring and role controls, pass live authenticated tests, complete UAT, and hand over the exact reviewed source and documentation.
 
 ## Custom delivery workflow
 
@@ -60,15 +65,15 @@ The current branch contains an authenticated customer workspace and protected sp
 
 ## Public demonstration
 
-The public website now links to `/ops-pilot-factory-demo.html`, a deterministic browser-only factory simulator built from fictional data. It demonstrates sample event progression, incident labels, evidence timeline, local Q&A based on page state, and a manager escalation draft that is not sent. Its page is explicitly marked simulation-only; it has no customer system, PLC/SCADA, live telemetry, notification, or model connection and takes no physical/external action.
+The public website now links to `/ops-pilot-factory-demo.html`, a deterministic browser-only factory simulator built from fictional data. The page loads the source-controlled `/ops-pilot-demo-agent.js` runtime for scenario progression, sample Q&A and local escalation drafts. Unit tests verify immutable scenario progression, P0/P1 human escalation, evidence-bound sample answers, output bounds and the absence of network calls or external actions.
 
-This simulator is a public presentation aid, **not** the owner-supplied model-backed demo agent and not proof that a production Operations Agent is ready. The owner-supplied/model-backed workflow and actual agent source remain outstanding. Do not describe the three specialist offerings as production-ready without separate working versions and acceptance evidence.
+This is a source-backed synthetic simulation, **not** a model-backed AI agent, live telemetry integration, customer system connection or proof that a production Operations Agent is ready. A separate model-backed/customer-specific demo still requires an owner-approved workflow, provider, budget, integration boundary and live acceptance test. Do not describe the three specialist offerings as production-ready without separate customer-specific working versions and acceptance evidence.
 
 ## Current public deployment boundary
 
 The Render public host serves the custom-agent showcase as the root page and at `/ops-pilot.html`. Legacy `/index.html`, `/builder.html`, `/studio.html`, `/ops-pilot-workspace.html`, `/ops-pilot-demo.html`, and `/tenant-admin.html` paths redirect to the showcase. `/ops-pilot-factory-demo.html` is explicitly allowlisted as a public synthetic simulation page.
 
-The public Node server allowlists only `GET /api/health`. Authentication, account, tenant, mailbox, agent, and inference API routes return HTTP 410 with `custom_agent_delivery_only`. The device-vault scripts and internal workspace pages are not in the public static-file allowlist. This keeps the public website from running shared customer agents or incurring model usage from visitors.
+The public Node server allowlists only `GET /api/health` plus the marketing pages and the explicit synthetic demo HTML/runtime assets. Authentication, account, tenant, mailbox, agent, and inference API routes return HTTP 410 with `custom_agent_delivery_only`. The device-vault scripts, customer prototype package and internal workspace pages are not in the public static-file allowlist. This keeps the public website from running shared customer agents or incurring model usage from visitors.
 
 The project brief builder runs locally in the browser. It does not submit a server request, send an email, or call an AI provider. A verified owner-controlled contact destination is still needed before the site can receive enquiries.
 

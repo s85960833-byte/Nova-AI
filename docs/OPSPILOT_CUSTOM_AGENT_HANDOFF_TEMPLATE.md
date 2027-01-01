@@ -63,6 +63,7 @@ Do not describe mocked-provider tests as live provider acceptance. Clearly ident
 
 The customer delivery should include:
 - Complete source code and the exact version / commit reference.
+- Starting point, when suitable: `customer-deliverables/opspilot-agent-suite/` (mock-provider engineering prototype only; fork and tailor it for this customer; do not treat its mock tests as live customer acceptance).
 - README.md with prerequisites and setup instructions.
 - package.json or equivalent dependency manifest.
 - .env.example with placeholders only.

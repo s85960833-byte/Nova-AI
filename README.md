@@ -21,7 +21,7 @@ These are illustrative service areas, not claims that every connector or workflo
 
 - Public site: https://opspilot-official.onrender.com/
 - Showcase: https://opspilot-official.onrender.com/ops-pilot.html
-- Interactive synthetic factory demo: https://opspilot-official.onrender.com/ops-pilot-factory-demo.html (fictional data, browser-only logic; not an AI model or live factory connection).
+- Interactive synthetic factory demo: https://opspilot-official.onrender.com/ops-pilot-factory-demo.html (fictional data; source-controlled browser runtime in `ops-pilot-demo-agent.js`; not an AI model or live factory connection).
 - Hosting: Render service `opspilot-official`
 - Render branch: `feature/opspilot-device-local-workspaces`
 - Release evidence: [docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md](docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md)
@@ -34,7 +34,7 @@ The public website is a marketing/showcase surface only:
 - The only public API route is the read-only `GET /api/health` endpoint.
 - Retired account/workspace and legacy NOVA routes redirect to the showcase; non-public API routes fail closed.
 - The project-brief helper prepares text locally in the visitor's browser. It does not submit, email, save, or send the brief to an AI provider.
-- The actual owner-supplied demo agent has not yet been received or integrated. The page labels this as pending.
+- The public simulation now calls the separately tested `ops-pilot-demo-agent.js` source module for deterministic scenario progression, sample Q&A and local escalation drafts. This is a source-backed synthetic simulator, not a model-backed AI agent, live factory integration or customer deployment. A model-backed/customer-specific Demo Agent still requires owner-approved workflow, provider, budget and acceptance evidence.
 
 The public Docker image is deliberately minimal. It includes only the showcase page, privacy/terms pages, static public assets, the self-host HTTP adapter, and the read-only health endpoint. It excludes customer workspaces, tenant/runtime APIs, model adapters, authentication handlers, and mailbox integrations.
 
@@ -49,7 +49,7 @@ Each commissioned agent must be developed and verified for its own agreed requir
 - Dependency and licence inventory.
 - Operator documentation, known limitations, and an operating-cost outline.
 
-The provider-neutral starter at [templates/customer-agent-starter](templates/customer-agent-starter/) is a development scaffold, **not** a complete customer-ready agent. Its mock-provider tests must remain deterministic and must not call the network. Real provider adapters and integrations require customer approval, secure credentials, and separate testing.
+The provider-neutral starter at [templates/customer-agent-starter](templates/customer-agent-starter/) is a minimal development scaffold. The first three-specialist customer-owned engineering prototype is in [customer-deliverables/opspilot-agent-suite](customer-deliverables/opspilot-agent-suite/). It contains task-specific Operations, Marketing and RevOps runners plus an HTTPS-only model-provider adapter. Its tests use mock providers only; the package is **not production-certified or customer-accepted**. Customer authentication, data isolation, persistence, integrations, provider live tests and UAT must be completed per customer before delivery.
 
 ## Current release decision
 
@@ -57,7 +57,7 @@ As recorded on **1 January 2027**, the public showcase is recorded as deployed o
 
 Still open:
 
-- Owner supplies the actual demo-agent source files and intended sample workflow.
+- Owner approves whether a model-backed Demo Agent is required, its intended workflow, provider, safe synthetic inputs and operating-cost limit. The public deterministic synthetic demo source is already integrated but is not model-backed.
 - Owner approves a public business contact destination or a specific enquiry-intake provider. Until then, the brief helper remains local-only.
 - Physical Android acceptance is completed on the intended handset.
 - Independent security review and qualified legal review are completed.
