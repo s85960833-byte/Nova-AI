@@ -427,6 +427,7 @@ jobs:
           node tests/operational-tenant-isolation-smoke.cjs
           node tests/tenant-active-access-smoke.cjs
           node tests/ops-pilot-factory-demo-smoke.cjs
+          node tests/ops-pilot-demo-agent-smoke.cjs
 
       - name: Install Playwright and Chromium
         shell: bash

@@ -10,7 +10,7 @@ const HOST = process.env.HOST || '0.0.0.0';
 
 // The deployed OpsPilot website is a showcase, not a customer SaaS console.
 const PUBLIC_FILES = new Set([
-  'ops-pilot.html', 'ops-pilot-factory-demo.html',
+  'ops-pilot.html', 'ops-pilot-factory-demo.html', 'ops-pilot-demo-agent.js',
   'privacy.html', 'terms.html', '404.html', 'favicon.svg',
   'robots.txt', 'sitemap.xml'
 ]);

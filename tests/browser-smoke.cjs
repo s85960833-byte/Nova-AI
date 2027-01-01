@@ -72,7 +72,7 @@ async function runLocalWorkspaceUnitTests() {
 }
 
 const root = path.resolve(__dirname, '..');
-const mime = {'ops-pilot.html':'text/html; charset=utf-8','ops-pilot-factory-demo.html':'text/html; charset=utf-8'};
+const mime = {'ops-pilot.html':'text/html; charset=utf-8','ops-pilot-factory-demo.html':'text/html; charset=utf-8','ops-pilot-demo-agent.js':'application/javascript; charset=utf-8'};
 const retiredRoutes = new Set(['/index.html','/builder.html','/studio.html','/ops-pilot-workspace.html','/ops-pilot-demo.html','/tenant-admin.html']);
 
 async function main() {

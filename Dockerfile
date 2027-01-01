@@ -13,7 +13,7 @@ RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
 # of the public marketing deployment.
 COPY api/health.js ./api/health.js
 COPY server/self-host.js ./server/self-host.js
-COPY ops-pilot.html ops-pilot-factory-demo.html privacy.html terms.html 404.html favicon.svg robots.txt sitemap.xml ./
+COPY ops-pilot.html ops-pilot-factory-demo.html ops-pilot-demo-agent.js privacy.html terms.html 404.html favicon.svg robots.txt sitemap.xml ./
 
 USER node
 EXPOSE 3000

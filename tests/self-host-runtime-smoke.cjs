@@ -40,6 +40,14 @@ async function main() {
     assert.match(demoHtml, /SIMULATION ONLY/);
     assert.equal(demoHtml.includes('_vercel/insights'), false);
     assert.equal(demoHtml.includes('ops-pilot-workspace.html'), false);
+    assert.equal(demoHtml.includes('script src="/ops-pilot-demo-agent.js"'), true);
+    response = await fetch(base + '/ops-pilot-demo-agent.js');
+    assert.equal(response.status, 200, 'the demo agent source must be served as a same-origin static asset');
+    assert.ok((response.headers.get('content-type') || '').includes('javascript'));
+    const demoAgentSource = await response.text();
+    assert.match(demoAgentSource, /function prepareEscalation/);
+    assert.match(demoAgentSource, /externalActionsPerformed:false/);
+    assert.equal(demoAgentSource.includes('fetch('), false, 'demo agent source must not make network calls');
 
     for (const asset of ['/device-vault.js', '/device-local-workspace.js']) {
       response = await fetch(base + asset);
