@@ -24,7 +24,7 @@ A fresh external fetch of every live page was not completed in this verification
 - Public login, registration, OTP, customer workspace and shared public agent execution are disabled.
 - The only public API route is the read-only GET /api/health; legacy auth and agent-run APIs fail closed.
 - Health response declares publicLogin=false, customerWorkspace=false, sharedAgentExecution=false, modelInference=false, and externalActions=false.
-- The project brief builder runs locally in the visitor's browser. It is not sent, emailed, stored or submitted to an AI provider. A public enquiry receiver has not been configured.
+- The project brief builder is local-only: it runs in the visitor's browser and is not submitted, emailed, stored on the server or sent to an AI provider. A public enquiry receiver has not been configured.
 - The interactive factory simulator uses fictional browser-side data and the separately tested ops-pilot-demo-agent.js runtime. It covers sample event progression, evidence-based sample Q&A and local manager-escalation drafts.
 - The simulator is not powered by a model, connected to a customer system, PLC/SCADA or live telemetry, and performs no physical or external action. It is not an industrial safety or predictive-maintenance system.
 - The model-backed, owner/customer-specific Demo Agent remains unimplemented and unaccepted.
