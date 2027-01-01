@@ -1,0 +1,50 @@
+name: OpsPilot Gemini live synthetic acceptance
+
+on:
+  workflow_dispatch:
+    inputs:
+      acknowledge_api_usage:
+        description: "Acknowledge that three live Gemini requests may incur API usage charges."
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  gemini-live-synthetic-acceptance:
+    if: ${{ inputs.acknowledge_api_usage == true }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      OPSPILOT_CUSTOMER_MODEL_PROVIDER: gemini
+      OPSPILOT_CUSTOMER_GEMINI_API_KEY: ${{ secrets.OPSPILOT_CUSTOMER_GEMINI_API_KEY }}
+      OPSPILOT_CUSTOMER_GEMINI_MODEL: ${{ vars.OPSPILOT_CUSTOMER_GEMINI_MODEL }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify customer-owned Gemini configuration is present
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "${OPSPILOT_CUSTOMER_GEMINI_API_KEY}" ]]; then
+            echo "::error::Add OPSPILOT_CUSTOMER_GEMINI_API_KEY as a GitHub Actions secret before starting this manually approved test."
+            exit 1
+          fi
+          if [[ -z "${OPSPILOT_CUSTOMER_GEMINI_MODEL}" ]]; then
+            echo "::error::Add OPSPILOT_CUSTOMER_GEMINI_MODEL as a GitHub Actions variable before starting this test."
+            exit 1
+          fi
+          echo "::add-mask::${OPSPILOT_CUSTOMER_GEMINI_API_KEY}"
+          node --version
+
+      - name: Run provider and three-agent mock regression
+        working-directory: customer-deliverables/opspilot-agent-suite
+        shell: bash
+        run: npm test
+
+      - name: Run three live Gemini requests using synthetic data only
+        working-directory: customer-deliverables/opspilot-agent-suite
+        shell: bash
+        run: node test/gemini-live-smoke.cjs
