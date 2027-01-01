@@ -380,7 +380,7 @@ jobs:
         shell: bash
         run: bash tests/opspilot-fresh-migration-smoke.sh
 
-      - name: Rehearse Production-ledger gap migrations on disposable PostgreSQL 17
+      - name: Replay all 45 recorded Production-ledger entries on disposable PostgreSQL 17
         shell: bash
         run: bash tests/opspilot-production-ledger-upgrade-smoke.sh
 
