@@ -71,7 +71,7 @@ The current branch contains an authenticated customer workspace and protected sp
 
 The public website now links to `/ops-pilot-factory-demo.html`, a deterministic browser-only factory simulator built from fictional data. The page loads the source-controlled `/ops-pilot-demo-agent.js` runtime for scenario progression, sample Q&A and local escalation drafts. Unit tests verify immutable scenario progression, P0/P1 human escalation, evidence-bound sample answers, output bounds and the absence of network calls or external actions.
 
-This is a source-backed synthetic simulation, **not** a model-backed AI agent, live telemetry integration, customer system connection or proof that a production Operations Agent is ready. A separate model-backed/customer-specific demo still requires an owner-approved workflow, provider, budget, integration boundary and live acceptance test. Do not describe the three specialist offerings as production-ready without separate customer-specific working versions and acceptance evidence.
+This is a source-backed synthetic simulation, **not** a model-backed AI agent, live telemetry integration, customer system connection or proof that a production Operations Agent is ready. The InVideo project brief/storyboard is prepared, but no MP4 is generated: the connected workspace reports zero generation credits. A separate model-backed/customer-specific demo still requires an owner-approved workflow, provider, budget, integration boundary and live acceptance test. Do not describe the three specialist offerings as production-ready without separate customer-specific working versions and acceptance evidence.
 
 ## Current public deployment boundary
 
@@ -83,12 +83,12 @@ The project brief builder runs locally in the browser. It does not submit a serv
 
 ## Verified release evidence — 1 January 2027
 
-- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the verified public application/documentation content is on commit `86ef732a020d2c9802d7aedc024e975f6f7da6f3`, with Render deployment `dep-dcrmbtec6qcc73ac4hv0` recorded live.
+- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the latest confirmed public application/documentation content is on commit `9ceeb5ae73186be48f53653e1c27227385f6429e`, with Render deployment `dep-dcrmgruc6qcc73ac8b70` recorded live.
 - Public routes independently fetched after deployment: `/` HTTP 200, `/ops-pilot-factory-demo.html` HTTP 200, and `/api/health` HTTP 200. Legacy `/api/auth` and `/api/agent-run` both return HTTP 410.
 - Public health response reports `publicLogin=false`, `customerWorkspace=false`, `sharedAgentExecution=false`, `modelInference=false`, and `externalActions=false`.
 - Render environment-variable inventory is empty (`keys: []`); no model, auth, or mailbox secrets are configured on the public showcase service.
-- Website checks run #1542 completed successfully for commit `86ef732a020d2c9802d7aedc024e975f6f7da6f3`: source checks; clean OpsPilot PostgreSQL 17 migrations; Production-ledger gap migration rehearsal; disposable PostgreSQL backup/restore; JavaScript syntax; desktop/mobile Playwright tests including the public synthetic demo and customer-agent prototype tests; customer-owned Docker build/runtime smoke test; SPDX SBOM generation and archive.
-- The OpsPilot PostgreSQL security regression run #631 also completed successfully on the same feature-branch commit.
+- Website checks run #1543 completed successfully for commit `9ceeb5ae73186be48f53653e1c27227385f6429e`: source checks; clean OpsPilot PostgreSQL 17 migrations; Production-ledger gap migration rehearsal; disposable PostgreSQL backup/restore; JavaScript syntax; desktop/mobile Playwright tests including the public synthetic demo and customer-agent prototype tests; customer-owned Docker build/runtime smoke test; SPDX SBOM generation and archive.
+- The OpsPilot PostgreSQL security regression run #632 also completed successfully on the same feature-branch commit.
 - These checks do **not** prove a live Supabase Production backup/restore, physical Android device acceptance, a customer-owned deployment, or independent security/legal approval. No Supabase Production migration was performed.
 
 ## Release gates before company pitching

@@ -11,8 +11,9 @@
 - Demo runtime source: ops-pilot-demo-agent.js
 - Render service: opspilot-official
 - Render branch: feature/opspilot-device-local-workspaces
-- Latest confirmed feature-branch commit: 86ef732a020d2c9802d7aedc024e975f6f7da6f3
-- Render deployment: dep-dcrmbtec6qcc73ac4hv0 — status live
+- Latest confirmed feature-branch commit: 9ceeb5ae73186be48f53653e1c27227385f6429e
+- Render deployment: dep-dcrmgruc6qcc73ac8b70 — status live
+- Latest Website checks: #1543 — PASS. Latest PostgreSQL security regression: #632 — PASS.
 - Render user environment-variable inventory: empty (keys: []).
 
 The public Docker image includes the showcase, privacy/terms pages, static assets, the self-host HTTP adapter, read-only health handler and explicit synthetic demo runtime. It does not ship the customer-agent prototype suite, customer workspace, tenant runtime, model adapters, public auth handlers or mailbox integrations.
@@ -43,15 +44,15 @@ It includes:
 - A dual-signoff approval-record helper requiring distinct owner and manager approvals. It has no external-action executor; approvals do not send messages, publish campaigns, write CRM or control equipment.
 - Mock-provider tests for all three specialist workflows, provider configuration, authorization, tenant mismatch, audit failure and approval logic.
 
-CI evidence for commit 86ef732a020d2c9802d7aedc024e975f6f7da6f3:
-- Website checks run #1542 — PASS.
-- OpsPilot PostgreSQL security regression run #631 — PASS.
+CI evidence for latest confirmed feature commit 9ceeb5ae73186be48f53653e1c27227385f6429e:
+- Website checks run #1543 — PASS.
+- OpsPilot PostgreSQL security regression run #632 — PASS.
 
 This is a meaningful engineering prototype, not three production-ready customer agents. The package has no customer identity provider, role administration, durable database/RLS tenant isolation, durable approval persistence, real model credentials, live connector, customer monitoring or UAT. Test providers are mocks and do not make real network calls.
 
 ## 4. Automated engineering evidence
 
-Website checks #1542 and the self-hosting/browser workflow passed on the latest confirmed code commit:
+Website checks #1543 and the self-hosting/browser workflow passed on the latest confirmed code commit:
 - Source and public-site validation.
 - Clean OpsPilot migrations on disposable PostgreSQL 17.
 - Production-ledger gap migration rehearsal on a disposable database.
@@ -104,8 +105,12 @@ All pricing, payment milestones, refund/support terms, seller identity, invoice/
 - Render remains on feature/opspilot-device-local-workspaces. NOVA remains separate.
 - The public Render user environment-variable inventory remains empty.
 
-## 8. Final decision
+## 8. Master completion checklist
 
-**Public showcase + synthetic demo: live. Three-specialist suite: engineering prototype with mock tests. Paid customer pitch and delivery: not ready.**
+A detailed category-by-category register is maintained in docs/OPSPILOT_MASTER_COMPLETION_CHECKLIST.md. It distinguishes verified engineering work from external/customer/owner gates and defines evidence required to close them.
+
+## 9. Final decision
+
+**Public showcase + source-backed synthetic demo: live. Three-specialist customer-owned engineering prototype: mock-tested. Paid customer pitch and delivery: not ready.**
 
 Do not claim that three production-ready agents exist, that the model-backed Demo Agent works, that live customer enquiries are received, or that a customer pilot has succeeded. Paid readiness requires customer-specific live implementation and acceptance plus the owner and independent-review gates above.

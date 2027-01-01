@@ -25,6 +25,7 @@ These are illustrative service areas, not claims that every connector or workflo
 - Hosting: Render service `opspilot-official`
 - Render branch: `feature/opspilot-device-local-workspaces`
 - Release evidence: [docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md](docs/OPSPILOT_PUBLIC_RELEASE_STATUS.md)
+- Full completion tracker: [docs/OPSPILOT_MASTER_COMPLETION_CHECKLIST.md](docs/OPSPILOT_MASTER_COMPLETION_CHECKLIST.md)
 - Product decision: [docs/OPSPILOT_CUSTOM_AGENT_STUDIO_PRODUCT_DECISION.md](docs/OPSPILOT_CUSTOM_AGENT_STUDIO_PRODUCT_DECISION.md)
 
 The public website is a marketing/showcase surface only:
