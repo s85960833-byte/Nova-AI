@@ -108,8 +108,8 @@ for migration in "$stage_root"/supabase/migrations/*.sql; do
   docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d "$production_db" -v ON_ERROR_STOP=1 < "$migration"
   baseline_applied=$((baseline_applied + 1))
 done
-if [[ "$baseline_applied" -ne 35 ]]; then
-  echo "ERROR: Expected the 35 recorded Production-ledger migrations; applied $baseline_applied." >&2
+if [[ "$baseline_applied" -ne 45 ]]; then
+  echo "ERROR: Expected all 45 recorded Production-ledger entries; applied $baseline_applied." >&2
   exit 1
 fi
 
@@ -118,36 +118,15 @@ baseline_tables="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d 
   JOIN pg_namespace n ON n.oid = c.relnamespace
   WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname LIKE 'ops_pilot_%';
 ")"
-if [[ "$baseline_tables" != "11" ]]; then
-  echo "ERROR: Expected 11 OpsPilot tables in the Production-ledger baseline; found $baseline_tables." >&2
+if [[ "$baseline_tables" != "12" ]]; then
+  echo "ERROR: Expected 12 OpsPilot tables in the current Production-ledger baseline; found $baseline_tables." >&2
   exit 1
 fi
-if docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d "$production_db" -Atqc "SELECT to_regclass('public.ops_pilot_approval_signoffs') IS NOT NULL"; then
-  has_signoffs="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d "$production_db" -Atqc "SELECT to_regclass('public.ops_pilot_approval_signoffs') IS NOT NULL")"
-  if [[ "$has_signoffs" != "f" ]]; then
-    echo "ERROR: Production-ledger baseline unexpectedly includes the Development-only sign-off table." >&2
-    exit 1
-  fi
+has_signoffs="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d "$production_db" -Atqc "SELECT to_regclass('public.ops_pilot_approval_signoffs') IS NOT NULL")"
+if [[ "$has_signoffs" != "t" ]]; then
+  echo "ERROR: Current Production-ledger baseline is missing the approval sign-off table." >&2
+  exit 1
 fi
-
-# These are the five logical migrations present in Development but absent from
-# the recorded Production ledger. Apply them only to this disposable database.
-missing_migrations=(
-  "20261228095258_ops_pilot_owner_manager_dual_approval.sql"
-  "20261228095913_ops_pilot_active_tenant_approval_insert_guard.sql"
-  "20261228121500_ops_pilot_active_tenant_admin_rpcs.sql"
-  "20261228130000_ops_pilot_private_admin_rpc_boundary.sql"
-  "20261228133000_ops_pilot_approval_signoffs_approver_index.sql"
-)
-for name in "${missing_migrations[@]}"; do
-  migration="$ROOT/supabase/migrations/$name"
-  if [[ ! -s "$migration" ]]; then
-    echo "ERROR: Missing Development-only migration source: $name" >&2
-    exit 1
-  fi
-  printf 'Rehearsing Production gap migration %s\n' "$name"
-  docker exec -i "$container" psql -X -h 127.0.0.1 -U postgres -d "$production_db" -v ON_ERROR_STOP=1 < "$migration"
-done
 
 final_tables="$(docker exec "$container" psql -X -h 127.0.0.1 -U postgres -d "$production_db" -Atqc "
   SELECT count(*) FROM pg_class c
@@ -209,7 +188,7 @@ if [[ "$security_boundary_violations" != "0" ]]; then
   exit 1
 fi
 
-echo "PASS: Production-ledger schema rehearsal applied the 35 recorded Production migrations plus the five Development-only gap migrations on disposable PostgreSQL 17."
-echo "PASS: OpsPilot table count moved from 11 to 12; all 12 tables retain RLS + FORCE RLS; anon has no OpsPilot table privileges."
+echo "PASS: Production-ledger schema rehearsal replayed all 45 recorded Production entries on disposable PostgreSQL 17."
+echo "PASS: All 12 current OpsPilot tables retain RLS + FORCE RLS; anon has no OpsPilot table privileges."
 echo "PASS: private SECURITY DEFINER implementations remain behind authenticated SECURITY INVOKER wrappers; clients cannot directly update approval outcomes."
 echo "NOTE: This is a schema-level rehearsal with a synthetic empty database, not a backup/restore test or proof against live Production data."
