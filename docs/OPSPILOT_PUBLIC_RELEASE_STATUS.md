@@ -11,10 +11,10 @@
 - Demo runtime source: ops-pilot-demo-agent.js
 - Render service: opspilot-official
 - Render branch: feature/opspilot-device-local-workspaces
-- Latest documentation and completion-tracker commit: f67bf52388c602b0f78c77127eeeb3e381178e7b
-- Render deployment: dep-dcrs7vc0916s73c05pa0 — status live
-- Latest Website checks: #1545 — PASS. Latest PostgreSQL security regression: #634 — PASS.
-- Latest functional prototype code baseline: 9ceeb5ae73186be48f53653e1c27227385f6429e (commits f6f5eb2 and f67bf52 changed documentation only).
+- Latest verified branch candidate: 472536fc0479ee1c98d1ac632516d3bed3eab293
+- Render deployment: dep-dcrsdoe7bikc73f182r0 — status live
+- Website checks: #1546 — PASS. PostgreSQL security regression: #635 — PASS on the exact candidate commit.
+- Latest functional prototype code baseline: 9ceeb5ae73186be48f53653e1c27227385f6429e (candidate 472536f adds documentation only; no runtime code changed).
 - Render user environment-variable inventory: empty (keys: []).
 
 The public Docker image includes the showcase, privacy/terms pages, static assets, the self-host HTTP adapter, read-only health handler and explicit synthetic demo runtime. It does not ship the customer-agent prototype suite, customer workspace, tenant runtime, model adapters, public auth handlers or mailbox integrations.
@@ -122,6 +122,6 @@ A detailed category-by-category register is maintained in docs/OPSPILOT_MASTER_C
 
 ## 10. Final decision
 
-**Public showcase + source-backed synthetic demo: live. Three-specialist customer-owned engineering prototype: mock-tested. Capability presentation draft prepared. Paid customer pitch and delivery: not cleared.**
+**Public showcase + source-backed synthetic demo: live. Three-specialist customer-owned engineering prototype: mock-tested. Capability presentation draft prepared. Website CI #1546 and security regression #635 pass. Paid customer pitch and delivery: not cleared.**
 
 Do not claim that three production-ready agents exist, that the model-backed Demo Agent works, that live customer enquiries are received, or that a customer pilot has succeeded. Paid readiness requires customer-specific live implementation and acceptance plus the owner and independent-review gates above.

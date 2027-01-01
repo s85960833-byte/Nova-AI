@@ -19,7 +19,7 @@ The prototype includes a provider-injected runner, HTTPS-only OpenAI-compatible 
 ## Verification
 
 - Tests: `test/agent-suite.test.cjs`, `test/provider.test.cjs` and `test/enterprise-core.test.cjs`.
-- CI: Functional prototype baseline 9ceeb5ae73186be48f53653e1c27227385f6429e passed Website checks #1543 and PostgreSQL security regression #632. Later documentation-only commits f6f5eb2111b6e4c30148908a3496554bd82d5f0e and f67bf52388c602b0f78c77127eeeb3e381178e7b passed Website checks #1544/#1545 and PostgreSQL security regression #633/#634 respectively.
+- CI: Functional prototype baseline 9ceeb5ae73186be48f53653e1c27227385f6429e passed Website checks #1543 and PostgreSQL security regression #632. Documentation/release-register candidate 472536fc0479ee1c98d1ac632516d3bed3eab293 passed Website checks #1546 and PostgreSQL security regression #635.
 - Test provider: mocked/injected; no real model endpoint or network request.
 - Customer model endpoint: not tested.
 - Customer credentials: not supplied or stored.

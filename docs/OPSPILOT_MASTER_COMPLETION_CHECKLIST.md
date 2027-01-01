@@ -89,11 +89,11 @@ The public names/descriptions and the prototype package do not prove three sella
 | Requirement | Status | Notes |
 |---|---|---|
 | Active feature branch | PASS | OpsPilot work remains on feature/opspilot-device-local-workspaces. |
-| Current functional prototype baseline | PASS | Commit 9ceeb5ae73186be48f53653e1c27227385f6429e. |
-| Current docs/release-register commit | PASS | Commit f67bf52388c602b0f78c77127eeeb3e381178e7b. |
-| Current Render deployment | PASS | dep-dcrs7vc0916s73c05pa0 recorded live for f67bf52. |
-| Website checks | PASS | GitHub Actions Website checks #1545. |
-| PostgreSQL security regression | PASS | GitHub Actions OpsPilot PostgreSQL security run #634. |
+| Functional prototype code baseline | PASS | Commit 9ceeb5ae73186be48f53653e1c27227385f6429e. |
+| Latest verified branch candidate | PASS | Commit 472536fc0479ee1c98d1ac632516d3bed3eab293; documentation-only update. |
+| Current Render deployment | PASS | dep-dcrsdoe7bikc73f182r0 recorded live. |
+| Website checks | PASS | GitHub Actions Website checks #1546. |
+| PostgreSQL security regression | PASS | GitHub Actions OpsPilot PostgreSQL security run #635. |
 | Health endpoint | PASS | /api/health HTTP 200 in live route verification/CI. |
 | Public auth/agent routes | PASS | /api/auth and /api/agent-run return HTTP 410. |
 | Stale PR cleanup | PASS — previous action | PRs #13, #17, #18, #20 and #21 closed; PRs #28 and #29 merged. |
