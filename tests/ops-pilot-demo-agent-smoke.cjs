@@ -56,7 +56,7 @@ function run() {
   const offline = agent.advance(initial, 'offline');
   assert.equal(offline.incident.severity, 'P1');
   assert.equal(offline.incident.action, 'human_review_only');
-  assert.match(agent.answerQuestion(initial, 'Is the site safe?'), /not proof of real-world safety/);
+  assert.match(agent.answerQuestion(initial, 'Is there a safety concern?'), /not proof of real-world safety/);
   assert.match(agent.answerQuestion(initial, 'Look up unknown asset Z-99'), /fictional inventory/);
 
   assert.match(agent.answerQuestion(initial, ''), /Enter a question first/);
