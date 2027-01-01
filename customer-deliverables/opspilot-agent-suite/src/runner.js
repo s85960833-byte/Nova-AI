@@ -37,6 +37,10 @@ function createAgentSuite(options = {}) {
   const modelName = typeof options.modelName === 'string' && options.modelName.trim()
     ? options.modelName.trim().slice(0, 120)
     : (typeof provider.model === 'string' ? provider.model.slice(0, 120) : 'customer-configured-model');
+  const maxTokens = Number.isInteger(options.maxTokens) ? options.maxTokens : 1800;
+  const temperature = Number.isFinite(options.temperature) ? options.temperature : 0.2;
+  if (maxTokens < 100 || maxTokens > 4000) throw new RangeError('runner_max_tokens_out_of_range');
+  if (temperature < 0 || temperature > 1) throw new RangeError('runner_temperature_out_of_range');
 
   function createRunner(agentId) {
     const implementation = AGENTS[agentId];
@@ -47,7 +51,7 @@ function createAgentSuite(options = {}) {
       const startedAt = new Date().toISOString();
       const messages = implementation.buildMessages(validated.task, validated.context);
       if (serializedLength(messages) > 30000) throw new RangeError('prompt_too_large');
-      const raw = await provider.complete({ messages, maxTokens: 1800, temperature: 0.2 });
+      const raw = await provider.complete({ messages, maxTokens, temperature });
       const output = typeof raw === 'string' ? raw : raw && typeof raw.output === 'string' ? raw.output : '';
       if (!output.trim()) throw new Error('provider_returned_empty_output');
       if (output.length > MAX_OUTPUT_CHARS) throw new RangeError('provider_output_too_large');
