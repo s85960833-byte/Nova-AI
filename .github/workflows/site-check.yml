@@ -50,6 +50,9 @@ jobs:
           test -s customer-deliverables/opspilot-agent-suite/src/agents/revops.js
           test -s customer-deliverables/opspilot-agent-suite/test/agent-suite.test.cjs
           test -s customer-deliverables/opspilot-agent-suite/test/provider.test.cjs
+          test -s customer-deliverables/opspilot-agent-suite/test/gemini-adapter.test.cjs
+          test -s customer-deliverables/opspilot-agent-suite/test/gemini-live-smoke.cjs
+          test -s .github/workflows/opspilot-gemini-live-acceptance.yml
           test -s customer-deliverables/opspilot-agent-suite/src/enterprise-core.js
           test -s customer-deliverables/opspilot-agent-suite/src/approvals.js
           test -s customer-deliverables/opspilot-agent-suite/test/enterprise-core.test.cjs
@@ -443,6 +446,7 @@ jobs:
           node tests/ops-pilot-demo-agent-smoke.cjs
           node customer-deliverables/opspilot-agent-suite/test/agent-suite.test.cjs
           node customer-deliverables/opspilot-agent-suite/test/provider.test.cjs
+          node customer-deliverables/opspilot-agent-suite/test/gemini-adapter.test.cjs
           node customer-deliverables/opspilot-agent-suite/test/enterprise-core.test.cjs
 
       - name: Install Playwright and Chromium
