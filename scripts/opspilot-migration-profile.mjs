@@ -22,7 +22,7 @@ const PROFILES = Object.freeze({
   "opspilot-fresh": "A clean OpsPilot-only customer project; canonical source timestamps.",
   "nova-fresh": "A clean NOVA Agent Studio-only project; NOVA core baseline only.",
   "development-ledger": "Read-only reconciliation profile matching the 38 recorded Development versions.",
-  "production-ledger": "Read-only reconciliation profile matching the 35 recorded Production versions."
+  "production-ledger": "Read-only reconciliation profile matching the 45 recorded Production entries, including repeated January 1 records."
 });
 
 /**
@@ -74,6 +74,7 @@ const ACTIVE_TENANT_APPROVAL_GUARD = "20261228095913_ops_pilot_active_tenant_app
 const ACTIVE_TENANT_ADMIN_RPCS = "20261228121500_ops_pilot_active_tenant_admin_rpcs.sql";
 const PRIVATE_ADMIN_RPC_BOUNDARY = "20261228130000_ops_pilot_private_admin_rpc_boundary.sql";
 const APPROVAL_SIGNOFF_APPROVER_INDEX = "20261228133000_ops_pilot_approval_signoffs_approver_index.sql";
+const PRIVATE_ADMIN_RPC_BOUNDARY_RECONCILE = "20270101164123_ops_pilot_private_admin_rpc_boundary_reconcile.sql";
 
 function fail(message) {
   console.error("ERROR: " + message);
@@ -103,10 +104,27 @@ function operationsFor(profile) {
     return [...OPSPILOT.map(([source, dev]) => ({ source, version: dev })), { source: DUAL_APPROVAL, version: DUAL_APPROVAL.slice(0, 14) }, { source: ACTIVE_TENANT_APPROVAL_GUARD, version: ACTIVE_TENANT_APPROVAL_GUARD.slice(0, 14) }, { source: ACTIVE_TENANT_ADMIN_RPCS, version: "20261228102920" }, { source: PRIVATE_ADMIN_RPC_BOUNDARY, version: "20261228111133" }, { source: APPROVAL_SIGNOFF_APPROVER_INDEX, version: "20261228111720" }];
   }
   const production = OPSPILOT.map(([source, , prod]) => ({ source, version: prod }));
-  // Production recorded the duplicate idempotent FORCE-RLS operation at 20261227105644.
+  // Production recorded the idempotent FORCE-RLS operation at 20261227105644.
   production[production.length - 1].source = PRODUCTION_FORCE_RLS;
   production.push({ source: NOVA_CORE, version: "20261227101518" });
   production.push({ source: PRODUCTION_HARDENING, version: "20261227102037" });
+
+  // Live Production also records two repeated January 1 application passes.
+  // Preserve every remote version in this read-only ledger profile so a fresh
+  // disposable replay reflects the actual 45-entry history without touching
+  // the remote migration table or database.
+  production.push(
+    { source: DUAL_APPROVAL, version: "20270101160433" },
+    { source: ACTIVE_TENANT_APPROVAL_GUARD, version: "20270101160437" },
+    { source: ACTIVE_TENANT_ADMIN_RPCS, version: "20270101160440" },
+    { source: PRIVATE_ADMIN_RPC_BOUNDARY, version: "20270101160444" },
+    { source: APPROVAL_SIGNOFF_APPROVER_INDEX, version: "20270101160447" },
+    { source: DUAL_APPROVAL, version: "20270101164101" },
+    { source: ACTIVE_TENANT_APPROVAL_GUARD, version: "20270101164105" },
+    { source: ACTIVE_TENANT_ADMIN_RPCS, version: "20270101164108" },
+    { source: PRIVATE_ADMIN_RPC_BOUNDARY_RECONCILE, version: "20270101164123" },
+    { source: APPROVAL_SIGNOFF_APPROVER_INDEX, version: "20270101164130" }
+  );
   return production;
 }
 
@@ -159,6 +177,7 @@ function validateManifest() {
   ensureSource(ACTIVE_TENANT_ADMIN_RPCS);
   ensureSource(PRIVATE_ADMIN_RPC_BOUNDARY);
   ensureSource(APPROVAL_SIGNOFF_APPROVER_INDEX);
+  ensureSource(PRIVATE_ADMIN_RPC_BOUNDARY_RECONCILE);
   if (expectedSources.has(NOVA_CORE) || expectedSources.has(PRODUCTION_HARDENING) || expectedSources.has(PRODUCTION_FORCE_RLS)) {
     throw new Error("NOVA or production-only migration leaked into OpsPilot manifest");
   }
@@ -170,7 +189,7 @@ function selfTest() {
     "opspilot-fresh": 38,
     "nova-fresh": 1,
     "development-ledger": 38,
-    "production-ledger": 35
+    "production-ledger": 45
   };
   const created = [];
   try {
@@ -186,9 +205,16 @@ function selfTest() {
           files.some(file => file.includes("nova_agent_studio_core") || file.includes("production_rls_and_fk"))) {
         throw new Error(profile + " contains a project-specific migration that must be excluded");
       }
-      if (profile === "production-ledger" &&
-          (!files.some(file => file.startsWith("20261227101518_")) || !files.some(file => file.startsWith("20261227102037_")) || !files.some(file => file.startsWith("20261227105644_")))) {
-        throw new Error("Production ledger profile is missing its two Production-only entries");
+      if (profile === "production-ledger") {
+        const requiredVersions = [
+          "20261227101518", "20261227102037", "20261227105644",
+          "20270101160433", "20270101160437", "20270101160440",
+          "20270101160444", "20270101160447", "20270101164101",
+          "20270101164105", "20270101164108", "20270101164123",
+          "20270101164130"
+        ];
+        const missing = requiredVersions.filter(version => !files.some(file => file.startsWith(version + "_")));
+        if (missing.length) throw new Error("Production ledger profile is missing versions: " + missing.join(", "));
       }
       console.log("PASS " + profile + ": " + count + " isolated migration files");
     }
