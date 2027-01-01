@@ -16,6 +16,8 @@ The package is provider-neutral. A customer supplies an approved OpenAI-compatib
 - This package does not connect to a customer's email, CMMS, SCADA/PLC, marketing platform, CRM or data warehouse.
 - It does not send messages, publish campaigns, write to CRM, change budgets, execute tickets, restart services or control machinery.
 - Every result is a draft and requires human review.
+- The suite refuses to run unless the customer host supplies server authorization and durable audit callbacks.
+- A pure dual-signoff record helper requires owner + distinct manager approval; it never executes the approved external action.
 - Customer-specific connectors, data contracts, permissions, tenant/data boundary, operational thresholds, retention, rate/cost limits and acceptance tests are not included until scoped and approved.
 - Automated tests use a mock provider. They do not prove that a real customer model endpoint, key, account quota, network policy or live integration works.
 - The OpsPilot specialist must never be used as an industrial safety controller or as a substitute for qualified human procedures.
@@ -47,7 +49,16 @@ Example application wiring (illustrative):
     } = require('./src');
 
     const provider = createProviderFromEnv(process.env);
-    const agents = createAgentSuite({ provider });
+    const agents = createAgentSuite({
+      provider,
+      // Verify the current server-side session, active customer membership,
+      // selected tenant and role. Never trust browser-supplied identity values.
+      authorize: async ({ agentId, requestedTenantId }) => {
+        return customerAuthAndMembershipCheck({ agentId, requestedTenantId });
+      },
+      // Append this metadata-only event to the customer's durable audit store.
+      recordAudit: async (event) => customerAuditStore.append(event)
+    });
 
     const draft = await agents.opspilot({
       task: 'Summarise the approved weekly operations snapshot.',
@@ -63,7 +74,7 @@ Example application wiring (illustrative):
 
     console.log(draft.output);
 
-The caller must enforce customer authentication, role checks, per-customer data separation, rate limits, audit persistence, retention and operational monitoring before exposing the runners to users. Do not mount this package on the public OpsPilot marketing site.
+The mandatory `authorize` callback must verify a server-side session, active membership, tenant scope and permitted role before any model call. The mandatory `recordAudit` callback must persist a metadata-only event to a customer-controlled audit store. If authorization fails, the model provider is not called. If audit persistence fails, the run returns an error. The customer host must still implement its identity provider, RBAC administration, database/RLS tenant isolation, rate limits, retention and monitoring. Do not mount this package on the public OpsPilot marketing site.
 
 ## Handover requirements for each customer
 
