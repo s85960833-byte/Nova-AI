@@ -191,3 +191,15 @@ The public names/descriptions and the prototype package do not prove three sella
 ## Final launch rule
 
 OpsPilot Official may be marked **Ready to Sell** only when the required model-backed demo (if part of the approved offer), three customer-scoped working agent versions, secure customer-owned deployment, signed UAT/first-pilot acceptance, verified contact and pricing, independent security/legal reviews, and all required operational evidence are present. Website uptime or mock-provider CI alone is not enough.
+
+
+## 10. Supabase environment parity and security (rechecked 1 January 2027)
+
+| Requirement | Status | Verified position / closure evidence |
+|---|---|---|
+| Development / Production OpsPilot schema parity | PASS — live database check | Both projects now contain the same 12 OpsPilot tables, including `ops_pilot_approval_signoffs`. Production received the missing dual-approval, active-tenant guard, active-admin RPC, private RPC boundary reconciliation and approver-index migrations. |
+| OpsPilot table RLS and FORCE RLS | PASS — live database check | All 12 OpsPilot public tables in both environments have RLS and FORCE RLS enabled; the `anon` role has no table-level SELECT, INSERT, UPDATE or DELETE privileges on those tables. |
+| Production OpsPilot security advisors | PASS — live database check | Supabase security issues returned none and security advisor lints returned an empty list after the Production migration reconciliation. |
+| Development Auth leaked-password protection | PENDING — Auth dashboard setting | Supabase reports leaked-password protection disabled in Development. This Auth setting is not exposed by the connected database/project tools; it must be enabled in the Development project's Auth password-security settings and rechecked. |
+| Migration source parity | PASS — source-controlled reconciliation | Added `20270101164123_ops_pilot_private_admin_rpc_boundary_reconcile.sql` to this branch to document the Production-specific reconciliation where private implementations already existed. |
+
