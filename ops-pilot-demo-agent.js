@@ -154,7 +154,7 @@
       '\nIssue: ' + highest.title + '\nEvidence: ' + highest.detail +
       '\nAgent action: no physical or external action performed.' +
       '\nRequested human next step: acknowledge, assign a qualified technician, and follow approved site procedure.' +
-      '\n\nThis is a local draft only. It was not sent to anyone.';
+      '\n\nThis is a local draft only. Nothing was sent to anyone.';
     return Object.freeze({
       status:'draft',
       incidentId:highest.id,
