@@ -10,7 +10,7 @@ async function main(){
   assert.equal(access.tenantId,'tenant-01');
   assert.equal(access.role,'operator');
   assert.throws(()=>resolveExecutionContext(null,'opspilot','tenant-01'),/server_authorization_callback_required/);
-  await assert.rejects(()=>resolveExecutionContext(auth,'opspilot',''),/tenant_id_required/);
+  assert.throws(()=>resolveExecutionContext(auth,'opspilot',''),/tenant_id_required/);
   await assert.rejects(()=>resolveExecutionContext(async()=>({authorized:false}),'opspilot','tenant-01'),/agent_execution_forbidden/);
   await assert.rejects(()=>resolveExecutionContext(async()=>({authorized:true,membershipActive:true,tenantId:'tenant-02',userId:'u',role:'operator'}),'opspilot','tenant-01'),/tenant_scope_mismatch/);
   await assert.rejects(()=>resolveExecutionContext(async()=>({authorized:true,membershipActive:true,tenantId:'tenant-01',userId:'u',role:'viewer'}),'opspilot','tenant-01'),/agent_role_forbidden/);
