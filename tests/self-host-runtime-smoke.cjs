@@ -38,7 +38,8 @@ async function main() {
     const demoHtml = await response.text();
     assert.match(demoHtml, /CONTROLLED PRODUCT DEMONSTRATION/);
     assert.match(demoHtml, /SIMULATION ONLY/);
-    assert.doesNotMatch(demoHtml, /_vercel\\/insights|ops-pilot-workspace\\.html/);
+    assert.equal(demoHtml.includes('_vercel/insights'), false);
+    assert.equal(demoHtml.includes('ops-pilot-workspace.html'), false);
 
     for (const asset of ['/device-vault.js', '/device-local-workspace.js']) {
       response = await fetch(base + asset);
