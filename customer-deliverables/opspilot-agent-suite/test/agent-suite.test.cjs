@@ -81,11 +81,11 @@ async function main() {
   await assert.rejects(()=>auditFailure.revops({tenantId:'tenant-qa-01',task:'Prepare a revenue draft.'}),/audit_persistence_failed/);
   assert.equal(JSON.stringify(seen).includes('OPSPILOT_CUSTOMER_MODEL_API_KEY'),false);
 
-  await assert.rejects(()=>suite.opspilot({task:' '}),/task_required/);
-  await assert.rejects(()=>suite.marketing({task:'valid marketing task',context:[]}),/context_must_be_an_object/);
-  await assert.rejects(()=>suite.revops({task:'x'.repeat(6001)}),/task_too_large/);
-  await assert.rejects(()=>suite.opspilot({task:'valid',context:{detail:'x'.repeat(18001)}}),/context_too_large/);
-  await assert.rejects(()=>suite.opspilot({task:'valid',context:{value:1n}}),/context_too_large/);
+  await assert.rejects(()=>suite.opspilot({tenantId:'tenant-qa-01',task:' '}),/task_required/);
+  await assert.rejects(()=>suite.marketing({tenantId:'tenant-qa-01',task:'valid marketing task',context:[]}),/context_must_be_an_object/);
+  await assert.rejects(()=>suite.revops({tenantId:'tenant-qa-01',task:'x'.repeat(6001)}),/task_too_large/);
+  await assert.rejects(()=>suite.opspilot({tenantId:'tenant-qa-01',task:'valid',context:{detail:'x'.repeat(18001)}}),/context_too_large/);
+  await assert.rejects(()=>suite.opspilot({tenantId:'tenant-qa-01',task:'valid',context:{value:1n}}),/context_too_large/);
   const empty = createAgentSuite({provider:{async complete(){return ' ';}},authorize:async({requestedTenantId})=>({authorized:true,membershipActive:true,tenantId:requestedTenantId,userId:'u',role:'operator'}),recordAudit:async()=>{}});
   await assert.rejects(()=>empty.marketing({tenantId:'tenant-qa-01',task:'prepare a marketing draft'}),/provider_returned_empty_output/);
   assert.throws(()=>createAgentSuite(),/provider_complete_required/);
