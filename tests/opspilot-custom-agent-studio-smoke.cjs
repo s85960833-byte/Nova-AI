@@ -10,7 +10,7 @@ const health = fs.readFileSync(path.join(root, 'api/health.js'), 'utf8');
 const docker = fs.readFileSync(path.join(root, 'Dockerfile'), 'utf8');
 const privacy = fs.readFileSync(path.join(root, 'privacy.html'), 'utf8');
 const terms = fs.readFileSync(path.join(root, 'terms.html'), 'utf8');
-for (const phrase of ['CUSTOM AI AGENT DEVELOPMENT', 'OpsPilot Agent', 'Marketing Agent', 'RevOps Agent', 'Handover', 'SAMPLE ONLY', 'Prepare project brief']) assert.ok(html.includes(phrase), 'missing showcase content: ' + phrase);
+for (const phrase of ['CUSTOM AI AGENT DEVELOPMENT', 'OpsPilot Agent', 'Marketing Agent', 'RevOps Agent', 'Handover', 'SYNTHETIC DEMO · NO LIVE SYSTEM', 'Prepare project brief']) assert.ok(html.includes(phrase), 'missing showcase content: ' + phrase);
 assert.match(html, /name="viewport"/i);
 assert.match(html, /max-width:760px/);
 assert.match(html, /prefers-reduced-motion/);
