@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('node:assert/strict');
-const { createOpenAICompatibleProvider, createProviderFromEnv } = require('../src/provider');
+const { createOpenAICompatibleProvider, createGeminiProvider, createProviderFromEnv } = require('../src/provider');
 
 async function main() {
   assert.throws(() => createOpenAICompatibleProvider(), /provider_config_required/);
@@ -60,6 +60,90 @@ async function main() {
   await assert.rejects(() => failing.complete({
     messages: [{ role: 'system', content: 'safe' }, { role: 'user', content: 'input' }]
   }), /model_provider_request_failed/);
+
+  assert.throws(() => createGeminiProvider(), /gemini_provider_config_required/);
+  assert.throws(() => createGeminiProvider({ apiKey: '', model: 'gemini-test' }), /gemini_api_key_required/);
+  assert.throws(() => createGeminiProvider({ apiKey: 'test-key', model: '../unsafe' }), /gemini_model_invalid/);
+
+  let geminiCaptured = null;
+  const geminiProvider = createGeminiProvider({
+    apiKey: 'unit-test-gemini-key',
+    model: 'gemini-test-model'
+  }, {
+    timeoutMs: 5000,
+    fetchImpl: async (url, options) => {
+      geminiCaptured = { url, options };
+      return {
+        ok: true,
+        async json() {
+          return {
+            candidates: [{ content: { role: 'model', parts: [{ text: 'Gemini draft ' }, { text: 'result' }] } }],
+            usageMetadata: { promptTokenCount: 18, candidatesTokenCount: 11 }
+          };
+        }
+      };
+    }
+  });
+  const geminiResult = await geminiProvider.complete({
+    messages: [
+      { role: 'system', content: 'Follow safe draft-only rules.' },
+      { role: 'user', content: 'Review synthetic operational evidence.' },
+      { role: 'assistant', content: 'The sample evidence is ready.' },
+      { role: 'user', content: 'Prepare a draft, not an external action.' }
+    ],
+    maxTokens: 300,
+    temperature: 0.1
+  });
+  assert.equal(geminiResult.output, 'Gemini draft result');
+  assert.equal(geminiResult.model, 'gemini-test-model');
+  assert.equal(geminiResult.promptTokens, 18);
+  assert.equal(geminiResult.completionTokens, 11);
+  assert.equal(geminiCaptured.url, 'https://generativelanguage.googleapis.com/v1beta/models/gemini-test-model:generateContent');
+  assert.equal(geminiCaptured.options.method, 'POST');
+  assert.equal(geminiCaptured.options.redirect, 'error');
+  assert.equal(geminiCaptured.options.headers['x-goog-api-key'], 'unit-test-gemini-key');
+  assert.equal(geminiCaptured.options.headers.Authorization, undefined);
+  assert.equal(geminiCaptured.options.body.includes('unit-test-gemini-key'), false);
+  const geminiBody = JSON.parse(geminiCaptured.options.body);
+  assert.equal(geminiBody.systemInstruction.parts[0].text, 'Follow safe draft-only rules.');
+  assert.deepEqual(geminiBody.contents.map(item => item.role), ['user', 'model', 'user']);
+  assert.equal(geminiBody.generationConfig.maxOutputTokens, 300);
+  assert.equal(geminiBody.generationConfig.temperature, 0.1);
+
+  const geminiEnvProvider = createProviderFromEnv({
+    OPSPILOT_CUSTOMER_MODEL_PROVIDER: 'gemini',
+    OPSPILOT_CUSTOMER_GEMINI_API_KEY: 'env-gemini-key',
+    OPSPILOT_CUSTOMER_GEMINI_MODEL: 'gemini-env-test'
+  }, {
+    fetchImpl: async () => ({
+      ok: true,
+      async json() { return { candidates: [{ content: { parts: [{ text: 'env Gemini ok' }] } }] }; }
+    })
+  });
+  assert.equal(geminiEnvProvider.model, 'gemini-env-test');
+  assert.equal((await geminiEnvProvider.complete({
+    messages: [{ role: 'system', content: 'safe' }, { role: 'user', content: 'synthetic' }]
+  })).output, 'env Gemini ok');
+
+  assert.throws(() => createProviderFromEnv({
+    OPSPILOT_CUSTOMER_MODEL_PROVIDER: 'unknown-provider',
+    OPSPILOT_CUSTOMER_MODEL_API_KEY: 'key',
+    OPSPILOT_CUSTOMER_MODEL_NAME: 'model',
+    OPSPILOT_CUSTOMER_MODEL_ENDPOINT: 'https://example.test/chat'
+  }), /provider_type_unsupported/);
+
+  const failingGemini = createGeminiProvider({
+    apiKey: 'unit-test-gemini-key',
+    model: 'gemini-test-model'
+  }, {
+    fetchImpl: async () => ({
+      ok: false,
+      async json() { return { error: { message: 'private provider failure detail' } }; }
+    })
+  });
+  await assert.rejects(() => failingGemini.complete({
+    messages: [{ role: 'system', content: 'safe' }, { role: 'user', content: 'synthetic' }]
+  }), /gemini_provider_request_failed/);
 
   process.stdout.write('PASS customer provider adapter: HTTPS-only config, redirect rejection, server-side auth header, bounded request and generic provider errors.\n');
 }
