@@ -58,13 +58,15 @@ The current branch contains an authenticated customer workspace and protected sp
 - Keep the current public backend limited to the read-only health endpoint. Do not enable contact submission until the owner supplies and verifies a public business contact destination or approves a specific intake provider and its data-handling/cost settings.
 - Do not delete customer/provider integration code or database resources until dependency and deployment impact has been audited.
 
-## Demo agent
+## Public demonstration
 
-The owner will provide the demo agent and its intended display/use case. Until then, no operational demo agent is linked or claimed as integrated. Do not invent a real capability or claim integration before the agent is received and tested.
+The public website now links to `/ops-pilot-factory-demo.html`, a deterministic browser-only factory simulator built from fictional data. It demonstrates sample event progression, incident labels, evidence timeline, local Q&A based on page state, and a manager escalation draft that is not sent. Its page is explicitly marked simulation-only; it has no customer system, PLC/SCADA, live telemetry, notification, or model connection and takes no physical/external action.
+
+This simulator is a public presentation aid, **not** the owner-supplied model-backed demo agent and not proof that a production Operations Agent is ready. The owner-supplied/model-backed workflow and actual agent source remain outstanding. Do not describe the three specialist offerings as production-ready without separate working versions and acceptance evidence.
 
 ## Current public deployment boundary
 
-The Render public host serves the custom-agent showcase as the root page and at `/ops-pilot.html`. Legacy `/index.html`, `/builder.html`, `/studio.html`, `/ops-pilot-workspace.html`, `/ops-pilot-demo.html`, `/ops-pilot-factory-demo.html`, and `/tenant-admin.html` paths redirect to the showcase.
+The Render public host serves the custom-agent showcase as the root page and at `/ops-pilot.html`. Legacy `/index.html`, `/builder.html`, `/studio.html`, `/ops-pilot-workspace.html`, `/ops-pilot-demo.html`, and `/tenant-admin.html` paths redirect to the showcase. `/ops-pilot-factory-demo.html` is explicitly allowlisted as a public synthetic simulation page.
 
 The public Node server allowlists only `GET /api/health`. Authentication, account, tenant, mailbox, agent, and inference API routes return HTTP 410 with `custom_agent_delivery_only`. The device-vault scripts and internal workspace pages are not in the public static-file allowlist. This keeps the public website from running shared customer agents or incurring model usage from visitors.
 
@@ -72,11 +74,13 @@ The project brief builder runs locally in the browser. It does not submit a serv
 
 ## Verified release evidence — 1 January 2027
 
-- PR #26 is merged into `feature/opspilot-device-local-workspaces`, the branch configured on Render. The root NOVA homepage and `main` were not changed by this release.
-- GitHub Actions push run #1502 and pull-request run #1503 both completed successfully on the merged release.
-- Passed CI stages include static/source validation, clean PostgreSQL 17 migration rehearsal, Production-ledger gap rehearsal on a disposable database, PostgreSQL backup/restore rehearsal on disposable databases, inline JavaScript syntax, desktop/mobile Playwright tests, Docker build/runtime smoke test, SPDX SBOM generation and artifact archive.
-- Render deployment `dep-dcraej0473hc73bs5870` for merge commit `be5339ae68524a6e1631dd2285ae8fda0705ef71` is recorded as `live`. Render logs record the public showcase server starting on port 10000 and the service becoming live.
-- These checks do **not** prove a live Supabase Production backup/restore, physical Android device acceptance, a customer-owned deployment, or an independent penetration/legal review. No Supabase Production migration was performed as part of this release.
+- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the deployed code release is commit `105fb18e2a6a3f72965aaefcd1d6470fab07f9f1`, recorded live as deployment `dep-dcrjfg8jo6nc73bciu3g`.
+- Public routes independently fetched after deployment: `/` HTTP 200, `/ops-pilot-factory-demo.html` HTTP 200, and `/api/health` HTTP 200. Legacy `/api/auth` and `/api/agent-run` both return HTTP 410.
+- Public health response reports `publicLogin=false`, `customerWorkspace=false`, `sharedAgentExecution=false`, `modelInference=false`, and `externalActions=false`.
+- Render environment-variable inventory is empty (`keys: []`); no model, auth, or mailbox secrets are configured on the public showcase service.
+- Website checks run #1523 completed successfully for commit `105fb18e2a6a3f72965aaefcd1d6470fab07f9f1`: source checks; clean OpsPilot PostgreSQL 17 migrations; Production-ledger gap migration rehearsal; disposable PostgreSQL backup/restore; JavaScript syntax; desktop/mobile Playwright tests including the public synthetic demo; customer-owned Docker build/runtime smoke test; SPDX SBOM generation and archive.
+- The OpsPilot PostgreSQL security regression run #611 completed successfully on the previous feature-branch commit. Run #612 for the latest commit was still in progress at the last status check; it must not be called passed until GitHub reports success.
+- These checks do **not** prove a live Supabase Production backup/restore, physical Android device acceptance, a customer-owned deployment, or independent security/legal approval. No Supabase Production migration was performed.
 
 ## Release gates before company pitching
 
@@ -85,7 +89,8 @@ The project brief builder runs locally in the browser. It does not submit a serv
 | Showcase source and responsive layout | PASS — source checks and 375px mobile/desktop Playwright CI |
 | No public login/workspace or shared agent execution | PASS — public server allowlist and fail-closed API tests |
 | No passive model inference or external action | PASS — no public API requests in browser tests; health reports inference and external actions disabled |
-| Demo agent | BLOCKED — actual owner-supplied demo source and intended workflow not received; page labels it pending |
+| Public synthetic demo | PASS — live HTTP 200; browser-only fictional-data simulator and no model/customer connection |
+| Model-backed owner/customer demo | BLOCKED — actual source, intended workflow, provider/cost approval, and acceptance tests not supplied |
 | Contact / enquiry delivery | BLOCKED — no owner-approved public contact destination; project brief remains local-only and is not submitted |
 | Render deployment state | PASS — deployment recorded live by Render; external browser fetch was not independently completed in this session |
 | Physical Android acceptance | PENDING — automated 375px mobile test passed; real Android device test not performed |
