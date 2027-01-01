@@ -90,10 +90,10 @@ The public names/descriptions and the prototype package do not prove three sella
 |---|---|---|
 | Active feature branch | PASS | OpsPilot work remains on feature/opspilot-device-local-workspaces. |
 | Current functional prototype baseline | PASS | Commit 9ceeb5ae73186be48f53653e1c27227385f6429e. |
-| Current docs/completion-tracker commit | PASS | Commit f6f5eb2111b6e4c30148908a3496554bd82d5f0e. |
-| Current Render deployment | PASS | dep-dcrs548jo6nc73bl60d0 recorded live. |
-| Website checks | PASS | GitHub Actions Website checks #1544. |
-| PostgreSQL security regression | PASS | GitHub Actions OpsPilot PostgreSQL security run #633. |
+| Current docs/release-register commit | PASS | Commit f67bf52388c602b0f78c77127eeeb3e381178e7b. |
+| Current Render deployment | PASS | dep-dcrs7vc0916s73c05pa0 recorded live for f67bf52. |
+| Website checks | PASS | GitHub Actions Website checks #1545. |
+| PostgreSQL security regression | PASS | GitHub Actions OpsPilot PostgreSQL security run #634. |
 | Health endpoint | PASS | /api/health HTTP 200 in live route verification/CI. |
 | Public auth/agent routes | PASS | /api/auth and /api/agent-run return HTTP 410. |
 | Stale PR cleanup | PASS — previous action | PRs #13, #17, #18, #20 and #21 closed; PRs #28 and #29 merged. |
@@ -134,7 +134,7 @@ The public names/descriptions and the prototype package do not prove three sella
 | Customer agreement | PARTIAL | Draft exists; not a signed/legal-reviewed agreement. |
 | Business email/WhatsApp | BLOCKED | Owner must approve the destination. |
 | Professional proposal | PARTIAL | Reusable proposal worksheet exists; no customer-specific quote issued. |
-| Sales presentation | NOT VERIFIED | A final customer-facing deck needs owner-approved positioning and verified offer terms. |
+| Sales presentation | PARTIAL — draft prepared | A 9-slide customer-facing capability overview deck is attached with this completion update and passed slide rendering/overflow checks. Owner approval of positioning, contact channel and commercial terms is still required. |
 | Demo video | BLOCKED — credits | Storyboard/script project created in InVideo; connected workspace reports 0 credits and generation is not included. No MP4 generated. |
 | Three promotional videos | BLOCKED — credits | Agent-specific scripts exist; no video exports created. |
 | Enquiry/follow-up process | PARTIAL | Process described; no public intake/contact channel configured. |

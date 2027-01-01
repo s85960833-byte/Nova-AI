@@ -65,6 +65,8 @@ Use the following templates for each separately scoped customer project:
 - [Invoice/payment record template — accountant review required](docs/OPSPILOT_INVOICE_AND_PAYMENT_RECORD_TEMPLATE.md)
 - [Promo video script drafts — not recorded videos](docs/OPSPILOT_PROMO_VIDEO_SCRIPTS.md)
 - [Three-specialist prototype record](docs/OPSPILOT_AGENT_SUITE_PROTOTYPE.md)
+- [Capability overview source](docs/OPSPILOT_CAPABILITY_OVERVIEW.md)
+- [Master completion checklist](docs/OPSPILOT_MASTER_COMPLETION_CHECKLIST.md)
 
 The three-specialist suite requires server-supplied authorization and durable audit callbacks. These are tested interfaces; the customer's identity provider, database/RLS tenant isolation, durable approval/audit persistence, live connectors, monitoring and UAT remain customer-specific work.
 ## Current release decision

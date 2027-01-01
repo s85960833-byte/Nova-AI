@@ -11,10 +11,10 @@
 - Demo runtime source: ops-pilot-demo-agent.js
 - Render service: opspilot-official
 - Render branch: feature/opspilot-device-local-workspaces
-- Latest documentation and completion-tracker commit: f6f5eb2111b6e4c30148908a3496554bd82d5f0e
-- Render deployment: dep-dcrs548jo6nc73bl60d0 — status live
-- Latest Website checks: #1544 — PASS. Latest PostgreSQL security regression: #633 — PASS.
-- Latest functional prototype code baseline: 9ceeb5ae73186be48f53653e1c27227385f6429e (the f6f5eb2 commit changed documentation only).
+- Latest documentation and completion-tracker commit: f67bf52388c602b0f78c77127eeeb3e381178e7b
+- Render deployment: dep-dcrs7vc0916s73c05pa0 — status live
+- Latest Website checks: #1545 — PASS. Latest PostgreSQL security regression: #634 — PASS.
+- Latest functional prototype code baseline: 9ceeb5ae73186be48f53653e1c27227385f6429e (commits f6f5eb2 and f67bf52 changed documentation only).
 - Render user environment-variable inventory: empty (keys: []).
 
 The public Docker image includes the showcase, privacy/terms pages, static assets, the self-host HTTP adapter, read-only health handler and explicit synthetic demo runtime. It does not ship the customer-agent prototype suite, customer workspace, tenant runtime, model adapters, public auth handlers or mailbox integrations.
@@ -102,7 +102,13 @@ All pricing, payment milestones, refund/support terms, seller identity, invoice/
 | Release rollback rehearsal | PENDING CUSTOMER/STAGING | Test the documented rollback procedure in a non-production customer-owned staging environment and keep evidence |
 | Final release tag / public directory listing | HOLD | Only after applicable gates pass and owner explicitly approves publication |
 
-## 7. Pull request and branch decisions
+## 7. Sales presentation and video status
+
+A 9-slide customer-facing capability overview presentation was created and rendered. The slide overflow check passed. It describes the custom-development model, the three specialist prototype directions, the synthetic-demo limits, customer handover and current engineering evidence. It deliberately omits unapproved prices, contact details, customer stories, savings claims and production-readiness claims. The editable PPTX is attached with this completion update and still requires owner approval before external use.
+
+The promotional video scripts and InVideo project brief exist, but no MP4 was generated: the connected InVideo workspace reported zero generation credits and generation was not included in the current plan. The scripts remain drafts, not recorded videos.
+
+## 8. Pull request and branch decisions
 
 - PR #16 (public listing readiness kit) remains open and draft; do not publish listings or merge to main while gates remain open.
 - PR #1 and #2 remain separate SalesPilot work and must not be merged into OpsPilot without a separate product decision.
@@ -110,12 +116,12 @@ All pricing, payment milestones, refund/support terms, seller identity, invoice/
 - Render remains on feature/opspilot-device-local-workspaces. NOVA remains separate.
 - The public Render user environment-variable inventory remains empty.
 
-## 8. Master completion checklist
+## 9. Master completion checklist
 
 A detailed category-by-category register is maintained in docs/OPSPILOT_MASTER_COMPLETION_CHECKLIST.md. It distinguishes verified engineering work from external/customer/owner gates and defines evidence required to close them.
 
-## 9. Final decision
+## 10. Final decision
 
-**Public showcase + source-backed synthetic demo: live. Three-specialist customer-owned engineering prototype: mock-tested. Paid customer pitch and delivery: not ready.**
+**Public showcase + source-backed synthetic demo: live. Three-specialist customer-owned engineering prototype: mock-tested. Capability presentation draft prepared. Paid customer pitch and delivery: not cleared.**
 
 Do not claim that three production-ready agents exist, that the model-backed Demo Agent works, that live customer enquiries are received, or that a customer pilot has succeeded. Paid readiness requires customer-specific live implementation and acceptance plus the owner and independent-review gates above.
