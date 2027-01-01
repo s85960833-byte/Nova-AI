@@ -11,8 +11,8 @@
 - Demo runtime source: ops-pilot-demo-agent.js
 - Render service: opspilot-official
 - Render branch: feature/opspilot-device-local-workspaces
-- Latest confirmed feature-branch commit: 8cf28666954fa7ed5b3f8aeb14fe23e379b024e9
-- Render deployment: dep-dcrm75u1egvs73bjuepg — status live
+- Latest confirmed feature-branch commit: 86ef732a020d2c9802d7aedc024e975f6f7da6f3
+- Render deployment: dep-dcrmbtec6qcc73ac4hv0 — status live
 - Render user environment-variable inventory: empty (keys: []).
 
 The public Docker image includes the showcase, privacy/terms pages, static assets, the self-host HTTP adapter, read-only health handler and explicit synthetic demo runtime. It does not ship the customer-agent prototype suite, customer workspace, tenant runtime, model adapters, public auth handlers or mailbox integrations.
@@ -43,15 +43,15 @@ It includes:
 - A dual-signoff approval-record helper requiring distinct owner and manager approvals. It has no external-action executor; approvals do not send messages, publish campaigns, write CRM or control equipment.
 - Mock-provider tests for all three specialist workflows, provider configuration, authorization, tenant mismatch, audit failure and approval logic.
 
-CI evidence for commit 8cf28666954fa7ed5b3f8aeb14fe23e379b024e9:
-- Website checks run #1539 — PASS.
-- OpsPilot PostgreSQL security regression run #628 — PASS.
+CI evidence for commit 86ef732a020d2c9802d7aedc024e975f6f7da6f3:
+- Website checks run #1542 — PASS.
+- OpsPilot PostgreSQL security regression run #631 — PASS.
 
 This is a meaningful engineering prototype, not three production-ready customer agents. The package has no customer identity provider, role administration, durable database/RLS tenant isolation, durable approval persistence, real model credentials, live connector, customer monitoring or UAT. Test providers are mocks and do not make real network calls.
 
 ## 4. Automated engineering evidence
 
-Website checks #1539 and the self-hosting/browser workflow passed on the latest confirmed code commit:
+Website checks #1542 and the self-hosting/browser workflow passed on the latest confirmed code commit:
 - Source and public-site validation.
 - Clean OpsPilot migrations on disposable PostgreSQL 17.
 - Production-ledger gap migration rehearsal on a disposable database.
@@ -62,7 +62,7 @@ Website checks #1539 and the self-hosting/browser workflow passed on the latest 
 - Minimal customer-owned Docker image build and runtime smoke test.
 - SPDX SBOM generation and archive.
 
-PostgreSQL security regression #628 also passed. These are CI and disposable-environment results only. They do not prove a live Supabase Production backup/restore, physical Android handset acceptance, external independent security review or successful customer deployment.
+PostgreSQL security regression #631 also passed. These are CI and disposable-environment results only. They do not prove a live Supabase Production backup/restore, physical Android handset acceptance, external independent security review or successful customer deployment.
 
 ## 5. Customer delivery and sales documents now prepared
 
