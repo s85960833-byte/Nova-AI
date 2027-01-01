@@ -1,7 +1,7 @@
 # OpsPilot Official — Public Release and Sales Readiness Status
 
 **As of:** 1 January 2027  
-**Decision:** The public showcase and source-backed synthetic factory simulator are live. Three specialist engineering prototypes and customer-delivery templates now exist and pass mock-provider/guardrail CI. OpsPilot Official is **not ready for paid customer delivery** because no model-backed customer agent, live customer integration, physical-device acceptance, independent review or successful customer pilot has been evidenced.
+**Decision:** The public showcase and source-backed synthetic factory simulator are live. Three specialist engineering prototypes and customer-delivery templates now exist and pass mock-provider/guardrail CI. OpsPilot Official is **not ready for paid customer pitch or delivery** because no model-backed customer agent, live customer integration, physical-device acceptance, independent review or successful customer pilot has been evidenced.
 
 ## 1. Current Render deployment
 
@@ -106,6 +106,6 @@ All pricing, payment milestones, refund/support terms, seller identity, invoice/
 
 ## 8. Final decision
 
-**Public showcase + synthetic demo: live. Three-specialist suite: engineering prototype with mock tests. Customer delivery: not ready.**
+**Public showcase + synthetic demo: live. Three-specialist suite: engineering prototype with mock tests. Paid customer pitch and delivery: not ready.**
 
 Do not claim that three production-ready agents exist, that the model-backed Demo Agent works, that live customer enquiries are received, or that a customer pilot has succeeded. Paid readiness requires customer-specific live implementation and acceptance plus the owner and independent-review gates above.
