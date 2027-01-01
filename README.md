@@ -51,6 +51,21 @@ Each commissioned agent must be developed and verified for its own agreed requir
 
 The provider-neutral starter at [templates/customer-agent-starter](templates/customer-agent-starter/) is a minimal development scaffold. The first three-specialist customer-owned engineering prototype is in [customer-deliverables/opspilot-agent-suite](customer-deliverables/opspilot-agent-suite/). It contains task-specific Operations, Marketing and RevOps runners plus an HTTPS-only model-provider adapter. Its tests use mock providers only; the package is **not production-certified or customer-accepted**. Customer authentication, data isolation, persistence, integrations, provider live tests and UAT must be completed per customer before delivery.
 
+## Customer delivery toolkit
+
+Use the following templates for each separately scoped customer project:
+
+- [Requirements intake](docs/OPSPILOT_CUSTOMER_REQUIREMENTS_INTAKE.md)
+- [Integration permission matrix](docs/OPSPILOT_CUSTOMER_INTEGRATION_PERMISSION_MATRIX.md)
+- [Customer UAT plan](docs/OPSPILOT_CUSTOMER_UAT_PLAN.md)
+- [Deployment and rollback runbook](docs/OPSPILOT_CUSTOMER_DEPLOYMENT_AND_ROLLBACK_RUNBOOK.md)
+- [Development agreement draft — legal review required](docs/OPSPILOT_CUSTOMER_DEVELOPMENT_AGREEMENT_DRAFT.md)
+- [Commercial operating policy draft — owner and tax/legal review required](docs/OPSPILOT_COMMERCIAL_OPERATING_POLICY_DRAFT.md)
+- [Invoice/payment record template — accountant review required](docs/OPSPILOT_INVOICE_AND_PAYMENT_RECORD_TEMPLATE.md)
+- [Promo video script drafts — not recorded videos](docs/OPSPILOT_PROMO_VIDEO_SCRIPTS.md)
+- [Three-specialist prototype record](docs/OPSPILOT_AGENT_SUITE_PROTOTYPE.md)
+
+The three-specialist suite requires server-supplied authorization and durable audit callbacks. These are tested interfaces; the customer's identity provider, database/RLS tenant isolation, durable approval/audit persistence, live connectors, monitoring and UAT remain customer-specific work.
 ## Current release decision
 
 As recorded on **1 January 2027**, the public showcase is recorded as deployed on Render and the automated engineering checks passed. This does **not** mean OpsPilot is ready for paid customer delivery.

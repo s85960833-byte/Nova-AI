@@ -28,9 +28,13 @@ Two code packages are maintained separately:
 - `templates/customer-agent-starter/` is the minimal provider-neutral starter scaffold.
 - `customer-deliverables/opspilot-agent-suite/` is a first engineering prototype package with separate Operations, Marketing and RevOps runners, task-specific prompt builders, specialist contracts, an injected HTTPS-only OpenAI-compatible provider adapter, request bounds, draft-only results, human-review flags and metadata-only audit events.
 
-The three prototype agents have mock-provider unit tests and do not call external services during tests. The package has no customer authentication, persistence, role enforcement, per-customer isolation, mailbox/CRM/ad-account connectors, monitoring, billing controls, operational runbook integrations or customer-specific deployment. Its existence and mock tests are not evidence of live model operation, three production-ready agents or customer acceptance.
+The three prototype agents have mock-provider tests and do not call external services during tests. The runner now requires a customer-host authorization callback and durable audit persistence callback. At run time, the callback must verify active membership, tenant equality and permitted role before any model call. A dual-signoff helper records owner plus distinct-manager approvals, but the suite has no external-action executor. The customer identity provider, role administration, database/RLS isolation, durable approval/audit persistence, mailbox/CRM/ad-account connectors, monitoring, billing controls, operational runbook integrations and customer-specific deployment are not supplied. Mock tests are not evidence of real provider operation, three production-ready agents or customer acceptance.
 
 For every customer delivery, create an isolated project and repository/build, approve the provider and data-processing boundary, configure secrets in the customer's secret manager, implement the customer's requested integrations with least privilege, add durable audit/monitoring and role controls, pass live authenticated tests, complete UAT, and hand over the exact reviewed source and documentation.
+
+## Customer delivery templates
+
+Reusable templates are available for requirements intake, integration permissions, UAT, deployment/rollback, customer development agreement (draft only), commercial operations (draft only), invoice/payment record and promotional scripts. They require customer completion, owner approval and qualified legal/tax/security review where applicable.
 
 ## Custom delivery workflow
 

@@ -14,16 +14,18 @@
 
 ## Shared components
 
-The prototype includes a provider-injected runner, an HTTPS-only OpenAI-compatible adapter, request and output bounds, redirect rejection, generic provider errors, draft-only return objects, human-review metadata and metadata-only audit events. No customer input or output is persisted by this package. The consuming customer application must implement authenticated access, RBAC, tenant/data isolation, durable audit storage, monitoring, retention, rate limits and deployment hardening.
+The prototype includes a provider-injected runner, HTTPS-only OpenAI-compatible adapter, request/output bounds, redirect rejection, generic provider errors, draft-only results and human-review metadata. Runs require a server-side authorization callback that verifies active membership, tenant scope and permitted role before any model call, plus a durable audit persistence callback. A metadata-only audit event is emitted; a separate dual-signoff helper requires an owner and a different manager for approval records. It is not an action executor. The customer identity provider, role administration, database/RLS isolation, durable audit/approval storage, monitoring, retention, rate limits and deployment hardening remain customer-host responsibilities.
 
 ## Verification
 
-- Tests: `test/agent-suite.test.cjs` and `test/provider.test.cjs`.
-- Test provider: mocked/injected; no real network request.
+- Tests: `test/agent-suite.test.cjs`, `test/provider.test.cjs` and `test/enterprise-core.test.cjs`.
+- CI: Website checks #1539 and PostgreSQL security regression #628 both passed on commit `8cf28666954fa7ed5b3f8aeb14fe23e379b024e9`.
+- Test provider: mocked/injected; no real model endpoint or network request.
 - Customer model endpoint: not tested.
 - Customer credentials: not supplied or stored.
 - Customer integrations: none connected.
 - Customer acceptance / UAT: not started.
+- Authorization/audit callbacks and dual sign-off rules were exercised with mocks only; no customer identity provider or durable customer store is connected.
 
 ## Demo boundary
 
@@ -31,4 +33,4 @@ The public website's synthetic factory simulation uses a separate browser-compat
 
 ## Release decision
 
-These prototypes are tangible implementation starting points and can be tailored for a customer after written scope and approvals. They do not meet the final Ready-to-Sell checklist by themselves. A customer delivery is complete only after the customer's authorized provider/integrations, security controls, failure handling, acceptance cases, UAT, deployment and source-code handover are evidenced.
+These prototypes are an engineering starting point and can be tailored for a customer after written scope and approvals. CI verifies mock execution, permission callback, tenant mismatch, audit failure, dual-signoff logic and absence of an action executor. It does not prove a customer identity provider, real tenant database/RLS, durable audit store, real model endpoint, live integrations or production workload. They do not meet the final Ready-to-Sell checklist by themselves. A customer delivery is complete only after the customer's authorized provider/integrations, security controls, failure handling, acceptance cases, UAT, deployment and source-code handover are evidenced.

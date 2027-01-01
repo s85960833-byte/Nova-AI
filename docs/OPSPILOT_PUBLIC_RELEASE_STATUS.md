@@ -1,88 +1,111 @@
-# OpsPilot Official — Public Release Status
+# OpsPilot Official — Public Release and Sales Readiness Status
 
 **As of:** 1 January 2027  
-**Current decision:** Public showcase and synthetic factory simulation are deployed and automated engineering checks pass. OpsPilot Official is **not ready for paid customer pitch or delivery**; model-backed customer agents, enquiry delivery, physical-device acceptance, independent reviews, and first-customer evidence remain outstanding.
+**Decision:** The public showcase and source-backed synthetic factory simulator are live. Three specialist engineering prototypes and customer-delivery templates now exist and pass mock-provider/guardrail CI. OpsPilot Official is **not ready for paid customer delivery** because no model-backed customer agent, live customer integration, physical-device acceptance, independent review or successful customer pilot has been evidenced.
 
-## What is live
+## 1. Current Render deployment
 
 - Public site: https://opspilot-official.onrender.com/
 - Showcase: https://opspilot-official.onrender.com/ops-pilot.html
-- Interactive synthetic factory simulation: https://opspilot-official.onrender.com/ops-pilot-factory-demo.html
-- Render service: `opspilot-official`
-- Render service branch: `feature/opspilot-device-local-workspaces`
-- Latest verified public application and documentation commit: `52cf8ad1b1022a69e21afb7303e73bede2037078`
-- Render deployment for the verified public application/documentation content: `dep-dcrjh9k0916s73bnhdeg` — `live`
-- Render user environment-variable inventory: empty (`keys: []`); no model, auth, or mailbox credentials are set on the public showcase.
-- Latest Website checks: run #1525 — **success**.
-- Latest OpsPilot PostgreSQL security regression: run #614 — **success**.
+- Synthetic factory demo: https://opspilot-official.onrender.com/ops-pilot-factory-demo.html
+- Demo runtime source: ops-pilot-demo-agent.js
+- Render service: opspilot-official
+- Render branch: feature/opspilot-device-local-workspaces
+- Latest confirmed feature-branch commit: 8cf28666954fa7ed5b3f8aeb14fe23e379b024e9
+- Render deployment: dep-dcrm75u1egvs73bjuepg — status live
+- Render user environment-variable inventory: empty (keys: []).
 
-## Live endpoint verification
+The public Docker image includes the showcase, privacy/terms pages, static assets, the self-host HTTP adapter, read-only health handler and explicit synthetic demo runtime. It does not ship the customer-agent prototype suite, customer workspace, tenant runtime, model adapters, public auth handlers or mailbox integrations.
 
-Fresh external fetches after deployment returned:
+A fresh external fetch of every live page was not completed in this verification pass because the connected page-fetch service was unavailable. The Render deployment is recorded live, and CI self-host/browser tests verify the route and runtime behavior for the deployed source.
 
-| Endpoint | HTTP status | Meaning |
-|---|---:|---|
-| `/` | 200 | Public showcase |
-| `/ops-pilot-factory-demo.html` | 200 | Public synthetic simulation |
-| `/api/health` | 200 | Read-only health endpoint |
-| `/api/auth` | 410 | Public authentication disabled |
-| `/api/agent-run` | 410 | Shared public agent execution disabled |
+## 2. Public website and synthetic demo boundary
 
-The health response declares `publicLogin=false`, `customerWorkspace=false`, `sharedAgentExecution=false`, `modelInference=false`, and `externalActions=false`.
+- Public login, registration, OTP, customer workspace and shared public agent execution are disabled.
+- The only public API route is the read-only GET /api/health; legacy auth and agent-run APIs fail closed.
+- Health response declares publicLogin=false, customerWorkspace=false, sharedAgentExecution=false, modelInference=false, and externalActions=false.
+- The project brief builder runs locally in the visitor's browser. It is not sent, emailed, stored or submitted to an AI provider. A public enquiry receiver has not been configured.
+- The interactive factory simulator uses fictional browser-side data and the separately tested ops-pilot-demo-agent.js runtime. It covers sample event progression, evidence-based sample Q&A and local manager-escalation drafts.
+- The simulator is not powered by a model, connected to a customer system, PLC/SCADA or live telemetry, and performs no physical or external action. It is not an industrial safety or predictive-maintenance system.
+- The model-backed, owner/customer-specific Demo Agent remains unimplemented and unaccepted.
 
-## Verified automated engineering checks
+## 3. Three specialist engineering prototype suite
 
-Website checks run #1523 completed successfully:
-- Static website/source and JavaScript syntax checks.
-- Clean OpsPilot migrations rehearsed on disposable PostgreSQL 17.
-- Production-ledger gap migrations rehearsed on a disposable database.
-- PostgreSQL backup/restore rehearsal on disposable test databases.
-- Desktop and mobile Playwright tests, including critical-scenario demo interaction and 375px no-overflow check.
-- Customer-owned Docker image build and runtime smoke test.
-- SPDX SBOM generated and archived.
+Customer-owned prototype path: customer-deliverables/opspilot-agent-suite/
 
-The latest completed PostgreSQL security regression run #611 also passed. Run #612, for the current code release, was still executing at the last check and is not reported as passed.
+It includes:
+- Separate Operations, Marketing and RevOps prompt builders and specialist contracts.
+- A provider-injected runner and HTTPS-only OpenAI-compatible provider adapter.
+- Bounded task/context/output sizes, redirect rejection, generic provider errors and server-side credential use.
+- Draft-only outputs, human-review flags and metadata-only audit events.
+- Mandatory server-side authorization callback requiring active membership, exact tenant match and an allowed role before the model call.
+- Mandatory durable audit persistence callback; audit-store failure prevents the run from being returned as successful.
+- A dual-signoff approval-record helper requiring distinct owner and manager approvals. It has no external-action executor; approvals do not send messages, publish campaigns, write CRM or control equipment.
+- Mock-provider tests for all three specialist workflows, provider configuration, authorization, tenant mismatch, audit failure and approval logic.
 
-These are CI/disposable-environment results. They do not prove a live Supabase Production migration or backup/restore, physical Android handset acceptance, a customer-owned production deployment, or independent security/legal approval.
+CI evidence for commit 8cf28666954fa7ed5b3f8aeb14fe23e379b024e9:
+- Website checks run #1539 — PASS.
+- OpsPilot PostgreSQL security regression run #628 — PASS.
 
-## Public product boundary
+This is a meaningful engineering prototype, not three production-ready customer agents. The package has no customer identity provider, role administration, durable database/RLS tenant isolation, durable approval persistence, real model credentials, live connector, customer monitoring or UAT. Test providers are mocks and do not make real network calls.
 
-- OpsPilot Official is a custom AI-agent development service, not public self-serve SaaS.
-- The public deployment exposes only the marketing showcase, the explicit synthetic simulation page, and read-only health.
-- No public login, customer workspace, shared agent execution, model inference, mailbox integration, or external action is enabled.
-- The factory simulation is deterministic browser-side logic over fictional data. Its Q&A reads current page state; it is not powered by an AI model. The manager escalation is a local draft and is not sent.
-- The simulation is not connected to a customer system, PLC/SCADA, live telemetry, machine, technician, or notification service and must not be used for operational or safety decisions.
-- The project brief is prepared locally in the visitor's browser; it is not submitted, emailed, or saved to a server. A public enquiry receiver has not been configured.
-- OpsPilot/Operations, Marketing, and RevOps are service specialisations. Existing runtime prompt/contract files and CI tests do not prove three production-ready, customer-deliverable agents.
-- Each customer agent must be scoped, built, tested, deployed in a customer-controlled environment, and handed over separately.
+## 4. Automated engineering evidence
 
-## Sales and handover materials
+Website checks #1539 and the self-hosting/browser workflow passed on the latest confirmed code commit:
+- Source and public-site validation.
+- Clean OpsPilot migrations on disposable PostgreSQL 17.
+- Production-ledger gap migration rehearsal on a disposable database.
+- PostgreSQL backup/restore rehearsal in disposable test databases.
+- Inline JavaScript syntax checks.
+- Synthetic demo agent and three-specialist mock-provider/enterprise-core tests.
+- Desktop and 375px mobile Playwright tests, including synthetic demo interaction.
+- Minimal customer-owned Docker image build and runtime smoke test.
+- SPDX SBOM generation and archive.
 
-- Customer handover checklist: `docs/OPSPILOT_CUSTOM_AGENT_HANDOFF_TEMPLATE.md`
-- Proposal and INR pricing worksheet: `docs/OPSPILOT_CUSTOMER_PROPOSAL_AND_PRICING_TEMPLATE.md`
-- The worksheet distinguishes one-time development from recurring model, hosting, email, CRM, storage, monitoring and support costs. Amounts, payment milestones, tax treatment, support scope and commercial terms remain owner-approval placeholders; it is not a final quote or contract.
+PostgreSQL security regression #628 also passed. These are CI and disposable-environment results only. They do not prove a live Supabase Production backup/restore, physical Android handset acceptance, external independent security review or successful customer deployment.
 
-## Remaining release gates
+## 5. Customer delivery and sales documents now prepared
 
-| Gate | Status | Evidence needed to close |
+- Customer requirements intake: docs/OPSPILOT_CUSTOMER_REQUIREMENTS_INTAKE.md
+- Integration permission matrix: docs/OPSPILOT_CUSTOMER_INTEGRATION_PERMISSION_MATRIX.md
+- Customer UAT plan: docs/OPSPILOT_CUSTOMER_UAT_PLAN.md
+- Customer deployment/rollback runbook: docs/OPSPILOT_CUSTOMER_DEPLOYMENT_AND_ROLLBACK_RUNBOOK.md
+- Customer agent handover checklist: docs/OPSPILOT_CUSTOM_AGENT_HANDOFF_TEMPLATE.md
+- Customer agreement draft (legal review required): docs/OPSPILOT_CUSTOMER_DEVELOPMENT_AGREEMENT_DRAFT.md
+- Commercial operating policy draft (owner/legal/accounting approval required): docs/OPSPILOT_COMMERCIAL_OPERATING_POLICY_DRAFT.md
+- Proposal and INR pricing worksheet: docs/OPSPILOT_CUSTOMER_PROPOSAL_AND_PRICING_TEMPLATE.md
+- Invoice/payment record template (accountant review required): docs/OPSPILOT_INVOICE_AND_PAYMENT_RECORD_TEMPLATE.md
+- Promo/demo video script drafts (not recorded videos): docs/OPSPILOT_PROMO_VIDEO_SCRIPTS.md
+- Prototype record: docs/OPSPILOT_AGENT_SUITE_PROTOTYPE.md
+
+All pricing, payment milestones, refund/support terms, seller identity, invoice/tax treatment and public contact details remain owner-approved placeholders.
+
+## 6. Open release gates
+
+| Gate | Status | Evidence required |
 |---|---|---|
-| Model-backed demo agent | BLOCKED | Owner supplies actual source/intended workflow; approve provider, customer-safe synthetic input and cost boundary; pass model-backed acceptance tests. |
-| Three working specialist agents | NOT VERIFIED | Build and test Operations, Marketing and RevOps versions as distinct working deliverables; pass scoped workflow, permissions, failure, and customer-acceptance tests. |
-| Public enquiry delivery | BLOCKED | Owner approves a business email/WhatsApp destination or intake provider and its privacy/cost settings. Until then the brief is local-only. |
-| Physical Android acceptance | PENDING | Run and record a test on the actual target handset. The 375px Playwright test is only browser emulation. |
-| Independent security review | PENDING | Qualified independent reviewer records findings and sign-off for public boundaries and customer delivery pattern. |
-| Legal review | PENDING | Qualified reviewer checks privacy/terms and customer agreement before paid service. |
-| GitHub main branch protection | PENDING OWNER ACTION | Current connected integration receives 403 from branch-protection read; repository rulesets read returned an empty list. The owner must configure and verify protection in GitHub settings. |
-| Final commercial terms | PENDING OWNER APPROVAL | Approve development fees, recurring-cost treatment, milestones, support limits, commercial contact and applicable tax/accounting review. |
-| First customer pilot | NOT STARTED | Requires a real customer, written scope, authorized integration/data boundary, acceptance cases, customer-owned credentials/deployment, UAT and customer sign-off. |
+| Model-backed Demo Agent | BLOCKED | Owner-approved workflow, provider/model, operating-cost limit, synthetic test data, authenticated live test and acceptance |
+| Three production-quality customer agents | NOT VERIFIED | Customer-specific requirements, real provider, approved connectors, failure/security tests and customer UAT for each specialist |
+| Public enquiry delivery | BLOCKED | Owner-approved business email/WhatsApp or intake provider, tested delivery and privacy/cost approval |
+| Physical Android acceptance | PENDING | Recorded test on the actual target handset; 375px Playwright is emulation only |
+| GitHub main branch protection | PENDING OWNER ACTION | Connected GitHub app returned 403 on branch-protection read; repository rulesets returned an empty list. Owner must configure and verify rules/checks in GitHub settings |
+| Independent security review | PENDING | Qualified independent reviewer report and sign-off |
+| Legal review | PENDING | Qualified Indian legal review of privacy, terms, customer contract, IP and data-processing terms |
+| Commercial pricing and tax | PENDING OWNER APPROVAL | Approved prices, payment method, support/refund policy, legal seller details and accountant-reviewed tax/invoice setup |
+| Real customer pilot | NOT STARTED | Customer, signed scope, authorized data/integrations, customer-owned deployment, UAT and signed acceptance |
+| Release rollback rehearsal | PENDING CUSTOMER/STAGING | Test the documented rollback procedure in a non-production customer-owned staging environment and keep evidence |
+| Final release tag / public directory listing | HOLD | Only after applicable gates pass and owner explicitly approves publication |
 
-## Pull-request and branch decisions
+## 7. Pull request and branch decisions
 
-- PR #16 (public listing readiness kit) remains open and draft. Its body now reflects the public synthetic demo, current endpoint checks, and release gates. Do not publish directory listings while external release gates remain open.
-- PR #1 and #2 are separate SalesPilot work; they are not merged into OpsPilot.
-- OpsPilot Render remains on `feature/opspilot-device-local-workspaces`. Do not switch the service to `main`; NOVA stays separate.
-- The public service environment-variable inventory is empty. Do not add model or customer secrets to the public service.
+- PR #16 (public listing readiness kit) remains open and draft; do not publish listings or merge to main while gates remain open.
+- PR #1 and #2 remain separate SalesPilot work and must not be merged into OpsPilot without a separate product decision.
+- Stale PRs #13, #17, #18, #20 and #21 remain closed; PR #28 and #29 remain merged.
+- Render remains on feature/opspilot-device-local-workspaces. NOVA remains separate.
+- The public Render user environment-variable inventory remains empty.
 
-## Release decision
+## 8. Final decision
 
-**Showcase + synthetic demo: live. Paid customer pitch and delivery: not ready.** The engineering checks verify the current public showcase and deterministic simulator, not three production agents or a customer pilot. Do not claim sales readiness, live customer enquiries, model-backed demo capability, physical Android acceptance, independent security/legal approval, or customer delivery until the relevant evidence exists.
+**Public showcase + synthetic demo: live. Three-specialist suite: engineering prototype with mock tests. Customer delivery: not ready.**
+
+Do not claim that three production-ready agents exist, that the model-backed Demo Agent works, that live customer enquiries are received, or that a customer pilot has succeeded. Paid readiness requires customer-specific live implementation and acceptance plus the owner and independent-review gates above.

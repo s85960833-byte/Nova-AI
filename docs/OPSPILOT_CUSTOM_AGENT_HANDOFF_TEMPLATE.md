@@ -63,7 +63,12 @@ Do not describe mocked-provider tests as live provider acceptance. Clearly ident
 
 The customer delivery should include:
 - Complete source code and the exact version / commit reference.
-- Starting point, when suitable: `customer-deliverables/opspilot-agent-suite/` (mock-provider engineering prototype only; fork and tailor it for this customer; do not treat its mock tests as live customer acceptance).
+- Starting point, when suitable: `customer-deliverables/opspilot-agent-suite/` (mock-provider engineering prototype only; it requires customer-host authorization and durable audit callbacks; fork and tailor it; do not treat mock tests as live customer acceptance).
+- Requirements intake: `docs/OPSPILOT_CUSTOMER_REQUIREMENTS_INTAKE.md`.
+- Integration permissions: `docs/OPSPILOT_CUSTOMER_INTEGRATION_PERMISSION_MATRIX.md`.
+- Customer UAT: `docs/OPSPILOT_CUSTOMER_UAT_PLAN.md`.
+- Deployment/rollback runbook: `docs/OPSPILOT_CUSTOMER_DEPLOYMENT_AND_ROLLBACK_RUNBOOK.md`.
+- Customer agreement: use only a legally reviewed version of `docs/OPSPILOT_CUSTOMER_DEVELOPMENT_AGREEMENT_DRAFT.md`.
 - README.md with prerequisites and setup instructions.
 - package.json or equivalent dependency manifest.
 - .env.example with placeholders only.
