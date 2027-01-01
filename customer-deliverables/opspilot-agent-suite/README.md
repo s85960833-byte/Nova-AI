@@ -52,7 +52,7 @@ The adapter calls Google's HTTPS v1beta/models/{model}:generateContent endpoint,
 
 The endpoint must be HTTPS, without embedded credentials, query parameters or fragments. The adapter rejects redirects and uses a bounded request timeout.
 
-A manual GitHub Actions workflow can run three low-output synthetic live Gemini checks after the repository owner adds OPSPILOT_CUSTOMER_GEMINI_API_KEY as an Actions secret and OPSPILOT_CUSTOMER_GEMINI_MODEL as an Actions variable. The workflow requires an explicit billable-test acknowledgement and never runs on push. Do not add customer secrets to the public Render showcase. Confirm model privacy, retention, data location, licensing and billing terms before enabling live use.
+A manual GitHub Actions workflow is prepared on the OpsPilot feature branch to run three low-output synthetic live Gemini checks after the repository owner adds OPSPILOT_CUSTOMER_GEMINI_API_KEY as an Actions secret and OPSPILOT_CUSTOMER_GEMINI_MODEL as an Actions variable. It requires explicit acknowledgement of possible API usage and never runs on push. GitHub only dispatches workflow_dispatch files that exist on the default branch, so this workflow cannot be launched from the Actions UI until it is reviewed and merged to the default branch. Before that, an operator can run test/gemini-live-smoke.cjs in a customer-controlled environment after securely loading those environment variables. Do not add customer secrets to the public Render showcase. Confirm model privacy, retention, data location, licensing and billing terms before enabling live use.
 
 Example application wiring (illustrative):
 
