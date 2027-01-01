@@ -9,7 +9,7 @@ This package contains three separately invoked specialist workflows that can be 
 2. **Marketing Agent:** campaign planning, audience hypotheses, content calendars, creative drafts and aggregate performance interpretation.
 3. **RevOps AI Studio:** lead/pipeline analysis, forecast explanations, process reviews and sales follow-up drafts.
 
-The package is provider-neutral. A customer supplies an approved OpenAI-compatible HTTPS endpoint, model identifier and API key through environment variables. The key is used server-side and is not included in prompts, result objects or audit metadata.
+The package includes a native Gemini REST adapter and a generic OpenAI-compatible HTTPS adapter. For Gemini, the API key is sent only in the server-side x-goog-api-key header; for an OpenAI-compatible provider, the key is sent in a server-side Bearer header. Neither key is included in prompts, result objects or audit metadata.
 
 ## Important limits
 
@@ -33,13 +33,26 @@ The tests run with an injected mock provider and never make network requests.
 
 ## Configure a customer-owned model provider
 
-Set these environment variables in the customer's own deployment secret manager. Do not put real credentials in this repository, environment templates, issue trackers or chat.
+Set provider settings in the customer's own deployment secret manager. Do not put real credentials in this repository, environment templates, issue trackers or chat.
 
-- **OPSPILOT_CUSTOMER_MODEL_API_KEY**
-- **OPSPILOT_CUSTOMER_MODEL_NAME**
-- **OPSPILOT_CUSTOMER_MODEL_ENDPOINT**
+**Gemini (native REST; recommended for Gemini deployments):**
 
-The endpoint must be HTTPS, without embedded credentials, query parameters or fragments. The provider adapter rejects redirects and uses a bounded request timeout. Confirm the selected model/provider's privacy, retention, data-location, licensing and billing terms with the customer before enabling it.
+- OPSPILOT_CUSTOMER_MODEL_PROVIDER=gemini
+- OPSPILOT_CUSTOMER_GEMINI_API_KEY
+- OPSPILOT_CUSTOMER_GEMINI_MODEL
+
+The adapter calls Google's HTTPS v1beta/models/{model}:generateContent endpoint, sends the key in the x-goog-api-key header, rejects redirects, bounds output tokens and times out requests. Choose a model enabled for the customer's own Google AI project. See https://ai.google.dev/gemini-api/docs/api-key.
+
+**OpenAI-compatible providers:**
+
+- OPSPILOT_CUSTOMER_MODEL_PROVIDER=openai-compatible (or omit the provider selector)
+- OPSPILOT_CUSTOMER_MODEL_API_KEY
+- OPSPILOT_CUSTOMER_MODEL_NAME
+- OPSPILOT_CUSTOMER_MODEL_ENDPOINT
+
+The endpoint must be HTTPS, without embedded credentials, query parameters or fragments. The adapter rejects redirects and uses a bounded request timeout.
+
+A manual GitHub Actions workflow can run three low-output synthetic live Gemini checks after the repository owner adds OPSPILOT_CUSTOMER_GEMINI_API_KEY as an Actions secret and OPSPILOT_CUSTOMER_GEMINI_MODEL as an Actions variable. The workflow requires an explicit billable-test acknowledgement and never runs on push. Do not add customer secrets to the public Render showcase. Confirm model privacy, retention, data location, licensing and billing terms before enabling live use.
 
 Example application wiring (illustrative):
 
