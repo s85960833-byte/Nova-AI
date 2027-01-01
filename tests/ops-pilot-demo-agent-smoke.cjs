@@ -45,7 +45,7 @@ function run() {
   assert.equal(mixed2.incident.severity, 'P3');
   assert.equal(mixed3.incident.severity, 'P1');
   assert.equal(mixed3.state.escalations, 1);
-  assert.match(agent.answerQuestion(mixed3.state, 'How many incidents?'), /1 open simulated incident/);
+  assert.match(agent.answerQuestion(mixed3.state, 'How many incidents?'), /3 open simulated incident/);
   const line4 = agent.answerQuestion(mixed3.state, 'What happened to Line 4?');
   assert.match(line4, /Assembly Line 4/);
   assert.match(line4, /INC-1003/);
