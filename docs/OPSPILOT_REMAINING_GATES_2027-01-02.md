@@ -1,6 +1,7 @@
 # OpsPilot Official — Remaining Gates Reconciliation
 
 **Reconciled:** 2 January 2027 (Asia/Kolkata)  
+**Latest engineering CI:** Website checks #1571 PASS; PostgreSQL security #660 PASS. Render feature-branch deployment for code commit `29d4b7be559fb0b2d502c013b520a9604027c59` is LIVE.
 **Product scope:** Custom AI-agent development service. The public Render website is a showcase and deterministic demo only. Each commissioned agent is built and handed over in a customer-owned environment.
 
 ## 1. Supabase migration history — version mapping reconciled; CLI confirmation remains
@@ -32,11 +33,11 @@ The customer agent suite now supports:
 - Bounded output-token setting exposed by the agent runner.
 - Synthetic adapter/integration tests for all three specialist runners.
 
-A manual workflow named **OpsPilot Gemini live synthetic acceptance** is available at `.github/workflows/opspilot-gemini-live-acceptance.yml`. It is manual-only, requests explicit acknowledgement of possible API usage, and sends only synthetic test data. Before it can run, the repository owner must set:
+A manual workflow named **OpsPilot Gemini live synthetic acceptance** is prepared at `.github/workflows/opspilot-gemini-live-acceptance.yml` on the feature branch. It is manual-only, requests explicit acknowledgement of possible API usage, and sends only synthetic test data. GitHub only dispatches a `workflow_dispatch` workflow when its file exists on the default branch. Because this file is not on `main` and the feature branch is intentionally unmerged, the Actions UI cannot dispatch it yet. A local/controlled run can use `test/gemini-live-smoke.cjs` after securely loading the following owner/customer-controlled values as environment variables:
 - Actions secret: `OPSPILOT_CUSTOMER_GEMINI_API_KEY`
 - Actions variable: `OPSPILOT_CUSTOMER_GEMINI_MODEL`
 
-The live workflow has not been dispatched in this verification. Mock HTTP tests do not prove authenticated live Gemini operation. Do not place the key in the public Render service, source code, logs or chat.
+The live workflow has not been dispatched and no real Gemini request has been made. Website CI #1571 passed the mock REST adapter and three-agent synthetic integration tests only. Do not place the key in the public Render service, source code, logs or chat. Do not merge the workflow merely to enable a live request until the code and release review is approved.
 
 ## 3. Login, OTP, SMTP and Development Auth warning — not required by current public product scope
 
@@ -56,7 +57,7 @@ The repository owner must enable protection for `main`, require pull requests, r
 
 ## 5. Three agents — automated prototype tests are not customer UAT
 
-Operations, Marketing and RevOps can all use the same provider adapter and all three are covered by synthetic mock-provider tests. The manual Gemini workflow can verify the live model connection against synthetic inputs once credentials are configured.
+Operations, Marketing and RevOps can all use the same provider adapter; Website CI #1571 passed synthetic Gemini adapter/integration tests through all three runners. This proves request formatting and runner wiring against a mock fetch, not authenticated Google service access. The real smoke script makes three low-output Gemini requests using synthetic data only, once credentials and API usage approval are supplied.
 
 Customer UAT remains **not started** because no real pilot customer, written scope, authorized customer data, approved connectors, customer-owned deployment, named UAT approver or signed acceptance has been supplied. A synthetic Gemini smoke run will not be described as customer acceptance.
 
