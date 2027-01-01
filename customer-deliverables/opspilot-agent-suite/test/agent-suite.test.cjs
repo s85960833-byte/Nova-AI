@@ -59,7 +59,7 @@ async function main() {
   assert.equal(JSON.stringify(seen).includes('OPSPILOT_CUSTOMER_MODEL_API_KEY'),false);
 
   await assert.rejects(()=>suite.opspilot({task:' '}),/task_required/);
-  await assert.rejects(()=>suite.marketing({task:'ok',context:[]}),/context_must_be_an_object/);
+  await assert.rejects(()=>suite.marketing({task:'valid marketing task',context:[]}),/context_must_be_an_object/);
   await assert.rejects(()=>suite.revops({task:'x'.repeat(6001)}),/task_too_large/);
   await assert.rejects(()=>suite.opspilot({task:'valid',context:{detail:'x'.repeat(18001)}}),/context_too_large/);
   await assert.rejects(()=>suite.opspilot({task:'valid',context:{value:1n}}),/context_too_large/);
