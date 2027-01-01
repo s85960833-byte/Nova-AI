@@ -1,6 +1,6 @@
 # OpsPilot Official — Public Release Status
 
-**Rechecked:** 1 January 2027 (Asia/Kolkata)  
+**Rechecked:** 2 January 2027 (Asia/Kolkata)  
 **Decision:** **NOT READY FOR PAID CUSTOMER DELIVERY** (not ready for paid customer pitch).
 
 ## 1. Product model and public surface
@@ -14,11 +14,12 @@ The factory simulator uses fictional, browser-side data and deterministic sample
 - Render service: `opspilot-official` — `https://opspilot-official.onrender.com/`
 - Service ID: `srv-dcpr76kipgvc73bnsg7g`
 - Configured branch: `feature/opspilot-device-local-workspaces`
-- Latest deployment recorded **Live**: `dep-dcrteosaqiuc73ahs9l0`
-- Latest deployed commit: `6613c2217feeedf119ffd517624d1b737ec97ec0`
-- Website checks #1549 — **PASS** on this exact commit.
-- OpsPilot PostgreSQL security regression #638 — **PASS** on this exact commit.
-- Render service environment-variable inventory: `keys: []`. The inventory excludes linked environment groups, so it does not prove whether a linked group contains variables.
+- Latest deployment recorded **Live** during this verification: `dep-dcrv60i5c62s73ff8ro0`
+- Verified feature-branch commit: `566947d4690a49dc67a42d7c1b76aa130abbbfff`
+- Website checks #1556 — **PASS** on this exact commit.
+- OpsPilot PostgreSQL security regression #645 — **PASS** on this exact commit.
+- Website CI replayed all 38 Development-profile migrations and all 45 recorded Production-ledger entries on disposable PostgreSQL 17; it also passed backup/restore, specialist mock-provider tests, desktop/mobile browser tests, the customer-owned Docker smoke test, and SPDX SBOM generation/archive.
+- Render service environment-variable inventory: `keys: []`. This is intentional for the public showcase: customer-specific model and SMTP credentials belong in each buyer's own secret manager, not the public Render website. The inventory excludes linked environment groups.
 
 ## 3. Supabase Development / Production parity
 
@@ -45,11 +46,13 @@ The SQL schema matches, but the migration histories are not clean:
 - Production includes a NOVA baseline and Production-specific hardening entries, plus generated/repeated OpsPilot migration records.
 - Source filenames, migration version IDs and some recorded names do not line up cleanly.
 
-**Do not run `supabase db push` until this is reconciled.** An authenticated Supabase CLI session must perform a carefully reviewed `supabase migration repair` reconciliation and verify `supabase migration list --remote`. The CLI and an access token were not available in this execution environment, so no manual edits to Supabase's migration-history tables were attempted.
+The source-controlled read-only Production-ledger profile and disposable replay test have now been updated to include all 45 currently recorded Production entries, including the repeated January 1 application passes. CI successfully replayed those 45 entries on a fresh disposable PostgreSQL 17 database. This validates the staged SQL replay; it does **not** reconcile the remote migration-history ledger itself.
+
+**Do not run `supabase db push` until the remote history is reconciled.** An authenticated Supabase CLI session must perform a carefully reviewed `supabase migration repair` reconciliation and verify `supabase migration list --remote`. No remote migration-history table was edited in this pass.
 
 ## 4. Development Auth setting
 
-Development still reports `auth_leaked_password_protection` disabled. The Development organization is on the **Free** plan. Supabase documents leaked-password protection as available on Pro and above. No paid plan upgrade was made, and the connected Supabase tools do not expose this Auth setting for direct editing.
+Development still reports `auth_leaked_password_protection` disabled. The connected Supabase organization is confirmed on the **Free** plan; Supabase documents this protection as Pro-plan-and-above. No paid plan upgrade was made. This warning affects the Development Auth configuration, not the public showcase, which has no public login or account system. See [Supabase password security](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection).
 
 ## 5. Agents and real model integration
 
@@ -63,7 +66,7 @@ Still open:
 
 - Real model-backed demo and authenticated provider smoke test using owner/customer-approved credentials and cost limits.
 - Customer-specific scope, approved connectors, end-to-end UAT and signed acceptance for each agent.
-- GitHub `main` branch protection and required checks; the connected GitHub integration cannot access the required repository administration endpoint.
+- GitHub `main` branch protection and required checks: the branch API currently reports `protected: false`, and the repository ruleset list is empty. The connected integration has no branch-protection write action; the repository owner must enable protection and required checks in GitHub settings.
 - Physical Android handset acceptance; Playwright 375px emulation is not a physical-device test.
 - Independent security/penetration and IP/licensing review by qualified reviewers.
 - Indian legal review of privacy, terms, customer contract and IP/data-processing provisions.
