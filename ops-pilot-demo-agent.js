@@ -120,9 +120,12 @@
         ? 'P0 safety signal exists in the fictional sample. Automation is stopped. Follow the site emergency procedure and contact the designated human response team. Source: ' + critical.map((item) => item.id + ' (' + item.asset + ')').join(', ') + '. This is not a live safety alert.'
         : 'No P0 safety signal exists in the current fictional sample. This is not proof of real-world safety; sample data only.';
     }
-    const target = state.assets.find((item) =>
-      q.includes(item.id.toLowerCase()) || q.includes(item.line.toLowerCase()) || q.includes(item.name.toLowerCase())
-    ) || state.assets.find((item) => item.id === 'M-04');
+    const explicitAssetId = (q.match(/\b[a-z]-\d{2}\b/i) || [])[0];
+    const target = explicitAssetId
+      ? state.assets.find((item) => item.id.toLowerCase() === explicitAssetId.toLowerCase())
+      : state.assets.find((item) =>
+          q.includes(item.line.toLowerCase()) || q.includes(item.name.toLowerCase())
+        ) || state.assets.find((item) => item.id === 'M-04');
     if (!target) return 'No matching asset found in this fictional inventory. Try Line 4 or M-01 to M-04.';
     const related = state.incidents.filter((item) => item.asset === target.id && !item.resolved);
     const latest = related[related.length - 1];
