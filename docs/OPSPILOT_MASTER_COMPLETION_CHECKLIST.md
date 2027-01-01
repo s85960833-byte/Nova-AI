@@ -135,8 +135,8 @@ The public names/descriptions and the prototype package do not prove three sella
 | Business email/WhatsApp | BLOCKED | Owner must approve the destination. |
 | Professional proposal | PARTIAL | Reusable proposal worksheet exists; no customer-specific quote issued. |
 | Sales presentation | PARTIAL — draft prepared | A 9-slide customer-facing capability overview deck is attached with this completion update and passed slide rendering/overflow checks. Owner approval of positioning, contact channel and commercial terms is still required. |
-| Demo video | BLOCKED — credits | Storyboard/script project created in InVideo; connected workspace reports 0 credits and generation is not included. No MP4 generated. |
-| Three promotional videos | BLOCKED — credits | Agent-specific scripts exist; no video exports created. |
+| Brand overview video | PASS — local render | 30-second H.264 portrait MP4 created and decode-verified locally; not an InVideo export and not an AI product demo. |
+| Three agent teaser videos | PASS — local render | Operations (15s), Marketing (~14s), RevOps (~14s) H.264 portrait MP4s created and decode-verified locally; final owner approval still required before publication. |
 | Enquiry/follow-up process | PARTIAL | Process described; no public intake/contact channel configured. |
 | Invoice/payment process | PARTIAL | Invoice/payment record template exists; seller identity, business account and tax fields need accountant/owner review. |
 | First customer pilot | NOT STARTED | No signed scope, consent, deployment or acceptance evidence exists. |
@@ -159,7 +159,7 @@ The public names/descriptions and the prototype package do not prove three sella
 | Requirement | Status | Notes |
 |---|---|---|
 | Automated prototype tests | PASS | Website checks #1543 includes synthetic demo and specialist mock-provider tests. |
-| Database/security regression | PASS | PostgreSQL security regression #632. |
+| Database/security regression | PASS | PostgreSQL security regression #638 passed on commit 6613c2217feeedf119ffd517624d1b737ec97ec0. |
 | Fresh clean install | PENDING | CI installation in a disposable environment is not a buyer-owned fresh install. |
 | All three agents end-to-end | PARTIAL | Mock provider and prompt tests pass; live model/connector and customer acceptance remain untested. |
 | Authenticated live provider | BLOCKED | No approved customer credentials/provider endpoint. |
@@ -193,13 +193,17 @@ The public names/descriptions and the prototype package do not prove three sella
 OpsPilot Official may be marked **Ready to Sell** only when the required model-backed demo (if part of the approved offer), three customer-scoped working agent versions, secure customer-owned deployment, signed UAT/first-pilot acceptance, verified contact and pricing, independent security/legal reviews, and all required operational evidence are present. Website uptime or mock-provider CI alone is not enough.
 
 
-## 10. Supabase environment parity and security (rechecked 1 January 2027)
+## 12. Live Supabase environment check (1 January 2027)
 
 | Requirement | Status | Verified position / closure evidence |
 |---|---|---|
-| Development / Production OpsPilot schema parity | PASS — live database check | Both projects now contain the same 12 OpsPilot tables, including `ops_pilot_approval_signoffs`. Production received the missing dual-approval, active-tenant guard, active-admin RPC, private RPC boundary reconciliation and approver-index migrations. |
-| OpsPilot table RLS and FORCE RLS | PASS — live database check | All 12 OpsPilot public tables in both environments have RLS and FORCE RLS enabled; the `anon` role has no table-level SELECT, INSERT, UPDATE or DELETE privileges on those tables. |
-| Production OpsPilot security advisors | PASS — live database check | Supabase security issues returned none and security advisor lints returned an empty list after the Production migration reconciliation. |
-| Development Auth leaked-password protection | PENDING — Auth dashboard setting | Supabase reports leaked-password protection disabled in Development. This Auth setting is not exposed by the connected database/project tools; it must be enabled in the Development project's Auth password-security settings and rechecked. |
-| Migration source parity | PASS — source-controlled reconciliation | Added `20270101164123_ops_pilot_private_admin_rpc_boundary_reconcile.sql` to this branch to document the Production-specific reconciliation where private implementations already existed. |
+| Development / Production SQL schema parity | PASS — live database fingerprints | Both environments have 12 tables, 116 columns, 30 policies, 47 indexes, 20 OpsPilot functions, 5 triggers and 95 constraints. Table, column, policy, index, trigger and constraint fingerprints match. All 20 function definitions match after whitespace normalization; the quota function differed only in formatting. |
+| OpsPilot table RLS and FORCE RLS | PASS — live database check | All 12 OpsPilot public tables in both environments have RLS and FORCE RLS enabled; `anon` has no table-level SELECT, INSERT, UPDATE or DELETE privileges. |
+| Production Supabase security | PASS — live check | Production security issues at warning severity returned none and the security advisor returned no lints. |
+| Development Auth leaked-password protection | BLOCKED — plan / Auth setting | Development organization is on the Free plan. Supabase documentation says leaked-password protection is Pro and above. The connected Supabase tools do not expose this Auth setting. No plan upgrade or paid change was made. |
+| Supabase migration-history parity | BLOCKED — CLI repair required | Development migration history has 38 entries and Production has 45. Production includes the NOVA baseline and production-specific hardening, as well as repeated/generated OpsPilot migration-history entries. SQL schema fingerprints match, but migration-history/source-file parity is NOT clean. Do not run `supabase db push` until an authenticated Supabase CLI session runs the appropriate `supabase migration repair` reconciliation and `supabase migration list --remote` is reviewed. The CLI and access token were not available in this execution environment. |
+| Source-controlled Production reconciliation record | PASS — repository update | `20270101164123_ops_pilot_private_admin_rpc_boundary_reconcile.sql` records the Production-specific RPC boundary reconciliation; this does not itself repair migration history. |
+| Latest exact-commit automated checks | PASS | Website checks #1549 and PostgreSQL security regression #638 both passed for commit `6613c2217feeedf119ffd517624d1b737ec97ec0`. |
+| Latest Render deployment | PASS — recorded Live | Render deployment for commit `6613c22` is Live. Service environment-variable inventory is empty (`keys: []`); linked environment groups are not included in that inventory. |
+
 
