@@ -1,7 +1,7 @@
 # OpsPilot Official — Public Release Status
 
 **Rechecked:** 1 January 2027 (Asia/Kolkata)  
-**Decision:** **NOT READY FOR PAID CUSTOMER DELIVERY**
+**Decision:** **NOT READY FOR PAID CUSTOMER DELIVERY** (not ready for paid customer pitch).
 
 ## 1. Product model and public surface
 
@@ -68,7 +68,7 @@ Still open:
 - Independent security/penetration and IP/licensing review by qualified reviewers.
 - Indian legal review of privacy, terms, customer contract and IP/data-processing provisions.
 - Accountant/tax review of seller identity, invoice format and applicable tax treatment.
-- Verified business enquiry channel, final owner-approved INR prices and commercial terms.
+- Verified business enquiry channel, final owner-approved INR prices and commercial terms. The website intake helper remains local-only; it does not submit or email project briefs.
 - Customer-owned fresh installation, monitoring, rollback and backup/restore rehearsal.
 - A real customer pilot with signed scope, permissions, deployment and UAT acceptance.
 
