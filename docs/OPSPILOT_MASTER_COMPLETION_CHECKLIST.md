@@ -1,6 +1,6 @@
 # OpsPilot Official — Master Completion Checklist
 
-**Last reconciled:** 1 January 2027  
+**Last reconciled:** 2 January 2027  
 **Product model:** Custom AI-agent development business. Public website = marketing and demo showcase only. Each customer receives a separately scoped build and source-code handover.  
 **Overall decision:** **NOT READY FOR PAID CUSTOMER PITCH OR DELIVERY.** Verified engineering work is complete for the current showcase and prototype branch; external, customer, owner and independent-review gates remain open.
 
@@ -91,15 +91,15 @@ The public names/descriptions and the prototype package do not prove three sella
 | Active feature branch | PASS | OpsPilot work remains on feature/opspilot-device-local-workspaces. |
 | Functional prototype code baseline | PASS | Commit 9ceeb5ae73186be48f53653e1c27227385f6429e. |
 | Latest verified branch candidate | PASS | Commit 472536fc0479ee1c98d1ac632516d3bed3eab293; documentation-only update. |
-| Current Render deployment | PASS | dep-dcrsdoe7bikc73f182r0 recorded live. |
-| Website checks | PASS | GitHub Actions Website checks #1546. |
+| Current Render deployment | PASS | Latest verified feature-branch code candidate `566947d4690a49dc67a42d7c1b76aa130abbbfff` deployed Live as `dep-dcrv60i5c62s73ff8ro0`; the release-register refresh is documentation-only. |
+| Website checks | PASS | GitHub Actions Website checks #1556 passed on the verified feature-branch code candidate. |
 | PostgreSQL security regression | PASS | GitHub Actions OpsPilot PostgreSQL security run #635. |
 | Health endpoint | PASS | /api/health HTTP 200 in live route verification/CI. |
 | Public auth/agent routes | PASS | /api/auth and /api/agent-run return HTTP 410. |
 | Stale PR cleanup | PASS — previous action | PRs #13, #17, #18, #20 and #21 closed; PRs #28 and #29 merged. |
 | PR #16 listing kit | PARTIAL — deliberately draft | Updated evidence/positioning; remain unmerged and do not publish directory listings yet. |
 | PR #1 and #2 SalesPilot | SEPARATE — draft | Both remain open/draft; do not merge into OpsPilot. |
-| main branch protection | BLOCKED — owner action | Connected integration receives 403 on branch-protection read; repository ruleset list is empty. Owner must enable required checks/reviews in GitHub repository settings. |
+| main branch protection | BLOCKED — owner action | GitHub branch API reports `protected: false`; repository ruleset list is empty. Connected tools expose no branch-protection write action. Owner must enable required checks/reviews in GitHub repository settings. |
 | Final release tag | BLOCKED | Do not tag/merge a production release while customer-delivery and owner gates remain open. |
 | Render rollback rehearsal | PENDING | No non-production rollback rehearsal for a customer-owned environment is evidenced. |
 
@@ -158,8 +158,8 @@ The public names/descriptions and the prototype package do not prove three sella
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Automated prototype tests | PASS | Website checks #1543 includes synthetic demo and specialist mock-provider tests. |
-| Database/security regression | PASS | PostgreSQL security regression #638 passed on commit 6613c2217feeedf119ffd517624d1b737ec97ec0. |
+| Automated prototype tests | PASS | Website checks #1556 passed the synthetic demo, all three customer-agent mock-provider suites, desktop/mobile browser tests and customer-owned Docker smoke test. |
+| Database/security regression | PASS | PostgreSQL security regression #645 passed on commit `566947d4690a49dc67a42d7c1b76aa130abbbfff`; all 24 SQL regression checks passed. |
 | Fresh clean install | PENDING | CI installation in a disposable environment is not a buyer-owned fresh install. |
 | All three agents end-to-end | PARTIAL | Mock provider and prompt tests pass; live model/connector and customer acceptance remain untested. |
 | Authenticated live provider | BLOCKED | No approved customer credentials/provider endpoint. |
@@ -201,9 +201,9 @@ OpsPilot Official may be marked **Ready to Sell** only when the required model-b
 | OpsPilot table RLS and FORCE RLS | PASS — live database check | All 12 OpsPilot public tables in both environments have RLS and FORCE RLS enabled; `anon` has no table-level SELECT, INSERT, UPDATE or DELETE privileges. |
 | Production Supabase security | PASS — live check | Production security issues at warning severity returned none and the security advisor returned no lints. |
 | Development Auth leaked-password protection | BLOCKED — plan / Auth setting | Development organization is on the Free plan. Supabase documentation says leaked-password protection is Pro and above. The connected Supabase tools do not expose this Auth setting. No plan upgrade or paid change was made. |
-| Supabase migration-history parity | BLOCKED — CLI repair required | Development migration history has 38 entries and Production has 45. Production includes the NOVA baseline and production-specific hardening, as well as repeated/generated OpsPilot migration-history entries. SQL schema fingerprints match, but migration-history/source-file parity is NOT clean. Do not run `supabase db push` until an authenticated Supabase CLI session runs the appropriate `supabase migration repair` reconciliation and `supabase migration list --remote` is reviewed. The CLI and access token were not available in this execution environment. |
+| Supabase migration-history parity | BLOCKED — CLI repair required | Development has 38 entries and Production has 45. The read-only Production-ledger profile now stages all 45 entries and Website checks #1556 successfully replayed them on disposable PostgreSQL 17. This does not repair the remote migration ledger: version/name/source history still differs. Do not run `supabase db push` until an authenticated Supabase CLI session performs reviewed `supabase migration repair` reconciliation and `supabase migration list --remote` is reviewed. No remote ledger edits were made. |
 | Source-controlled Production reconciliation record | PASS — repository update | `20270101164123_ops_pilot_private_admin_rpc_boundary_reconcile.sql` records the Production-specific RPC boundary reconciliation; this does not itself repair migration history. |
-| Latest exact-commit automated checks | PASS | Website checks #1549 and PostgreSQL security regression #638 both passed for commit `6613c2217feeedf119ffd517624d1b737ec97ec0`. |
+| Latest exact-commit automated checks | PASS | Website checks #1556 and PostgreSQL security regression #645 both passed for code candidate `566947d4690a49dc67a42d7c1b76aa130abbbfff`. Website CI also passed the 38-entry clean migration rehearsal, 45-entry Production-ledger replay, backup/restore rehearsal, desktop/mobile browser suite, customer-owned Docker smoke and SPDX SBOM archive. |
 | Latest Render deployment | PASS — recorded Live | Render deployment for commit `6613c22` is Live. Service environment-variable inventory is empty (`keys: []`); linked environment groups are not included in that inventory. |
 
 
