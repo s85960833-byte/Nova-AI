@@ -11,9 +11,10 @@
 - Demo runtime source: ops-pilot-demo-agent.js
 - Render service: opspilot-official
 - Render branch: feature/opspilot-device-local-workspaces
-- Latest confirmed feature-branch commit: 9ceeb5ae73186be48f53653e1c27227385f6429e
-- Render deployment: dep-dcrmgruc6qcc73ac8b70 — status live
-- Latest Website checks: #1543 — PASS. Latest PostgreSQL security regression: #632 — PASS.
+- Latest documentation and completion-tracker commit: f6f5eb2111b6e4c30148908a3496554bd82d5f0e
+- Render deployment: dep-dcrs548jo6nc73bl60d0 — status live
+- Latest Website checks: #1544 — PASS. Latest PostgreSQL security regression: #633 — PASS.
+- Latest functional prototype code baseline: 9ceeb5ae73186be48f53653e1c27227385f6429e (the f6f5eb2 commit changed documentation only).
 - Render user environment-variable inventory: empty (keys: []).
 
 The public Docker image includes the showcase, privacy/terms pages, static assets, the self-host HTTP adapter, read-only health handler and explicit synthetic demo runtime. It does not ship the customer-agent prototype suite, customer workspace, tenant runtime, model adapters, public auth handlers or mailbox integrations.
@@ -44,15 +45,19 @@ It includes:
 - A dual-signoff approval-record helper requiring distinct owner and manager approvals. It has no external-action executor; approvals do not send messages, publish campaigns, write CRM or control equipment.
 - Mock-provider tests for all three specialist workflows, provider configuration, authorization, tenant mismatch, audit failure and approval logic.
 
-CI evidence for latest confirmed feature commit 9ceeb5ae73186be48f53653e1c27227385f6429e:
+Functional prototype evidence for commit 9ceeb5ae73186be48f53653e1c27227385f6429e:
 - Website checks run #1543 — PASS.
 - OpsPilot PostgreSQL security regression run #632 — PASS.
+
+Latest docs/completion-tracker commit f6f5eb2111b6e4c30148908a3496554bd82d5f0e:
+- Website checks run #1544 — PASS.
+- OpsPilot PostgreSQL security regression run #633 — PASS.
 
 This is a meaningful engineering prototype, not three production-ready customer agents. The package has no customer identity provider, role administration, durable database/RLS tenant isolation, durable approval persistence, real model credentials, live connector, customer monitoring or UAT. Test providers are mocks and do not make real network calls.
 
 ## 4. Automated engineering evidence
 
-Website checks #1543 and the self-hosting/browser workflow passed on the latest confirmed code commit:
+Website checks #1544 and the self-hosting/browser workflow passed on the latest docs/completion-tracker commit; the last functional prototype code change remains 9ceeb5ae73186be48f53653e1c27227385f6429e:
 - Source and public-site validation.
 - Clean OpsPilot migrations on disposable PostgreSQL 17.
 - Production-ledger gap migration rehearsal on a disposable database.

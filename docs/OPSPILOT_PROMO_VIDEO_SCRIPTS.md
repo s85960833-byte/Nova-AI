@@ -2,6 +2,9 @@
 
 **Status:** Script drafts only. These are not recordings or proof that three production agents are already available. A video must preserve the on-screen synthetic-data and custom-build disclaimers.
 
+**InVideo project:** https://invideo.io/@business-814741/opspilot-official-brand-overview-promo  
+A four-part storyboard brief (brand overview plus Operations, Marketing and RevOps teasers) is saved in that project. The connected InVideo workspace reported zero generation credits during this pass, so no video generation or export has been run.
+
 ## A. 30-second brand overview
 
 **0–5 sec — Hook**  

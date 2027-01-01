@@ -83,12 +83,12 @@ The project brief builder runs locally in the browser. It does not submit a serv
 
 ## Verified release evidence — 1 January 2027
 
-- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the latest confirmed public application/documentation content is on commit `9ceeb5ae73186be48f53653e1c27227385f6429e`, with Render deployment `dep-dcrmgruc6qcc73ac8b70` recorded live.
+- Render service `opspilot-official` deploys from `feature/opspilot-device-local-workspaces`; the latest docs/completion-tracker commit is `f6f5eb2111b6e4c30148908a3496554bd82d5f0e`, with Render deployment `dep-dcrs548jo6nc73bl60d0` recorded live. The latest functional prototype baseline is `9ceeb5ae73186be48f53653e1c27227385f6429e`.
 - Public routes independently fetched after deployment: `/` HTTP 200, `/ops-pilot-factory-demo.html` HTTP 200, and `/api/health` HTTP 200. Legacy `/api/auth` and `/api/agent-run` both return HTTP 410.
 - Public health response reports `publicLogin=false`, `customerWorkspace=false`, `sharedAgentExecution=false`, `modelInference=false`, and `externalActions=false`.
 - Render environment-variable inventory is empty (`keys: []`); no model, auth, or mailbox secrets are configured on the public showcase service.
-- Website checks run #1543 completed successfully for commit `9ceeb5ae73186be48f53653e1c27227385f6429e`: source checks; clean OpsPilot PostgreSQL 17 migrations; Production-ledger gap migration rehearsal; disposable PostgreSQL backup/restore; JavaScript syntax; desktop/mobile Playwright tests including the public synthetic demo and customer-agent prototype tests; customer-owned Docker build/runtime smoke test; SPDX SBOM generation and archive.
-- The OpsPilot PostgreSQL security regression run #632 also completed successfully on the same feature-branch commit.
+- Website checks #1543 and PostgreSQL security regression #632 passed on the functional prototype baseline `9ceeb5ae73186be48f53653e1c27227385f6429e`.
+- Website checks #1544 and PostgreSQL security regression #633 passed on the later documentation/completion-tracker commit `f6f5eb2111b6e4c30148908a3496554bd82d5f0e`. The Website run included migration rehearsals, disposable backup/restore, JavaScript checks, desktop/mobile browser tests, Docker/runtime smoke and SBOM archive.
 - These checks do **not** prove a live Supabase Production backup/restore, physical Android device acceptance, a customer-owned deployment, or independent security/legal approval. No Supabase Production migration was performed.
 
 ## Release gates before company pitching
