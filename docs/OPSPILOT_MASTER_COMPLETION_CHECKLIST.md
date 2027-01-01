@@ -31,9 +31,9 @@
 
 | Specialist | Status | Implemented prototype | Missing before customer-ready |
 |---|---|---|---|
-| OpsPilot — Operations Agent | PARTIAL — mock-tested | Task-specific prompt/contract, source/freshness separation, incident analysis, read-only recommendation and human escalation draft. | Customer-authorized telemetry/CMMS/document connectors, real workflow acceptance, customer runbooks, authenticated model tests and operational UAT. |
-| Marketing Agent | PARTIAL — mock-tested | Campaign brief, audience hypotheses, approved-fact guardrails, creative/content drafts and measurement-plan prompt. | Customer brand/product inputs, performance-data connector, customer approval workflow integration and live acceptance. |
-| RevOps AI Studio | PARTIAL — mock-tested | Lead/pipeline prompt, data-gap and forecast caveats, follow-up drafts and human review. | Customer CRM read connector, field/stage mapping, authenticated tests, data permissions and UAT. |
+| OpsPilot — Operations Agent | PARTIAL — mock-tested | Task-specific prompt/contract, source/freshness separation, incident analysis, read-only recommendation and human escalation draft. Native Gemini REST adapter exists and is covered by synthetic integration tests. | Customer-authorized telemetry/CMMS/document connectors, live Gemini request, customer runbooks and operational UAT remain open. |
+| Marketing Agent | PARTIAL — mock-tested | Campaign brief, audience hypotheses, approved-fact guardrails, creative/content drafts and measurement-plan prompt. Native Gemini adapter path is covered by synthetic integration tests. | Customer brand/product inputs, performance-data connector, customer approval workflow integration, live Gemini request and acceptance. |
+| RevOps AI Studio | PARTIAL — mock-tested | Lead/pipeline prompt, data-gap and forecast caveats, follow-up drafts and human review. Native Gemini adapter path is covered by synthetic integration tests. | Customer CRM read connector, field/stage mapping, live Gemini request, data permissions and UAT. |
 | Three production-ready agents | NOT VERIFIED | All three run through an injected mock provider in CI. | Each must pass scoped normal, invalid, missing, stale, adversarial, provider-outage and customer-specific acceptance cases. |
 
 The public names/descriptions and the prototype package do not prove three sellable customer products. No live connector or real customer model request is claimed.
@@ -62,6 +62,7 @@ The public names/descriptions and the prototype package do not prove three sella
 | Privacy and Terms pages | PASS — technical | Public pages are present; legal review remains separate. |
 | Synthetic Demo section | PASS | Homepage links to the simulator with explicit limitations. |
 | Business email/WhatsApp | BLOCKED | No business contact destination approved for public release. |
+| Public login, SMTP and OTP | NOT APPLICABLE — current showcase scope | Public login, registration, OTP and account routes are intentionally disabled. Customer-specific authentication/SMTP applies only when included in a commissioned build. |
 | Enquiry receiver | BLOCKED | Brief is prepared locally; it is not submitted or sent to anyone. |
 | Pricing/Request a Quote | PARTIAL | Proposal and pricing worksheet exists; final prices/terms are placeholders and owner approval is required. |
 | Desktop and mobile visual/browser checks | PASS — CI | Automated tests pass; no independent physical Android check. |
@@ -73,7 +74,7 @@ The public names/descriptions and the prototype package do not prove three sella
 |---|---|---|
 | Public Render secret cleanup | PASS — inventory | Render user environment-variable keys read back as empty (keys: []). |
 | Public endpoint security boundary | PASS — CI/live evidence | Only health API is exposed; auth and agent-run APIs return 410. |
-| Provider secret handling in prototype | PARTIAL — mock-tested | Key remains server-side, HTTPS-only endpoint, redirects rejected, generic errors. No customer secret has been supplied or live tested. |
+| Provider secret handling in prototype | PARTIAL — mock-tested | Native Gemini REST adapter uses server-side x-goog-api-key, a fixed HTTPS endpoint, redirect rejection, bounded output tokens and timeout. Synthetic tests pass; no live customer key has been supplied or tested. |
 | Customer credential handling policy | PASS — documentation | Secret-manager-only, least privilege, placeholders in environment template, rotation guidance. |
 | Encryption and persistence | PARTIAL | Prototype emits metadata; a customer must provide a hardened persistence and key-management system. |
 | Access control / tenant isolation | PARTIAL — callback contract | Mock tests verify denial/mismatch; real customer identity/database/RLS isolation has not been deployed. |
@@ -158,11 +159,11 @@ The public names/descriptions and the prototype package do not prove three sella
 
 | Requirement | Status | Notes |
 |---|---|---|
-| Automated prototype tests | PASS | Website checks #1556 passed the synthetic demo, all three customer-agent mock-provider suites, desktop/mobile browser tests and customer-owned Docker smoke test. |
+| Automated prototype tests | PASS | Website checks #1571 passed the synthetic demo, provider tests, Gemini adapter integration tests for all three specialist runners, desktop/mobile browser tests and customer-owned Docker smoke test. |
 | Database/security regression | PASS | PostgreSQL security regression #645 passed on commit `566947d4690a49dc67a42d7c1b76aa130abbbfff`; all 24 SQL regression checks passed. |
 | Fresh clean install | PENDING | CI installation in a disposable environment is not a buyer-owned fresh install. |
-| All three agents end-to-end | PARTIAL | Mock provider and prompt tests pass; live model/connector and customer acceptance remain untested. |
-| Authenticated live provider | BLOCKED | No approved customer credentials/provider endpoint. |
+| All three agents end-to-end | PARTIAL | Native Gemini adapter is implemented and synthetic tests exercise all three specialist runners. Live model requests, customer connectors and customer-specific acceptance remain untested. A live smoke script exists; the workflow is currently only on the feature branch and requires the workflow file to be in the default branch before GitHub Actions dispatch. |
+| Authenticated live provider | BLOCKED — owner credential required | Gemini adapter and synthetic tests are complete. The live request requires a customer-owned Gemini key/model and explicit approval of possible API usage. |
 | Real connectors | NOT STARTED | No customer-approved email/doc/CRM/ad/operations system connection. |
 | Permission/approval tests | PASS — mock contracts | Role/tenant callback and distinct owner/manager approval helpers tested; durable customer system is not connected. |
 | Failure/recovery tests | PARTIAL | Prototype validation/provider error cases exist; customer-host restore/incident runbook remains untested. |
@@ -177,8 +178,8 @@ The public names/descriptions and the prototype package do not prove three sella
 
 ## 11. Owner/customer actions required to close the blockers
 
-1. Approve whether the real Demo Agent must be model-backed; supply/approve its workflow, data boundary and expected demonstration tasks.
-2. Approve the provider/model and operating-cost ceiling; enter provider credentials only into a customer-owned secret manager. Do not add them to the public Render service.
+1. Approve whether the public Demo Agent must be model-backed; the current synthetic demo remains local-only.
+2. To run the Gemini synthetic live smoke, place the customer-owned API key in a protected secret manager and select a model; use the feature-branch smoke script or merge the manual workflow into the default branch before GitHub Actions dispatch. Explicitly approve any API usage. Do not add credentials to public Render.
 3. Approve public business email/WhatsApp or intake provider and the actual seller/business contact.
 4. Approve final INR prices, advance/milestones, support, cancellation/refund terms and payment account.
 5. Arrange physical Android acceptance.
@@ -200,10 +201,10 @@ OpsPilot Official may be marked **Ready to Sell** only when the required model-b
 | Development / Production SQL schema parity | PASS — live database fingerprints | Both environments have 12 tables, 116 columns, 30 policies, 47 indexes, 20 OpsPilot functions, 5 triggers and 95 constraints. Table, column, policy, index, trigger and constraint fingerprints match. All 20 function definitions match after whitespace normalization; the quota function differed only in formatting. |
 | OpsPilot table RLS and FORCE RLS | PASS — live database check | All 12 OpsPilot public tables in both environments have RLS and FORCE RLS enabled; `anon` has no table-level SELECT, INSERT, UPDATE or DELETE privileges. |
 | Production Supabase security | PASS — live check | Production security issues at warning severity returned none and the security advisor returned no lints. |
-| Development Auth leaked-password protection | BLOCKED — plan / Auth setting | Development organization is on the Free plan. Supabase documentation says leaked-password protection is Pro and above. The connected Supabase tools do not expose this Auth setting. No plan upgrade or paid change was made. |
-| Supabase migration-history parity | BLOCKED — CLI repair required | Development has 38 entries and Production has 45. The read-only Production-ledger profile now stages all 45 entries and Website checks #1556 successfully replayed them on disposable PostgreSQL 17. This does not repair the remote migration ledger: version/name/source history still differs. Do not run `supabase db push` until an authenticated Supabase CLI session performs reviewed `supabase migration repair` reconciliation and `supabase migration list --remote` is reviewed. No remote ledger edits were made. |
+| Development Auth leaked-password protection | NOT APPLICABLE — current public scope | The legacy Development project still reports this warning and the organization is Free; leaked-password protection is Pro and above. The current public showcase has no password login, so no paid upgrade was made. Reassess only if a future customer scope includes password-based Supabase Auth. |
+| Supabase migration-history parity | PASS — environment profiles match current remote versions | Read-only API lists returned 38 unique Development timestamps and 45 unique Production timestamps. Both version sets match their staged environment-specific profiles exactly (38/38 and 45/45). Supabase CLI compares timestamps, not migration names; the count difference is expected from Production baseline/hardening/additional work. No remote repair is indicated. A standalone authenticated CLI `migration list --remote` was not run; do not run `db push` as a repair substitute. No remote history rows were changed. |
 | Source-controlled Production reconciliation record | PASS — repository update | `20270101164123_ops_pilot_private_admin_rpc_boundary_reconcile.sql` records the Production-specific RPC boundary reconciliation; this does not itself repair migration history. |
-| Latest exact-commit automated checks | PASS | Website checks #1556 and PostgreSQL security regression #645 both passed for code candidate `566947d4690a49dc67a42d7c1b76aa130abbbfff`. Website CI also passed the 38-entry clean migration rehearsal, 45-entry Production-ledger replay, backup/restore rehearsal, desktop/mobile browser suite, customer-owned Docker smoke and SPDX SBOM archive. |
+| Latest exact-code automated checks | PASS | Website checks #1571 and PostgreSQL security regression #660 both passed for code commit `29d4b7be559fb0b2d502c013b520a9604027c59d`. Website CI also passed Gemini adapter tests, the 38-entry clean migration rehearsal, 45-entry Production-ledger replay, backup/restore, desktop/mobile browser suite, customer-owned Docker smoke and SPDX SBOM archive. |
 | Latest Render deployment | PASS — recorded Live | Render deployment for commit `6613c22` is Live. Service environment-variable inventory is empty (`keys: []`); linked environment groups are not included in that inventory. |
 
 
